@@ -253,7 +253,7 @@ function render(){
  $('list').innerHTML=L.length?L.map(function(o){
   return '<div class="o'+(o.done?' done':'')+'"><div class="r1"><div><div class="ad">'+esc(o.addr||'بدون عنوان')+'</div><div class="ph">'+esc(o.phone)+(o.phone2?' · '+esc(o.phone2):'')+'</div></div><div class="tot">'+n(+o.price+ +o.fee)+' ج</div></div>'+
   '<div class="sub">الطلب '+n(o.price)+' + شحن '+n(o.fee)+(+o.comm?' · عمولة '+n(o.comm):'')+(+o.tip?' · 🎁 تيبس '+n(o.tip):'')+' · '+tm(o.ts)+(o.done?' · ✅ تم':'')+'</div>'+(o.notes?'<div class="sub">📝 '+esc(o.notes)+'</div>':'')+
-  '<div class="acts"><a class="call" href="tel:'+esc(o.phone)+'">📞 اتصال</a><a class="wa" target="_blank" rel="noopener" href="'+wa(o.phone)+'">💬 واتساب</a>'+(o.phone2?'<a class="call" href="tel:'+esc(o.phone2)+'">📞 رقم ٢</a><a class="wa" target="_blank" rel="noopener" href="'+wa(o.phone2)+'">💬 ٢</a>':'')+'</div><div class="acts">'+
+  '<div class="acts"><a class="call" href="tel:'+esc(o.phone)+'">📞 اتصال</a><a class="wa" target="_blank" rel="noopener" href="'+wa(o.phone,o)+'">💬 واتساب</a>'+(o.phone2?'<a class="call" href="tel:'+esc(o.phone2)+'">📞 رقم ٢</a><a class="wa" target="_blank" rel="noopener" href="'+wa(o.phone2,o)+'">💬 ٢</a>':'')+'</div><div class="acts">'+
   '<button class="'+(o.done?'un':'dn')+'" onclick="tg('+o.id+')">'+(o.done?'تراجع':'تم التسليم')+'</button>'+
   '<button class="call" onclick="edit('+o.id+')">✏️ تعديل</button><button class="x" onclick="rm('+o.id+')">🗑</button></div></div>'}).join(''):'<div class="empty">لا توجد أوردرات هنا بعد</div>';
 }
@@ -307,7 +307,21 @@ function pick(id,key){$(id).onchange=async function(){var f=this.files[0];this.v
  var c=await readImg(f,key==='photo'?256:320);prof[key]=c.toDataURL(key==='logo'?'image/png':'image/jpeg',.85);applyProf();await saveProf()}}
 pick('fph','photo');pick('flg','logo');
 $('av').onclick=function(){$('gb').click()};
-function wa(p){var d=String(p).replace(/\D/g,'');if(d.indexOf('00')===0)d=d.slice(2);else if(d.charAt(0)==='0')d='20'+d.slice(1);return 'https://wa.me/'+d}
+function wa(p,o){
+ var d=String(p).replace(/\D/g,'');
+ if(d.indexOf('00')===0)d=d.slice(2);else if(d.charAt(0)==='0')d='20'+d.slice(1);
+ var u='https://wa.me/'+d;
+ if(!o)return u;
+ var price=n(o.price),fee=n(o.fee);
+ var t='أهلاً بحضرتك 👋\n'+
+  'معاك '+(prof.name?'الكابتن '+prof.name+' ':'الكابتن ')+'من '+cfg.name+' 🛵\n'+
+  'طلبك معايا وجاي لحضرتك في الطريق.\n\n'+
+  '🧾 سعر الطلب: '+price+' ج\n'+
+  (fee?'🚚 الشحن: '+fee+' ج\n':'')+
+  '💰 الإجمالي: '+n(price+fee)+' ج\n\n'+
+  'لو سمحت جهّز المبلغ لو أمكن 🙏\n'+
+  'شكراً لذوق حضرتك 🌷';
+ return u+'?text='+encodeURIComponent(t)}
 
 function showAuth(){
  var seenW=false;try{seenW=localStorage.getItem('wl_seen_v1')==='1'}catch(e){}
