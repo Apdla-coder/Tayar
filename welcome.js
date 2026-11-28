@@ -59,6 +59,7 @@ background:#ff6b1a;box-shadow:0 10px 30px rgba(255,107,26,.4);transition:opacity
 .wl .wl-cta:active{transform:scale(.98)}\
 .wl .wl-cta:disabled{opacity:.35;box-shadow:none}\
 .wl .wl-link{display:block;width:100%;background:none;border:0;color:#b9b2aa;font:600 15px Tajawal,sans-serif;padding:12px 0 0}\
+.wl .wl-sec{display:block;width:100%;margin-top:10px;padding:14px;border-radius:16px;border:1.5px solid rgba(255,255,255,.28);background:rgba(255,255,255,.05);color:#f4efe9;font:800 16px Tajawal,sans-serif}\
 .wl-fine{text-align:center;font-size:12px;color:#8f8a84;margin-top:6px}\
 .wl-say{display:flex;gap:10px;align-items:flex-start;margin:4px 0 24px}\
 .wl-av{flex:none;width:44px;height:44px;border-radius:50%;background:#ff6b1a;display:flex;align-items:center;justify-content:center;font-size:22px}\
@@ -137,7 +138,7 @@ background:repeating-linear-gradient(90deg,#f4efe9 0 2px,transparent 2px 5px,#f4
       '</ul></div>' +
       '<div class="wl-foot"><div class="wl-road"><span>🛵</span></div>' +
       '<button class="wl-cta" data-a="start">ابدأ رحلتك، دقيقة وتخلص</button>' +
-      '<button class="wl-link" data-a="have">عندي حساب بالفعل</button>' +
+      '<button class="wl-sec" data-a="have">عندي حساب، تسجيل الدخول</button>' +
       '<div class="wl-fine">بياناتك على حسابك، وبتفتحها من أي موبايل.</div><div class="wl-fine" style="margin-top:2px">تم تطوير Tayar بواسطة شركة العبد للبرمجيات</div></div></section>' +
 
       /* 1: الاسم */
@@ -356,6 +357,7 @@ background:repeating-linear-gradient(90deg,#f4efe9 0 2px,transparent 2px 5px,#f4
     e.classList.add('wl-out');
     setTimeout(function () { e.remove(); }, 380);
   }
+  function showLogin() { var lg = $('lg'); if (lg) lg.classList.add('on'); }
   function seen() { try { localStorage.setItem(SEEN, '1'); } catch (e) {} }
 
   function onClick(e) {
@@ -375,10 +377,10 @@ background:repeating-linear-gradient(90deg,#f4efe9 0 2px,transparent 2px 5px,#f4
     if (a === 'start') go(1);
     else if (a === 'back') go(Math.max(0, step - 1));
     else if (a === 'next') { if (!valid()) return; step === 4 ? submit() : go(step + 1); }
-    else if (a === 'have') { seen(); close(); }
+    else if (a === 'have') { seen(); showLogin(); close(); }
     else if (a === 'have2') {
       var em = $('em'); if (em) em.value = phoneNorm(data.phone);
-      seen(); close();
+      seen(); showLogin(); close();
     }
     else if (a === 'eye') {
       var i = $('wlPw'), h = i.type === 'password';
