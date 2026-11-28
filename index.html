@@ -4,11 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
+<title>Tayar</title>
 <link rel="manifest" href="manifest.json">
+<script src="install.js"></script>
 <meta name="theme-color" content="#ff6b1a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Tamara">
+<meta name="apple-mobile-web-app-title" content="Tayar">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
@@ -74,10 +76,11 @@ input,select{width:100%;padding:13px;border-radius:12px;border:1px solid var(--b
 .qs div{flex:1;background:var(--card);border:1px solid var(--br);border-radius:12px;padding:8px 10px;font-size:12px;color:var(--mu)}
 .qs b{display:block;color:var(--tx);font-size:17px;margin-top:2px}
 .qs div:last-child b{color:var(--pr)}
+.dev{text-align:center;color:var(--mu);font-size:11px;opacity:.85}
 </style>
 </head>
 <body>
-<header><div class="hd"><img id="logo" class="logo" alt="" hidden><div><h1 id="h1">🛵 Tamara</h1><small id="dt"></small></div></div><div class="hr"><div class="av" id="av">👤</div><button class="gear" id="gb">⚙️</button></div></header>
+<header><div class="hd"><img id="logo" class="logo" alt="" hidden><div><h1 id="h1">🛵 Tayar</h1><small id="dt"></small></div></div><div class="hr"><div class="av" id="av">👤</div><button class="gear" id="gb">⚙️</button></div></header>
 <div class="shb" id="shb"></div>
 <div class="vt" id="vt"><button data-v="orders" class="on">📦 الأوردرات</button><button data-v="stats">📊 الإحصائيات</button></div>
 <div class="tabs" id="tabs">
@@ -87,6 +90,7 @@ input,select{width:100%;padding:13px;border-radius:12px;border:1px solid var(--b
 <div id="vs" hidden><div class="stats" id="stats"></div>
 <div class="chart"><small style="color:var(--mu)">عدد الأوردرات آخر ٧ أيام</small><div class="bars" id="bars"></div></div>
 <div id="shl"></div></div>
+<div class="dev" style="padding:18px 16px 0">تم تطوير Tayar بواسطة شركة العبد للبرمجيات</div>
 <button class="fab" id="add">＋ أوردر جديد</button>
 
 <div class="sh" id="sh"><div class="pn">
@@ -135,6 +139,7 @@ input,select{width:100%;padding:13px;border-radius:12px;border:1px solid var(--b
 <button class="btn" id="csave">حفظ</button>
 <h3 style="margin-top:20px">تغيير كلمة السر</h3><label>كلمة السر الجديدة</label><input id="npw" type="password" dir="ltr" autocomplete="new-password" placeholder="٦ حروف على الأقل"><button class="btn" id="pwb" style="background:var(--bl)">تغيير كلمة السر</button>
 <button class="btn r" id="lo">تسجيل خروج</button>
+<button class="btn" id="instBtn" style="background:var(--bl);display:none" onclick="TayarInstall.install()">📲 ثبّت التطبيق على موبايلك</button>
 <button class="btn" style="background:var(--bl)" onclick="$('cf').classList.remove('on');AppTour.start()">❓ شرح التطبيق</button>
 <button class="btn s" id="ccl">إغلاق</button>
 </div></div>
@@ -147,6 +152,7 @@ input,select{width:100%;padding:13px;border-radius:12px;border:1px solid var(--b
 <button class="btn" id="li">دخول</button>
 <button class="btn s" id="su">إنشاء حساب جديد</button>
 <div class="note" id="lm"></div>
+<div class="dev" style="margin-top:14px">تم تطوير Tayar بواسطة شركة العبد للبرمجيات</div>
 </div></div>
 
 <script>
@@ -180,7 +186,7 @@ async function saveProf(){var r=await sb.from('profiles').upsert({user_id:uid,na
 function applyProf(){
  var a=$('av');a.style.backgroundImage=prof.photo?'url('+prof.photo+')':'';a.textContent=prof.photo?'':'👤';
  if(prof.logo)$('logo').src=prof.logo;else $('logo').removeAttribute('src');$('logo').hidden=!prof.logo;
- $('h1').textContent=prof.name?'كابتن '+prof.name:'🛵 Tamara'}
+ $('h1').textContent=prof.name?'كابتن '+prof.name:'🛵 Tayar'}
 
 async function toggleShift(){
  var s=act();
