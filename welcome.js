@@ -1,4 +1,4 @@
-/* صفحة الترحيب + التسجيل الإبداعي لتطبيق Tamara
+/* صفحة الترحيب + التسجيل الإبداعي لتطبيق Tayar
    - بتظهر لأول مرة لمن مفيش عنده جلسة دخول
    - بتجمع: الاسم الثلاثي، الرقم، المدينة (+ كلمة السر لأن الدخول بيعتمد عليها)
    - الاسم الأول بيتحفظ في profiles.name، والاسم الكامل والمدينة جوه profiles.cfg
@@ -124,7 +124,7 @@ background:repeating-linear-gradient(90deg,#f4efe9 0 2px,transparent 2px 5px,#f4
 
       /* 0: الترحيب */
       '<section class="wl-s on" data-s="0"><div class="wl-body">' +
-      '<div class="wl-brand">🛵 Tamara</div>' +
+      '<div class="wl-brand">🛵 Tayar</div>' +
       '<div class="wl-h1">خلّص شفتك وانت عارف كسبت كام.</div>' +
       '<p class="wl-p">دفتر الكابتن الذكي: بيسجّل أوردراتك وساعات شغلك، وبيحسب صافي مكسبك لوحده، الشحن + التيبس − العمولة. من غير ورقة ولا قلم ولا آلة حاسبة.</p>' +
       '<div class="wl-demo"><span class="wl-tag">مثال توضيحي</span><small>صافي مكسبك النهارده</small>' +
@@ -138,7 +138,7 @@ background:repeating-linear-gradient(90deg,#f4efe9 0 2px,transparent 2px 5px,#f4
       '<div class="wl-foot"><div class="wl-road"><span>🛵</span></div>' +
       '<button class="wl-cta" data-a="start">ابدأ رحلتك، دقيقة وتخلص</button>' +
       '<button class="wl-link" data-a="have">عندي حساب بالفعل</button>' +
-      '<div class="wl-fine">بياناتك على حسابك، وبتفتحها من أي موبايل.</div></div></section>' +
+      '<div class="wl-fine">بياناتك على حسابك، وبتفتحها من أي موبايل.</div><div class="wl-fine" style="margin-top:2px">تم تطوير Tayar بواسطة شركة العبد للبرمجيات</div></div></section>' +
 
       /* 1: الاسم */
       sec(1, 'wlName', 'text', 'اكتب اسمك هنا', 'التالي',
@@ -169,7 +169,7 @@ background:repeating-linear-gradient(90deg,#f4efe9 0 2px,transparent 2px 5px,#f4
       /* 5: الكارنيه */
       '<section class="wl-s" data-s="5"><div class="wl-body">' +
       '<div class="wl-h1" id="wlWelcome" style="font-size:clamp(30px,9vw,40px)"></div>' +
-      '<div class="wl-id"><div class="wl-card"><div class="wl-ch"><span>🛵 Tamara</span><small>كارنيه كابتن</small></div>' +
+      '<div class="wl-id"><div class="wl-card"><div class="wl-ch"><span>🛵 Tayar</span><small>كارنيه كابتن</small></div>' +
       '<div class="wl-cb"><div class="wl-pic">🧑‍🔧</div><div><div class="wl-cn" id="wlCardName"></div>' +
       '<div class="wl-cs" id="wlCardCity"></div><div class="wl-cs" id="wlCardPhone" dir="ltr" style="text-align:right"></div></div></div>' +
       '<div class="wl-bar"></div><div class="wl-cs" style="padding:0 16px 14px" id="wlCardDate"></div></div></div>' +
