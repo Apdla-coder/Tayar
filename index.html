@@ -309,9 +309,15 @@ pick('fph','photo');pick('flg','logo');
 $('av').onclick=function(){$('gb').click()};
 function wa(p){var d=String(p).replace(/\D/g,'');if(d.indexOf('00')===0)d=d.slice(2);else if(d.charAt(0)==='0')d='20'+d.slice(1);return 'https://wa.me/'+d}
 
+function showAuth(){
+ var seenW=false;try{seenW=localStorage.getItem('wl_seen_v1')==='1'}catch(e){}
+ if(seenW){$('lg').classList.add('on');return}
+ if(window.Welcome){Welcome.open(0);return}
+ var go=function(){if(window.Welcome&&!$('wl'))Welcome.open(0);else $('lg').classList.add('on')};
+ if(document.readyState==='complete')go();else window.addEventListener('load',go)}
 async function boot(){
  var s=await sb.auth.getSession();
- if(!s.data.session){$('lg').classList.add('on');return}
+ if(!s.data.session){showAuth();return}
  uid=s.data.session.user.id;$('lg').classList.remove('on');
  await Promise.all([loadProf(),loadShifts(),loadOrders()]);
  applyProf();render();setTimeout(function(){window.AppTour&&AppTour.maybeStart()},600)}
