@@ -37,15 +37,36 @@ jobs:
           sed -i 's#</manifest>#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.USE_EXACT_ALARM"/></manifest>#' android/app/src/main/AndroidManifest.xml
           npx cap sync android
       - name: App icon
-        continue-on-error: true
         run: |
-          R=android/app/src/main/res
-          rm -rf $R/mipmap-anydpi-v26
-          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
-            n=${d%%:*}; s=${d##*:}
-            convert icon-512.png -resize ${s}x${s} $R/mipmap-$n/ic_launcher.png
-            cp $R/mipmap-$n/ic_launcher.png $R/mipmap-$n/ic_launcher_round.png
-          done
+          python3 -m pip install --break-system-packages pillow
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw
+          import os
+          R = 'android/app/src/main/res'
+          BG = '#FF6B1A'
+          full = Image.open('icon-512.png').convert('RGBA')
+          fg = Image.open('icon-fg.png').convert('RGBA')
+          for root, dirs, files in os.walk(R):
+              for f in files:
+                  if f.startswith('ic_launcher') and f.endswith('.webp'):
+                      os.remove(os.path.join(root, f))
+          dens = {'mdpi': (48, 108), 'hdpi': (72, 162), 'xhdpi': (96, 216), 'xxhdpi': (144, 324), 'xxxhdpi': (192, 432)}
+          for d, (l, a) in dens.items():
+              os.makedirs(f'{R}/mipmap-{d}', exist_ok=True)
+              im = full.resize((l, l), Image.LANCZOS)
+              m = Image.new('L', (l, l), 0)
+              ImageDraw.Draw(m).rounded_rectangle((0, 0, l - 1, l - 1), radius=int(l * 0.22), fill=255)
+              im.putalpha(m)
+              im.save(f'{R}/mipmap-{d}/ic_launcher.png')
+              im.save(f'{R}/mipmap-{d}/ic_launcher_round.png')
+              fg.resize((a, a), Image.LANCZOS).save(f'{R}/mipmap-{d}/tayar_fg.png')
+          os.makedirs(f'{R}/mipmap-anydpi-v26', exist_ok=True)
+          xml = '<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n<background android:drawable="@color/tayar_bg"/>\n<foreground android:drawable="@mipmap/tayar_fg"/>\n</adaptive-icon>\n'
+          open(f'{R}/mipmap-anydpi-v26/ic_launcher.xml', 'w').write(xml)
+          open(f'{R}/mipmap-anydpi-v26/ic_launcher_round.xml', 'w').write(xml)
+          os.makedirs(f'{R}/values', exist_ok=True)
+          open(f'{R}/values/tayar_colors.xml', 'w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="tayar_bg">' + BG + '</color></resources>\n')
+          PY
       - name: Fixed signing key
         run: |
           python3 - <<'PY'
