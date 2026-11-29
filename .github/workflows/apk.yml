@@ -48,10 +48,13 @@ jobs:
           done
       - name: Fixed signing key
         run: |
-          if [ -f debug.keystore ]; then
-            mkdir -p ~/.android
-            cp debug.keystore ~/.android/debug.keystore
-          fi
+          python3 - <<'PY'
+          p = 'android/app/build.gradle'
+          s = open(p).read()
+          blk = 'android {\n    signingConfigs {\n        debug {\n            storeFile file("$rootDir/../debug.keystore")\n            storePassword "android"\n            keyAlias "androiddebugkey"\n            keyPassword "android"\n        }\n    }'
+          assert 'android {' in s
+          open(p, 'w').write(s.replace('android {', blk, 1))
+          PY
       - name: Build APK
         working-directory: android
         run: |
@@ -66,3 +69,6 @@ jobs:
           tag_name: apk-${{ github.run_number }}
           name: Tayar APK ${{ github.run_number }}
           files: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Show signature
+        continue-on-error: true
+        run: keytool -printcert -jarfile android/app/build/outputs/apk/debug/app-debug.apk | grep SHA256
