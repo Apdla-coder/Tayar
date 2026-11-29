@@ -5,7 +5,8 @@
  var LN=C.Plugins&&C.Plugins.LocalNotifications;
  if(!LN)return;
  var LATE_MS=10*60*1000;            /* تنبيه الأوردر المتأخر بعد ١٠ دقايق */
- var TEST_ID=50;                    /* لازم بين 14 و 999 عشان المزامنة متلغيهوش */
+ var REMIND_MS=8*60*60*1000;      /* تذكير فتح شيفت جديد بعد انتهاء الشيفت بـ ٨ ساعات */
+ var REMIND_ID=21;                  /* لازم بين 14 و 999 */
  var ok=false,busy=false,CH='tayar',cnt=0;
  function oid(id){return 1000+(id%2000000000)}
  async function perm(ask){
@@ -18,7 +19,8 @@
   }catch(e){}
   return ok}
  function now(t,b,id){try{LN.schedule({notifications:[{id:id,title:t,body:b,schedule:{at:new Date(Date.now()+800)},channelId:CH}]})}catch(e){}}
- window.ntf=function(t,b,tag){if(tag==='end'&&ok)now(t,b,20)};
+ function remind(){try{LN.schedule({notifications:[{id:REMIND_ID,title:'☀️ جاهز تفتح شيفت النهاردة؟',body:'عدّى '+(REMIND_MS/36e5)+' ساعات من آخر شيفت. افتح شيفت جديد وابدأ تكسب 💪',schedule:{at:new Date(Date.now()+REMIND_MS),allowWhileIdle:true},channelId:CH}]})}catch(e){}}
+ window.ntf=function(t,b,tag){if(tag==='end'&&ok){now(t,b,20);remind()}};
  async function sync(){
   if(busy)return;
   if(!ok&&!(await perm(false)))return;
@@ -38,7 +40,7 @@
     try{localStorage.setItem('nn2',JSON.stringify(seen))}catch(e){}
    }
    var pend=(await LN.getPending()).notifications||[],have={},drop=[];
-   pend.forEach(function(n){if(n.id>13&&n.id<1000)return;have[n.id]=1;if(!want[n.id])drop.push({id:n.id})});
+   pend.forEach(function(n){if(n.id===REMIND_ID&&s){drop.push({id:n.id});return}if(n.id>13&&n.id<1000)return;have[n.id]=1;if(!want[n.id])drop.push({id:n.id})});
    if(drop.length)await LN.cancel({notifications:drop});
    var add=[];
    Object.keys(want).forEach(function(id){
@@ -47,32 +49,6 @@
    if(add.length)await LN.schedule({notifications:add});
   }catch(e){}
   busy=false}
-
- /* ===== زرار اختبار الإشعار ===== */
- function toast(msg){
-  var t=document.getElementById('tn-toast');
-  if(!t){
-   t=document.createElement('div');t.id='tn-toast';
-   t.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:2147483647;background:#1f2937;color:#fff;padding:12px 14px;border-radius:12px;font:14px/1.5 system-ui,sans-serif;text-align:center;direction:rtl;box-shadow:0 4px 16px rgba(0,0,0,.35);display:none';
-   document.body.appendChild(t)}
-  t.textContent=msg;t.style.display='block';
-  clearTimeout(t._h);t._h=setTimeout(function(){t.style.display='none'},8000)}
- async function runTest(){
-  try{
-   if(!(await perm(true))){toast('الإذن مرفوض. فعّله من إعدادات الموبايل ← التطبيقات ← Tayar ← الإشعارات.');return}
-   var exact='';
-   try{if(LN.checkExactNotificationSetting){var e=await LN.checkExactNotificationSetting();exact=e&&e.exact_alarm}}catch(x){}
-   await LN.schedule({notifications:[{id:TEST_ID,title:'🔔 اختبار إشعار Tayar',body:'الإشعارات شغالة حتى والموبايل مقفول ✅',schedule:{at:new Date(Date.now()+30000),allowWhileIdle:true},channelId:CH}]});
-   toast('تمام ✅ هيجيلك إشعار بعد ٣٠ ثانية. اقفل الشاشة وسيب الموبايل.'+(exact==='denied'?' (المنبهات الدقيقة مقفولة، فممكن يتأخر شوية)':''))
-  }catch(e){toast('حصل خطأ: '+(e&&e.message?e.message:e))}}
- function addBtn(){
-  if(document.getElementById('tn-btn'))return;
-  var b=document.createElement('button');
-  b.id='tn-btn';b.type='button';b.textContent='🔔';b.setAttribute('aria-label','اختبار الإشعار');
-  b.style.cssText='position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2147483646;width:48px;height:48px;border-radius:50%;border:0;background:#f59e0b;color:#fff;font-size:22px;box-shadow:0 3px 12px rgba(0,0,0,.35);cursor:pointer';
-  b.addEventListener('click',runTest);
-  document.body.appendChild(b)}
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addBtn);else addBtn();
 
  perm(true).then(function(){sync();setInterval(sync,5000)});
  /* بنزامن لما التطبيق يرجع وكمان لما يتقفل/يتخبّى، عشان أي أوردر لسه متسجل يتجدول */
