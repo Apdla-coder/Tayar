@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['index.html', 'sw.js', 'manifest.json', 'autofill.js', '.github/workflows/apk.yml']
+    paths: ['*.html', '*.js', '*.json', '*.png', '.github/workflows/apk.yml']
 
 permissions:
   contents: write
@@ -14,31 +14,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-
       - name: Prepare web files
         run: |
           mkdir www
-          for f in index.html manifest.json sw.js autofill.js icon-192.png icon-512.png; do
+          for f in *.html *.js *.json *.png; do
             if [ -f "$f" ]; then cp "$f" www/; fi
           done
-
+          sed -i 's#</body>#<script src="native-notify.js"></script></body>#' www/index.html
       - name: Create Android project
         run: |
           npm init -y
-          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6
           npx cap init Tayar com.apdla.tayar --web-dir www
           npx cap add android
+          sed -i 's#</manifest>#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/></manifest>#' android/app/src/main/AndroidManifest.xml
           npx cap sync android
-
       - name: App icon
         continue-on-error: true
         run: |
@@ -49,25 +46,21 @@ jobs:
             convert icon-512.png -resize ${s}x${s} $R/mipmap-$n/ic_launcher.png
             cp $R/mipmap-$n/ic_launcher.png $R/mipmap-$n/ic_launcher_round.png
           done
-
       - name: Fixed signing key
         run: |
           if [ -f debug.keystore ]; then
             mkdir -p ~/.android
             cp debug.keystore ~/.android/debug.keystore
           fi
-
       - name: Build APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
-
       - uses: actions/upload-artifact@v4
         with:
           name: Tayar-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
-
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-${{ github.run_number }}
