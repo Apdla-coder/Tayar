@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['*.html', '*.js', '*.json', '*.png', '.github/workflows/apk.yml']
+    paths: ['.github/workflows/apk.yml', 'icon-512.png', 'icon-fg.png']
 
 permissions:
   contents: write
@@ -30,9 +30,11 @@ jobs:
           # لسه بنحقن native-notify جوه نسخة الويب المحلية (احتياطي لو رجعنا للتحميل المحلي)
           sed -i 's#</body>#<script src="native-notify.js"></script></body>#' www/index.html
       - name: Create Android project
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
         run: |
           npm init -y
-          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6
+          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6 @capacitor/app@6
           npx cap init Tayar com.apdla.tayar --web-dir www
           cat > capacitor.config.json <<'JSON'
           {
@@ -46,6 +48,16 @@ jobs:
           }
           JSON
           npx cap add android
+          python3 - <<'PY'
+          import re, os
+          p = 'android/app/build.gradle'
+          s = open(p).read()
+          n = os.environ['RUN_NUMBER']
+          s, a = re.subn(r'versionCode\s+\d+', 'versionCode ' + n, s, count=1)
+          s, b = re.subn(r'versionName\s+"[^"]*"', 'versionName "1.0.' + n + '"', s, count=1)
+          assert a == 1 and b == 1, 'versionCode/versionName not found'
+          open(p, 'w').write(s)
+          PY
           sed -i 's#</manifest>#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.USE_EXACT_ALARM"/></manifest>#' android/app/src/main/AndroidManifest.xml
           npx cap sync android
       - name: App icon
