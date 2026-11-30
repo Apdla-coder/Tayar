@@ -187,7 +187,7 @@ button:disabled{opacity:.55;transform:none}
 <button class="btn s" type="button" id="sp" style="margin-top:4px">👁 إظهار كلمة السر</button>
 <button class="btn" id="li">دخول</button>
 <button class="btn s" id="su">إنشاء حساب جديد</button>
-<button class="btn s" id="adl" style="color:var(--bl)">🏪 دخول مكتب / مطعم</button>
+<button class="btn s" type="button" id="adl" disabled aria-disabled="true" style="color:var(--mu);cursor:not-allowed">🏪 دخول مكتب / مطعم · هيتوفر قريبًا</button>
 <div class="note" id="lm"></div>
 <div class="dev" style="margin-top:14px">تم تطوير Tayar بواسطة شركة العبد للبرمجيات</div>
 </div></div>
@@ -504,7 +504,7 @@ function paintOffice(){
   $('oflink').hidden=false;$('ofout').hidden=true;
  }
 }
-$('adl').onclick=function(){location.href='admin.html'};
+// Business login is disabled until it becomes available.
 $('oflink').onclick=function(){$('ofmsg').textContent='';$('ofcode').value='';$('of').classList.add('on');$('ofcode').focus()};
 $('ofcn').onclick=function(){$('of').classList.remove('on')};
 $('of').onclick=function(e){if(e.target===this)this.classList.remove('on')};
@@ -518,7 +518,6 @@ $('ofsave').onclick=async function(){
  if(d.ok===false){$('ofmsg').textContent=d.error||'الكود مش شغال';return}
  $('of').classList.remove('on');
  await loadOffice();paintOffice();
- if(office&&office.role==='admin'){location.href='admin.html';return}
  TY.toast('تم الربط بـ '+(office&&office.name?office.name:'المكتب'),'ok');
 };
 $('ofout').onclick=async function(){
@@ -541,7 +540,6 @@ async function boot(){
  uid=s.data.session.user.id;$('lg').classList.remove('on');
  await Promise.all([loadProf(),loadShifts(),loadOrders()]);
  await loadOffice();
- if(office&&office.role==='admin'&&location.search.indexOf('cap=1')<0){location.replace('admin.html');return}
  paintOffice();applyProf();render();var b=$('boot');if(b)b.classList.remove('on');
  setTimeout(function(){window.AppTour&&AppTour.maybeStart()},600)}
 var PH_DOMAIN='phone.tayar.app';
