@@ -384,14 +384,13 @@ $('ofout').onclick=async function(){
 };
 
 function showAuth(){
- var seenW=false;try{seenW=localStorage.getItem('wl_seen_v1')==='1'}catch(e){}
- if(seenW){$('lg').classList.add('on');return}
  if(window.Welcome){Welcome.open(0);return}
  var go=function(){if(window.Welcome&&!$('wl'))Welcome.open(0);else $('lg').classList.add('on')};
  if(document.readyState==='complete')go();else window.addEventListener('load',go)}
 async function boot(){
- var s=await sb.auth.getSession();
- if(!s.data.session){showAuth();return}
+ var s;try{s=await sb.auth.getSession()}catch(e){s={data:{session:null}}}
+ if(!s||!s.data||!s.data.session){showAuth();return}
+ if(window.Welcome&&Welcome.close)Welcome.close();
  uid=s.data.session.user.id;$('lg').classList.remove('on');
  await Promise.all([loadProf(),loadShifts(),loadOrders()]);
  await loadOffice();
@@ -417,10 +416,12 @@ async function auth(up){
  if(r.error){$('lm').textContent=authMsg(r.error.message);return}
  if(up&&!r.data.session){$('lm').textContent='الحساب اتعمل لكن Supabase لسه طالب تأكيد: اقفل Confirm email من إعدادات Authentication وبعدين اضغط دخول';return}
  boot()}
-$('li').onclick=function(){auth(false)};$('su').onclick=function(){auth(true)};
+$('li').onclick=function(){auth(false)};
+$('su').onclick=function(){ if(window.Welcome){$('lg').classList.remove('on');Welcome.open(1)} else {auth(true)} };
 $('lo').onclick=async function(){
  await sb.auth.signOut();uid=null;orders=[];shifts=[];prof={name:'',photo:'',logo:''};cfg=Object.assign({},DEF);
- office=null;paintOffice();applyProf();render();$('cf').classList.remove('on');$('lg').classList.add('on')};
+ office=null;paintOffice();applyProf();render();$('cf').classList.remove('on');
+ if(window.Welcome){Welcome.open(0)}else{$('lg').classList.add('on')}};
 $('pwb').onclick=async function(){var v=$('npw').value;if(v.length<6){alert('كلمة السر لازم ٦ حروف على الأقل');return}
  var r=await sb.auth.updateUser({password:v});if(r.error){alert(r.error.message);return}$('npw').value='';alert('تم تغيير كلمة السر ✅')};
 
