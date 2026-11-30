@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tayar · لوحة المالك</title>
+<meta name="theme-color" content="#111827">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--tx:#1b1f27;--mu:#6b7280;--br:#e5e7eb;--pr:#ff6b1a;--ok:#16a34a;--bad:#dc2626;--bl:#2563eb;--ink:#111827;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#1a1d24;--tx:#f1f3f6;--mu:#9aa3b2;--br:#2a2f3a;color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;padding-bottom:40px}
+.wrap{max-width:620px;margin:0 auto}
+header{padding:16px 16px 8px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{margin:0;font-size:19px;letter-spacing:-.2px}
+header small{color:var(--mu);display:block;font-size:12px;margin-top:3px}
+.own{display:flex;align-items:center;gap:6px;background:var(--ink);color:#fff;border-radius:99px;padding:6px 12px;font-size:12px;font-weight:800;white-space:nowrap}
+.gear{border:1px solid var(--br);background:var(--card);color:var(--tx);border-radius:12px;font-size:17px;padding:8px 11px}
+.tabs{display:flex;gap:4px;padding:2px 12px 12px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 1 0;border:1px solid var(--br);background:var(--card);color:var(--tx);padding:9px 4px;border-radius:12px;font:inherit;font-size:12.5px;font-weight:700;white-space:nowrap}
+.tabs button.on{background:var(--pr);border-color:var(--pr);color:#fff;font-weight:800}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px}
+.st{background:var(--card);border:1px solid var(--br);border-radius:16px;padding:12px}
+.st span{display:block;color:var(--mu);font-size:12px}
+.st b{font-size:21px}
+.st em{font-style:normal;display:block;color:var(--mu);font-size:11px;margin-top:4px}
+.st.hl{background:var(--ink);border-color:var(--ink);color:#fff;grid-column:1/-1}
+.st.hl span,.st.hl em{color:#c9cfda}.st.hl b{font-size:28px}
+h2{font-size:14px;margin:18px 16px 8px;color:var(--mu);font-weight:800}
+.o{background:var(--card);border:1px solid var(--br);border-radius:16px;margin:0 16px 10px;padding:12px}
+.r1{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ad{font-weight:800;font-size:15px}
+.sub{color:var(--mu);font-size:12px;margin-top:3px;line-height:1.6}
+.tot{font-weight:800;color:var(--pr);font-size:16px;white-space:nowrap}
+.empty{text-align:center;color:var(--mu);padding:26px 16px;font-size:13px}
+.badge{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--br);color:var(--mu);font-weight:800;white-space:nowrap}
+.badge.ok{background:rgba(22,163,74,.15);color:var(--ok)}
+.badge.warn{background:rgba(220,38,38,.12);color:var(--bad)}
+.badge.tr{background:rgba(37,99,235,.12);color:var(--bl)}
+.badge.pr{background:rgba(255,107,26,.15);color:var(--pr)}
+.chart{margin:10px 16px;background:var(--card);border:1px solid var(--br);border-radius:16px;padding:12px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:74px;margin-top:10px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:10px;color:var(--mu);gap:3px}
+.bar i{width:100%;background:var(--pr);border-radius:6px 6px 2px 2px;min-height:3px;opacity:.9}
+.mini{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.mini button{flex:1 1 auto;border:1px solid var(--br);background:var(--card);color:var(--tx);border-radius:11px;padding:9px 10px;font:inherit;font-size:12px;font-weight:800}
+.mini button.p{background:var(--pr);border-color:var(--pr);color:#fff}
+.mini button.b{background:var(--bl);border-color:var(--bl);color:#fff}
+.mini button.r{background:transparent;border-color:var(--bad);color:var(--bad)}
+.search{display:flex;gap:8px;padding:0 16px 10px}
+.search input{flex:1}
+.search .btn{width:50px!important;padding:0!important;font-size:22px!important;flex:none;border-radius:14px}
+#vOf,#vAcc,#vOv{padding-bottom:96px}
+input,select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--br);background:var(--bg);color:var(--tx);font:inherit;font-size:16px}
+label{display:block;font-size:12px;color:var(--mu);margin:10px 0 4px;font-weight:700}
+.row{display:flex;gap:10px}.row>div{flex:1}
+.btn{width:100%;margin-top:12px;background:var(--pr);color:#fff;border:0;border-radius:14px;padding:14px;font:inherit;font-size:16px;font-weight:800}
+.btn.bl{background:var(--bl)}.btn.s{background:transparent;color:var(--mu);margin-top:6px;padding:10px;font-weight:400}
+.btn.r{background:transparent;color:var(--bad);border:1px solid var(--br)}
+.note{color:var(--mu);font-size:12px;margin-top:8px;line-height:1.7}
+.dev{text-align:center;color:var(--mu);font-size:11px;opacity:.85;margin-top:20px}
+.sh{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;z-index:9;overflow:auto}
+.sh.on{display:flex}
+.pn{background:var(--card);width:100%;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:94%;overflow:auto;max-width:560px;margin-inline:auto}
+.pn h3{margin:0 0 12px;font-size:17px}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:13px;direction:ltr;text-align:left;background:var(--bg);border:1px dashed var(--br);border-radius:12px;padding:10px;margin-top:8px;word-break:break-word;overflow-wrap:break-word;line-height:1.6;white-space:pre-wrap}
+.av{width:36px;height:36px;border-radius:50%;background:var(--bg) center/cover;border:1px solid var(--br);display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+.hd{display:flex;align-items:center;gap:10px;min-width:0}
+.hd>div{min-width:0}
+.seg{display:flex;gap:6px;padding:0 16px 10px}
+.seg button{flex:1;border:1px solid var(--br);background:var(--card);color:var(--tx);border-radius:11px;padding:9px;font:inherit;font-size:12px;font-weight:700}
+.seg button.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+#toast{position:fixed;inset-inline:16px;bottom:24px;background:var(--ink);color:#fff;border-radius:14px;padding:13px 16px;font-size:13px;font-weight:700;z-index:20;opacity:0;transform:translateY(20px);transition:.25s;pointer-events:none;max-width:560px;margin-inline:auto;text-align:center}
+#toast.on{opacity:1;transform:none}
+.fab{position:fixed;inset-inline-start:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--pr);color:#fff;border:0;border-radius:18px;padding:14px 20px;font:inherit;font-size:15px;font-weight:800;box-shadow:0 8px 24px rgba(255,107,26,.4);z-index:8}
+.muted{color:var(--mu)}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--br);border-top-color:var(--pr);border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(max-width:360px){.st b{font-size:18px}h1{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ==================== الدخول ==================== -->
+<div class="sh on" id="lg"><div class="pn">
+<h3>👑 لوحة المالك</h3>
+<div class="note" style="margin:0 0 6px">الصفحة دي ليك انت بس: بتدير منها كل المكاتب والكباتن والاشتراكات، وبتعمل حسابات لأصحاب المكاتب. مفيش حد تاني بيشوفها.</div>
+<label>رقم الموبايل (أو الإيميل)</label>
+<input id="em" type="text" dir="ltr" autocomplete="username" placeholder="01xxxxxxxxx">
+<label>كلمة السر</label>
+<input id="pw" type="password" dir="ltr" autocomplete="current-password" placeholder="••••••">
+<button class="btn" id="li">دخول</button>
+<div class="note" id="lm"></div>
+<div class="dev">تم تطوير Tayar بواسطة شركة العبد للبرمجيات</div>
+</div></div>
+
+<!-- ==================== مش مالك ==================== -->
+<div id="noauth" hidden>
+<header><div><h1>👑 لوحة المالك</h1><small>الحساب ده مش متسجل كمالك منصة</small></div></header>
+<div class="o">
+  <div class="ad">خطوة واحدة بس</div>
+  <div class="sub">انت داخل بحساب <b id="naEmail" dir="ltr"></b><br>الحساب ده لسه مش متسجل كمالك منصة. انسخ السطر ده والصقه في Supabase → SQL Editor → Run، وبعدين اعمل تحديث للصفحة.</div>
+  <div class="code" id="naSql"></div>
+  <div class="mini"><button class="p" id="naCopy">📋 انسخ السطر</button><button id="naReload">🔄 حدّث الصفحة</button></div>
+</div>
+<div class="o"><div class="sub">لو مش عايز تعمل نفسك مالك، اخرج من الحساب ده وادخل بحساب المالك الصح.</div>
+<div class="mini"><button class="r" id="naOut">تسجيل خروج</button></div></div>
+</div>
+
+<!-- ==================== التطبيق ==================== -->
+<div id="app" hidden>
+<header>
+  <div><h1 id="ofTitle">Tayar · لوحة المالك</h1><small id="ofSub"></small></div>
+  <div style="display:flex;align-items:center;gap:8px"><span class="own">👑 مالك</span><button class="gear" id="gb">⚙️</button></div>
+</header>
+<div class="tabs" id="tabs">
+  <button data-t="ov" class="on">نظرة عامة</button>
+  <button data-t="of">المكاتب</button>
+  <button data-t="acc">الحسابات</button>
+  <button data-t="sub">الاشتراكات</button>
+  <button data-t="ord">الأوردرات</button>
+</div>
+
+<div id="vOv">
+  <div class="stats" id="kpi"></div>
+  <div class="chart"><small class="muted">أوردرات آخر ٧ أيام (كل المنصة)</small><div class="bars" id="bars"></div></div>
+  <h2>أعلى المكاتب (٧ أيام)</h2>
+  <div id="topList"></div>
+  <div style="padding:0 16px 24px" class="mini">
+    <button class="p" id="qOf">＋ مكتب جديد</button>
+    <button class="b" id="qAcc">＋ حساب جديد</button>
+  </div>
+</div>
+
+<div id="vOf" hidden>
+  <div class="search"><input id="qOf2" placeholder="دوّر باسم المكتب أو التليفون أو المالك"><button class="btn" style="margin:0;width:auto;padding:12px 16px;font-size:14px" id="newOf">＋</button></div>
+  <div id="ofList"></div>
+</div>
+
+<div id="vAcc" hidden>
+  <div class="search"><input id="qAcc2" placeholder="دوّر بالرقم أو الاسم"><button class="btn" style="margin:0;width:auto;padding:12px 16px;font-size:14px" id="newAcc">＋</button></div>
+  <div id="accList"></div>
+</div>
+
+<div id="vSub" hidden>
+  <div class="stats" id="subKpi"></div>
+  <h2>كل المكاتب</h2>
+  <div id="subList"></div>
+</div>
+
+<div id="vOrd" hidden>
+  <div class="seg" id="ordSeg">
+    <button data-d="1" class="on">النهاردة</button>
+    <button data-d="7">٧ أيام</button>
+    <button data-d="30">٣٠ يوم</button>
+  </div>
+  <div class="search"><input id="qOrd" placeholder="دوّر برقم العميل أو العنوان"></div>
+  <div id="ordList"></div>
+</div>
+</div>
+
+<!-- ==================== شيت: مكتب جديد / تعديل مكتب ==================== -->
+<div class="sh" id="shOf"><div class="pn">
+<h3 id="ofTtl">🏪 مكتب جديد</h3>
+<label>اسم المكتب أو المطعم</label>
+<input id="fName" placeholder="مثلاً: مكتب النور للشحن">
+<div class="row">
+  <div><label>النوع</label><select id="fKind"><option value="office">مكتب شحن</option><option value="restaurant">مطعم</option></select></div>
+  <div><label>تليفون المكتب</label><input id="fPhone" dir="ltr" type="tel" inputmode="tel" placeholder="اختياري"></div>
+</div>
+<div id="ownerBox">
+  <h3 style="margin:20px 0 0;font-size:15px">👤 حساب صاحب المكتب</h3>
+  <div class="note" style="margin-top:4px">لو الرقم ده مسجل قبل كده، الحساب القديم هو اللي هيبقى مالك المكتب.</div>
+  <label>اسم صاحب المكتب</label>
+  <input id="fOwner" placeholder="اسم صاحب المكتب">
+  <label>رقم موبايل صاحب المكتب</label>
+  <input id="fOwnerPh" dir="ltr" type="tel" inputmode="tel" placeholder="01xxxxxxxxx">
+  <label>كلمة السر اللي هتديهاله</label>
+  <input id="fOwnerPw" dir="ltr" type="text" placeholder="٦ حروف على الأقل">
+</div>
+<div class="row" id="planRow">
+  <div><label>الخطة</label><select id="fPlan"><option value="trial">تجريبي</option><option value="active">مشترك</option><option value="paused">موقوف</option></select></div>
+  <div><label>أيام التجربة</label><input id="fDays" type="number" inputmode="numeric" placeholder="14"></div>
+</div>
+<div class="row">
+  <div><label>أقصى عدد كباتن</label><input id="fMax" type="number" inputmode="numeric" placeholder="10"></div>
+</div>
+<button class="btn" id="ofSave">حفظ</button>
+<button class="btn s" id="ofClose">إلغاء</button>
+</div></div>
+
+<!-- ==================== شيت: حساب جديد ==================== -->
+<div class="sh" id="shUsr"><div class="pn">
+<h3>👥 حساب جديد</h3>
+<label>الاسم</label>
+<input id="uName" placeholder="اسم صاحب الحساب">
+<label>رقم الموبايل</label>
+<input id="uPh" dir="ltr" type="tel" inputmode="tel" placeholder="01xxxxxxxxx">
+<label>كلمة السر</label>
+<input id="uPw" dir="ltr" type="text" placeholder="٦ حروف على الأقل">
+<div class="row">
+  <div><label>الدور</label><select id="uRole"><option value="admin">صاحب مكتب</option><option value="captain">كابتن</option></select></div>
+  <div><label>المكتب</label><select id="uOffice"><option value="">بدون مكتب</option></select></div>
+</div>
+<div class="note">صاحب المكتب بيدخل من لوحة المكتب (admin.html)، والكابتن بيدخل من تطبيق الكابتن (index.html).</div>
+<button class="btn" id="uSave">إنشاء الحساب</button>
+<button class="btn s" id="uClose">إلغاء</button>
+</div></div>
+
+<!-- ==================== شيت: كلمة سر ==================== -->
+<div class="sh" id="shPw"><div class="pn">
+<h3>🔑 كلمة سر جديدة</h3>
+<div class="note" id="pwWho" style="margin-top:0"></div>
+<label>كلمة السر</label>
+<input id="pwNew" dir="ltr" type="text" placeholder="٦ حروف على الأقل">
+<button class="btn" id="pwSave">حفظ كلمة السر</button>
+<button class="btn s" id="pwClose">إلغاء</button>
+</div></div>
+
+<!-- ==================== شيت: تفاصيل مكتب ==================== -->
+<div class="sh" id="shDet"><div class="pn">
+<h3 id="detTtl">المكتب</h3>
+<div id="detBody"></div>
+<button class="btn s" id="detClose">إغلاق</button>
+</div></div>
+
+<!-- ==================== شيت: إعدادات ==================== -->
+<div class="sh" id="shSet"><div class="pn">
+<h3>⚙️ إعدادات</h3>
+<div class="note" id="setWho" style="margin-top:0"></div>
+<div class="code" id="setSql" hidden></div>
+<div class="mini" id="setCopyWrap" hidden><button class="p" id="setCopy">📋 انسخ سطر المالك</button></div>
+<h3 style="margin-top:22px;font-size:15px">معلومات</h3>
+<div class="note">
+• كل الأوامر بتمرق من دالة واحدة في قاعدة البيانات، ومفيش مفتاح سري في الصفحة.<br>
+• أي حد يفتح الصفحة دي من غير ما يكون مالك مش هيشوف غير رسالة "مش مصرح".<br>
+• حذف مكتب بيشيل المكتب وأعضاؤه وأكواد الدعوة، وأوردرات الكباتن بتفضل موجودة.<br>
+• إيقاف حساب بيقفل الدخول على طول من غير ما يمسح أي بيانات.
+</div>
+<button class="btn bl" id="setRefresh">🔄 تحديث البيانات</button>
+<button class="btn r" id="setOut">تسجيل خروج</button>
+<button class="btn s" id="setClose">إغلاق</button>
+<div class="dev">تم تطوير Tayar بواسطة شركة العبد للبرمجيات</div>
+</div></div>
+
+<button class="fab" id="fab" hidden>＋ مكتب</button>
+<div id="toast"></div>
+</div>
+
+<script>
+var SB_URL='https://kuzdbttvyoltjrwazfqh.supabase.co';
+var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt1emRidHR2eW9sdGpyd2F6ZnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTU3MTM3NTUsImV4cCI6MjExMTI4OTc1NX0.aeVgGuzN9Wv9kA30mW8c_khEmVGWkS-6nBJtBWnYxlI';
+var sb=supabase.createClient(SB_URL,SB_KEY);
+var PH_DOMAIN='phone.tayar.app';
+
+var uid=null,me=null,tab='ov';
+var OV=null,OF=[],ACC=[],ORD=[],DET=null;
+var editId=null,pwUser=null,ordDays=1,qOf='',qAcc='',qOrd='';
+
+function $(i){return document.getElementById(i)}
+function n(v){return Math.round((+v||0)*100)/100}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function tm(t){return new Date(+t).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}
+function dt(t){return new Date(t).toLocaleDateString('ar-EG',{day:'numeric',month:'short'})}
+function dtm(t){return new Date(t).toLocaleDateString('ar-EG',{day:'numeric',month:'short'})+' '+tm(t)}
+function phOf(e){return String(e||'').split('@')[0]}
+function initial(name){
+ var w=String(name||'').trim().split(/\s+/).filter(Boolean);
+ var skip=['مكتب','مطعم','شركة','كافيه','كوفي','مركز','للشحن','للتوصيل','اكسبريس'];
+ var pick=w.filter(function(x){return skip.indexOf(x)<0})[0]||w[0]||'?';
+ if(pick.length>3&&pick.slice(0,2)==='ال')pick=pick.slice(2);
+ return pick.charAt(0)}
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('on')},3200)}
+function fail(e){toast(e&&e.message?e.message:String(e))}
+function normPh(x){var d=String(x||'').replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}).replace(/\D/g,'');
+ if(d.indexOf('0020')===0)d=d.slice(4);else if(d.indexOf('20')===0&&d.length===12)d=d.slice(2);
+ if(d.length===10&&d.charAt(0)==='1')d='0'+d;
+ return /^01[0125]\d{8}$/.test(d)?d:''}
+function idToEmail(v){v=String(v||'').trim();if(v.indexOf('@')>-1)return v.toLowerCase();var d=normPh(v);return d?d+'@'+PH_DOMAIN:''}
+function authMsg(m){m=String(m||'');
+ if(/invalid login/i.test(m))return 'الرقم أو كلمة السر غلط';
+ if(/rate limit/i.test(m))return 'محاولات كتير، استنى شوية';
+ return m}
+
+async function api(action,payload){
+ var r=await sb.rpc('tayar_admin',{p_action:action,p_payload:payload||{}});
+ if(r.error)throw new Error(r.error.message||String(r.error));
+ return r.data||{};
+}
+
+/* ---------------- الدخول ---------------- */
+$('li').onclick=async function(){
+ var e=idToEmail($('em').value),p=$('pw').value;
+ if(!e){$('lm').textContent='اكتب رقم موبايل صحيح (مثال 01012345678)';return}
+ if(p.length<6){$('lm').textContent='كلمة السر ٦ حروف على الأقل';return}
+ $('lm').textContent='بندخل...';
+ var r=await sb.auth.signInWithPassword({email:e,password:p});
+ if(r.error){$('lm').textContent=authMsg(r.error.message);return}
+ $('lm').textContent='';$('pw').value='';
+ boot();
+};
+$('pw').addEventListener('keydown',function(e){if(e.key==='Enter')$('li').click()});
+$('naCopy').onclick=function(){copy($('naSql').textContent)};
+$('naReload').onclick=function(){location.reload()};
+$('naOut').onclick=function(){sb.auth.signOut().then(function(){location.reload()})};
+
+function showLogin(){$('lg').classList.add('on');$('app').hidden=true;$('noauth').hidden=true;$('fab').hidden=true}
+function showNoAuth(w){
+ $('lg').classList.remove('on');$('app').hidden=true;$('fab').hidden=true;$('noauth').hidden=false;
+ $('naEmail').textContent=w.email||'';
+ $('naSql').textContent="insert into public.platform_admins (user_id, note)\nvalues ('"+w.uid+"', 'owner')\non conflict (user_id) do nothing;";
+}
+function showApp(){$('lg').classList.remove('on');$('noauth').hidden=true;$('app').hidden=false}
+
+async function boot(){
+ var s=await sb.auth.getSession();
+ if(!s.data.session){showLogin();return}
+ uid=s.data.session.user.id;
+ var w;
+ try{w=await api('whoami')}catch(e){showLogin();$('lm').textContent=fail(e)||'';return}
+ if(!w.is_admin){showNoAuth(w);return}
+ me=w;showApp();
+ $('ofSub').innerHTML='<span dir="ltr">'+esc(phOf(w.email))+'</span> · مالك المنصة';
+ $('setWho').innerHTML='انت داخل كـ <b dir="ltr">'+esc(w.email||'')+'</b><br>UID: <span dir="ltr">'+esc(w.uid||'')+'</span>';
+ await refresh();
+}
+
+async function refresh(){
+ try{
+  var res=await Promise.all([api('overview'),api('offices',{q:qOf}),api('accounts',{q:qAcc})]);
+  OV=res[0];OF=res[1].offices||[];ACC=res[2].accounts||[];
+  paint();
+ }catch(e){fail(e)}
+}
+async function refreshOrders(){
+ try{ORD=(await api('orders',{days:ordDays,q:qOrd})).orders||[];renderOrd()}
+ catch(e){fail(e)}
+}
+
+function paint(){
+ renderOv();renderOf();renderAcc();renderSub();
+ $('vOv').hidden=tab!=='ov';$('vOf').hidden=tab!=='of';$('vAcc').hidden=tab!=='acc';
+ $('vSub').hidden=tab!=='sub';$('vOrd').hidden=tab!=='ord';
+ [].forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.dataset.t===tab)});
+ $('fab').hidden=tab!=='of';
+ if(tab==='ord'&&!ORD.length)refreshOrders();
+}
+
+/* ---------------- نظرة عامة ---------------- */
+function renderOv(){
+ var o=OV||{};
+ $('kpi').innerHTML=
+  '<div class="st hl"><span>صافي مكسب الكباتن النهاردة</span><b>'+n(o.net_today)+' ج</b><em>'+o.orders_today+' أوردر · إجمالي على العملاء '+n(o.gmv_today)+' ج</em></div>'+
+  '<div class="st"><span>المكاتب</span><b>'+o.offices_total+'</b><em>مشترك '+o.offices_active+' · تجريبي '+o.offices_trial+' · موقوف '+o.offices_paused+'</em></div>'+
+  '<div class="st"><span>الكباتن</span><b>'+o.captains+'</b><em>أصحاب مكاتب '+o.owners+'</em></div>'+
+  '<div class="st"><span>أوردرات النهاردة</span><b>'+o.orders_today+'</b><em>على كل المكاتب</em></div>'+
+  '<div class="st"><span>أوردرات ٧ أيام</span><b>'+o.orders_7d+'</b><em>كل الحسابات '+o.users_total+'</em></div>';
+ var s=o.series||[],max=1;
+ s.forEach(function(x){if(+x.cnt>max)max=+x.cnt});
+ $('bars').innerHTML=s.length?s.map(function(x){
+   return '<div class="bar">'+(+x.cnt||'')+'<i style="height:'+((+x.cnt||0)/max*68)+'%"></i>'+esc(x.day)+'</div>'}).join(''):'<div class="empty">مفيش بيانات</div>';
+ var top=o.top||[];
+ $('topList').innerHTML=top.length?top.map(function(t,i){
+   return '<div class="o"><div class="r1"><div class="hd"><div class="av">'+(i+1)+'</div><div><div class="ad">'+esc(t.name)+'</div>'+
+     '<div class="sub">'+t.orders+' أوردر في آخر ٧ أيام</div></div></div><div class="tot">'+n(t.net)+' ج</div></div></div>'}).join('')
+  :'<div class="empty">لسه مفيش أوردرات على المكاتب</div>';
+}
+
+/* ---------------- المكاتب ---------------- */
+function planBadge(p,d){
+ if(p==='active')return '<span class="badge ok">مشترك</span>';
+ if(p==='paused')return '<span class="badge warn">موقوف</span>';
+ return '<span class="badge tr">تجريبي · '+d+' يوم</span>';
+}
+function renderOf(){
+ var L=OF;
+ $('ofList').innerHTML=L.length?L.map(function(o){
+  return '<div class="o"><div class="r1"><div class="hd"><div class="av">'+esc(initial(o.name))+'</div><div>'+
+   '<div class="ad">'+esc(o.name)+'</div><div class="sub">'+(o.kind==='restaurant'?'مطعم':'مكتب شحن')+(o.phone?' · '+esc(o.phone):'')+'</div></div></div>'+
+   planBadge(o.plan,o.days_left)+'</div>'+
+   '<div class="sub">👤 صاحب المكتب: '+esc(o.owner_name||'بدون اسم')+' · <span dir="ltr">'+esc(phOf(o.owner_email))+'</span></div>'+
+   '<div class="sub">🧑‍🔧 كباتن '+o.captains+' من '+o.max_captains+' · 📦 النهاردة '+o.orders_today+' · 💰 صافي '+n(o.net_today)+' ج · ٧ أيام '+o.orders_7d+' أوردر</div>'+
+   '<div class="mini"><button class="b" data-det="'+esc(o.id)+'">إدارة</button><button data-edit="'+esc(o.id)+'">تعديل</button></div></div>'}).join('')
+  :'<div class="empty">'+(qOf?'مفيش نتايج للبحث':'لسه مفيش مكاتب. اضغط ＋ وابدأ')+'</div>';
+}
+
+/* ---------------- الحسابات ---------------- */
+function renderAcc(){
+ var L=ACC;
+ $('accList').innerHTML=L.length?L.map(function(a){
+  var offs=(a.offices||[]).map(function(x){return x.name+(x.role==='admin'?' (مالك)':'')}).join(' · ');
+  return '<div class="o"><div class="r1"><div class="hd"><div class="av" '+(a.photo?'style="background-image:url('+esc(a.photo)+')"':'')+'>'+(a.photo?'':esc(initial(a.name||phOf(a.email))))+'</div><div>'+
+   '<div class="ad">'+esc(a.name||'بدون اسم')+'</div><div class="sub" dir="ltr" style="text-align:right">'+esc(phOf(a.email))+'</div></div></div>'+
+   (a.banned?'<span class="badge warn">موقوف</span>':'')+'</div>'+
+   '<div class="sub">'+(offs?'🏪 '+esc(offs):'<span class="muted">مش تابع لمكتب</span>')+'</div>'+
+   '<div class="sub">📦 '+a.orders_7d+' أوردر في ٧ أيام · اتسجل '+dt(a.created_at)+'</div>'+
+   '<div class="mini"><button data-pw="'+esc(a.user_id)+'" data-who="'+esc(a.name||phOf(a.email))+'">🔑 كلمة سر</button>'+
+   '<button data-ban="'+esc(a.user_id)+'" data-b="'+(a.banned?0:1)+'">'+(a.banned?'تشغيل':'إيقاف')+'</button>'+
+   '<button class="r" data-del="'+esc(a.user_id)+'" data-who2="'+esc(phOf(a.email))+'">حذف</button></div></div>'}).join('')
+  :'<div class="empty">'+(qAcc?'مفيش نتايج':'مفيش حسابات')+'</div>';
+}
+
+/* ---------------- الاشتراكات ---------------- */
+function renderSub(){
+ var o=OV||{};
+ $('subKpi').innerHTML=
+  '<div class="st"><span>مشترك</span><b>'+o.offices_active+'</b></div>'+
+  '<div class="st"><span>تجريبي</span><b>'+o.offices_trial+'</b></div>'+
+  '<div class="st"><span>موقوف</span><b>'+o.offices_paused+'</b></div>'+
+  '<div class="st"><span>إجمالي المكاتب</span><b>'+o.offices_total+'</b></div>';
+ $('subList').innerHTML=OF.length?OF.map(function(x){
+  var end=x.trial_ends_at?dt(x.trial_ends_at):'—';
+  return '<div class="o"><div class="r1"><div><div class="ad">'+esc(x.name)+'</div>'+
+   '<div class="sub">'+(x.plan==='trial'?'التجربة بتخلص '+end+' (فاضل '+x.days_left+' يوم)':(x.plan==='active'?'مشترك · لحد '+end:'موقوف'))+'</div></div>'+
+   planBadge(x.plan,x.days_left)+'</div>'+
+   '<div class="mini">'+(x.plan!=='active'?'<button class="p" data-act="'+esc(x.id)+'">تفعيل</button>':'')+
+   '<button data-add30="'+esc(x.id)+'">＋ ٣٠ يوم</button>'+
+   (x.plan!=='paused'?'<button data-pause="'+esc(x.id)+'">إيقاف</button>':'')+'</div></div>'}).join('')
+  :'<div class="empty">مفيش مكاتب</div>';
+}
+
+/* ---------------- الأوردرات ---------------- */
+function renderOrd(){
+ $('ordList').innerHTML=ORD.length?ORD.map(function(o){
+  return '<div class="o"><div class="r1"><div><div class="ad">'+esc(o.addr||'بدون عنوان')+'</div>'+
+   '<div class="sub" dir="ltr" style="text-align:right">'+esc(o.phone||'')+'</div></div>'+
+   '<div class="tot">'+n((+o.price||0)+(+o.fee||0))+' ج</div></div>'+
+   '<div class="sub">🏪 '+esc(o.office_name||'كابتن مستقل')+' · 🛵 '+esc(o.captain_name||'—')+' · '+dtm(o.ts)+(o.done?' · ✅ تم':' · ⏳ لسه')+'</div></div>'}).join('')
+  :'<div class="empty">مفيش أوردرات في الفترة دي</div>';
+}
+
+/* ---------------- شيت المكتب ---------------- */
+function openOf(id){
+ editId=id||null;
+ var o=id?OF.filter(function(x){return x.id===id})[0]:null;
+ $('ofTtl').textContent=o?'✏️ تعديل '+o.name:'🏪 مكتب جديد';
+ $('fName').value=o?o.name:'';$('fKind').value=o?o.kind:'office';$('fPhone').value=o&&o.phone?o.phone:'';
+ $('fPlan').value=o?o.plan:'trial';$('fDays').value=o?(o.days_left||0):14;$('fMax').value=o?o.max_captains:10;
+ $('ownerBox').hidden=!!o;
+ $('fOwner').value='';$('fOwnerPh').value='';$('fOwnerPw').value='';
+ $('shOf').classList.add('on');
+}
+$('ofSave').onclick=async function(){
+ var name=$('fName').value.trim();
+ if(name.length<2){toast('اكتب اسم المكتب');return}
+ var p={name:name,kind:$('fKind').value,phone:$('fPhone').value.trim(),
+        plan:$('fPlan').value,max_captains:+$('fMax').value||10};
+ var dd=+$('fDays').value||0;
+ if(dd>0)p.trial_days=dd; else if(!editId)p.trial_days=14;
+ this.disabled=true;
+ try{
+  if(editId){p.id=editId;await api('update_office',p);toast('اتحفظ ✅')}
+  else{
+   p.owner_phone=$('fOwnerPh').value.trim();
+   p.owner_name=$('fOwner').value.trim();
+   p.owner_password=$('fOwnerPw').value;
+   var r=await api('create_office',p);
+   toast(r.created_user?'اتعمل المكتب والحساب ✅':'اتعمل المكتب على الحساب الموجود ✅');
+   await refresh();
+   $('shOf').classList.remove('on');
+   openDet(r.office_id);
+  }
+  $('shOf').classList.remove('on');
+  await refresh();
+ }catch(e){fail(e)}
+ this.disabled=false;
+};
+$('ofClose').onclick=function(){$('shOf').classList.remove('on')};
+
+/* ---------------- شيت الحساب ---------------- */
+function openUsr(){
+ $('uName').value='';$('uPh').value='';$('uPw').value='';$('uRole').value='admin';
+ $('uOffice').innerHTML='<option value="">بدون مكتب</option>'+OF.map(function(o){
+   return '<option value="'+esc(o.id)+'">'+esc(o.name)+'</option>'}).join('');
+ $('shUsr').classList.add('on');
+}
+$('uSave').onclick=async function(){
+ var ph=$('uPh').value.trim(),pw=$('uPw').value;
+ if(!normPh(ph)&&ph.indexOf('@')<0){toast('اكتب رقم موبايل صحيح');return}
+ if(pw.length<6){toast('كلمة السر ٦ حروف على الأقل');return}
+ this.disabled=true;
+ try{
+  var r=await api('create_user',{phone:ph,name:$('uName').value.trim(),password:pw,role:$('uRole').value,office_id:$('uOffice').value});
+  toast('اتعمل الحساب ✅ · '+phOf(r.email));
+  $('shUsr').classList.remove('on');
+  await refresh();
+ }catch(e){fail(e)}
+ this.disabled=false;
+};
+$('uClose').onclick=function(){$('shUsr').classList.remove('on')};
+
+/* ---------------- كلمة السر ---------------- */
+function openPw(id,who){
+ pwUser=id;$('pwWho').innerHTML='الحساب: <b>'+esc(who||'')+'</b>';$('pwNew').value='';
+ $('shPw').classList.add('on');$('pwNew').focus();
+}
+$('pwSave').onclick=async function(){
+ var v=$('pwNew').value;
+ if(v.length<6){toast('كلمة السر ٦ حروف على الأقل');return}
+ this.disabled=true;
+ try{await api('set_password',{user_id:pwUser,password:v});toast('اتغيرت كلمة السر ✅');$('shPw').classList.remove('on')}
+ catch(e){fail(e)}
+ this.disabled=false;
+};
+$('pwClose').onclick=function(){$('shPw').classList.remove('on')};
+
+/* ---------------- تفاصيل المكتب ---------------- */
+async function openDet(id){
+ DET=null;$('detTtl').textContent='...';$('detBody').innerHTML='<div class="empty"><span class="spin"></span></div>';
+ $('shDet').classList.add('on');
+ try{
+  DET=await api('office',{id:id});
+  renderDet();
+ }catch(e){fail(e);$('shDet').classList.remove('on')}
+}
+function renderDet(){
+ var o=DET.office||{},M=DET.members||[],I=DET.invites||[],R=DET.orders||[];
+ $('detTtl').textContent=o.name||'المكتب';
+ var h='<div class="o" style="margin:0 0 10px"><div class="r1"><div><div class="sub">'+(o.kind==='restaurant'?'مطعم':'مكتب شحن')+(o.phone?' · '+esc(o.phone):'')+'</div>'+
+  '<div class="sub">👤 '+esc(o.owner_name||'')+' · <span dir="ltr">'+esc(phOf(o.owner_email))+'</span></div></div>'+planBadge(o.plan,o.days_left)+'</div>'+
+  '<div class="mini"><button class="p" data-edit="'+esc(o.id)+'">تعديل بيانات المكتب</button><button class="r" data-delof="'+esc(o.id)+'" data-name="'+esc(o.name)+'">حذف المكتب</button></div></div>';
+ h+='<h3 style="font-size:15px;margin:16px 0 6px">👥 الأعضاء ('+M.length+')</h3>';
+ h+=M.length?M.map(function(m){
+   return '<div class="o" style="margin:0 0 8px"><div class="r1"><div><div class="ad">'+esc(m.name||'بدون اسم')+'</div>'+
+    '<div class="sub" dir="ltr" style="text-align:right">'+esc(phOf(m.email))+'</div></div>'+
+    '<span class="badge '+(m.role==='admin'?'pr':'')+'">'+(m.role==='admin'?'مالك':'كابتن')+'</span></div>'+
+    '<div class="sub">📦 '+m.orders_7d+' أوردر · 💰 '+n(m.net_7d)+' ج في ٧ أيام</div>'+
+    '<div class="mini"><button data-mpw="'+esc(m.user_id)+'" data-mwho="'+esc(m.name||phOf(m.email))+'">🔑 كلمة سر</button>'+
+    '<button data-mrole="'+esc(m.user_id)+'" data-r="'+(m.role==='admin'?'captain':'admin')+'">'+(m.role==='admin'?'خليه كابتن':'خليه مالك')+'</button>'+
+    '<button class="r" data-mrm="'+esc(m.user_id)+'">فك الربط</button></div></div>'}).join(''):'<div class="empty">مفيش أعضاء</div>';
+ h+='<h3 style="font-size:15px;margin:16px 0 6px">🎟 أكواد الدعوة</h3>';
+ h+='<div class="mini" style="margin-bottom:8px"><button class="p" data-newinv="'+esc(o.id)+'">➕ كود كابتن جديد</button></div>';
+ h+=I.length?I.map(function(c){
+   var dead=!c.active||(c.expires_at&&new Date(c.expires_at)<new Date())||(c.max_uses&&c.uses>=c.max_uses);
+   return '<div class="o" style="margin:0 0 8px"><div class="r1"><div class="code" style="margin:0;flex:1">'+esc(c.code)+'</div>'+
+    '<span class="badge '+(dead?'warn':'ok')+'">'+(dead?'مقفول':'شغال')+'</span></div>'+
+    '<div class="sub">'+(c.role==='admin'?'مالك مساعد':'كابتن')+' · اتستخدم '+c.uses+(c.max_uses?' من '+c.max_uses:'')+'</div>'+
+    '<div class="mini"><button data-cp="'+esc(c.code)+'">📋 نسخ</button>'+(c.active?'<button data-offinv="'+esc(c.code)+'">إيقاف</button>':'')+'</div></div>'}).join('')
+  :'<div class="empty">مفيش أكواد</div>';
+ h+='<h3 style="font-size:15px;margin:16px 0 6px">📦 آخر الأوردرات</h3>';
+ h+=R.length?R.slice(0,15).map(function(r){
+   return '<div class="o" style="margin:0 0 8px"><div class="r1"><div><div class="ad">'+esc(r.addr||'بدون عنوان')+'</div>'+
+    '<div class="sub">🛵 '+esc(r.captain_name||'—')+' · '+dtm(r.ts)+(r.done?' · ✅':' · ⏳')+'</div></div>'+
+    '<div class="tot">'+n((+r.price||0)+(+r.fee||0))+' ج</div></div></div>'}).join(''):'<div class="empty">مفيش أوردرات</div>';
+ $('detBody').innerHTML=h;
+}
+$('detClose').onclick=function(){$('shDet').classList.remove('on')};
+
+/* ---------------- نسخ ---------------- */
+function copy(t){
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast('اتنسخ ✅')},function(){prompt('انسخ:',t)})}
+ else prompt('انسخ:',t);
+}
+
+/* ---------------- الأحداث ---------------- */
+$('tabs').onclick=function(e){
+ var t=e.target.dataset.t;if(!t)return;tab=t;paint();
+ try{window.scrollTo(0,0)}catch(x){}
+};
+$('gb').onclick=function(){$('shSet').classList.add('on')};
+$('setClose').onclick=function(){$('shSet').classList.remove('on')};
+$('setRefresh').onclick=async function(){this.disabled=true;await refresh();await refreshOrders();this.disabled=false;toast('اتحدث ✅')};
+$('setOut').onclick=async function(){await sb.auth.signOut();location.reload()};
+$('setCopy').onclick=function(){copy($('setSql').textContent)};
+$('fab').onclick=function(){openOf(null)};
+$('newOf').onclick=function(){openOf(null)};
+$('qOf').onclick=function(){openOf(null)};
+$('newAcc').onclick=openUsr;
+$('qAcc').onclick=openUsr;
+$('qOf2').oninput=function(){qOf=this.value;clearTimeout(this._h);var v=this;this._h=setTimeout(function(){api('offices',{q:qOf}).then(function(r){OF=r.offices||[];renderOf()}).catch(fail)},350)};
+$('qAcc2').oninput=function(){qAcc=this.value;clearTimeout(this._h);this._h=setTimeout(function(){api('accounts',{q:qAcc}).then(function(r){ACC=r.accounts||[];renderAcc()}).catch(fail)},350)};
+$('qOrd').oninput=function(){qOrd=this.value;clearTimeout(this._h);this._h=setTimeout(refreshOrders,350)};
+$('ordSeg').onclick=function(e){
+ var d=e.target.dataset.d;if(!d)return;ordDays=+d;
+ [].forEach.call(this.children,function(b){b.classList.toggle('on',b.dataset.d===d)});
+ ORD=[];refreshOrders();
+};
+
+document.addEventListener('click',async function(e){
+ var el=e.target.closest?e.target.closest('[data-det],[data-edit],[data-pw],[data-ban],[data-del],[data-act],[data-add30],[data-pause],[data-mpw],[data-mrole],[data-mrm],[data-newinv],[data-cp],[data-offinv],[data-delof]'):null;
+ if(!el)return;
+ var g=function(k){return el.getAttribute(k)};
+ try{
+  if(g('data-det')){openDet(g('data-det'));return}
+  if(g('data-edit')){$('shDet').classList.remove('on');openOf(g('data-edit'));return}
+  if(g('data-pw')){openPw(g('data-pw'),g('data-who'));return}
+  if(g('data-mpw')){openPw(g('data-mpw'),g('data-mwho'));return}
+  if(g('data-ban')){
+   var b=g('data-b')==='1';
+   if(b&&!confirm('إيقاف الحساب؟ مش هيقدر يدخل لحد ما تشغله تاني.'))return;
+   await api('set_banned',{user_id:g('data-ban'),banned:b});toast(b?'اتوقف ✅':'اتشغل ✅');await refresh();return}
+  if(g('data-del')){
+   var t=prompt('حذف الحساب '+g('data-who2')+' نهائي؟ اكتب DELETE للتأكيد');
+   if(t!=='DELETE')return;
+   await api('delete_user',{user_id:g('data-del'),confirm:'DELETE'});toast('اتحذف');await refresh();return}
+  if(g('data-delof')){
+   if(!confirm('حذف المكتب "'+g('data-name')+'"؟\nهيتشال الأعضاء وأكواد الدعوة، وأوردرات الكباتن بتفضل موجودة.'))return;
+   await api('delete_office',{id:g('data-delof')});toast('اتحذف المكتب');$('shDet').classList.remove('on');await refresh();return}
+  if(g('data-act')){await api('update_office',{id:g('data-act'),plan:'active'});toast('اتفعّل ✅');await refresh();return}
+  if(g('data-pause')){await api('update_office',{id:g('data-pause'),plan:'paused'});toast('اتوقف');await refresh();return}
+  if(g('data-add30')){await api('update_office',{id:g('data-add30'),trial_days:30});toast('اتضاف ٣٠ يوم ✅');await refresh();return}
+  if(g('data-mrole')){
+   await api('set_member',{office_id:DET.office.id,user_id:g('data-mrole'),role:g('data-r'),status:'active'});
+   toast('اتغير الدور ✅');DET=await api('office',{id:DET.office.id});renderDet();await refresh();return}
+  if(g('data-mrm')){
+   if(!confirm('فك ربط العضو بالمكتب؟ أوردراته القديمة بتفضل زي ما هي.'))return;
+   await api('set_member',{office_id:DET.office.id,user_id:g('data-mrm'),status:'removed'});
+   DET=await api('office',{id:DET.office.id});renderDet();await refresh();return}
+  if(g('data-newinv')){
+   var r=await api('create_invite',{office_id:g('data-newinv'),role:'captain'});
+   toast('كود جديد: '+r.code);copy(r.code);
+   DET=await api('office',{id:g('data-newinv')});renderDet();return}
+  if(g('data-cp')){copy(g('data-cp'));return}
+  if(g('data-offinv')){await api('set_invite',{code:g('data-offinv'),active:false});toast('اتقفل');DET=await api('office',{id:DET.office.id});renderDet();return}
+ }catch(err){fail(err)}
+});
+
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&me)refresh().catch(function(){})});
+
+boot();
+</script>
+</body>
+</html>
