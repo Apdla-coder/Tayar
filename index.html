@@ -153,6 +153,30 @@ input,select{background:var(--card);border:1px solid var(--br);border-radius:13p
 .ub.web{border:1px solid var(--br)}.ub.apk{border:1px solid var(--pr)}
 .ub.web button,.ub.web a.ubb,.ub button,.ub a.ubb{background:var(--pr);color:#111}
 .note.cap{margin-top:8px}
+/* إصلاح التباين: أزرار كروت الأوردر */
+.acts .call,.acts .wa,.acts .un,.acts .ed,.acts a.call,.acts a.wa,.acts button.call,.acts button.un{background:var(--card);color:var(--tx);border:1px solid var(--br)!important}
+.acts .dn{background:var(--pr);color:#111}
+.acts .x{background:transparent;color:var(--tx);border:1px solid var(--br)}
+.o.done{opacity:1}.o.canc{opacity:1}.o.canc .r1,.o.canc .sub{opacity:.6}
+.sub,.ph{color:var(--mu)}
+:root[data-theme="dark"] .acts .x,:root[data-theme="dark"] .sub{color:#d0d0d0}
+:root[data-theme="light"] .sub,:root[data-theme="light"] .ph{color:#555}
+
+/* أزرار كروت الأوردر: ألوان قوية ومميزة */
+.acts a,.acts button{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;font-weight:700;font-size:14px}
+.acts .ic{width:20px;height:20px}
+.acts a.call{background:#15803D;color:#fff;border:2px solid #15803D!important}
+.acts a.wa{background:var(--bg);color:var(--tx);border:2px solid #25D366!important}
+.acts .ed{background:var(--bg);color:var(--tx);border:2px solid #FF6B1A!important}
+.acts .ed .ic{color:#FF6B1A}
+.acts .dn{background:#FF6B1A;color:#111;border:2px solid #FF6B1A!important}
+.acts button.un,.acts .un{background:var(--tx)!important;color:var(--bg)!important;border:2px solid var(--tx)!important}
+.acts button{white-space:nowrap}.acts .dn{flex:1.4 1 30%}
+.acts .x{background:var(--bg);color:#B91C1C;border:2px solid #DC2626!important}
+:root[data-theme="dark"] .acts .x{color:#FF6B6B;border-color:#FF4D4D!important}
+.acts .x .ic{color:inherit}
+.o.canc .acts .un{flex:1 1 100%}
+.btn .ic,.btn.s .ic{width:18px;height:18px}
 /* شاشة الترحيب في النهار */
 :root[data-theme="light"] .wl{background:#fff!important;color:#111!important}
 :root[data-theme="light"] .wl::after{display:none}
@@ -222,7 +246,7 @@ input,select{background:var(--card);border:1px solid var(--br);border-radius:13p
 <div class="sh" id="cf"><div class="pn">
 <h3>الملف الشخصي</h3>
 <label>اسم الكابتن</label><input id="cap" placeholder="اسمك">
-<div class="row" style="margin-top:10px"><button class="btn" style="background:var(--bl);margin:0;font-size:14px" onclick="$('fph').click()">📷 صورتي</button><button class="btn" style="background:var(--bl);margin:0;font-size:14px" onclick="$('flg').click()">🏪 لوجو المطعم</button></div>
+<div class="row" style="margin-top:10px"><button class="btn" style="background:var(--bl);margin:0;font-size:14px" onclick="$('fph').click()">صورتي</button><button class="btn" style="background:var(--bl);margin:0;font-size:14px" onclick="$('flg').click()">لوجو المطعم</button></div>
 <input type="file" id="fph" accept="image/*" hidden><input type="file" id="flg" accept="image/*" hidden>
 <h3 style="margin-top:20px">المظهر</h3>
 <select id="theme"><option value="auto">تلقائي (حسب الموبايل)</option><option value="light">نهاري</option><option value="dark">ليلي</option></select>
@@ -235,13 +259,13 @@ input,select{background:var(--card);border:1px solid var(--br);border-radius:13p
 <button class="btn" id="csave">حفظ</button>
 <h3 style="margin-top:20px">المكتب / المطعم</h3>
 <div class="note" id="ofn">مش مربوط بمكتب. الكابتن المستقل بيشتغل زي ما هو.</div>
-<button class="btn" id="oflink" style="background:var(--bl)">🔗 اربط حسابي بمكتب بكود</button>
+<button class="btn" id="oflink" style="background:var(--bl)">اربط حسابي بمكتب بكود</button>
 <button class="btn r" id="ofout" hidden>فك الربط بالمكتب</button>
 <h3 style="margin-top:20px">تغيير كلمة السر</h3><label>كلمة السر الجديدة</label><input id="npw" type="password" dir="ltr" autocomplete="new-password" placeholder="٦ حروف على الأقل"><button class="btn" id="pwb" style="background:var(--bl)">تغيير كلمة السر</button>
 <button class="btn r" id="lo">تسجيل خروج</button>
-<button class="btn" id="instBtn" style="background:var(--bl);display:none" onclick="TayarInstall.install()">📲 ثبّت التطبيق على موبايلك</button>
+<button class="btn" id="instBtn" style="background:var(--bl);display:none" onclick="TayarInstall.install()">ثبّت التطبيق على موبايلك</button>
 <button class="btn" id="updBtn" style="background:transparent;color:var(--tx);border:2px solid var(--tx)">🔄 تحقق من التحديثات</button>
-<button class="btn" style="background:var(--bl)" onclick="$('cf').classList.remove('on');AppTour.start()">❓ شرح التطبيق</button>
+<button class="btn" style="background:var(--bl)" onclick="$('cf').classList.remove('on');AppTour.start()">شرح التطبيق</button>
 <button class="btn s" id="ccl">إغلاق</button>
 </div></div>
 
@@ -249,10 +273,10 @@ input,select{background:var(--card);border:1px solid var(--br);border-radius:13p
 <h3>تسجيل الدخول</h3>
 <label>رقم الموبايل (أو الإيميل لو حسابك قديم)</label><input id="em" type="text" dir="ltr" autocomplete="username" placeholder="01xxxxxxxxx">
 <label>كلمة السر</label><input id="pw" type="password" dir="ltr" autocomplete="current-password">
-<button class="btn s" type="button" id="sp" style="margin-top:4px">👁 إظهار كلمة السر</button>
+<button class="btn s" type="button" id="sp" style="margin-top:4px">إظهار كلمة السر</button>
 <button class="btn" id="li">دخول</button>
 <button class="btn s" id="su">إنشاء حساب جديد</button>
-<button class="btn s" type="button" id="adl" disabled aria-disabled="true" style="color:var(--mu);cursor:not-allowed">🏪 دخول مكتب / مطعم · هيتوفر قريبًا</button>
+<button class="btn s" type="button" id="adl" disabled aria-disabled="true" style="color:var(--mu);cursor:not-allowed">دخول مكتب / مطعم · هيتوفر قريبًا</button>
 <div class="note" id="lm"></div>
 <div class="dev" style="margin-top:14px">تم تطوير Tayar بواسطة شركة العبد للبرمجيات</div>
 </div></div>
@@ -371,7 +395,8 @@ function n(v){return Math.round((+v||0)*100)/100}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function fail(e){if(e)TY.alert({icon:'⚠️',kind:'warn',title:'البيانات مامتشحتش',text:'حصل خطأ في الحفظ على السيرفر.\n'+(e.message||e),ok:'تمام'})}
 function hm(ms){var m=Math.round(ms/6e4);return Math.floor(m/60)+'س '+m%60+'د'}
-var IC={bike:'<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17l4-8h5l3 8M9 9H7"/>',chart:'<path d="M5 20V10M12 20V4M19 20v-7"/>',cash:'<rect x="3" y="6" width="18" height="12" rx="3"/><circle cx="12" cy="12" r="2.5"/>',gift:'<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M12 9v11M3 6h18v3H3zM12 6c-3-4-6 0-3 0M12 6c3-4 6 0 3 0"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',pct:'<path d="M18 6L6 18"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="17" r="2"/>',gear:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/>',moon:'<path d="M20 14A8 8 0 1110 4a7 7 0 0010 10z"/>',box:'<path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
+var IC={bike:'<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17l4-8h5l3 8M9 9H7"/>',chart:'<path d="M5 20V10M12 20V4M19 20v-7"/>',cash:'<rect x="3" y="6" width="18" height="12" rx="3"/><circle cx="12" cy="12" r="2.5"/>',gift:'<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M12 9v11M3 6h18v3H3zM12 6c-3-4-6 0-3 0M12 6c3-4 6 0 3 0"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',pct:'<path d="M18 6L6 18"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="17" r="2"/>',gear:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/>',moon:'<path d="M20 14A8 8 0 1110 4a7 7 0 0010 10z"/>',box:'<path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/>',plus:'<path d="M12 5v14M5 12h14"/>',phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>',edit:'<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>',undo:'<path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',check:'<path d="M5 12l5 5 9-10"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>',shop:'<path d="M4 9l2-5h12l2 5M5 9v11h14V9"/>',link:'<path d="M10 14a4 4 0 005 0l3-3a4 4 0 00-5-5l-1 1M14 10a4 4 0 00-5 0l-3 3a4 4 0 005 5l1-1"/>',dl:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 115 0c0 2-2.5 2-2.5 4M12 17v.01"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'};
+var WAP='M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z';function wai(){return '<svg class="ic wa-i" viewBox="0 0 24 24" aria-hidden="true"><path fill="#25D366" stroke="none" d="'+WAP+'"/></svg>'}
 function ico(n){return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+IC[n]+'</svg>'}
 function applyTheme(){var m=localStorage.getItem('tayar_theme')||'auto';var d=m==='auto'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):m;document.documentElement.setAttribute('data-theme',d);var t=document.querySelector('meta[name=theme-color]');if(t)t.content='#ff6b1a';var b=document.getElementById('thb');if(b)b.innerHTML=ico(d==='dark'?'sun':'moon')}
 function toggleTheme(){var d=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';try{localStorage.setItem('tayar_theme',d)}catch(e){}var s=document.getElementById('theme');if(s)s.value=d;applyTheme()}
@@ -396,7 +421,7 @@ async function saveProf(){var r=await sb.from('profiles').upsert({user_id:uid,na
 function applyProf(){
  var a=$('av');a.style.backgroundImage=prof.photo?'url('+prof.photo+')':'';a.textContent=prof.photo?'':'👤';
  if(prof.logo)$('logo').src=prof.logo;else $('logo').removeAttribute('src');$('logo').hidden=!prof.logo;
- $('h1').textContent=prof.name?'كابتن '+prof.name:'🛵 Tayar'}
+ $('h1').textContent=prof.name?'كابتن '+prof.name:'Tayar'}
 
 async function toggleShift(){
  var s=act();
@@ -468,12 +493,12 @@ function render(){
   return '<div class="o"><div class="r1"><div class="ad">'+new Date(s.start_ts).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})+'</div><div class="tot">'+netOf(so)+' ج</div></div><div class="sub">'+tm(s.start_ts)+' → '+(s.end_ts?tm(s.end_ts):'شغال دلوقتي')+' · '+hm(dur(s))+' · '+so.length+' أوردر</div></div>'}).join(''):empty('🗓️','لا توجد ورديات في الفترة دي','اختار فترة تانية من فوق'));
  $('list').innerHTML=L.length?L.map(function(o){
   return '<div class="o'+(o.cancelled?' canc':(o.done?' done':''))+'"><div class="r1"><div><div class="ad">'+esc(o.addr||'بدون عنوان')+(o.cancelled?'<span class="cb">ملغي</span>':'')+'</div><div class="ph">'+esc(o.phone)+(o.phone2?' · '+esc(o.phone2):'')+'</div></div><div class="tot">'+n(+o.price+ +o.fee)+' ج</div></div>'+
-  '<div class="sub">الطلب '+n(o.price)+' + شحن '+n(o.fee)+(+o.comm?' · عمولة '+n(o.comm):'')+(+o.tip?' · 🎁 تيبس '+n(o.tip):'')+' · '+tm(o.ts)+(o.cancelled?' · ❌ ملغي':(o.done?' · ✅ تم':''))+'</div>'+(o.notes?'<div class="sub">📝 '+esc(o.notes)+'</div>':'')+
+  '<div class="sub">الطلب '+n(o.price)+' + شحن '+n(o.fee)+(+o.comm?' · عمولة '+n(o.comm):'')+(+o.tip?' · تيبس '+n(o.tip):'')+' · '+tm(o.ts)+(o.cancelled?' · ملغي':(o.done?' · تم':''))+'</div>'+(o.notes?'<div class="sub">ملاحظة: '+esc(o.notes)+'</div>':'')+
   (o.cancelled
-   ?'<div class="acts"><button class="un" style="flex:1 1 100%" onclick="restoreOrder('+o.id+')">↩️ رجّع الأوردر</button></div>'
-   :'<div class="acts"><a class="call" href="tel:'+esc(o.phone)+'">📞 اتصال</a><a class="wa" target="_blank" rel="noopener" href="'+wa(o.phone,o)+'">💬 واتساب</a>'+(o.phone2?'<a class="call" href="tel:'+esc(o.phone2)+'">📞 رقم ٢</a><a class="wa" target="_blank" rel="noopener" href="'+wa(o.phone2,o)+'">💬 ٢</a>':'')+'</div><div class="acts">'+
-    '<button class="'+(o.done?'un':'dn')+'" onclick="tg('+o.id+')">'+(o.done?'تراجع':'تم التسليم')+'</button>'+
-    '<button class="call" onclick="edit('+o.id+')">✏️ تعديل</button><button class="x" onclick="cancelOrder('+o.id+')">إلغاء</button></div>')+
+   ?'<div class="acts"><button class="un" style="flex:1 1 100%" onclick="restoreOrder('+o.id+')">'+ico('undo')+'رجّع الأوردر</button></div>'
+   :'<div class="acts"><a class="call" href="tel:'+esc(o.phone)+'">'+ico('phone')+'اتصال</a><a class="wa" target="_blank" rel="noopener" href="'+wa(o.phone,o)+'">'+wai()+'واتساب</a>'+(o.phone2?'<a class="call" href="tel:'+esc(o.phone2)+'">'+ico('phone')+'رقم ٢</a><a class="wa" target="_blank" rel="noopener" href="'+wa(o.phone2,o)+'">'+wai()+'٢</a>':'')+'</div><div class="acts">'+
+    '<button class="'+(o.done?'un':'dn')+'" onclick="tg('+o.id+')">'+ico(o.done?'undo':'check')+(o.done?'تراجع':'تم التسليم')+'</button>'+
+    '<button class="ed" onclick="edit('+o.id+')">'+ico('edit')+'تعديل</button><button class="x" onclick="cancelOrder('+o.id+')">'+ico('x')+'إلغاء</button></div>')+
   '</div>'}).join(''):empty('📦','لا توجد أوردرات هنا بعد','اضغط «＋ أوردر جديد» عشان تسجل أول أوردر');
 }
 function find(id){return orders.filter(function(x){return x.id===id})[0]}
@@ -663,7 +688,7 @@ $('esave').onclick=async function(){var o=find(editId);if(!o)return;var p=$('e_p
  var f={phone:p,phone2:$('e_ph2').value.trim(),addr:$('e_ad').value.trim(),price:+$('e_pr').value||0,fee:+$('e_fe').value||0,comm:+$('e_cm').value||0,tip:+$('e_tp').value||0,notes:$('e_nt').value.trim()};
  closeEd();if(await patch(o,f))TY.toast('اتحفظ التعديل','ok')};
 $('vt').onclick=function(e){var v=e.target.dataset.v;if(!v)return;view=v;render();try{window.scrollTo(0,0)}catch(e){}};
-$('sp').onclick=function(){var i=$('pw'),h=i.type==='password';i.type=h?'text':'password';this.textContent=h?'🙈 إخفاء كلمة السر':'👁 إظهار كلمة السر'};
+$('sp').onclick=function(){var i=$('pw'),h=i.type==='password';i.type=h?'text':'password';this.textContent=h?'🙈 إخفاء كلمة السر':'إظهار كلمة السر'};
 applyProf();render();boot();
 setInterval(function(){if(uid&&act()&&range!=='day')render()},30000);
 setTimeout(function(){var b=document.getElementById('boot');if(b)b.classList.remove('on')},6000);
