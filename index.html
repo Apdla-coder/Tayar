@@ -911,7 +911,7 @@ async function apkCheck(force){
   if(t)t.textContent='النسخة '+v.name+' متاحة. اضغط تحميل.';
   if(a)a.setAttribute('href',v.url);
   if(b){b.setAttribute('data-code',String(v.code));b.classList.add('on')}}
- return{mine:mine,tag:L.tag,shown:!!(v&&v.code>mine.code)}}
+ return{mine:mine,tag:L.tag,newer:!!(v&&v.code>mine.code),shown:!!(el('uba')&&el('uba').classList.contains('on'))}}
 
 /* فحص يدوي بدون مسح بيانات: اضغط 5 مرات على سطر "تم تطوير Tayar" في الشاشة الرئيسية */
 (function(){
@@ -948,7 +948,8 @@ async function updRun(){
    try{await swReg.update()}catch(e){}
    await new Promise(function(r){setTimeout(r,1200)});
    if(swReg.waiting){stop=true;ubShow('ubw',0);el('cf').classList.remove('on');TY.toast('فيه تحديث جديد، بنحدّث التطبيق...','ok',4000);swUpdateNow();return}}
-  var r=await apkCheck(true);
+  try{localStorage.removeItem('tayar_apk_skip')}catch(e){}
+   var r=await apkCheck(true);
   if(r&&r.shown){el('cf').classList.remove('on');msg='فيه نسخة جديدة من التطبيق. اضغط «تحميل» في الشريط فوق.';kind='ok'}
   else{msg='أنت على آخر نسخة'+(r&&r.mine?' ('+r.mine.name+')':'')+'. بنحدّث الصفحة...';reload=true}
  }catch(e){msg='تعذر الفحص. اتأكد من النت وجرّب تاني.';kind='err'}
