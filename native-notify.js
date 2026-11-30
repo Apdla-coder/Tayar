@@ -4,7 +4,7 @@
  if(!C||!C.isNativePlatform||!C.isNativePlatform())return;
  var LN=C.Plugins&&C.Plugins.LocalNotifications;
  if(!LN)return;
- var LATE_MS=10*60*1000;            /* تنبيه الأوردر المتأخر بعد ١٠ دقايق */
+ var LATE_MS=15*60*1000;            /* تنبيه الأوردر المتأخر بعد ربع ساعة */
  var REMIND_MS=8*60*60*1000;      /* تذكير فتح شيفت جديد بعد انتهاء الشيفت بـ ٨ ساعات */
  var REMIND_ID=21;                  /* لازم بين 14 و 999 */
  var ok=false,busy=false,CH='tayar',cnt=0;
