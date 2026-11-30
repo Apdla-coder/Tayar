@@ -1,5 +1,6 @@
-const C='delivery-v8';
+const C='delivery-v9';
 const ASSETS=['./','./index.html','./admin.html','./superadmin.html','./manifest.json','./icon-192.png','./icon-512.png','https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js'];
+const NET_MS=4000;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(ASSETS.map(a=>c.add(a).catch(()=>{}))))) });
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener('message',e=>{
@@ -10,5 +11,20 @@ self.addEventListener('message',e=>{
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(e.request.method!=='GET'||!(u.origin===location.origin||u.hostname==='cdn.jsdelivr.net'))return;
-  e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r}).catch(()=>caches.match(e.request).then(m=>m||caches.match('./index.html'))));
+  const net=fetch(e.request).then(r=>{
+    if(r&&r.ok&&r.status===200){const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp)).catch(()=>{})}
+    return r;
+  });
+  net.catch(()=>{});
+  e.waitUntil(net.catch(()=>{}));
+  e.respondWith((async()=>{
+    try{
+      const r=await Promise.race([net,new Promise(res=>setTimeout(()=>res(null),NET_MS))]);
+      if(r)return r;
+    }catch(_){}
+    const m=await caches.match(e.request);
+    if(m)return m;
+    try{return await net}catch(_){}
+    return (await caches.match('./index.html'))||Response.error();
+  })());
 });
