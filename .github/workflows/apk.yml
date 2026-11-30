@@ -27,12 +27,24 @@ jobs:
           for f in *.html *.js *.json *.png; do
             if [ -f "$f" ]; then cp "$f" www/; fi
           done
+          # لسه بنحقن native-notify جوه نسخة الويب المحلية (احتياطي لو رجعنا للتحميل المحلي)
           sed -i 's#</body>#<script src="native-notify.js"></script></body>#' www/index.html
       - name: Create Android project
         run: |
           npm init -y
           npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6
           npx cap init Tayar com.apdla.tayar --web-dir www
+          cat > capacitor.config.json <<'JSON'
+          {
+            "appId": "com.apdla.tayar",
+            "appName": "Tayar",
+            "webDir": "www",
+            "server": {
+              "url": "https://apdla-coder.github.io/Tayar/",
+              "errorPath": "offline.html"
+            }
+          }
+          JSON
           npx cap add android
           sed -i 's#</manifest>#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.USE_EXACT_ALARM"/></manifest>#' android/app/src/main/AndroidManifest.xml
           npx cap sync android
