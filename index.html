@@ -730,7 +730,7 @@ function swVer(w){
   setTimeout(function(){fin('')},1500)})}
 
 async function swOffer(w){
- if(!w||isNative())return;
+ if(!w||(isNative()&&location.hostname!=='apdla-coder.github.io'))return;
  var v=await swVer(w);
  if(v&&localStorage.getItem('tayar_sw_skip')===v)return;
  ubShow('ubw',1)}
@@ -756,18 +756,79 @@ function swLater(){
  swVer(w).then(function(v){if(!v)return;try{localStorage.setItem('tayar_sw_skip',v)}catch(e){}})}
 
 /* ---------- شريط APK ---------- */
-async function apkCheck(){
- if(!isNative()||!el('uba'))return;
+var APK_BASE='https://github.com/Apdla-coder/Tayar/releases/download/';
+var APK_OK_MS=18e5,APK_FAIL_MS=18e5;
+function apkMake(n){n=+n;return n>0?{code:n,name:'1.0.'+n,url:''}:null}
+/* بيرجع رقم آخر tag (apk-رقم). jsDelivr أولاً (من غير حد لكل IP تقريباً)، وبعدين GitHub API */
+async function apkFetchTag(){
+ try{
+  var x=await fetch('https://data.jsdelivr.com/v1/packages/gh/Apdla-coder/Tayar?t='+Math.floor(Date.now()/6e5),{cache:'no-store'});
+  if(x.ok){
+   var j=await x.json(),best=0,v=(j&&j.versions)||[];
+   for(var i=0;i<v.length;i++){var m=/^apk-(\d+)$/.exec(String(v[i].version||''));if(m&&+m[1]>best)best=+m[1]}
+   if(best>0)return best}
+ }catch(e){}
+ try{
+  var y=await fetch('https://api.github.com/repos/Apdla-coder/Tayar/releases/latest',{headers:{'Accept':'application/vnd.github+json'}});
+  if(y.ok){var k=await y.json(),mm=/^apk-(\d+)$/.exec(String(k&&k.tag_name||''));if(mm)return +mm[1]}
+ }catch(e){}
+ return 0}
+
+/* الـtag ممكن يتعمل قبل ما ملف الـAPK يخلص رفع، فبنتأكد إن الملف اتحمّل فعلاً (state=uploaded) وناخد رابطه من GitHub */
+async function apkVerify(n){
+ try{
+  var x=await fetch('https://api.github.com/repos/Apdla-coder/Tayar/releases/tags/apk-'+n,{headers:{'Accept':'application/vnd.github+json'}});
+  if(!x.ok)return null;
+  var j=await x.json();if(!j||j.draft)return null;
+  var as=j.assets||[];
+  for(var i=0;i<as.length;i++){var a=as[i];
+   if(/\.apk$/i.test(a.name||'')&&a.state==='uploaded'&&a.size>0&&/^https:\/\/github\.com\/Apdla-coder\/Tayar\/releases\/download\//.test(a.browser_download_url||''))
+    return{code:+n,name:'1.0.'+n,url:a.browser_download_url}}
+ }catch(e){}
+ return null}
+
+/* بيرجع {tag, v}: tag=آخر رقم، v=بيانات التحميل المتأكد منها (أو null لو مفيش جديد أو الملف مش جاهز) */
+async function apkLatest(mineCode,force){
+ var now=Date.now(),c=null;
+ try{c=JSON.parse(localStorage.getItem('tayar_apk_latest')||'null')}catch(e){}
+ if(!force&&c&&c.t&&now-c.t<(c.ok?APK_OK_MS:APK_FAIL_MS)&&(!c.v||c.v.code>mineCode))return{tag:c.tag||0,v:c.v||null,cached:true};
+ var tag=await apkFetchTag(),v=null,ok=true;
+ if(tag>mineCode){v=await apkVerify(tag);if(!v)ok=false}   /* غير مؤكد: نعيد المحاولة بعد نص ساعة */
+ else if(!tag){
+  try{
+   var r=await sb.from('app_versions').select('version_name,version_code,url').eq('platform','android').maybeSingle();
+   if(r&&!r.error&&r.data){var cc=+r.data.version_code||0,u2=String(r.data.url||'').trim();
+    if(cc>mineCode&&u2){v={code:cc,name:r.data.version_name||String(cc),url:u2};tag=cc}}
+  }catch(e){}
+  if(!tag)ok=false}
+ try{localStorage.setItem('tayar_apk_latest',JSON.stringify({t:now,ok:ok,tag:tag,v:v}))}catch(e){}
+ return{tag:tag,v:v,cached:false}}
+
+async function apkCheck(force){
+ if(!isNative()||!el('uba'))return null;
  var mine=await nativeVer();
- var r=await sb.from('app_versions').select('version_name,version_code,url').eq('platform','android').maybeSingle();
- if(!r||r.error||!r.data)return;
- var code=+r.data.version_code||0,url=String(r.data.url||'').trim();
- if(!url||code<=0||code<=mine.code)return;
- if(localStorage.getItem('tayar_apk_skip')===String(code))return;
- var t=el('ubat'),a=el('ubab'),b=el('uba');
- if(t)t.textContent='النسخة '+(r.data.version_name||code)+' متاحة. اضغط تحميل.';
- if(a)a.setAttribute('href',url);
- if(b){b.setAttribute('data-code',String(code));b.classList.add('on')}}
+ var L=await apkLatest(mine.code,force),v=L.v;
+ if(v&&v.code>mine.code&&localStorage.getItem('tayar_apk_skip')!==String(v.code)){
+  var t=el('ubat'),a=el('ubab'),b=el('uba');
+  if(t)t.textContent='النسخة '+v.name+' متاحة. اضغط تحميل.';
+  if(a)a.setAttribute('href',v.url);
+  if(b){b.setAttribute('data-code',String(v.code));b.classList.add('on')}}
+ return{mine:mine,tag:L.tag,shown:!!(v&&v.code>mine.code)}}
+
+/* فحص يدوي بدون مسح بيانات: اضغط 5 مرات على سطر "تم تطوير Tayar" في الشاشة الرئيسية */
+(function(){
+ var n=0,t0=0;
+ document.addEventListener('click',function(e){
+  var d=e.target&&e.target.closest&&e.target.closest('.dev');if(!d)return;
+  var now=Date.now();if(now-t0>3000)n=0;t0=now;n++;
+  if(n<5)return;n=0;
+  try{localStorage.removeItem('tayar_apk_skip')}catch(x){}
+  if(!isNative()){if(window.TY&&TY.toast)TY.toast('ده التطبيق على الويب، مفيش نسخة APK','info');return}
+  apkCheck(true).then(function(r){
+   if(!r)return;
+   var m='نسختك '+r.mine.name+' (رقم '+r.mine.code+')'+(r.tag?' · آخر نسخة رقم '+r.tag:' · تعذر معرفة آخر نسخة');
+   if(window.TY&&TY.toast)TY.toast(m,r.shown?'ok':'info',7000)})})
+})();
 
 function apkTap(e){
  if(e&&e.preventDefault)e.preventDefault();
@@ -812,4 +873,3 @@ if(isNative())apkCheck();
 <script src="native-notify.js"></script>
 </body>
 </html>
-
