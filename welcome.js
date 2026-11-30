@@ -536,3 +536,121 @@ e.changedTouches[0].clientX - tx;
   window.Welcome = { open: open, maybeShow: maybeShow, close: close };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+
+
+/* ================== رسالة ترحيب للكابتن أول ما يفتح التطبيق ==================
+   إضافة فقط في آخر الملف، مش بتغيّر أي حاجة في welcome.js اللي فوق.
+   - بتظهر جوه الصفحة تحت الهيدر (مش نافذة، ومش بتوقف الشغل).
+   - بتقفل لوحدها بعد ٦ ثواني، أو بالضغط عليها أو على ✕.
+   - بتستنى «جولة التعريف» تخلص لو شغالة، ومش بتظهر إلا للكابتن المسجّل دخول.
+   - بتظهر مرة واحدة في كل مرة يفتح التطبيق.
+   - عايزها أول مرة لكل حساب بس؟ خلي EVERY_OPEN = false.
+   - مفيش أي تعديل مطلوب في index.html. */
+(function () {
+  'use strict';
+
+  var EVERY_OPEN = true;   /* true = كل مرة يفتح التطبيق | false = أول مرة لكل حساب بس */
+  var HOLD = 6000;         /* مدة ظهور الرسالة (ميلي ثانية) */
+  var KEY = 'ty_hi_v1';
+
+  function captainApp() {
+    return !!(document.getElementById('shb') && document.getElementById('add'));
+  }
+  function busy() {
+    if (document.getElementById('wl')) return true;                       /* شاشة الترحيب/التسجيل مفتوحة */
+    if (document.querySelector('.tour-block')) return true;               /* جولة التعريف شغالة */
+    var b = document.getElementById('boot');
+    if (b && b.classList.contains('on')) return true;                      /* لسه بيجهّز الحساب */
+    return false;
+  }
+  function firstName() {
+    var v = (window.prof && window.prof.name) ? String(window.prof.name).trim() : '';
+    return v ? v.split(/\s+/)[0] : '';
+  }
+  function isNew() {
+    var o = window.orders, s = window.shifts;
+    var oc = (o && o.length) || 0, sc = (s && s.length) || 0;
+    return oc === 0 && sc === 0;
+  }
+  function style() {
+    if (document.getElementById('ty-hi-css')) return;
+    var st = document.createElement('style');
+    st.id = 'ty-hi-css';
+    st.textContent =
+      '.ty-hi{display:flex;gap:10px;align-items:flex-start;margin:4px 16px 10px;padding:11px 12px;border-radius:16px;' +
+      'background:linear-gradient(135deg,rgba(255,107,26,.10),rgba(255,107,26,.02)),var(--card,#fff);' +
+      'border:1px solid var(--br,#e5e7eb);border-right:4px solid var(--pr,#ff6b1a);' +
+      'box-shadow:0 6px 18px rgba(17,24,39,.07);overflow:hidden;direction:rtl;cursor:pointer;' +
+      'transition:height .3s ease,opacity .25s ease,padding .3s ease,margin .3s ease;' +
+      'animation:tyHiIn .45s cubic-bezier(.2,.8,.2,1) both}' +
+      '@keyframes tyHiIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}' +
+      '.ty-hi-i{flex:none;width:34px;height:34px;border-radius:11px;background:var(--pr,#ff6b1a);color:#fff;' +
+      'display:flex;align-items:center;justify-content:center;font-size:17px;line-height:1}' +
+      '.ty-hi-t{flex:1;min-width:0;font-family:Tajawal,"Segoe UI",Tahoma,sans-serif}' +
+      '.ty-hi-t b{display:block;font-size:14.5px;color:var(--tx,#1b1f27);line-height:1.5;font-weight:800}' +
+      '.ty-hi-t span{display:block;font-size:12.5px;color:var(--mu,#6b7280);line-height:1.65;margin-top:2px}' +
+      '.ty-hi-x{flex:none;background:none;border:0;color:var(--mu,#6b7280);font-size:13px;padding:3px 5px;' +
+      'line-height:1;font-family:inherit}' +
+      '@media (prefers-reduced-motion:reduce){.ty-hi{animation:none}}';
+    document.head.appendChild(st);
+  }
+  function hide(el) {
+    if (!el || el.getAttribute('data-out')) return;
+    el.setAttribute('data-out', '1');
+    el.style.height = el.offsetHeight + 'px';
+    requestAnimationFrame(function () {
+      el.style.height = '0px';
+      el.style.opacity = '0';
+      el.style.paddingTop = '0';
+      el.style.paddingBottom = '0';
+      el.style.marginTop = '0';
+      el.style.marginBottom = '0';
+      el.style.borderTopWidth = '0';
+      el.style.borderBottomWidth = '0';
+    });
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 420);
+  }
+  var done = false;
+  function show() {
+    if (done || !captainApp() || busy() || !window.uid || document.getElementById('ty-hi')) return;
+    var k = KEY + ':' + (window.uid || '');
+    if (!EVERY_OPEN) {
+      var seen = false;
+      try { seen = !!window.localStorage.getItem(k); } catch (e) {}
+      if (seen) { done = true; return; }
+      try { window.localStorage.setItem(k, '1'); } catch (e) {}
+    }
+    done = true;
+
+    var n = firstName(), fresh = isNew();
+    style();
+    var el = document.createElement('div');
+    el.className = 'ty-hi';
+    el.id = 'ty-hi';
+    el.setAttribute('role', 'status');
+    el.setAttribute('dir', 'rtl');
+    el.innerHTML =
+      '<span class="ty-hi-i">🛵</span>' +
+      '<div class="ty-hi-t"><b>أهلاً بيك يا كابتن' + (n ? ' ' + n : '') + ' 👋</b>' +
+      '<span>' + (fresh
+        ? 'أول خطوة: اضغط «ابدأ الشفت» وسجّل أول أوردر، وصافي مكسبك يتحسب لوحده.'
+        : 'نوّرت تاني. متنساش تسجّل أوردراتك عشان مكسبك يفضل مظبوط.') + '</span></div>' +
+      '<button class="ty-hi-x" type="button" aria-label="إغلاق">✕</button>';
+    var hd = document.querySelector('header');
+    if (hd && hd.parentNode) hd.parentNode.insertBefore(el, hd.nextSibling);
+    else document.body.insertBefore(el, document.body.firstChild);
+    el.addEventListener('click', function () { hide(el); });
+    setTimeout(function () { hide(el); }, HOLD);
+  }
+
+  var tries = 0;
+  function tick() {
+    show();
+    if (document.getElementById('ty-hi') || ++tries > 400) {
+      clearInterval(timer);
+    }
+  }
+  var timer = setInterval(tick, 800);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick);
+  else tick();
+})();
