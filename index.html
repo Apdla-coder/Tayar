@@ -177,6 +177,11 @@ input,select{background:var(--card);border:1px solid var(--br);border-radius:13p
 .acts .x .ic{color:inherit}
 .o.canc .acts .un{flex:1 1 100%}
 .btn .ic,.btn.s .ic{width:18px;height:18px}
+
+.otabs{margin-top:0}.otabs button{display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px}
+.otabs .cnt{min-width:22px;height:22px;border-radius:99px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;background:var(--br);color:var(--tx)}
+.otabs button.on .cnt{background:#111;color:#fff}
+.sg2{margin:14px 16px 8px;font-size:14px;color:var(--mu)}
 /* شاشة الترحيب في النهار */
 :root[data-theme="light"] .wl{background:#fff!important;color:#111!important}
 :root[data-theme="light"] .wl::after{display:none}
@@ -204,7 +209,7 @@ input,select{background:var(--card);border:1px solid var(--br);border-radius:13p
 <div class="tabs" id="tabs">
 <button data-r="cur" class="on">الشفت</button><button data-r="day">اليوم</button><button data-r="week">الأسبوع</button><button data-r="all">الكل</button></div>
 <div class="fb" id="fb" hidden><input type="date" id="fd"><select id="fs"></select></div>
-<div id="vo"><div class="qs" id="qs"></div><div id="list"></div></div>
+<div id="vo"><div class="tabs otabs" id="otabs"><button data-o="new" class="on"></button><button data-o="done"></button></div><div class="qs" id="qs"></div><div id="list"></div></div>
 <div id="vs" hidden><div class="stats" id="stats"></div>
 <div class="chart"><small style="color:var(--mu)">عدد الأوردرات في الأسبوع (من السبت للجمعة)</small><div class="bars" id="bars"></div></div>
 <div id="shl"></div></div>
@@ -387,7 +392,7 @@ var SB_URL='https://kuzdbttvyoltjrwazfqh.supabase.co';
 var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt1emRidHR2eW9sdGpyd2F6ZnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTM3NTUsImV4cCI6MjExMTI4OTc1NX0.aeVgGuzN9Wv9kA30mW8c_khEmVGWkS-6nBJtBWnYxlI';
 var sb=supabase.createClient(SB_URL,SB_KEY);
 var DEF={name:'المطعم',type:'pct',base:'fee',val:0};
-var cfg=Object.assign({},DEF),prof={name:'',photo:'',logo:''},orders=[],shifts=[],range='cur',view='orders',manual=false,uid=null;
+var otab='new',cfg=Object.assign({},DEF),prof={name:'',photo:'',logo:''},orders=[],shifts=[],range='cur',view='orders',manual=false,uid=null;
 var office=null;
 function $(i){return document.getElementById(i)}
 function dk(d){return d.toLocaleDateString('en-CA')}
@@ -402,7 +407,7 @@ function applyTheme(){var m=localStorage.getItem('tayar_theme')||'auto';var d=m=
 function toggleTheme(){var d=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';try{localStorage.setItem('tayar_theme',d)}catch(e){}var s=document.getElementById('theme');if(s)s.value=d;applyTheme()}
 function empty(ic,t,s){return '<div class="empty"><div class="ei">'+ic+'</div><b>'+t+'</b>'+(s?'<span>'+s+'</span>':'')+'</div>'}
 function tm(t){return new Date(t).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}
-$('gb').innerHTML=ico('gear');$('vt_o').innerHTML=ico('box')+'الأوردرات';$('vt_s').innerHTML=ico('chart')+'الإحصائيات';$('add').innerHTML=ico('plus')+'أوردر جديد';applyTheme();$('theme').value=localStorage.getItem('tayar_theme')||'auto';$('theme').onchange=function(){try{localStorage.setItem('tayar_theme',this.value)}catch(e){}applyTheme()};
+$('gb').innerHTML=ico('gear');$('vt_o').innerHTML=ico('box')+'الأوردرات';$('vt_s').innerHTML=ico('chart')+'الإحصائيات';$('add').innerHTML=ico('plus')+'أوردر جديد';applyTheme();$('theme').value=localStorage.getItem('tayar_theme')||'auto';$('otabs').onclick=function(e){var b=e.target.closest('button');if(!b)return;otab=b.dataset.o;render();window.scrollTo(0,0)};$('theme').onchange=function(){try{localStorage.setItem('tayar_theme',this.value)}catch(e){}applyTheme()};
 $('dt').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
 function calc(price,fee){return n(cfg.type==='fix'?cfg.val:(cfg.base==='price'?price:fee)*cfg.val/100)}
 
@@ -491,15 +496,18 @@ function render(){
  $('shl').innerHTML=range==='cur'?'':'<h2>الورديات</h2>'+(SH.length?SH.map(function(s){
   var so=orders.filter(function(o){return o.shift_id===s.id&&!o.cancelled});
   return '<div class="o"><div class="r1"><div class="ad">'+new Date(s.start_ts).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})+'</div><div class="tot">'+netOf(so)+' ج</div></div><div class="sub">'+tm(s.start_ts)+' → '+(s.end_ts?tm(s.end_ts):'شغال دلوقتي')+' · '+hm(dur(s))+' · '+so.length+' أوردر</div></div>'}).join(''):empty('🗓️','لا توجد ورديات في الفترة دي','اختار فترة تانية من فوق'));
- $('list').innerHTML=L.length?L.map(function(o){
-  return '<div class="o'+(o.cancelled?' canc':(o.done?' done':''))+'"><div class="r1"><div><div class="ad">'+esc(o.addr||'بدون عنوان')+(o.cancelled?'<span class="cb">ملغي</span>':'')+'</div><div class="ph">'+esc(o.phone)+(o.phone2?' · '+esc(o.phone2):'')+'</div></div><div class="tot">'+n(+o.price+ +o.fee)+' ج</div></div>'+
+ var ND=L.filter(function(o){return !o.done&&!o.cancelled}),DD=L.filter(function(o){return o.done&&!o.cancelled}),CC=L.filter(function(o){return o.cancelled}),LL=otab==='new'?ND:DD.concat(CC);
+ $('otabs').children[0].innerHTML='لسه ما اتسلّمتش <span class="cnt">'+ND.length+'</span>';$('otabs').children[1].innerHTML='تم التسليم <span class="cnt">'+DD.length+'</span>';
+ [].forEach.call($('otabs').children,function(b){b.classList.toggle('on',b.dataset.o===otab)});
+ $('list').innerHTML=LL.length?LL.map(function(o){
+  return (otab==='done'&&o.cancelled&&o===CC[0]?'<h2 class="sg2">ملغية ('+CC.length+')</h2>':'')+'<div class="o'+(o.cancelled?' canc':(o.done?' done':''))+'"><div class="r1"><div><div class="ad">'+esc(o.addr||'بدون عنوان')+(o.cancelled?'<span class="cb">ملغي</span>':'')+'</div><div class="ph">'+esc(o.phone)+(o.phone2?' · '+esc(o.phone2):'')+'</div></div><div class="tot">'+n(+o.price+ +o.fee)+' ج</div></div>'+
   '<div class="sub">الطلب '+n(o.price)+' + شحن '+n(o.fee)+(+o.comm?' · عمولة '+n(o.comm):'')+(+o.tip?' · تيبس '+n(o.tip):'')+' · '+tm(o.ts)+(o.cancelled?' · ملغي':(o.done?' · تم':''))+'</div>'+(o.notes?'<div class="sub">ملاحظة: '+esc(o.notes)+'</div>':'')+
   (o.cancelled
    ?'<div class="acts"><button class="un" style="flex:1 1 100%" onclick="restoreOrder('+o.id+')">'+ico('undo')+'رجّع الأوردر</button></div>'
    :'<div class="acts"><a class="call" href="tel:'+esc(o.phone)+'">'+ico('phone')+'اتصال</a><a class="wa" target="_blank" rel="noopener" href="'+wa(o.phone,o)+'">'+wai()+'واتساب</a>'+(o.phone2?'<a class="call" href="tel:'+esc(o.phone2)+'">'+ico('phone')+'رقم ٢</a><a class="wa" target="_blank" rel="noopener" href="'+wa(o.phone2,o)+'">'+wai()+'٢</a>':'')+'</div><div class="acts">'+
     '<button class="'+(o.done?'un':'dn')+'" onclick="tg('+o.id+')">'+ico(o.done?'undo':'check')+(o.done?'تراجع':'تم التسليم')+'</button>'+
     '<button class="ed" onclick="edit('+o.id+')">'+ico('edit')+'تعديل</button><button class="x" onclick="cancelOrder('+o.id+')">'+ico('x')+'إلغاء</button></div>')+
-  '</div>'}).join(''):empty('📦','لا توجد أوردرات هنا بعد','اضغط «＋ أوردر جديد» عشان تسجل أول أوردر');
+  '</div>'}).join(''):(otab==='new'?(DD.length?empty('✓','مفيش أوردرات مستنية','كل الأوردرات اتسلّمت. اضغط «تم التسليم» فوق عشان تشوفها'):empty('📦','لا توجد أوردرات هنا بعد','اضغط «＋ أوردر جديد» عشان تسجل أول أوردر')):empty('📦','لسه مفيش أوردر اتسلّم','الأوردرات اللي تسلّمها هتظهر هنا'));
 }
 function find(id){return orders.filter(function(x){return x.id===id})[0]}
 async function patch(o,f){Object.assign(o,f);render();var r=await sb.from('orders').update(f).eq('id',o.id);if(r.error)fail(r.error);return !r.error}
@@ -993,4 +1001,4 @@ if(isNative())apkCheck();
 <script src="app-tour.js"></script>
 <script src="native-notify.js"></script>
 </body>
-</html>
+                          </html>
