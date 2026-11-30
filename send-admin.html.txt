@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tayar · لوحة المكتب</title>
+<meta name="theme-color" content="#ff6b1a">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--tx:#1b1f27;--mu:#6b7280;--br:#e5e7eb;--pr:#ff6b1a;--ok:#16a34a;--bad:#dc2626;--bl:#2563eb;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#1a1d24;--tx:#f1f3f6;--mu:#9aa3b2;--br:#2a2f3a;color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;padding-bottom:40px}
+header{padding:18px 16px 10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{margin:0;font-size:20px}
+header small{color:var(--mu);display:block;font-size:12px;margin-top:2px}
+.gear{border:1px solid var(--br);background:var(--card);color:var(--tx);border-radius:12px;font-size:18px;padding:8px 12px}
+.plan{font-size:11px;padding:3px 9px;border-radius:99px;background:rgba(255,107,26,.14);color:var(--pr);font-weight:700}
+.tabs{display:flex;gap:6px;padding:2px 12px 12px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;border:1px solid var(--br);background:var(--card);color:var(--tx);padding:9px 13px;border-radius:12px;font:inherit;font-size:13px;white-space:nowrap}
+.tabs button.on{background:var(--pr);border-color:var(--pr);color:#fff;font-weight:700}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px}
+.st{background:var(--card);border:1px solid var(--br);border-radius:16px;padding:12px}
+.st span{display:block;color:var(--mu);font-size:12px}
+.st b{font-size:20px}
+.st.hl{background:var(--pr);border-color:var(--pr);color:#fff;grid-column:1/-1}
+.st.hl span{color:#ffe6d6}.st.hl b{font-size:27px}
+h2{font-size:15px;margin:16px 16px 8px}
+.o{background:var(--card);border:1px solid var(--br);border-radius:16px;margin:0 16px 10px;padding:12px}
+.o.done{opacity:.62}
+.r1{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ad{font-weight:700;font-size:15px}
+.ph{color:var(--mu);direction:ltr;unicode-bidi:embed;font-size:13px}
+.tot{font-weight:800;color:var(--pr);font-size:17px;white-space:nowrap}
+.sub{color:var(--mu);font-size:12px;margin-top:3px}
+.empty{text-align:center;color:var(--mu);padding:26px 16px;font-size:14px}
+.sh{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;z-index:9;overflow:auto}
+.sh.on{display:flex}
+.pn{background:var(--card);width:100%;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:94%;overflow:auto;max-width:520px;margin-inline:auto}
+.pn h3{margin:0 0 12px}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
+input,select{width:100%;padding:13px;border-radius:12px;border:1px solid var(--br);background:var(--bg);color:var(--tx);font:inherit;font-size:16px}
+.row{display:flex;gap:10px}.row>div{flex:1}
+.btn{width:100%;margin-top:12px;background:var(--pr);color:#fff;border:0;border-radius:14px;padding:14px;font:inherit;font-size:16px;font-weight:800}
+.btn.s{background:transparent;color:var(--mu);margin-top:6px;padding:10px;font-weight:400}
+.btn.bl{background:var(--bl)}
+.btn.r{background:transparent;color:var(--bad);border:1px solid var(--br)}
+.note{color:var(--mu);font-size:12px;margin-top:8px;line-height:1.6}
+.dev{text-align:center;color:var(--mu);font-size:11px;opacity:.85;margin-top:22px}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:19px;font-weight:800;letter-spacing:2px;direction:ltr;text-align:center;background:var(--bg);border:1px dashed var(--br);border-radius:12px;padding:10px;margin-top:8px}
+.mini{display:flex;gap:8px;margin-top:10px}
+.mini button{flex:1;border:1px solid var(--br);background:var(--card);color:var(--tx);border-radius:12px;padding:10px;font:inherit;font-size:13px;font-weight:700}
+.mini button.p{background:var(--pr);border-color:var(--pr);color:#fff}
+.av{width:38px;height:38px;border-radius:50%;background:var(--card) center/cover;border:2px solid var(--pr);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.hd{display:flex;align-items:center;gap:10px;min-width:0}
+.badge{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--br);color:var(--mu);font-weight:700}
+.badge.ok{background:rgba(22,163,74,.15);color:var(--ok)}
+.badge.warn{background:rgba(220,38,38,.12);color:var(--bad)}
+.search{padding:0 16px 8px}
+.search input{background:var(--card)}
+@media (max-width:360px){.st b{font-size:18px}}
+</style>
+</head>
+<body>
+
+<!-- دخول -->
+<div class="sh on" id="lg"><div class="pn">
+<h3>🏪 لوحة المكتب / المطعم</h3>
+<div class="note" style="margin:0 0 6px">الصفحة دي لصاحب المكتب أو المطعم اللي بيدير كباتنه وأوردراتهم. لو انت كابتن، ادخل من تطبيق الكابتن.</div>
+<label>رقم الموبايل (أو الإيميل لو حسابك قديم)</label>
+<input id="em" type="text" dir="ltr" autocomplete="username" placeholder="01xxxxxxxxx">
+<label>كلمة السر</label>
+<input id="pw" type="password" dir="ltr" autocomplete="current-password" placeholder="••••••">
+<button class="btn" id="li">دخول</button>
+<div class="note" id="lm"></div>
+<button class="btn s" id="toCap" style="color:var(--bl)">🛵 أنا كابتن، افتح تطبيق الكابتن</button>
+<div class="dev">تم تطوير Tayar بواسطة شركة العبد للبرمجيات</div>
+</div></div>
+
+<!-- تجهيز المكتب -->
+<div class="sh" id="setup"><div class="pn">
+<h3>ابدأ مكتبك</h3>
+<div class="note" id="setupNote" style="margin-top:0"></div>
+<label>اسم المكتب أو المطعم</label>
+<input id="ofName" placeholder="مثلاً: مطعم البركة / مكتب النور للشحن">
+<label>النوع</label>
+<select id="ofKind"><option value="office">مكتب شحن</option><option value="restaurant">مطعم</option></select>
+<button class="btn" id="ofCreate">إنشاء المكتب</button>
+<div class="note" id="ofMsg"></div>
+<h3 style="margin-top:22px">أو عندك كود دعوة؟</h3>
+<label>كود الدعوة</label>
+<input id="joinCode" dir="ltr" placeholder="TYR-XXXXXX" autocapitalize="characters">
+<button class="btn bl" id="joinBtn">دخول بالمكتب بالكود</button>
+<button class="btn s" id="lo2">تسجيل خروج</button>
+</div></div>
+
+<!-- التطبيق -->
+<div id="app" hidden>
+<header>
+  <div class="hd"><div><h1 id="ofTitle">المكتب</h1><small id="ofSub"></small></div></div>
+  <div style="display:flex;align-items:center;gap:8px"><span class="plan" id="planBadge">تجريبي</span><button class="gear" id="gb">⚙️</button></div>
+</header>
+<div class="tabs" id="tabs">
+  <button data-t="today" class="on">النهاردة</button>
+  <button data-t="orders">الأوردرات</button>
+  <button data-t="captains">الكباتن</button>
+  <button data-t="codes">أكواد الدعوة</button>
+</div>
+<div id="vToday">
+  <div class="stats" id="sum"></div>
+  <h2>الكباتن النهاردة</h2>
+  <div id="capToday"></div>
+</div>
+<div id="vOrders" hidden>
+  <div class="search"><input id="q" placeholder="دوّر برقم العميل أو العنوان أو اسم الكابتن"></div>
+  <div id="ordersList"></div>
+</div>
+<div id="vCaptains" hidden>
+  <h2>الكباتن (آخر ٧ أيام)</h2>
+  <div id="capList"></div>
+  <div style="padding:0 16px"><button class="btn" id="quickInvite">➕ اعمل كود دعوة لكابتن</button></div>
+</div>
+<div id="vCodes" hidden>
+  <div style="padding:0 16px 4px">
+    <h2 style="margin-inline:0">كود دعوة جديد</h2>
+    <div class="row">
+      <div><label>نوع الحساب</label><select id="cRole"><option value="captain">كابتن</option><option value="admin">أدمن مساعد</option></select></div>
+      <div><label>عدد الاستخدامات</label><input id="cUses" type="number" inputmode="numeric" placeholder="بلا حد"></div>
+    </div>
+    <label>صلاحية الكود (أيام)</label>
+    <input id="cDays" type="number" inputmode="numeric" placeholder="بلا حد">
+    <button class="btn" id="cNew">إنشاء الكود</button>
+    <div class="note" id="cMsg"></div>
+  </div>
+  <h2>الأكواد</h2>
+  <div id="codesList"></div>
+</div>
+
+<!-- إعدادات -->
+<div class="sh" id="cf"><div class="pn">
+<h3>إعدادات المكتب</h3>
+<label>الاسم</label><input id="sName">
+<label>النوع</label><select id="sKind"><option value="office">مكتب شحن</option><option value="restaurant">مطعم</option></select>
+<label>رقم تليفون المكتب</label><input id="sPhone" dir="ltr" type="tel" inputmode="tel">
+<button class="btn" id="sSave">حفظ</button>
+<div class="note" id="sPlan"></div>
+<button class="btn bl" id="sCap">🛵 افتح تطبيق الكابتن</button>
+<button class="btn r" id="sOut">تسجيل خروج</button>
+<button class="btn s" id="sClose">إغلاق</button>
+<div class="dev">تم تطوير Tayar بواسطة شركة العبد للبرمجيات</div>
+</div></div>
+</div>
+
+<script>
+var SB_URL='https://kuzdbttvyoltjrwazfqh.supabase.co';
+var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt1emRidHR2eW9sdGpyd2F6ZnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTU3MTM3NTUsImV4cCI6MjExMTI4OTc1NX0.aeVgGuzN9Wv9kA30mW8c_khEmVGWkS-6nBJtBWnYxlI';
+var sb=supabase.createClient(SB_URL,SB_KEY);
+var PH_DOMAIN='phone.tayar.app';
+var uid=null,office=null,members=[],profs={},orders=[],shifts=[],tab='today',q='';
+
+function $(i){return document.getElementById(i)}
+function n(v){return Math.round((+v||0)*100)/100}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function tm(t){return new Date(t).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}
+function dt(t){return new Date(t).toLocaleDateString('ar-EG',{day:'numeric',month:'short'})}
+function hm(ms){if(ms<=0)return '—';var m=Math.round(ms/6e4);return Math.floor(m/60)+'س '+m%60+'د'}
+function t0(){var d=new Date();d.setHours(0,0,0,0);return d.getTime()}
+function normPh(x){var d=String(x||'').replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}).replace(/\D/g,'');
+ if(d.indexOf('0020')===0)d=d.slice(4);else if(d.indexOf('20')===0&&d.length===12)d=d.slice(2);
+ if(d.length===10&&d.charAt(0)==='1')d='0'+d;
+ return /^01[0125]\d{8}$/.test(d)?d:''}
+function idToEmail(v){v=String(v||'').trim();if(v.indexOf('@')>-1)return v.toLowerCase();var d=normPh(v);return d?d+'@'+PH_DOMAIN:''}
+function authMsg(m){m=String(m||'');
+ if(/invalid login/i.test(m))return 'رقم الموبايل أو كلمة السر غلط';
+ if(/rate limit/i.test(m))return 'محاولات كتير، استنى شوية وجرب تاني';
+ return m}
+function newCode(){var A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',s='';for(var i=0;i<6;i++)s+=A[Math.floor(Math.random()*A.length)];return 'TYR-'+s}
+function memberOf(id){return members.filter(function(m){return m.user_id===id})[0]}
+function pname(id){var p=profs[id];return (p&&p.name)||'كابتن'}
+
+/* ---------- الدخول ---------- */
+$('toCap').onclick=function(){location.href='index.html?cap=1'};
+$('li').onclick=async function(){
+ var e=idToEmail($('em').value),p=$('pw').value;
+ if(!e){$('lm').textContent='اكتب رقم موبايل صحيح (مثال 01012345678)';return}
+ if(p.length<6){$('lm').textContent='كلمة السر ٦ حروف على الأقل';return}
+ $('lm').textContent='بندخل...';
+ var r=await sb.auth.signInWithPassword({email:e,password:p});
+ if(r.error){$('lm').textContent=authMsg(r.error.message);return}
+ $('lm').textContent='';$('pw').value='';
+ await start();
+};
+$('pw').addEventListener('keydown',function(e){if(e.key==='Enter')$('li').click()});
+
+async function start(){
+ var s=await sb.auth.getSession();
+ if(!s.data.session){$('lg').classList.add('on');$('app').hidden=true;return}
+ uid=s.data.session.user.id;
+ $('lg').classList.remove('on');
+ var r=await sb.from('office_members')
+   .select('office_id,role,status,offices(id,name,kind,phone,plan,trial_ends_at,max_captains)')
+   .eq('user_id',uid).eq('status','active');
+ if(r.error){$('lg').classList.add('on');$('app').hidden=true;alert('محتاج تشغّل ملف الـ SQL في Supabase الأول.\n'+(r.error.message||r.error));return}
+ var rows=r.data||[];
+ var adm=rows.filter(function(x){return x.role==='admin'})[0];
+ if(!adm){
+   $('app').hidden=true;$('setup').classList.add('on');
+   $('setupNote').textContent=rows.length
+     ? 'حسابك مسجل كابتن في '+(rows[0].offices&&rows[0].offices.name?rows[0].offices.name:'مكتب')+'. تقدر تدخل بكود دعوة أدمن، أو تفتح تطبيق الكابتن.'
+     : 'لسه معندكش مكتب. اعمل مكتب جديد وابعت كود الدعوة للكباتن بتوعك.';
+   return;
+ }
+ office=Object.assign({},adm.offices,{role:'admin'});
+ $('setup').classList.remove('on');
+ $('app').hidden=false;
+ await loadAll();
+ paint();
+}
+
+/* ---------- إنشاء مكتب / ربط بكود ---------- */
+$('ofCreate').onclick=async function(){
+ var name=$('ofName').value.trim();if(name.length<2){$('ofMsg').textContent='اكتب اسم المكتب';return}
+ $('ofMsg').textContent='بنعمل المكتب...';
+ var r=await sb.rpc('tayar_create_office',{p_name:name,p_kind:$('ofKind').value});
+ if(r.error){$('ofMsg').textContent='مش عارف أعمل المكتب: '+(r.error.message||r.error);return}
+ if(r.data&&r.data.ok===false){$('ofMsg').textContent=r.data.error;return}
+ await start();
+};
+$('joinBtn').onclick=async function(){
+ var c=$('joinCode').value.trim().toUpperCase();if(!c){$('ofMsg').textContent='اكتب الكود';return}
+ $('ofMsg').textContent='بنتأكد من الكود...';
+ var r=await sb.rpc('tayar_join_office',{p_code:c});
+ if(r.error){$('ofMsg').textContent='مش عارف أربط: '+(r.error.message||r.error);return}
+ if(r.data&&r.data.ok===false){$('ofMsg').textContent=r.data.error;return}
+ await start();
+};
+$('lo2').onclick=function(){sb.auth.signOut().then(function(){location.reload()})};
+
+/* ---------- تحميل الداتا ---------- */
+async function loadAll(){
+ var oid=office.id,since=Date.now()-7*864e5;
+ var m=await sb.from('office_members').select('user_id,role,status,joined_at').eq('office_id',oid).eq('status','active');
+ if(m.error)alert(m.error.message||m.error);
+ members=m.data||[];
+ var ids=members.map(function(x){return x.user_id});
+ var pr=ids.length?await sb.from('profiles').select('user_id,name,photo,cfg').in('user_id',ids):{data:[]};
+ profs={};(pr.data||[]).forEach(function(p){profs[p.user_id]=p});
+ var oA=ids.length?await sb.from('orders').select('*').gte('ts',since).in('user_id',ids):{data:[]};
+ var oB=await sb.from('orders').select('*').gte('ts',since).eq('office_id',oid);
+ var sA=ids.length?await sb.from('shifts').select('*').gte('start_ts',since).in('user_id',ids):{data:[]};
+ var sB=await sb.from('shifts').select('*').gte('start_ts',since).eq('office_id',oid);
+ orders=merge(oA.data,oB.data,oid,ids);shifts=merge(sA.data,sB.data,oid,ids);
+ orders.sort(function(a,b){return b.ts-a.ts});
+}
+function merge(a,b,oid,ids){
+ var out={},list=[].concat(a||[],b||[]);
+ list.forEach(function(x){
+   if(x.office_id&&x.office_id!==oid)return;
+   if(!x.office_id&&ids.indexOf(x.user_id)<0)return;
+   out[x.id]=x;
+ });
+ return Object.keys(out).map(function(k){return out[k]});
+}
+
+/* ---------- الحسابات ---------- */
+function sumOf(list){
+ var f=0,c=0,t=0,dn=0;
+ list.forEach(function(o){f+=+o.fee||0;c+=+o.comm||0;t+=+o.tip||0;if(o.done)dn++});
+ return {cnt:list.length,fee:n(f),comm:n(c),tip:n(t),net:n(f-c+t),done:dn};
+}
+function hoursOf(userId,fromTs){
+ var now=Date.now(),ms=0;
+ shifts.forEach(function(s){
+   if(s.user_id!==userId)return;
+   var a=Math.max(s.start_ts,fromTs),b=Math.min(s.end_ts||now,now);
+   if(b>a)ms+=b-a;
+ });
+ return ms;
+}
+function capRow(userId){
+ var mine=orders.filter(function(o){return o.user_id===userId});
+ var today=mine.filter(function(o){return o.ts>=t0()});
+ var a=sumOf(today);
+ return '<div class="o"><div class="r1"><div class="hd"><div class="av" '+(profs[userId]&&profs[userId].photo?'style="background-image:url('+profs[userId].photo+')"':'')+'>'+
+  (profs[userId]&&profs[userId].photo?'':'🧑‍🔧')+'</div><div><div class="ad">'+esc(pname(userId))+'</div>'+
+  '<div class="sub">'+(memberOf(userId)&&memberOf(userId).role==='admin'?'أدمن':'كابتن')+' · '+(memberOf(userId)?'من '+dt(memberOf(userId).joined_at):'')+'</div></div></div>'+
+  '<div class="tot">'+a.net+' ج</div></div>'+
+  '<div class="sub">'+a.cnt+' أوردر · '+a.done+' تم · شحن '+a.fee+' · عمولة '+a.comm+' · تيبس '+a.tip+'</div>'+
+  '<div class="sub">⏱ '+hm(hoursOf(userId,t0()))+' النهاردة</div></div>';
+}
+
+/* ---------- العرض ---------- */
+function paint(){
+ $('ofTitle').textContent=office.name||'المكتب';
+ $('ofSub').textContent=(office.kind==='restaurant'?'مطعم':'مكتب شحن')+(office.phone?' · '+office.phone:'');
+ var days=Math.max(0,Math.ceil((new Date(office.trial_ends_at||Date.now()).getTime()-Date.now())/864e5));
+ $('planBadge').textContent=office.plan==='active'?'مشترك':office.plan==='paused'?'موقوف':'تجريبي';
+ $('planBadge').className='plan';
+ $('sPlan').textContent=office.plan==='active'?'الاشتراك شغال ✅':('الفترة التجريبية: فاضل '+days+' يوم. الكباتن: '+members.filter(function(m){return m.role==='captain'}).length+' من '+(office.max_captains||10)+'.');
+ $('sName').value=office.name||'';$('sKind').value=office.kind||'office';$('sPhone').value=office.phone||'';
+
+ var today=orders.filter(function(o){return o.ts>=t0()});
+ var a=sumOf(today);
+ $('sum').innerHTML=
+  '<div class="st hl"><span>صافي مكسب الكباتن النهاردة (شحن + تيبس − عمولة)</span><b>'+a.net+' ج</b></div>'+
+  '<div class="st"><span>أوردرات النهاردة</span><b>'+a.cnt+'</b></div>'+
+  '<div class="st"><span>تم التسليم</span><b dir="ltr" style="display:block;text-align:right">'+a.done+' / '+a.cnt+'</b></div>'+
+  '<div class="st"><span>مجموع الشحن</span><b>'+a.fee+' ج</b></div>'+
+  '<div class="st"><span>العمولات</span><b>'+a.comm+' ج</b></div>'+
+  '<div class="st"><span>التيبس</span><b>'+a.tip+' ج</b></div>';
+
+ var caps=members.filter(function(m){return m.role==='captain'});
+ $('capToday').innerHTML=caps.length?caps.map(function(m){return capRow(m.user_id)}).join(''):'<div class="empty">مفيش كباتن مربوطين لسه. اعمل كود دعوة من تبويب "أكواد الدعوة" وابعتهولهم.</div>';
+
+ $('capList').innerHTML=members.length?members.map(function(m){
+   var mine=orders.filter(function(o){return o.user_id===m.user_id}),s=sumOf(mine);
+   return '<div class="o"><div class="r1"><div class="ad">'+esc(pname(m.user_id))+(m.role==='admin'?' <span class="badge">أدمن</span>':'')+'</div><div class="tot">'+s.net+' ج</div></div>'+
+    '<div class="sub">'+s.cnt+' أوردر · '+s.done+' تم · '+hm(hoursOf(m.user_id,Date.now()-7*864e5))+' شغل</div>'+
+    '<div class="mini">'+(m.role==='admin'?'':'<button data-rm="'+m.user_id+'">فك الربط</button>')+'</div></div>';
+ }).join(''):'<div class="empty">مفيش أعضاء</div>';
+
+ var list=orders.filter(function(o){
+   if(!q)return true;
+   var s=(o.phone||'')+' '+(o.phone2||'')+' '+(o.addr||'')+' '+pname(o.user_id);
+   return s.toLowerCase().indexOf(q.toLowerCase())>-1;
+ }).slice(0,120);
+ $('ordersList').innerHTML=list.length?list.map(function(o){
+   return '<div class="o'+(o.done?' done':'')+'"><div class="r1"><div><div class="ad">'+esc(o.addr||'بدون عنوان')+'</div>'+
+    '<div class="ph">'+esc(o.phone||'')+'</div></div><div class="tot">'+n((+o.price||0)+(+o.fee||0))+' ج</div></div>'+
+    '<div class="sub">'+esc(pname(o.user_id))+' · '+dt(o.ts)+' '+tm(o.ts)+' · شحن '+n(o.fee)+' · عمولة '+n(o.comm)+(+o.tip?' · تيبس '+n(o.tip):'')+(o.done?' · ✅ تم':' · ⏳ لسه')+'</div></div>';
+ }).join(''):'<div class="empty">مفيش أوردرات في آخر ٧ أيام</div>';
+
+ if(tab==='codes')paintCodes();
+ [].forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.dataset.t===tab)});
+ $('vToday').hidden=tab!=='today';$('vOrders').hidden=tab!=='orders';$('vCaptains').hidden=tab!=='captains';$('vCodes').hidden=tab!=='codes';
+}
+
+/* ---------- الأكواد ---------- */
+async function loadCodes(){
+ var r=await sb.from('office_invites').select('*').eq('office_id',office.id).order('created_at',{ascending:false});
+ if(r.error)return [];
+ return r.data||[];
+}
+var codesCache=[];
+async function paintCodes(){
+ codesCache=await loadCodes();
+ $('codesList').innerHTML=codesCache.length?codesCache.map(function(c){
+   var dead=!c.active||(c.expires_at&&new Date(c.expires_at)<new Date())||(c.max_uses&&c.uses>=c.max_uses);
+   return '<div class="o"><div class="r1"><div class="code" style="margin:0;flex:1">'+esc(c.code)+'</div>'+
+    '<span class="badge '+(dead?'warn':'ok')+'">'+(dead?'مقفول':'شغال')+'</span></div>'+
+    '<div class="sub">'+(c.role==='admin'?'أدمن مساعد':'كابتن')+' · اتستخدم '+c.uses+(c.max_uses?' من '+c.max_uses:'')+(c.expires_at?' · لحد '+dt(c.expires_at):'')+'</div>'+
+    '<div class="mini"><button data-cp="'+esc(c.code)+'">📋 نسخ</button>'+(c.active?'<button data-off="'+esc(c.code)+'">إيقاف</button>':'')+'</div></div>';
+ }).join(''):'<div class="empty">مفيش أكواد لسه</div>';
+}
+async function createCode(role,maxUses,days){
+ var row={code:newCode(),office_id:office.id,role:role||'captain',active:true};
+ if(maxUses)row.max_uses=+maxUses;
+ if(days)row.expires_at=new Date(Date.now()+(+days)*864e5).toISOString();
+ var r=await sb.from('office_invites').insert(row).select().single();
+ if(r.error)return {error:r.error.message||String(r.error)};
+ return {code:r.data.code};
+}
+$('cNew').onclick=async function(){
+ $('cMsg').textContent='بنعمل الكود...';
+ var res=await createCode($('cRole').value,$('cUses').value,$('cDays').value);
+ if(res.error){$('cMsg').textContent='مش عارف أعمل الكود: '+res.error;return}
+ $('cMsg').innerHTML='الكود: <b dir="ltr">'+esc(res.code)+'</b> — ابعته للكابتن يدخله من ⚙️ → "اربط حسابي بمكتب".';
+ $('cUses').value='';$('cDays').value='';
+ await paintCodes();
+};
+$('quickInvite').onclick=async function(){
+ var res=await createCode('captain','','');
+ if(res.error){alert(res.error);return}
+ tab='codes';paint();
+ alert('كود الدعوة: '+res.code+'\n\nابعته للكابتن، وهو يدخله من تطبيق الكابتن: ⚙️ → اربط حسابي بمكتب.');
+};
+document.addEventListener('click',async function(e){
+ var cp=e.target.getAttribute&&e.target.getAttribute('data-cp');
+ if(cp){try{await navigator.clipboard.writeText(cp);alert('اتنسخ ✅')}catch(err){prompt('انسخ الكود:',cp)}return}
+ var off=e.target.getAttribute&&e.target.getAttribute('data-off');
+ if(off){var r=await sb.from('office_invites').update({active:false}).eq('code',off);if(r.error)alert(r.error.message);await paintCodes();return}
+ var rm=e.target.getAttribute&&e.target.getAttribute('data-rm');
+ if(rm){
+   if(!confirm('فك ربط الكابتن بالمكتب؟ أوردراته القديمة بتفضل زي ما هي.'))return;
+   var r2=await sb.from('office_members').update({status:'removed'}).eq('office_id',office.id).eq('user_id',rm);
+   if(r2.error){alert(r2.error.message||r2.error);return}
+   await loadAll();paint();return;
+ }
+});
+
+/* ---------- الأحداث ---------- */
+$('tabs').onclick=function(e){var t=e.target.dataset.t;if(!t)return;tab=t;paint();if(t==='codes')paintCodes()};
+$('q').oninput=function(){q=this.value;paint();$('q').focus()};
+$('gb').onclick=function(){$('cf').classList.add('on')};
+$('sClose').onclick=function(){$('cf').classList.remove('on')};
+$('cf').onclick=function(e){if(e.target===this)this.classList.remove('on')};
+$('sCap').onclick=function(){location.href='index.html?cap=1'};
+$('sOut').onclick=async function(){await sb.auth.signOut();location.reload()};
+$('sSave').onclick=async function(){
+ var r=await sb.from('offices').update({name:$('sName').value.trim()||office.name,kind:$('sKind').value,phone:$('sPhone').value.trim()}).eq('id',office.id);
+ if(r.error){alert(r.error.message||r.error);return}
+ office.name=$('sName').value.trim()||office.name;office.kind=$('sKind').value;office.phone=$('sPhone').value.trim();
+ $('cf').classList.remove('on');paint();
+};
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&office)loadAll().then(paint).catch(function(){})});
+
+start();
+</script>
+</body>
+</html>
