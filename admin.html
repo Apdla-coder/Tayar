@@ -30,6 +30,8 @@ header small{color:var(--mu);display:block;font-size:12px;margin-top:2px}
 h2{font-size:15px;margin:16px 16px 8px}
 .o{background:var(--card);border:1px solid var(--br);border-radius:16px;margin:0 16px 10px;padding:12px}
 .o.done{opacity:.62}
+.o.canc{opacity:.55}
+.o.canc .tot{text-decoration:line-through}
 .r1{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .ad{font-weight:700;font-size:15px}
 .ph{color:var(--mu);direction:ltr;unicode-bidi:embed;font-size:13px}
@@ -266,9 +268,9 @@ function merge(a,b,oid,ids){
 
 /* ---------- الحسابات ---------- */
 function sumOf(list){
- var f=0,c=0,t=0,dn=0;
- list.forEach(function(o){f+=+o.fee||0;c+=+o.comm||0;t+=+o.tip||0;if(o.done)dn++});
- return {cnt:list.length,fee:n(f),comm:n(c),tip:n(t),net:n(f-c+t),done:dn};
+ var f=0,c=0,t=0,dn=0,cnt=0;
+ list.forEach(function(o){if(o.cancelled)return;cnt++;f+=+o.fee||0;c+=+o.comm||0;t+=+o.tip||0;if(o.done)dn++});
+ return {cnt:cnt,fee:n(f),comm:n(c),tip:n(t),net:n(f-c+t),done:dn};
 }
 function hoursOf(userId,fromTs){
  var now=Date.now(),ms=0;
@@ -327,9 +329,9 @@ function paint(){
    return s.toLowerCase().indexOf(q.toLowerCase())>-1;
  }).slice(0,120);
  $('ordersList').innerHTML=list.length?list.map(function(o){
-   return '<div class="o'+(o.done?' done':'')+'"><div class="r1"><div><div class="ad">'+esc(o.addr||'بدون عنوان')+'</div>'+
+   return '<div class="o'+(o.cancelled?' canc':(o.done?' done':''))+'"><div class="r1"><div><div class="ad">'+esc(o.addr||'بدون عنوان')+(o.cancelled?' <span class="badge warn">ملغي</span>':'')+'</div>'+
     '<div class="ph">'+esc(o.phone||'')+'</div></div><div class="tot">'+n((+o.price||0)+(+o.fee||0))+' ج</div></div>'+
-    '<div class="sub">'+esc(pname(o.user_id))+' · '+dt(o.ts)+' '+tm(o.ts)+' · شحن '+n(o.fee)+' · عمولة '+n(o.comm)+(+o.tip?' · تيبس '+n(o.tip):'')+(o.done?' · ✅ تم':' · ⏳ لسه')+'</div></div>';
+    '<div class="sub">'+esc(pname(o.user_id))+' · '+dt(o.ts)+' '+tm(o.ts)+' · شحن '+n(o.fee)+' · عمولة '+n(o.comm)+(+o.tip?' · تيبس '+n(o.tip):'')+(o.cancelled?' · ❌ ملغي':(o.done?' · ✅ تم':' · ⏳ لسه'))+'</div></div>';
  }).join(''):'<div class="empty">مفيش أوردرات في آخر ٧ أيام</div>';
 
  if(tab==='codes')paintCodes();
