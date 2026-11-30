@@ -7,14 +7,16 @@
   'use strict';
 
   var SEEN = 'wl_seen_v1';
-  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: 
+reduce)').matches;
   var CITIES = ['القاهرة','الجيزة','الإسكندرية','بنها','شبرا الخيمة','6 أكتوبر','الشيخ زايد','حلوان','التجمع الخامس',
     'العاشر من رمضان','المنصورة','طنطا','الزقازيق','بورسعيد','السويس','الإسماعيلية','دمياط','دمنهور','كفر الشيخ',
     'شبين الكوم','بني سويف','الفيوم','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','الغردقة','مرسى مطروح'];
   var CARRIERS = { '010': ['فودافون', '#e60000'], '011': ['اتصالات', '#3fae2a'], '012': ['أورنج', '#ff7900'], '015': ['وي', '#8a3ffc'] };
-  var LABELS = ['الاسم', 'اسم الأب', 'اسم الجد'];
+  var LABELS = ['الاسم', 'اسم الأب', 'اسم 
+الجد'];
 
-  var el, step = 0, data, typeTimer, cityOther = false;
+  var el, step = 0, data, typeTimer, cityOther = false, sld = 0;
 
   var CSS = '\
 .wl{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;color:#f4efe9;direction:rtl;line-height:1.6;\
@@ -34,7 +36,8 @@ background:radial-gradient(120% 55% at 50% 108%,rgba(255,107,26,.42),transparent
 .wl-s{display:none;flex:1;min-height:0;flex-direction:column}\
 .wl-s.on{display:flex;animation:wlIn .45s ease both}\
 @keyframes wlIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}\
-.wl-body{flex:1;overflow:auto;padding:calc(24px + env(safe-area-inset-top,0px)) 20px 16px;display:flex;flex-direction:column}\
+.wl-body{flex:1;overflow:auto;padding:calc(24px + 
+env(safe-area-inset-top,0px)) 20px 16px;display:flex;flex-direction:column}\
 .wl.wl-in .wl-body{padding-top:14px}\
 .wl-foot{padding:10px 20px calc(16px + env(safe-area-inset-bottom,0px))}\
 .wl-brand{font-family:Lalezar,Tajawal,sans-serif;font-size:24px;color:#ff6b1a;margin-bottom:12px}\
@@ -53,32 +56,51 @@ background:radial-gradient(120% 55% at 50% 108%,rgba(255,107,26,.42),transparent
 background:repeating-linear-gradient(90deg,rgba(255,255,255,.4) 0 18px,transparent 18px 38px);animation:wlDash 1s linear infinite}\
 .wl-road span{position:absolute;right:-44px;bottom:7px;font-size:24px;line-height:1;animation:wlRide 7s linear infinite}\
 @keyframes wlDash{to{background-position:-38px 0}}\
-@keyframes wlRide{to{transform:translateX(-130vw)}}\
+@keyframes 
+wlRide{to{transform:translateX(-130vw)}}\
 .wl .wl-cta{display:block;width:100%;border:0;border-radius:16px;padding:16px;font:800 18px Tajawal,"Segoe UI",sans-serif;color:#fff;\
 background:#ff6b1a;box-shadow:0 10px 30px rgba(255,107,26,.4);transition:opacity .2s,transform .1s}\
 .wl .wl-cta:active{transform:scale(.98)}\
 .wl .wl-cta:disabled{opacity:.35;box-shadow:none}\
-.wl .wl-link{display:block;width:100%;background:none;border:0;color:#b9b2aa;font:600 15px Tajawal,sans-serif;padding:12px 0 0}\
+.wl .wl-link{display:block;width:100%;background:none;border:0;color:#b9b2aa;font:600 15px 
+Tajawal,sans-serif;padding:12px 0 0}\
 .wl .wl-sec{display:block;width:100%;margin-top:10px;padding:14px;border-radius:16px;border:1.5px solid rgba(255,255,255,.28);background:rgba(255,255,255,.05);color:#f4efe9;font:800 16px Tajawal,sans-serif}\
 .wl-fine{text-align:center;font-size:12px;color:#8f8a84;margin-top:6px}\
-.wl-say{display:flex;gap:10px;align-items:flex-start;margin:4px 0 24px}\
+.wl-slide{display:none}\
+.wl-slide.on{display:block;animation:wlIn .4s ease both}\
+.wl-dots{display:flex;gap:6px;justify-content:center;margin-bottom:10px}
+\
+.wl-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.25);transition:.25s}\
+.wl-dots i.d{background:#ff6b1a;width:20px;border-radius:99px}\
+.wl-role{display:flex;gap:12px;align-items:flex-start;margin-top:12px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}\
+.wl-role>b{flex:none;width:38px;height:38px;border-radius:12px;background:rgba(255,107,26,.18);display:flex;align-items:ce
+nter;justify-content:center;font-size:18px;font-weight:800;color:#ffb08a}\
+.wl-role strong{display:block;font-size:16px;margin-bottom:3px}\
+.wl-role span{display:block;font-size:13.5px;color:#b9b2aa;line-height:1.65}\
+.wl-eqbig{font-size:15px;color:#f4efe9;font-weight:800;background:rgba(255,107,26,.16);border:1px solid rgba(255,107,26,.35);border-radius:14px;padding:12px;text-align:center;margin:14px 0 4px}\
+.wl-say{display:flex;gap:10px;align-items:flex-start;margin:4px 0 24px}
+\
 .wl-av{flex:none;width:44px;height:44px;border-radius:50%;background:#ff6b1a;display:flex;align-items:center;justify-content:center;font-size:22px}\
 .wl-bub{flex:1;min-height:58px;padding:12px 14px;border-radius:4px 18px 18px 18px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.13);font-size:20px;font-weight:800}\
-.wl .wl-big{display:block;width:100%;background:transparent;border:0;border-bottom:2px solid rgba(255,255,255,.28);border-radius:0;\
+.wl .wl-big{display:block;width:100%;background:transparent;border:0;border-bottom:2px solid 
+rgba(255,255,255,.28);border-radius:0;\
 color:#fff;font:800 26px Tajawal,"Segoe UI",sans-serif;padding:8px 2px;outline:0}\
 .wl .wl-big:focus{border-color:#ff6b1a}\
 .wl .wl-big::placeholder{color:#6f6a64;font-weight:400}\
 .wl-hint{margin-top:10px;font-size:14px;color:#b9b2aa;min-height:22px}\
 .wl-c3{display:flex;gap:8px;margin-top:18px}\
-.wl-c3 div{flex:1;text-align:center;padding:10px 4px;min-height:46px;border-radius:12px;border:1.5px dashed rgba(255,255,255,.25);\
+.wl-c3 div{flex:1;text-align:center;padding:10px 4px;min-height:46px;border-radius:12px;border:1.5px 
+dashed rgba(255,255,255,.25);\
 color:#8f8a84;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:.25s}\
 .wl-c3 div.f{border-style:solid;border-color:#ff6b1a;background:rgba(255,107,26,.17);color:#fff;font-weight:800;font-size:15px}\
 .wl-badge{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:6px 14px;min-height:34px;border-radius:99px;background:rgba(255,255,255,.08);font-size:14px}\
-.wl-badge i{width:10px;height:10px;border-radius:50%;display:inline-block}\
+.wl-badge 
+i{width:10px;height:10px;border-radius:50%;display:inline-block}\
 .wl .wl-search{font-size:17px;padding:8px 2px;margin-bottom:6px}\
 .wl-city{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}\
 .wl .wl-city button{border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:#f4efe9;border-radius:99px;padding:9px 15px;font:700 15px Tajawal,sans-serif}\
-.wl .wl-city button.s{background:#ff6b1a;border-color:#ff6b1a;color:#fff}\
+.wl .wl-city button.s{background:#ff6b1a;border-color:#ff6b1a;color:#fff}
+\
 .wl-pwrow{position:relative}\
 .wl .wl-eye{position:absolute;left:0;top:6px;background:none;border:0;color:#b9b2aa;font-size:20px;padding:6px}\
 .wl-meter{display:flex;gap:6px;margin-top:12px}\
@@ -89,24 +111,28 @@ color:#8f8a84;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:
 .wl-card{position:relative;border-radius:20px;overflow:hidden;background:linear-gradient(160deg,#1d222d,#12151c);\
 border:1px solid rgba(255,255,255,.15);box-shadow:0 20px 50px rgba(0,0,0,.55);animation:wlFlip .9s cubic-bezier(.2,.8,.2,1) both}\
 @keyframes wlFlip{from{transform:rotateY(90deg) scale(.9);opacity:0}to{transform:none;opacity:1}}\
-.wl-ch{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:#ff6b1a;font-family:Lalezar,Tajawal,sans-serif;font-size:19px}\
+.wl-ch{display:flex;justify-content
+:space-between;align-items:center;padding:10px 16px;background:#ff6b1a;font-family:Lalezar,Tajawal,sans-serif;font-size:19px}\
 .wl-ch small{font:700 12px Tajawal,sans-serif;opacity:.9}\
 .wl-cb{display:flex;gap:14px;align-items:center;padding:16px}\
 .wl-pic{flex:none;width:72px;height:72px;border-radius:16px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:38px}\
-.wl-cn{font-family:Lalezar,Tajawal,sans-serif;font-size:26px;line-height:1.2}\
+.wl-cn{font-family:Lalezar,Tajawal,sans-serif;font-size:26px;line-height:
+1.2}\
 .wl-cs{color:#b9b2aa;font-size:14px}\
 .wl-bar{height:32px;margin:0 16px 14px;border-radius:6px;opacity:.7;\
 background:repeating-linear-gradient(90deg,#f4efe9 0 2px,transparent 2px 5px,#f4efe9 5px 6px,transparent 6px 10px)}\
 .wl-cf{position:absolute;top:34%;left:50%;font-size:22px;pointer-events:none;animation:wlCf 1.3s ease-out forwards}\
 @keyframes wlCf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}\
-@media (prefers-reduced-motion:reduce){.wl *{animation:none!important;transition:none!important}}';
+@media 
+(prefers-reduced-motion:reduce){.wl *{animation:none!important;transition:none!important}}';
 
   function $(i) { return document.getElementById(i); }
   function words(v) { return String(v || '').trim().split(/\s+/).filter(Boolean); }
   function digits(v) { return String(v || '').replace(/[٠-٩]/g, function (c) { return c.charCodeAt(0) - 1632; }).replace(/\D/g, ''); }
   function phoneNorm(v) {
     if (window.normPh) return window.normPh(v);
-    var d = digits(v); return /^01[0125]\d{8}$/.test(d) ? d : '';
+    var d = digits(v); return /
+^01[0125]\d{8}$/.test(d) ? d : '';
   }
   function nameOk(v) {
     var w = words(v);
@@ -123,12 +149,15 @@ background:repeating-linear-gradient(90deg,#f4efe9 0 2px,transparent 2px 5px,#f4
       '<i class="wl-dot" style="right:0"></i><i class="wl-dot" style="right:33.33%"></i><i class="wl-dot" style="right:66.66%"></i><i class="wl-dot" style="right:100%"></i>' +
       '<span class="wl-ride" id="wlRide">🛵</span></div></div>' +
 
-      /* 0: الترحيب */
-      '<section class="wl-s on" data-s="0"><div class="wl-body">' +
+      /* 0: الترحيب — شرح المنظومة كاملة */
+      '<section class="wl-s on" data-s="0"><div class="wl-body" id="wlDeck">' +
+
+      '<div class="wl-slide on" data-sl="0">' +
       '<div class="wl-brand">🛵 Tayar</div>' +
       '<div class="wl-h1">خلّص شفتك وانت عارف كسبت كام.</div>' +
-      '<p class="wl-p">دفتر الكابتن الذكي: بيسجّل أوردراتك وساعات شغلك، وبيحسب صافي مكسبك لوحده، الشحن + التيبس − العمولة. من غير ورقة ولا قلم ولا آلة حاسبة.</p>' +
-      '<div class="wl-demo"><span class="wl-tag">مثال توضيحي</span><small>صافي مكسبك النهارده</small>' +
+      '<p class="wl-p">دفتر الكابتن الذكي: بيسجّل أوردراتك وساعات شغلك، وبيحسب صافي مكسبك لوحده: الشحن + التيبس − العمولة. من غير ورقة ولا قلم ولا آلة حاسبة.</p>' +
+      '<div class="wl-demo"><span class="wl-tag">مثال توضيحي</
+span><small>صافي مكسبك النهارده</small>' +
       '<div class="wl-num"><span id="wlNum">0</span> ج</div><div class="wl-eq">شحن 560 + تيبس 45 − عمولة 120</div></div>' +
       '<ul class="wl-ul">' +
       '<li><b>💰</b>رقم واحد واضح: اللي فعلاً دخل جيبك بعد العمولة</li>' +
@@ -136,10 +165,47 @@ background:repeating-linear-gradient(90deg,#f4efe9 0 2px,transparent 2px 5px,#f4
       '<li><b>🎁</b>التيبس متسجّل: إجماليه ومتوسطه وأعلى تيبس</li>' +
       '<li><b>📞</b>اتصال وواتساب بالعميل بضغطة من كارت الأوردر</li>' +
       '</ul></div>' +
-      '<div class="wl-foot"><div class="wl-road"><span>🛵</span></div>' +
-      '<button class="wl-cta" data-a="start">ابدأ رحلتك، دقيقة وتخلص</button>' +
-      '<button class="wl-sec" data-a="have">عندي حساب، تسجيل الدخول</button>' +
-      '<div class="wl-fine">بياناتك على حسابك، وبتفتحها من أي موبايل.</div><div class="wl-fine" style="margin-top:2px">تم تطوير Tayar بواسطة شركة العبد للبرمجيات</div></div></section>' +
+
+      '<div class="wl-slide" 
+data-sl="1">' +
+      '<div class="wl-brand">🛵 Tayar</div>' +
+      '<div class="wl-h1" style="font-size:clamp(27px,8.5vw,36px)">منظومة كاملة، مش دفتر وبس.</div>' +
+      '<p class="wl-p">تلات أبواب، وكل واحد بيدخل من بابه:</p>' +
+      '<div class="wl-role"><b>🛵</b><div><strong>الكابتن</strong><span>بيسجّل أوردراته وشفتاته، وبيعرف صافي مكسبه لحظة بلحظة، ويقدر يربط حسابه بمكتب بكود دعوة.</span></div></div>' +
+      '<div class="wl-role"><b>🏪</b><div><strong>المكتب أو المطعم</strong><span>لوحة إدارة بتشوف كباتنها وأوردراتهم وأرباحهم، وبتعمل أكواد دعوة 
+للكباتن.</span></div></div>' +
+      '<div class="wl-role"><b>👑</b><div><strong>مالك المنصة</strong><span>صفحة واحدة بيدير بيها كل المكاتب والاشتراكات والحسابات.</span></div></div>' +
+      '<p class="wl-p" style="margin-top:14px">البيانات بتوصل للمكتب أول بأول، والكابتن المستقل شغال عادي من غير أي كود.</p></div>' +
+
+      '<div class="wl-slide" data-sl="2">' +
+      '<div class="wl-brand">🛵 Tayar</div>' +
+      '<div class="wl-h1" style="font-size:clamp(27px,8.5vw,36px)">بتشتغل لوحدك ولا مع مكتب؟</div>' +
+      '<div class="wl-role"><b>1</b><div><strong>كابتن مستقل</strong><span>سجّل وابدأ على طول، من غير كود ولا مكتب.</span></div></div>' +
+      '<div class="wl-role"><b>2</b><div><strong>كابتن مع مكتب</strong><span>المكتب بيديك كود زي TYR-8KQ4MZ. بعد ما تعمل حسابك، افتح ⚙️ ← «اربط حسابي بمكتب» واكتب الكود، وأوردراتك تظهر للمكتب.</span></div></div>' +
+      '<div class="wl-role"><b>3</b><div><strong>صاحب مكتب أو مطعم</strong><span>بتعمل مكتبك من لوحة المكتب، وبتاخد كود الدعوة وتبعته للكباتن. الكود ممكن يكون بحد استخدامات أو بتاريخ انتهاء.</span></div></div>' +
+      '<p class="wl-p" style="margin-top:14px">فك الربط في أي وقت، وأوردراتك القديمة بتفضل معاك.</p></div>' +
+
+      '<div class="wl-slide" data-sl="3">' +
+      '<div class="wl-brand">🛵 Tayar</div>' +
+      '<div class="wl-h1" style="font-size:clamp(27px,8.5vw,36px)">إزاي بنحسب مكسبك؟</div>' +
+      '<div class="wl-eqbig">صافي مكسبك = الشحن + التيبس − العمولة</div>' +
+      '<ul class="wl-ul">' +
+      '<li><b>💼</b>العمولة بتحددها الجهة اللي بتشتغل معاها: نسبة من الشحن أو من سعر 
+الطلب، أو مبلغ ثابت لكل أوردر</li>' +
+      '<li><b>🔒</b>بتتسجل على كل أوردر وقت إضافته، فتغيير الإعدادات مش بيغيّر الأوردرات القديمة</li>' +
+      '<li><b>⏱</b>ساعات الشغل ومكسب الساعة بيتحسبوا من الشفتات لوحدهم</li>' +
+      '<li><b>🎁</b>التيبس بيتسجل مع كل أوردر، وبيظهر إجماليه ومتوسطه وأعلى تيبس</li>' +
+      '</ul>' +
+      '<p class="wl-p" style="margin-top:14px">كل ده بيتحفظ على حسابك، فبتلاقيه على أي موبايل.</p></div>' +
+
+      '</div><div class="wl-foot"><div class="wl-dots" id="wlDots"></div>' +
+      '<button class="wl-cta" data-a="snext" id="wlSNext">التالي</button>' +
+      '<div id="wlRoles" style="display:none">' +
+      '<button class="wl-cta" data-a="start">أنا كابتن، ابدأ 🛵</button>' +
+      '<button class="wl-sec" data-role="office">🏪 أنا صاحب مكتب / مطعم</button></div>' +
+      '<button class="wl-link" data-a="have">عندي حساب، تسجيل الدخول</button>' +
+      '<div class="wl-fine">بياناتك على حسابك، وبتفتحها من أي موبايل.</div><div class="wl-fine" style="margin-top:2px">تم تطوير 
+Tayar بواسطة شركة العبد للبرمجيات</div></div></section>' +
 
       /* 1: الاسم */
       sec(1, 'wlName', 'text', 'اكتب اسمك هنا', 'التالي',
@@ -155,7 +221,8 @@ background:repeating-linear-gradient(90deg,#f4efe9 0 2px,transparent 2px 5px,#f4
       '<input class="wl-big wl-search" id="wlSearch" type="text" placeholder="ابحث عن مدينتك" autocomplete="off" aria-label="بحث عن المدينة">' +
       '<div class="wl-city" id="wlCity"></div>' +
       '<input class="wl-big" id="wlOther" type="text" placeholder="اكتب اسم مدينتك" style="display:none;margin-top:14px" autocomplete="address-level2">' +
-      '</div><div class="wl-foot"><button class="wl-cta" data-a="next" disabled>التالي</button></div></section>' +
+      '</div><div class="wl-foot"><button 
+class="wl-cta" data-a="next" disabled>التالي</button></div></section>' +
 
       /* 4: كلمة السر */
       '<section class="wl-s" data-s="4"><div class="wl-body">' + say() +
@@ -172,18 +239,34 @@ background:repeating-linear-gradient(90deg,#f4efe9 0 2px,transparent 2px 5px,#f4
       '<div class="wl-h1" id="wlWelcome" style="font-size:clamp(30px,9vw,40px)"></div>' +
       '<div class="wl-id"><div class="wl-card"><div class="wl-ch"><span>🛵 Tayar</span><small>كارنيه كابتن</small></div>' +
       '<div class="wl-cb"><div class="wl-pic">🧑‍🔧</div><div><div class="wl-cn" id="wlCardName"></div>' +
-      '<div class="wl-cs" id="wlCardCity"></div><div class="wl-cs" id="wlCardPhone" dir="ltr" style="text-align:right"></div></div></div>' +
+      '<div class="wl-cs" id="wlCardCity"></div><div 
+class="wl-cs" id="wlCardPhone" dir="ltr" style="text-align:right"></div></div></div>' +
       '<div class="wl-bar"></div><div class="wl-cs" style="padding:0 16px 14px" id="wlCardDate"></div></div></div>' +
-      '<p class="wl-p">حسابك جاهز. أول خطوة جوه التطبيق: اضغط "ابدأ الشفت" وسجّل أول أوردر.</p></div>' +
+      '<p class="wl-p">حسابك جاهز. أول خطوة جوه التطبيق: اضغط «ابدأ الشفت» وسجّل أول أوردر. ولو بتشتغل مع مكتب، اربط حسابك بكود الدعوة من ⚙️ ← «اربط حسابي بمكتب».</p></div>' +
       '<div class="wl-foot"><button class="wl-cta" data-a="enter">ادخل واشتغل 🚀</button></div></section>';
     return d;
   }
 
   function say() { return '<div class="wl-say"><div class="wl-av">🛵</div><div class="wl-bub"></div></div>'; }
 
+  function showSld(k) {
+    sld = Math.max(0, Math.min(3, k));
+    el.querySelectorAll('.wl-slide').forEach(function (s) {
+      s.classList.toggle('on', +s.getAttribute('data-sl') === sld);
+    });
+    var dt = '';
+    for (var i = 0; i < 4; i++) dt += '<i class="' + (i === sld ? 'd' : '') + '"></i>';
+    if ($('wlDots')) $
+('wlDots').innerHTML = dt;
+    if ($('wlSNext')) $('wlSNext').style.display = sld < 3 ? 'block' : 'none';
+    if ($('wlRoles')) $('wlRoles').style.display = sld === 3 ? 'block' : 'none';
+    var b = el.querySelector('.wl-body'); if (b) b.scrollTop = 0;
+  }
+
   function sec(n, id, type, ph, btn, extra, hint, ac) {
     return '<section class="wl-s" data-s="' + n + '"><div class="wl-body">' + say() +
-      '<input class="wl-big" id="' + id + '" type="' + type + '" placeholder="' + ph + '" autocomplete="' + ac + '"' +
+      '<input class="wl-big" id="' + id + 
+'" type="' + type + '" placeholder="' + ph + '" autocomplete="' + ac + '"' +
       (type === 'tel' ? ' dir="ltr" inputmode="tel" maxlength="16"' : '') + ' aria-label="' + ph + '">' +
       extra + '<div class="wl-hint" id="' + id + 'H">' + hint + '</div></div>' +
       '<div class="wl-foot"><button class="wl-cta" data-a="next" disabled>' + btn + '</button></div></section>';
@@ -192,7 +275,8 @@ background:repeating-linear-gradient(90deg,#f4efe9 0 2px,transparent 2px 5px,#f4
   function typeText(node, text) {
     clearInterval(typeTimer);
     if (!node) return;
-    if (RM) { node.textContent = text; return; }
+    if (RM) { node.textContent = text; 
+return; }
     node.textContent = ''; var i = 0;
     typeTimer = setInterval(function () {
       node.textContent = text.slice(0, ++i);
@@ -241,7 +325,8 @@ background:repeating-linear-gradient(90deg,#f4efe9 0 2px,transparent 2px 5px,#f4
       3: f + '، بتلف في أنهي مدينة؟ 🗺',
       4: 'آخر محطة! 🔐 اختار كلمة سر تقفل بيها حسابك.'
     };
-    typeText(el.querySelector('.wl-s.on .wl-bub'), T[n]);
+    typeText(el.querySel
+ector('.wl-s.on .wl-bub'), T[n]);
   }
 
   function go(n) {
@@ -249,10 +334,11 @@ background:repeating-linear-gradient(90deg,#f4efe9 0 2px,transparent 2px 5px,#f4
     el.querySelectorAll('.wl-s').forEach(function (s) { s.classList.toggle('on', +s.getAttribute('data-s') === n); });
     el.classList.toggle('wl-in', n >= 1 && n <= 4);
     track();
-    if (n === 0) countUp();
+    if (n === 0) { countUp(); showSld(0); }
     if (n >= 1 && n <= 4) {
       talk(n);
-      var f = { 1: 'wlName', 2: 'wlPhone', 4: 'wlPw' }[n];
+      var f = { 1: 'wlName', 2: 
+'wlPhone', 4: 'wlPw' }[n];
       if (f) setTimeout(function () { var i = $(f); if (i) i.focus(); }, 380);
     }
     if (n === 3) renderCities();
@@ -264,7 +350,8 @@ background:repeating-linear-gradient(90deg,#f4efe9 0 2px,transparent 2px 5px,#f4
     var q = ($('wlSearch').value || '').trim();
     var list = CITIES.filter(function (c) { return !q || c.indexOf(q) > -1; });
     $('wlCity').innerHTML = list.map(function (c) {
-      return '<button type="button" data-c="' + c + '" class="' + (data.city === c && !cityOther ? 's' : '') + '">' + c + '</button>';
+      return '<button type="button" data-c="' + c + '" class="' + (data.city 
+=== c && !cityOther ? 's' : '') + '">' + c + '</button>';
     }).join('') + '<button type="button" data-c="__other" class="' + (cityOther ? 's' : '') + '">مدينة تانية ✍️</button>';
   }
 
@@ -275,7 +362,8 @@ background:repeating-linear-gradient(90deg,#f4efe9 0 2px,transparent 2px 5px,#f4
       var w = words(data.name), kids = $('wlC3').children;
       for (var i = 0; i < 3; i++) {
         kids[i].textContent = w[i] || LABELS[i];
-        kids[i].classList.toggle('f', !!w[i]);
+        kids[i].classList.toggle('f', !!
+w[i]);
       }
       $('wlNameH').textContent = w.length === 0 ? 'اسمك الثلاثي: الاسم + اسم الأب + اسم الجد'
         : w.length === 1 ? 'كمّل: اسم الأب'
@@ -284,7 +372,8 @@ background:repeating-linear-gradient(90deg,#f4efe9 0 2px,transparent 2px 5px,#f4
     } else if (id === 'wlPhone') {
       data.phone = e.target.value;
       var d = digits(data.phone), c = d.length >= 3 ? CARRIERS[d.slice(0, 3)] : null;
-      $('wlBadge').innerHTML = c ? '<span class="wl-badge"><i style="background:' + c[1] + '"></i>' + c[0] + '</span>'
+      $('wlBadge').innerHTML = c ? '<span class="wl-badge"><i style="background:' + c[1] + '"></i>' 
++ c[0] + '</span>'
         : (d.length >= 3 ? '<span class="wl-badge">مش رقم موبايل مصري</span>' : '');
       $('wlPhoneH').textContent = phoneNorm(data.phone) ? 'رقم تمام ✅' : 'هو اللي هتدخل بيه التطبيق';
     } else if (id === 'wlSearch') {
@@ -295,7 +384,8 @@ background:repeating-linear-gradient(90deg,#f4efe9 0 2px,transparent 2px 5px,#f4
       data.pw = e.target.value;
       var s = data.pw.length >= 6 ? 1 : 0;
       if (data.pw.length >= 8) s++;
-      if (data.pw.length >= 8 && /\d/.test(data.pw) && /[^\d]/.test(data.pw)) s++;
+      if (data.pw.length >= 8 && /\d/.test(data.pw) && /
+[^\d]/.test(data.pw)) s++;
       el.querySelectorAll('#wlMeter i').forEach(function (b, i) { b.classList.toggle('o', i < s); });
       $('wlErr').textContent = ''; $('wlHave2').style.display = 'none';
     }
@@ -305,7 +395,8 @@ background:repeating-linear-gradient(90deg,#f4efe9 0 2px,transparent 2px 5px,#f4
   async function submit() {
     var btn = el.querySelector('.wl-s.on .wl-cta'), err = $('wlErr');
     var ph = phoneNorm(data.phone);
-    btn.disabled = true; btn.textContent = 'بنجهّز كارنيهك...'; err.textContent = '';
+    btn.disabled = true; btn.textContent = 'بنجهّز كارنيهك...'; 
+err.textContent = '';
     try {
       var email = ph + '@' + (window.PH_DOMAIN || 'phone.tayar.app');
       var r = await sb.auth.signUp({ email: email, password: data.pw });
@@ -313,7 +404,8 @@ background:repeating-linear-gradient(90deg,#f4efe9 0 2px,transparent 2px 5px,#f4
         var m = String(r.error.message || '');
         err.textContent = window.authMsg ? authMsg(m) : m;
         if (/already (been )?registered/i.test(m)) $('wlHave2').style.display = 'block';
-        btn.disabled = false; btn.textContent = 'اعمل حسابي 🏁'; return;
+        btn.disabled = false; btn.textContent = 'اعمل حسابي 🏁'; 
+return;
       }
       if (!r.data.session) {
         err.textContent = 'الحساب اتعمل لكن Supabase لسه طالب تأكيد: اقفل Confirm email من إعدادات Authentication وبعدين سجّل دخول.';
@@ -321,7 +413,8 @@ background:repeating-linear-gradient(90deg,#f4efe9 0 2px,transparent 2px 5px,#f4
       }
       var cfg2 = Object.assign({}, window.DEF || {}, { city: data.city.trim(), full_name: words(data.name).join(' ') });
       var pr = await sb.from('profiles').upsert({
-        user_id: r.data.session.user.id, name: first(), photo: '', logo: '', cfg: cfg2, updated_at: new Date().toISOString()
+        user_id: r.data.session.user.id, 
+name: first(), photo: '', logo: '', cfg: cfg2, updated_at: new Date().toISOString()
       });
       if (pr.error) console.error(pr.error);
       go(5);
@@ -333,7 +426,8 @@ background:repeating-linear-gradient(90deg,#f4efe9 0 2px,transparent 2px 5px,#f4
   }
 
   function success() {
-    $('wlWelcome').textContent = 'أهلاً بيك يا كابتن ' + first() + ' 🎉';
+    $('wlWelcome').textContent = 'أهلاً 
+بيك يا كابتن ' + first() + ' 🎉';
     $('wlCardName').textContent = words(data.name).join(' ');
     $('wlCardCity').textContent = '📍 ' + data.city.trim();
     $('wlCardPhone').textContent = '📞 ' + phoneNorm(data.phone);
@@ -341,7 +435,8 @@ background:repeating-linear-gradient(90deg,#f4efe9 0 2px,transparent 2px 5px,#f4
     if (RM) return;
     var host = el.querySelector('.wl-card'), em = ['🎉', '⭐', '🛵', '✨', '🎁', '💰'];
     for (var i = 0; i < 18; i++) {
-      var s = document.createElement('span'), a = Math.random() * Math.PI * 2, dist = 90 + Math.random() * 140;
+      var s = 
+document.createElement('span'), a = Math.random() * Math.PI * 2, dist = 90 + Math.random() * 140;
       s.className = 'wl-cf'; s.textContent = em[i % em.length];
       s.style.setProperty('--x', Math.cos(a) * dist + 'px');
       s.style.setProperty('--y', Math.sin(a) * dist - 40 + 'px');
@@ -365,15 +460,23 @@ background:repeating-linear-gradient(90deg,#f4efe9 0 2px,transparent 2px 5px,#f4
     if (c) {
       var v = c.getAttribute('data-c');
       if (v === '__other') {
-        cityOther = true; data.city = ($('wlOther').value || '').trim();
+        cityOther = true; data.city = ($
+('wlOther').value || '').trim();
         $('wlOther').style.display = 'block'; $('wlOther').focus();
       } else {
         cityOther = false; data.city = v; $('wlOther').style.display = 'none';
       }
       renderCities(); refresh(); return;
     }
-    var b = e.target.closest('[data-a]'); if (!b) return;
+    var rl = e.target.closest('[data-role]');
+    if (rl) {
+      if (rl.getAttribute('data-role') === 'office') { seen(); location.href = 'admin.html'; }
+      return;
+    }
+    var b = e.target.closest('[data-a]'); 
+if (!b) return;
     var a = b.getAttribute('data-a');
+    if (a === 'snext') { showSld(sld + 1); return; }
     if (a === 'start') go(1);
     else if (a === 'back') go(Math.max(0, step - 1));
     else if (a === 'next') { if (!valid()) return; step === 4 ? submit() : go(step + 1); }
@@ -407,6 +510,15 @@ background:repeating-linear-gradient(90deg,#f4efe9 0 2px,transparent 2px 5px,#f4
       var b = el.querySelector('.wl-s.on .wl-cta');
       if (b && !b.disabled) b.click();
     });
+    var tx = 0;
+    el.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+    el.addEventListener('touchend', function (e) {
+      if (step !== 0) return;
+      var dx = 
+e.changedTouches[0].clientX - tx;
+      if (Math.abs(dx) < 55) return;
+      showSld(sld + (dx > 0 ? -1 : 1));
+    }, { passive: true });
     go(startStep || 0);
   }
 
@@ -417,7 +529,8 @@ background:repeating-linear-gradient(90deg,#f4efe9 0 2px,transparent 2px 5px,#f4
 
   function init() {
     var su = $('su'); if (su) su.onclick = function () { open(1); };
-    try { if (localStorage.getItem(SEEN) === '1') return; } catch (e) {}
+    try { if 
+(localStorage.getItem(SEEN) === '1') return; } catch (e) {}
     if (window.sb && sb.auth) {
       sb.auth.getSession().then(function (r) {
         if (r && r.data && !r.data.session) open(0);
