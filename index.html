@@ -77,11 +77,23 @@ input,select{width:100%;padding:13px;border-radius:12px;border:1px solid var(--b
 .qs b{display:block;color:var(--tx);font-size:17px;margin-top:2px}
 .qs div:last-child b{color:var(--pr)}
 .dev{text-align:center;color:var(--mu);font-size:11px;opacity:.85}
+/* === شرائط التحديث === */
+.ub{display:none;align-items:center;gap:10px;margin:4px 16px 10px;padding:10px 12px;border-radius:14px;border:1px solid var(--br);background:var(--card);color:var(--tx);font-size:13px;line-height:1.5}
+.ub.on{display:flex}
+.ub.web{border-color:var(--bl)}
+.ub.apk{border-color:var(--pr)}
+.ub .ubt{flex:1;min-width:0}
+.ub .ubt b{display:block;font-size:14px;margin-bottom:2px}
+.ub button,.ub a.ubb{border:0;border-radius:11px;padding:9px 12px;font:inherit;font-size:13px;font-weight:800;color:#fff;background:var(--pr);white-space:nowrap;text-decoration:none;text-align:center}
+.ub.web button,.ub.web a.ubb{background:var(--bl)}
+.ub .ubx{background:transparent!important;color:var(--mu)!important;padding:0!important;font-size:16px!important;font-weight:400!important;min-width:34px;min-height:34px;display:flex;align-items:center;justify-content:center}
 </style>
 </head>
 <body>
 <header><div class="hd"><img id="logo" class="logo" alt="" hidden><div><h1 id="h1">🛵 Tayar</h1><small id="dt"></small></div></div><div class="hr"><div class="av" id="av">👤</div><button class="gear" id="gb">⚙️</button></div></header>
 <div class="shb" id="shb"></div>
+<div class="ub web" id="ubw"><div class="ubt"><b>فيه تحديث جديد</b><span id="ubwt">اضغط تحديث عشان يوصلك آخر تعديل.</span></div><button id="ubwb">تحديث</button><button class="ubx" id="ubwx" aria-label="لاحقاً">✕</button></div>
+<div class="ub apk" id="uba"><div class="ubt"><b>فيه نسخة جديدة من التطبيق</b><span id="ubat"></span></div><a class="ubb" id="ubab" href="#" target="_blank" rel="noopener">تحميل</a><button class="ubx" id="ubax" aria-label="لاحقاً">✕</button></div>
 <div class="vt" id="vt"><button data-v="orders" class="on">📦 الأوردرات</button><button data-v="stats">📊 الإحصائيات</button></div>
 <div class="tabs" id="tabs">
 <button data-r="cur" class="on">الشفت</button><button data-r="week">آخر ٧ أيام</button><button data-r="day">📅 يوم</button><button data-r="all">الكل</button></div>
@@ -444,7 +456,7 @@ $('sp').onclick=function(){var i=$('pw'),h=i.type==='password';i.type=h?'text':'
 applyProf();render();boot();
 setInterval(function(){if(uid&&act()&&range!=='day')render()},30000);
 
- if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+ if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(r){window.swReg=r;try{window.dispatchEvent(new Event('tayar-sw'))}catch(e){}}).catch(function(){})})}
 
 /* === صوت + إشعارات (إضافة فقط) === */
 var AC;
@@ -517,6 +529,134 @@ setInterval(function(){try{
 }catch(e){}},60000);
 
  
+</script>
+<script>
+/* === تحديث النسخة: شريط الويب (Service Worker) + شريط APK (Supabase) ===
+   APP_VER / APP_VER_CODE: رقم نسخة الـ APK الحالية. غيّرهم مع كل APK جديد.
+   لو التطبيق متبني بـ Capacitor والـ App plugin موجود، بنقرا الرقم الحقيقي من الموبايل. */
+var APP_VER='1.0.0',APP_VER_CODE=1;
+
+function el(i){return document.getElementById(i)}
+function ubShow(id,on){var e=el(id);if(e)e.classList.toggle('on',!!on)}
+
+function isNative(){
+ try{
+  if(window.TAYAR_NATIVE)return true;
+  var C=window.Capacitor;
+  if(C){
+   if(typeof C.isNativePlatform==='function'){if(C.isNativePlatform())return true}
+   else if(C.platform&&C.platform!=='web')return true}
+  if(location.protocol==='capacitor:'||location.protocol==='file:')return true;
+  if(location.search.indexOf('native=1')>-1)return true
+ }catch(e){}
+ return false}
+
+function nativeVer(){
+ return new Promise(function(res){
+  var done=false;function fin(o){if(!done){done=true;res(o)}}
+  function fallback(){fin({name:APP_VER,code:APP_VER_CODE})}
+  try{
+   var C=window.Capacitor;
+   if(C&&C.Plugins&&C.Plugins.App&&C.Plugins.App.getInfo){
+    C.Plugins.App.getInfo().then(function(i){
+     var c=parseInt((i&&i.build),10);
+     if(!(c>0))c=parseInt((i&&i.version),10);
+     fin({name:String((i&&i.version)||APP_VER),code:c>0?c:APP_VER_CODE})}).catch(fallback);
+    setTimeout(fallback,2500);
+    return}
+  }catch(e){}
+  fallback()})}
+
+/* ---------- شريط الويب ---------- */
+var swReg=null,swWant=false,swReloading=false;
+
+function swVer(w){
+ return new Promise(function(res){
+  var done=false;function fin(v){if(!done){done=true;res(v)}}
+  if(!w||!w.postMessage)return fin('');
+  try{
+   var ch=new MessageChannel();
+   ch.port1.onmessage=function(e){fin(String((e.data&&e.data.v)||''))};
+   w.postMessage({type:'VER'},[ch.port2])
+  }catch(e){return fin('')}
+  setTimeout(function(){fin('')},1500)})}
+
+async function swOffer(w){
+ if(!w||isNative())return;
+ var v=await swVer(w);
+ if(v&&localStorage.getItem('tayar_sw_skip')===v)return;
+ ubShow('ubw',1)}
+
+function swWatch(r){
+ if(!r)return;swReg=r;
+ if(r.waiting)swOffer(r.waiting);
+ r.addEventListener('updatefound',function(){
+  var w=r.installing;if(!w)return;
+  w.addEventListener('statechange',function(){
+   if(w.state==='installed'&&navigator.serviceWorker.controller)swOffer(r.waiting||w)})})}
+
+function swUpdateNow(){
+ var w=swReg&&swReg.waiting;
+ if(!w){try{location.reload()}catch(e){}return}
+ swWant=true;ubShow('ubw',0);
+ try{w.postMessage({type:'SKIP_WAITING'})}catch(e){}
+ setTimeout(function(){try{location.reload()}catch(e){}},4000)}
+
+function swLater(){
+ var w=swReg&&swReg.waiting;
+ ubShow('ubw',0);
+ swVer(w).then(function(v){if(!v)return;try{localStorage.setItem('tayar_sw_skip',v)}catch(e){}})}
+
+/* ---------- شريط APK ---------- */
+async function apkCheck(){
+ if(!isNative()||!el('uba'))return;
+ var mine=await nativeVer();
+ var r=await sb.from('app_versions').select('version_name,version_code,url').eq('platform','android').maybeSingle();
+ if(!r||r.error||!r.data)return;
+ var code=+r.data.version_code||0,url=String(r.data.url||'').trim();
+ if(!url||code<=0||code<=mine.code)return;
+ if(localStorage.getItem('tayar_apk_skip')===String(code))return;
+ var t=el('ubat'),a=el('ubab'),b=el('uba');
+ if(t)t.textContent='النسخة '+(r.data.version_name||code)+' متاحة. اضغط تحميل.';
+ if(a)a.setAttribute('href',url);
+ if(b){b.setAttribute('data-code',String(code));b.classList.add('on')}}
+
+function apkTap(e){
+ if(e&&e.preventDefault)e.preventDefault();
+ var a=el('ubab'),u=a&&a.getAttribute('href');
+ if(!u||u==='#')return;
+ var w=null;try{w=window.open(u,'_blank','noopener')}catch(x){}
+ if(!w){try{location.href=u}catch(x){}}}
+
+try{
+ if(el('ubwb'))el('ubwb').onclick=swUpdateNow;
+ if(el('ubwx'))el('ubwx').onclick=swLater;
+ if(el('ubab'))el('ubab').onclick=apkTap;
+ if(el('ubax'))el('ubax').onclick=function(){
+  var b=el('uba'),c=b&&b.getAttribute('data-code');
+  if(c){try{localStorage.setItem('tayar_apk_skip',c)}catch(e){}}
+  ubShow('uba',0)};
+}catch(e){}
+
+if('serviceWorker' in navigator){
+ try{
+  navigator.serviceWorker.addEventListener('controllerchange',function(){
+   if(!swWant||swReloading)return;swReloading=true;try{location.reload()}catch(e){}});
+  window.addEventListener('tayar-sw',function(){swWatch(window.swReg)});
+  if(window.swReg)swWatch(window.swReg);
+  setInterval(function(){if(swReg&&!document.hidden)try{swReg.update().catch(function(){})}catch(e){}},20*6e4);
+ }catch(e){}
+}
+
+var _updT=0,_apkT=0;
+document.addEventListener('visibilitychange',function(){
+ if(document.hidden)return;var t=Date.now();
+ if(t-_updT>6e5){_updT=t;if(swReg)try{swReg.update().catch(function(){})}catch(e){}}
+ if(t-_apkT>18e5){_apkT=t;if(isNative())apkCheck()}
+});
+
+if(isNative())apkCheck();
+
 </script>
 <script src="autofill.js"></script>
 <script src="welcome.js"></script>
