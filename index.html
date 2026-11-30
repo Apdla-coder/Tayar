@@ -240,6 +240,7 @@ input,select{background:var(--card);border:1px solid var(--br);border-radius:13p
 <h3 style="margin-top:20px">تغيير كلمة السر</h3><label>كلمة السر الجديدة</label><input id="npw" type="password" dir="ltr" autocomplete="new-password" placeholder="٦ حروف على الأقل"><button class="btn" id="pwb" style="background:var(--bl)">تغيير كلمة السر</button>
 <button class="btn r" id="lo">تسجيل خروج</button>
 <button class="btn" id="instBtn" style="background:var(--bl);display:none" onclick="TayarInstall.install()">📲 ثبّت التطبيق على موبايلك</button>
+<button class="btn" id="updBtn" style="background:transparent;color:var(--tx);border:2px solid var(--tx)">🔄 تحقق من التحديثات</button>
 <button class="btn" style="background:var(--bl)" onclick="$('cf').classList.remove('on');AppTour.start()">❓ شرح التطبيق</button>
 <button class="btn s" id="ccl">إغلاق</button>
 </div></div>
@@ -829,7 +830,7 @@ function swLater(){
 
 /* ---------- شريط APK ---------- */
 var APK_BASE='https://github.com/Apdla-coder/Tayar/releases/download/';
-var APK_OK_MS=18e5,APK_FAIL_MS=18e5;
+var APK_NONE_MS=3e5,APK_FOUND_MS=216e5,APK_FAIL_MS=9e5;
 function apkMake(n){n=+n;return n>0?{code:n,name:'1.0.'+n,url:''}:null}
 /* بيرجع رقم آخر tag (apk-رقم). jsDelivr أولاً (من غير حد لكل IP تقريباً)، وبعدين GitHub API */
 async function apkFetchTag(){
@@ -863,7 +864,7 @@ async function apkVerify(n){
 async function apkLatest(mineCode,force){
  var now=Date.now(),c=null;
  try{c=JSON.parse(localStorage.getItem('tayar_apk_latest')||'null')}catch(e){}
- if(!force&&c&&c.t&&now-c.t<(c.ok?APK_OK_MS:APK_FAIL_MS)&&(!c.v||c.v.code>mineCode))return{tag:c.tag||0,v:c.v||null,cached:true};
+ if(!force&&c&&c.t&&now-c.t<(c.v?APK_FOUND_MS:(c.ok?APK_NONE_MS:APK_FAIL_MS))&&(!c.v||c.v.code>mineCode))return{tag:c.tag||0,v:c.v||null,cached:true};
  var tag=await apkFetchTag(),v=null,ok=true;
  if(tag>mineCode){v=await apkVerify(tag);if(!v)ok=false}   /* غير مؤكد: نعيد المحاولة بعد نص ساعة */
  else if(!tag){
@@ -909,7 +910,29 @@ function apkTap(e){
  var w=null;try{w=window.open(u,'_blank','noopener')}catch(x){}
  if(!w){try{location.href=u}catch(x){}}}
 
+/* زرار «تحقق من التحديثات» في الإعدادات: بيفحص نسخة الموقع ونسخة الـAPK، ولو مفيش جديد بيحدّث الصفحة بآخر ملفات */
+function updFresh(){
+ var fs=['./','index.html','welcome.js','app-tour.js','autofill.js','native-notify.js'];
+ return Promise.all(fs.map(function(f){return fetch(f,{cache:'reload'}).catch(function(){})}))}
+async function updRun(){
+ var b=el('updBtn');if(!b||b.disabled)return;
+ var old=b.textContent;b.disabled=true;b.textContent='بنفحص...';
+ var msg='',kind='info',reload=false,stop=false;
+ try{
+  if(swReg){
+   try{await swReg.update()}catch(e){}
+   await new Promise(function(r){setTimeout(r,1200)});
+   if(swReg.waiting){stop=true;ubShow('ubw',0);el('cf').classList.remove('on');TY.toast('فيه تحديث جديد، بنحدّث التطبيق...','ok',4000);swUpdateNow();return}}
+  var r=await apkCheck(true);
+  if(r&&r.shown){el('cf').classList.remove('on');msg='فيه نسخة جديدة من التطبيق. اضغط «تحميل» في الشريط فوق.';kind='ok'}
+  else{msg='أنت على آخر نسخة'+(r&&r.mine?' ('+r.mine.name+')':'')+'. بنحدّث الصفحة...';reload=true}
+ }catch(e){msg='تعذر الفحص. اتأكد من النت وجرّب تاني.';kind='err'}
+ b.disabled=false;b.textContent=old;
+ TY.toast(msg,kind,5000);
+ if(reload)updFresh().then(function(){setTimeout(function(){try{location.reload()}catch(e){}},900)})}
+
 try{
+ if(el('updBtn'))el('updBtn').onclick=updRun;
  if(el('ubwb'))el('ubwb').onclick=swUpdateNow;
  if(el('ubwx'))el('ubwx').onclick=swLater;
  if(el('ubab'))el('ubab').onclick=apkTap;
@@ -929,11 +952,11 @@ if('serviceWorker' in navigator){
  }catch(e){}
 }
 
-var _updT=0,_apkT=0;
+var _updT=0,_apkT=Date.now();
 document.addEventListener('visibilitychange',function(){
  if(document.hidden)return;var t=Date.now();
- if(t-_updT>6e5){_updT=t;if(swReg)try{swReg.update().catch(function(){})}catch(e){}}
- if(t-_apkT>18e5){_apkT=t;if(isNative())apkCheck()}
+ if(t-_updT>3e5){_updT=t;if(swReg)try{swReg.update().catch(function(){})}catch(e){}}
+ if(t-_apkT>3e5){_apkT=t;if(isNative())apkCheck()}
 });
 
 if(isNative())apkCheck();
