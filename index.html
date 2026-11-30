@@ -90,9 +90,26 @@ input,select{width:100%;padding:13px;border-radius:12px;border:1px solid var(--b
 .ub button,.ub a.ubb{border:0;border-radius:11px;padding:9px 12px;font:inherit;font-size:13px;font-weight:800;color:#fff;background:var(--pr);white-space:nowrap;text-decoration:none;text-align:center}
 .ub.web button,.ub.web a.ubb{background:var(--bl)}
 .ub .ubx{background:transparent!important;color:var(--mu)!important;padding:0!important;font-size:16px!important;font-weight:400!important;min-width:34px;min-height:34px;display:flex;align-items:center;justify-content:center}
+
+/* ==== تحسينات الشكل والتجربة (من غير تغيير أي سلوك) ==== */
+button,a,.tabs button,.acts a,.acts button{transition:transform .08s ease,opacity .15s ease,background .15s ease,border-color .15s ease}
+button:active,.acts a:active,.acts button:active{transform:scale(.975)}
+button:disabled{opacity:.55;transform:none}
+:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+.o{transition:opacity .2s ease,border-color .2s ease}
+.empty .ei{font-size:34px;opacity:.45;margin-bottom:6px;line-height:1}
+.empty b{display:block;color:var(--tx);font-size:15px;font-weight:800;margin-bottom:4px}
+.empty span{display:block;font-size:12.5px;line-height:1.7}
+.boot{position:fixed;inset:0;z-index:8000;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--mu);font-size:14px}
+.boot.on{display:flex}
+.bsp{width:30px;height:30px;border:3px solid var(--br);border-top-color:var(--pr);border-radius:50%;animation:bsp .8s linear infinite}
+@keyframes bsp{to{transform:rotate(360deg)}}
+.ub{animation:ubin .25s ease}
+@keyframes ubin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
+<div class="boot on" id="boot"><span class="bsp"></span><b>بنجهز حسابك...</b></div>
 <header><div class="hd"><img id="logo" class="logo" alt="" hidden><div><h1 id="h1">🛵 Tayar</h1><small id="dt"></small></div></div><div class="hr"><div class="av" id="av">👤</div><button class="gear" id="gb">⚙️</button></div></header>
 <div class="shb" id="shb"></div>
 <div class="ub web" id="ubw"><div class="ubt"><b>فيه تحديث جديد</b><span id="ubwt">اضغط تحديث عشان يوصلك آخر تعديل.</span></div><button id="ubwb">تحديث</button><button class="ubx" id="ubwx" aria-label="لاحقاً">✕</button></div>
@@ -185,6 +202,98 @@ input,select{width:100%;padding:13px;border-radius:12px;border:1px solid var(--b
 </div></div>
 
 <script>
+/* ==== Tayar UI: نوافذ وإشعارات جوه التطبيق (بدل نوافذ المتصفح) ====
+   TY.alert / TY.confirm / TY.prompt / TY.toast
+   كلها بتستخدم نفس ألوان الصفحة (--card --tx --mu --br --pr --bad --ok) وبتشتغل بالعربي RTL. */
+var TY=(function(){
+  var CSS=[
+  '.ty-bk{position:fixed;inset:0;z-index:9600;background:rgba(9,11,15,.55);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .16s ease;direction:rtl}',
+  '.ty-bk.on{opacity:1}',
+  '.ty-d{background:var(--card,#fff);color:var(--tx,#1b1f27);width:100%;max-width:430px;border-radius:24px 24px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 44px rgba(0,0,0,.28);transform:translateY(18px);transition:transform .2s cubic-bezier(.2,.8,.3,1);max-height:92vh;overflow:auto;font-family:inherit}',
+  '.ty-bk.on .ty-d{transform:none}',
+  '@media(min-width:520px){.ty-bk{align-items:center;padding:20px}.ty-d{border-radius:22px;max-width:400px;transform:scale(.96)}.ty-bk.on .ty-d{transform:none}}',
+  '.ty-ic{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 12px;background:rgba(255,107,26,.12)}',
+  '.ty-ic.warn{background:rgba(220,38,38,.12)}',
+  '.ty-ic.ok{background:rgba(22,163,74,.13)}',
+  '.ty-ic.info{background:rgba(37,99,235,.12)}',
+  '.ty-t{margin:0;font-size:18px;font-weight:800;text-align:center;line-height:1.5}',
+  '.ty-x{margin:8px 0 0;font-size:14.5px;line-height:1.75;color:var(--mu,#6b7280);text-align:center;white-space:pre-line}',
+  '.ty-cd{font-family:ui-monospace,Menlo,monospace;font-size:18px;font-weight:800;letter-spacing:1px;direction:ltr;text-align:center;background:var(--bg,#f4f5f7);border:1px dashed var(--br,#e5e7eb);border-radius:14px;padding:12px;margin:14px 0 0;word-break:break-all;color:var(--tx,#1b1f27)}',
+  '.ty-lb{display:block;font-size:12.5px;color:var(--mu,#6b7280);margin:14px 0 6px;font-weight:700}',
+  '.ty-in{width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--br,#e5e7eb);background:var(--bg,#f4f5f7);color:var(--tx,#1b1f27);font:inherit;font-size:16px;outline:none}',
+  '.ty-in:focus{border-color:var(--pr,#ff6b1a);box-shadow:0 0 0 3px rgba(255,107,26,.16)}',
+  '.ty-bs{display:flex;flex-direction:column;gap:8px;margin-top:18px}',
+  '.ty-b{width:100%;border:0;border-radius:15px;padding:15px 16px;font:inherit;font-size:16px;font-weight:800;background:var(--pr,#ff6b1a);color:#fff;transition:transform .08s ease,opacity .15s}',
+  '.ty-b:active{transform:scale(.985)}',
+  '.ty-b:disabled{opacity:.55}',
+  '.ty-b.dg{background:var(--bad,#dc2626)}',
+  '.ty-b.gh{background:transparent;color:var(--mu,#6b7280);font-weight:700;padding:12px;font-size:15px}',
+  '.ty-tst{position:fixed;inset-inline:12px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:9400;display:flex;justify-content:center;pointer-events:none}',
+  '.ty-tst>div{max-width:430px;width:100%;background:#111827;color:#fff;border-radius:15px;padding:13px 16px;font-size:14px;font-weight:700;line-height:1.6;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.28);opacity:0;transform:translateY(14px);transition:.2s ease;display:flex;gap:8px;align-items:center;justify-content:center}',
+  '.ty-tst.on>div{opacity:1;transform:none}',
+  '.ty-tst .i{font-size:17px}',
+  '.ty-tst.err>div{background:#b91c1c}',
+  '.ty-tst.ok>div{background:#15803d}',
+  '.ty-ld{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:44px 16px;color:var(--mu,#6b7280);font-size:14px;text-align:center}',
+  '.ty-sp{width:26px;height:26px;border:3px solid var(--br,#e5e7eb);border-top-color:var(--pr,#ff6b1a);border-radius:50%;animation:tysp .8s linear infinite}',
+  '@keyframes tysp{to{transform:rotate(360deg)}}'
+  ].join('\n');
+  var done=false;
+  function css(){if(done)return;done=true;var s=document.createElement('style');s.id='ty-css';s.textContent=CSS;document.head.appendChild(s)}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function open(o){
+    css();
+    if(tt)tt.classList.remove('on');
+    return new Promise(function(res){
+      var bk=document.createElement('div');bk.className='ty-bk';
+      var ic=o.icon?'<div class="ty-ic '+(o.kind||'')+'">'+o.icon+'</div>':'';
+      var code=o.code?'<div class="ty-cd">'+esc(o.code)+'</div>':'';
+      var inp=o.input?('<label class="ty-lb">'+esc(o.input.label||'')+'</label><input class="ty-in" id="tyIn" value="'+esc(o.input.value||'')+'" placeholder="'+esc(o.input.placeholder||'')+'" '+(o.input.type==='password'?'type="password" dir="ltr"':'')+'>'):'';
+      bk.innerHTML='<div class="ty-d" role="dialog" aria-modal="true">'+ic+'<h3 class="ty-t">'+esc(o.title||'')+'</h3>'+
+        (o.text?'<p class="ty-x">'+esc(o.text)+'</p>':'')+code+inp+
+        '<div class="ty-bs"><button class="ty-b '+(o.danger?'dg':'')+'" id="tyOk">'+esc(o.ok||'تمام')+'</button>'+
+        (o.cancel===false?'':'<button class="ty-b gh" id="tyNo">'+esc(o.cancel||'رجوع')+'</button>')+'</div></div>';
+      document.body.appendChild(bk);
+      var inpEl=bk.querySelector('#tyIn');
+      requestAnimationFrame(function(){bk.classList.add('on')});
+      function close(v){bk.classList.remove('on');setTimeout(function(){if(bk.parentNode)bk.parentNode.removeChild(bk)},200);document.removeEventListener('keydown',key);res(v)}
+      function key(e){
+        if(e.key==='Escape'){e.preventDefault();close(o.input?null:false)}
+        else if(e.key==='Enter'){e.preventDefault();ok()}
+      }
+      function ok(){
+        var v=inpEl?inpEl.value:true;
+        if(inpEl&&o.input&&o.input.required&&!String(v).trim()){inpEl.focus();inpEl.style.borderColor='var(--bad,#dc2626)';return}
+        close(inpEl?v:true);
+      }
+      bk.querySelector('#tyOk').onclick=ok;
+      var no=bk.querySelector('#tyNo');if(no)no.onclick=function(){close(o.input?null:false)};
+      bk.onclick=function(e){if(e.target===bk)close(o.input?null:false)};
+      document.addEventListener('keydown',key);
+      setTimeout(function(){(inpEl||bk.querySelector('#tyOk')).focus()},60);
+    });
+  }
+  var tt=null,tl=null;
+  function toast(msg,kind,ms){
+    css();
+    if(!tt){tt=document.createElement('div');tt.className='ty-tst';tt.innerHTML='<div></div>';document.body.appendChild(tt);tl=tt.firstChild}
+    tt.className='ty-tst'+(kind==='err'?' err':kind==='ok'?' ok':'');
+    tl.innerHTML=(kind==='err'?'<span class="i">⚠️</span>':kind==='ok'?'<span class="i">✅</span>':'')+'<span>'+esc(msg)+'</span>';
+    requestAnimationFrame(function(){tt.classList.add('on')});
+    clearTimeout(tt._h);tt._h=setTimeout(function(){tt.classList.remove('on')},ms||2600);
+  }
+  return {
+    alert:function(o){if(typeof o==='string')o={title:'',text:o};o.cancel=false;o.ok=o.ok||'تمام';return open(o)},
+    confirm:function(o){if(typeof o==='string')o={title:o};o.ok=o.ok||'تأكيد';o.cancel=o.cancel||'رجوع';return open(o)},
+    prompt:function(o){if(typeof o==='string')o={title:o};o.ok=o.ok||'تأكيد';o.cancel=o.cancel||'إلغاء';o.input=o.input||{};return open(o)},
+    toast:toast,
+    spin:function(txt){return '<div class="ty-ld"><span class="ty-sp"></span><span>'+esc(txt||'بنجهز الحاجة...')+'</span></div>'},
+    esc:esc
+  };
+})();
+
+</script>
+<script>
 var SB_URL='https://kuzdbttvyoltjrwazfqh.supabase.co';
 var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt1emRidHR2eW9sdGpyd2F6ZnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTM3NTUsImV4cCI6MjExMTI4OTc1NX0.aeVgGuzN9Wv9kA30mW8c_khEmVGWkS-6nBJtBWnYxlI';
 var sb=supabase.createClient(SB_URL,SB_KEY);
@@ -195,8 +304,9 @@ function $(i){return document.getElementById(i)}
 function dk(d){return d.toLocaleDateString('en-CA')}
 function n(v){return Math.round((+v||0)*100)/100}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function fail(e){if(e)alert('حصل خطأ في الحفظ على الداتا بيز: '+(e.message||e))}
+function fail(e){if(e)TY.alert({icon:'⚠️',kind:'warn',title:'البيانات مامتشحتش',text:'حصل خطأ في الحفظ على السيرفر.\n'+(e.message||e),ok:'تمام'})}
 function hm(ms){var m=Math.round(ms/6e4);return Math.floor(m/60)+'س '+m%60+'د'}
+function empty(ic,t,s){return '<div class="empty"><div class="ei">'+ic+'</div><b>'+t+'</b>'+(s?'<span>'+s+'</span>':'')+'</div>'}
 function tm(t){return new Date(t).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}
 $('dt').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
 function calc(price,fee){return n(cfg.type==='fix'?cfg.val:(cfg.base==='price'?price:fee)*cfg.val/100)}
@@ -220,8 +330,8 @@ function applyProf(){
 
 async function toggleShift(){
  var s=act();
- if(s){if(!confirm('إنهاء الشفت؟'))return;s.end_ts=Date.now();render();var r=await sb.from('shifts').update({end_ts:s.end_ts}).eq('id',s.id);fail(r.error)}
- else{s={id:Date.now(),start_ts:Date.now(),end_ts:null};if(office)s.office_id=office.id;shifts.unshift(s);range='cur';setTab();render();var r2=await sb.from('shifts').insert(s);fail(r2.error)}}
+ if(s){if(!(await TY.confirm({icon:'⏹',kind:'info',title:'إنهاء الشفت؟',text:'هيتقفل الشفت الحالي وتقدر تبدأ واحد جديد بعد كده.',ok:'إنهاء الشفت',cancel:'لسه شغال'})))return;s.end_ts=Date.now();render();var r=await sb.from('shifts').update({end_ts:s.end_ts}).eq('id',s.id);if(r.error)fail(r.error);else TY.toast('خلص الشفت','ok')}
+ else{s={id:Date.now(),start_ts:Date.now(),end_ts:null};if(office)s.office_id=office.id;shifts.unshift(s);range='cur';setTab();render();var r2=await sb.from('shifts').insert(s);if(r2.error)fail(r2.error);else TY.toast('بدأ الشفت','ok')}}
 
 var selDay=dk(new Date()),selShift='all';
 function sday(s){return dk(new Date(s.start_ts))}
@@ -280,7 +390,7 @@ function render(){
  $('bars').innerHTML=bars;
  $('shl').innerHTML=range==='cur'?'':'<h2>الورديات</h2>'+(SH.length?SH.map(function(s){
   var so=orders.filter(function(o){return o.shift_id===s.id&&!o.cancelled});
-  return '<div class="o"><div class="r1"><div class="ad">'+new Date(s.start_ts).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})+'</div><div class="tot">'+netOf(so)+' ج</div></div><div class="sub">'+tm(s.start_ts)+' → '+(s.end_ts?tm(s.end_ts):'شغال دلوقتي')+' · '+hm(dur(s))+' · '+so.length+' أوردر</div></div>'}).join(''):'<div class="empty">لا توجد ورديات</div>');
+  return '<div class="o"><div class="r1"><div class="ad">'+new Date(s.start_ts).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})+'</div><div class="tot">'+netOf(so)+' ج</div></div><div class="sub">'+tm(s.start_ts)+' → '+(s.end_ts?tm(s.end_ts):'شغال دلوقتي')+' · '+hm(dur(s))+' · '+so.length+' أوردر</div></div>'}).join(''):empty('🗓️','لا توجد ورديات في الفترة دي','اختار فترة تانية من فوق'));
  $('list').innerHTML=L.length?L.map(function(o){
   return '<div class="o'+(o.cancelled?' canc':(o.done?' done':''))+'"><div class="r1"><div><div class="ad">'+esc(o.addr||'بدون عنوان')+(o.cancelled?'<span class="cb">ملغي</span>':'')+'</div><div class="ph">'+esc(o.phone)+(o.phone2?' · '+esc(o.phone2):'')+'</div></div><div class="tot">'+n(+o.price+ +o.fee)+' ج</div></div>'+
   '<div class="sub">الطلب '+n(o.price)+' + شحن '+n(o.fee)+(+o.comm?' · عمولة '+n(o.comm):'')+(+o.tip?' · 🎁 تيبس '+n(o.tip):'')+' · '+tm(o.ts)+(o.cancelled?' · ❌ ملغي':(o.done?' · ✅ تم':''))+'</div>'+(o.notes?'<div class="sub">📝 '+esc(o.notes)+'</div>':'')+
@@ -289,30 +399,32 @@ function render(){
    :'<div class="acts"><a class="call" href="tel:'+esc(o.phone)+'">📞 اتصال</a><a class="wa" target="_blank" rel="noopener" href="'+wa(o.phone,o)+'">💬 واتساب</a>'+(o.phone2?'<a class="call" href="tel:'+esc(o.phone2)+'">📞 رقم ٢</a><a class="wa" target="_blank" rel="noopener" href="'+wa(o.phone2,o)+'">💬 ٢</a>':'')+'</div><div class="acts">'+
     '<button class="'+(o.done?'un':'dn')+'" onclick="tg('+o.id+')">'+(o.done?'تراجع':'تم التسليم')+'</button>'+
     '<button class="call" onclick="edit('+o.id+')">✏️ تعديل</button><button class="x" onclick="cancelOrder('+o.id+')">إلغاء</button></div>')+
-  '</div>'}).join(''):'<div class="empty">لا توجد أوردرات هنا بعد</div>';
+  '</div>'}).join(''):empty('📦','لا توجد أوردرات هنا بعد','اضغط «＋ أوردر جديد» عشان تسجل أول أوردر');
 }
 function find(id){return orders.filter(function(x){return x.id===id})[0]}
-async function patch(o,f){Object.assign(o,f);render();var r=await sb.from('orders').update(f).eq('id',o.id);fail(r.error)}
+async function patch(o,f){Object.assign(o,f);render();var r=await sb.from('orders').update(f).eq('id',o.id);if(r.error)fail(r.error);return !r.error}
 var tipId=null,editId=null;
 async function tg(id){
  var o=find(id);if(!o||o.cancelled)return;
- if(o.done){if(+o.tip&&!confirm('التراجع هيمسح التيبس المسجل، متأكد؟'))return;await patch(o,{done:false,tip:0});return}
+ if(o.done){if(+o.tip&&!(await TY.confirm({icon:'↩️',kind:'warn',title:'ترجع الأوردر غير مسلّم؟',text:'التيبس المسجل ('+n(o.tip)+' ج) هيتشال.',ok:'تراجع',cancel:'سيبها مسلّمة'})))return;if(await patch(o,{done:false,tip:0}))TY.toast('رجّعت الأوردر لغير مسلّم');return}
  tipId=id;$('t_v').value='';$('tp').classList.add('on');$('t_v').focus()}
 function cErr(e){var m=String((e&&e.message)||e||'');
  if(/42703|PGRST204|schema cache|column[^.]{0,40}cancelled|cancelled[^.]{0,40}does not exist/i.test(m))return 'مش عارف يسجل الإلغاء: عمود cancelled مش موجود في الداتا بيز لسه.\nشغّل ملف cancel-orders.sql في Supabase مرة واحدة، وبعدها جرّب تاني.';
  return 'حصل خطأ في الحفظ على الداتا بيز: '+m}
 async function cancelOrder(id){
  var o=find(id);if(!o||o.cancelled)return;
- if(!confirm('إلغاء الأوردر؟\nهيتسجل \'ملغي\' ومش هيتحسب في الإحصائيات، ومش هيتمسح من السجل.'))return;
+ if(!(await TY.confirm({icon:'🚫',kind:'warn',danger:true,title:'إلغاء الأوردر؟',text:'هيتسجل «ملغي» ومش هيتحسب في الإحصائيات، ومش هيتمسح من السجل.\nتقدر ترجّعه في أي وقت.',ok:'إلغاء الأوردر',cancel:'رجوع'})))return;
  o.cancelled=true;render();
  var r=await sb.from('orders').update({cancelled:true}).eq('id',o.id);
- if(r.error){o.cancelled=false;render();alert(cErr(r.error))}}
+ if(r.error){o.cancelled=false;render();TY.alert({icon:'⚠️',kind:'warn',title:'الإلغاء ماتسجلش',text:cErr(r.error),ok:'تمام'})}
+ else TY.toast('الأوردر اتلغى ومش داخل في الحساب','ok')}
 async function restoreOrder(id){
  var o=find(id);if(!o||!o.cancelled)return;
- if(!confirm('ترجيع الأوردر؟ هيرجع يتحسب في الإحصائيات تاني.'))return;
+ if(!(await TY.confirm({icon:'↩️',kind:'ok',title:'ترجيع الأوردر؟',text:'هيرجع يتحسب في الإحصائيات تاني.',ok:'رجّعه',cancel:'سيبه ملغي'})))return;
  o.cancelled=false;render();
  var r=await sb.from('orders').update({cancelled:false}).eq('id',o.id);
- if(r.error){o.cancelled=true;render();alert(cErr(r.error))}}
+ if(r.error){o.cancelled=true;render();TY.alert({icon:'⚠️',kind:'warn',title:'الترجيع ماتسجلش',text:cErr(r.error),ok:'تمام'})}
+ else TY.toast('رجّع الأوردر واتحسب تاني','ok')}
 
 function sum(){
  var p=+$('pr').value||0,f=+$('fe').value||0;
@@ -320,17 +432,20 @@ function sum(){
  $('sum').textContent='الإجمالي على العميل: '+n(p+f)+' ج · صافي مكسبك: '+n(f-(+$('cm').value||0))+' ج'}
 $('pr').oninput=sum;$('fe').oninput=sum;$('cm').oninput=function(){manual=true;sum()};
 $('add').onclick=function(){
- if(!act()){alert('ابدأ الشفت الأول');return}
+ if(!act()){TY.toast('ابدأ الشفت الأول عشان تسجل أوردر','err');return}
  manual=false;$('cml').textContent='عمولة '+cfg.name;sum();$('sh').classList.add('on');$('ph').focus()};
 function closeSh(){$('sh').classList.remove('on')}
 $('cn').onclick=closeSh;
 $('sh').onclick=function(e){if(e.target===this)closeSh()};
 $('save').onclick=async function(){
- var p=$('ph').value.trim();if(!p){alert('اكتب رقم العميل');return}
- var s=act();if(!s){alert('الشفت خلص، ابدأ شفت جديد');closeSh();return}
+ var p=$('ph').value.trim();if(!p){TY.toast('اكتب رقم العميل الأول','err');$('ph').focus();return}
+ var s=act();if(!s){TY.toast('الشفت خلص، ابدأ شفت جديد','err');closeSh();return}
  var now=new Date(),o={id:Date.now(),ts:now.getTime(),day:sday(s),shift_id:s.id,phone:p,phone2:$('ph2').value.trim(),notes:$('nt').value.trim(),tip:0,addr:$('ad').value.trim(),price:+$('pr').value||0,fee:+$('fe').value||0,comm:+$('cm').value||0,done:false};if(office)o.office_id=office.id;
  orders.push(o);['ph','ph2','ad','nt','pr','fe','cm'].forEach(function(i){$(i).value=''});closeSh();view='orders';render();try{window.scrollTo(0,0)}catch(e){}
- var r=await sb.from('orders').insert(o);fail(r.error)};
+ $('save').disabled=true;$('save').textContent='بيتحفظ...';
+ var r=await sb.from('orders').insert(o);
+ $('save').disabled=false;$('save').textContent='حفظ الأوردر';
+ if(r.error)fail(r.error);else TY.toast('تم حفظ الأوردر','ok')};
 function setTab(){[].forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.dataset.r===range)})}
 $('fd').onchange=function(){selDay=this.value||selDay;selShift='all';render()};
 $('fs').onchange=function(){selShift=this.value;render()};
@@ -404,17 +519,18 @@ $('ofsave').onclick=async function(){
  $('of').classList.remove('on');
  await loadOffice();paintOffice();
  if(office&&office.role==='admin'){location.href='admin.html';return}
- alert('تم الربط بـ '+(office&&office.name?office.name:'المكتب')+' ✅');
+ TY.toast('تم الربط بـ '+(office&&office.name?office.name:'المكتب'),'ok');
 };
 $('ofout').onclick=async function(){
  if(!office)return;
- if(!confirm('فك الربط بالمكتب؟ أوردراتك القديمة مش هتتمسح.'))return;
+ if(!(await TY.confirm({icon:'🔓',kind:'warn',danger:true,title:'فك الربط بالمكتب؟',text:'أوردراتك القديمة مش هتتمسح، وتقدر تربط تاني بكود جديد.',ok:'فك الربط',cancel:'رجوع'})))return;
  var r=await sb.rpc('tayar_leave_office',{p_office:office.id});
- if(r.error){alert(r.error.message||r.error);return}
+ if(r.error){TY.alert({icon:'⚠️',kind:'warn',title:'مش عارف يفك الربط',text:(r.error.message||r.error),ok:'تمام'});return}
  await loadOffice();paintOffice();
 };
 
 function showAuth(){
+ var b=$('boot');if(b)b.classList.remove('on');
  if(window.Welcome){Welcome.open(0);return}
  var go=function(){if(window.Welcome&&!$('wl'))Welcome.open(0);else $('lg').classList.add('on')};
  if(document.readyState==='complete')go();else window.addEventListener('load',go)}
@@ -426,7 +542,8 @@ async function boot(){
  await Promise.all([loadProf(),loadShifts(),loadOrders()]);
  await loadOffice();
  if(office&&office.role==='admin'&&location.search.indexOf('cap=1')<0){location.replace('admin.html');return}
- paintOffice();applyProf();render();setTimeout(function(){window.AppTour&&AppTour.maybeStart()},600)}
+ paintOffice();applyProf();render();var b=$('boot');if(b)b.classList.remove('on');
+ setTimeout(function(){window.AppTour&&AppTour.maybeStart()},600)}
 var PH_DOMAIN='phone.tayar.app';
 function normPh(x){var d=String(x||'').replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}).replace(/\D/g,'');
  if(d.indexOf('0020')===0)d=d.slice(4);else if(d.indexOf('20')===0&&d.length===12)d=d.slice(2);
@@ -453,12 +570,15 @@ $('lo').onclick=async function(){
  await sb.auth.signOut();uid=null;orders=[];shifts=[];prof={name:'',photo:'',logo:''};cfg=Object.assign({},DEF);
  office=null;paintOffice();applyProf();render();$('cf').classList.remove('on');
  if(window.Welcome){Welcome.open(0)}else{$('lg').classList.add('on')}};
-$('pwb').onclick=async function(){var v=$('npw').value;if(v.length<6){alert('كلمة السر لازم ٦ حروف على الأقل');return}
- var r=await sb.auth.updateUser({password:v});if(r.error){alert(r.error.message);return}$('npw').value='';alert('تم تغيير كلمة السر ✅')};
+$('pwb').onclick=async function(){var v=$('npw').value;if(v.length<6){TY.toast('كلمة السر لازم ٦ حروف على الأقل','err');$('npw').focus();return}
+ this.disabled=true;this.textContent='بنغيّر...';
+ var r=await sb.auth.updateUser({password:v});this.disabled=false;this.textContent='تغيير كلمة السر';
+ if(r.error){TY.alert({icon:'⚠️',kind:'warn',title:'كلمة السر ماتغيرتش',text:r.error.message,ok:'تمام'});return}
+ $('npw').value='';TY.toast('تم تغيير كلمة السر','ok')};
 
 function closeTp(){$('tp').classList.remove('on');tipId=null}
-async function finishTip(v){var o=find(tipId);closeTp();if(!o)return;await patch(o,{done:true,tip:v});try{snd('done')}catch(e){}}
-$('tyes').onclick=function(){var v=+$('t_v').value||0;if(v<=0){alert('اكتب قيمة التيبس');return}finishTip(v)};
+async function finishTip(v){var o=find(tipId);closeTp();if(!o)return;if(await patch(o,{done:true,tip:v}))TY.toast(v?'تم التسليم وسجلنا تيبس '+n(v)+' ج':'تم التسليم','ok');try{snd('done')}catch(e){}}
+$('tyes').onclick=function(){var v=+$('t_v').value||0;if(v<=0){TY.toast('اكتب قيمة التيبس','err');$('t_v').focus();return}finishTip(v)};
 $('tno').onclick=function(){finishTip(0)};
 $('tcn').onclick=closeTp;$('tp').onclick=function(e){if(e.target===this)closeTp()};
 function edit(id){var o=find(id);if(!o)return;editId=id;
@@ -466,13 +586,14 @@ function edit(id){var o=find(id);if(!o)return;editId=id;
  $('e_cm').value=o.comm||'';$('e_tp').value=o.tip||'';$('e_nt').value=o.notes||'';$('ed').classList.add('on')}
 function closeEd(){$('ed').classList.remove('on');editId=null}
 $('ecn').onclick=closeEd;$('ed').onclick=function(e){if(e.target===this)closeEd()};
-$('esave').onclick=async function(){var o=find(editId);if(!o)return;var p=$('e_ph').value.trim();if(!p){alert('اكتب رقم العميل');return}
+$('esave').onclick=async function(){var o=find(editId);if(!o)return;var p=$('e_ph').value.trim();if(!p){TY.toast('اكتب رقم العميل الأول','err');$('e_ph').focus();return}
  var f={phone:p,phone2:$('e_ph2').value.trim(),addr:$('e_ad').value.trim(),price:+$('e_pr').value||0,fee:+$('e_fe').value||0,comm:+$('e_cm').value||0,tip:+$('e_tp').value||0,notes:$('e_nt').value.trim()};
- closeEd();await patch(o,f)};
+ closeEd();if(await patch(o,f))TY.toast('اتحفظ التعديل','ok')};
 $('vt').onclick=function(e){var v=e.target.dataset.v;if(!v)return;view=v;render();try{window.scrollTo(0,0)}catch(e){}};
 $('sp').onclick=function(){var i=$('pw'),h=i.type==='password';i.type=h?'text':'password';this.textContent=h?'🙈 إخفاء كلمة السر':'👁 إظهار كلمة السر'};
 applyProf();render();boot();
 setInterval(function(){if(uid&&act()&&range!=='day')render()},30000);
+setTimeout(function(){var b=document.getElementById('boot');if(b)b.classList.remove('on')},6000);
 
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(r){window.swReg=r;try{window.dispatchEvent(new Event('tayar-sw'))}catch(e){}}).catch(function(){})})}
 
@@ -503,34 +624,37 @@ function ntf(t,b,tag){try{
 var _ts=toggleShift;
 toggleShift=function(){
   var s=act(),had=!!s;
-  var r=_ts.apply(this,arguments),has=!!act();
-  if(!had&&has){
-    snd('start');
-    try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){}
-  }else if(had&&!has){
-    snd('end');
-    var so=orders.filter(function(o){return o.shift_id===s.id&&!o.cancelled});
-    ntf('✅ خلص الشفت',so.length+' أوردر · صافي '+netOf(so)+' ج · '+hm(dur(s)),'end');
-  }
+  var r=_ts.apply(this,arguments);
+  Promise.resolve(r).then(function(){
+    var has=!!act();
+    if(!had&&has){
+      snd('start');
+      try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){}
+    }else if(had&&!has){
+      snd('end');
+      var so=orders.filter(function(o){return o.shift_id===s.id&&!o.cancelled});
+      ntf('✅ خلص الشفت',so.length+' أوردر · صافي '+netOf(so)+' ج · '+hm(dur(s)),'end');
+    }
+  }).catch(function(){});
   return r};
 
 var _tg=tg;
 tg=function(id){
   var o=orders.filter(function(x){return x.id===id})[0],was=o&&o.done;
   var r=_tg.apply(this,arguments);
-  if(o&&o.done!==was)snd(o.done?'done':'undo');
+  Promise.resolve(r).then(function(){if(o&&o.done!==was)snd(o.done?'done':'undo')}).catch(function(){});
   return r};
 
 var _cn=cancelOrder;
 cancelOrder=function(id){
   var o=find(id),r=_cn.apply(this,arguments);
-  if(o&&o.cancelled)snd('del');
+  Promise.resolve(r).then(function(){if(o&&o.cancelled)snd('del')}).catch(function(){});
   return r};
 
 var _rs=restoreOrder;
 restoreOrder=function(id){
   var o=find(id),r=_rs.apply(this,arguments);
-  if(o&&!o.cancelled)snd('undo');
+  Promise.resolve(r).then(function(){if(o&&!o.cancelled)snd('undo')}).catch(function(){});
   return r};
 
 var _sv=$('save').onclick;
@@ -685,6 +809,7 @@ if(isNative())apkCheck();
 <script src="autofill.js"></script>
 <script src="welcome.js"></script>
 <script src="app-tour.js"></script>
+<script src="native-notify.js"></script>
 </body>
 </html>
 
