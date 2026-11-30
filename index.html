@@ -50,7 +50,10 @@ h2{font-size:15px;margin:14px 16px 8px}
 .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .acts a,.acts button{flex:1 1 22%;min-width:70px;text-align:center;text-decoration:none;border:0;border-radius:12px;padding:11px 6px;font:inherit;font-size:14px;font-weight:700;color:#fff}
 .call{background:var(--bl)}.dn{background:var(--ok)}.un{background:var(--mu)}.wa{background:#25d366}
-.acts .x{flex:0 0 46px;min-width:46px;background:transparent;color:var(--bad);border:1px solid var(--br)}
+.acts .x{flex:1 1 22%;min-width:70px;background:transparent;color:var(--bad);border:1px solid var(--br)}
+.o.canc{opacity:.55}
+.o.canc .tot{text-decoration:line-through}
+.cb{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(220,38,38,.14);color:var(--bad);font-weight:800;margin-inline-start:6px;vertical-align:middle}
 .empty{text-align:center;color:var(--mu);padding:30px 16px}
 .fab{position:fixed;inset-inline-start:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--pr);color:#fff;border:0;border-radius:18px;padding:15px 22px;font:inherit;font-size:16px;font-weight:800;box-shadow:0 8px 24px rgba(255,107,26,.4)}
 .sh{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;z-index:5}
@@ -238,7 +241,7 @@ function shiftsIn(){
  if(range==='week')return shifts.filter(function(s){return s.start_ts>=w});
  if(range==='day')return dayShifts().filter(function(s){return selShift==='all'||s.id==selShift});
  return shifts}
-function netOf(L){var f=0,c=0,t=0;L.forEach(function(o){f+=+o.fee;c+=+o.comm||0;t+=+o.tip||0});return n(f-c+t)}
+function netOf(L){var f=0,c=0,t=0;L.forEach(function(o){if(o.cancelled)return;f+=+o.fee;c+=+o.comm||0;t+=+o.tip||0});return n(f-c+t)}
 
 function render(){
  var a=act();
@@ -249,19 +252,20 @@ function render(){
  $('shb').className='shb'+(a?' on':'');
  $('shb').innerHTML=a?'<div><b>🟢 الشفت شغال</b><div class="sub">من '+tm(a.start_ts)+' · مدة '+hm(dur(a))+'</div></div><button onclick="toggleShift()">⏹ إنهاء الشفت</button>'
   :'<div><b>⚪ مفيش شفت شغال</b><div class="sub">ابدأ الشفت عشان تسجل أوردرات</div></div><button onclick="toggleShift()">▶ ابدأ الشفت</button>';
- var L=filt(),cnt=L.length,sales=0,fees=0,cm=0,dn=0,tips=0,tn=0,tmax=0,SH=shiftsIn(),ms=0,days={};
- L.forEach(function(o){sales+=+o.price;fees+=+o.fee;cm+=+o.comm||0;if(o.done)dn++;var t=+o.tip||0;tips+=t;if(t>0){tn++;if(t>tmax)tmax=t}});
+ var L=filt(),LC=L.filter(function(o){return !o.cancelled}),cnt=LC.length,cc=L.length-LC.length,sales=0,fees=0,cm=0,dn=0,tips=0,tn=0,tmax=0,SH=shiftsIn(),ms=0,days={};
+ LC.forEach(function(o){sales+=+o.price;fees+=+o.fee;cm+=+o.comm||0;if(o.done)dn++;var t=+o.tip||0;tips+=t;if(t>0){tn++;if(t>tmax)tmax=t}});
  SH.forEach(function(s){ms+=dur(s);days[dk(new Date(s.start_ts))]=1});
  var nd=Object.keys(days).length,net=n(fees-cm+tips);
  $('stats').innerHTML=
  '<div class="st hl"><span>صافي مكسبي (الشحن + التيبس − العمولة)</span><b>'+net+' ج</b></div>'+
  '<div class="st"><span>ساعات الشغل</span><b>'+hm(ms)+'</b></div>'+
  '<div class="st"><span>أيام الشغل</span><b>'+nd+'</b></div>'+
- '<div class="st"><span>مكسب الساعة</span><b>'+(ms>=6e5?n(netOf(L.filter(function(o){return SH.some(function(s){return s.id===o.shift_id})}))/(ms/36e5))+' ج':'—')+'</b></div>'+
+ '<div class="st"><span>مكسب الساعة</span><b>'+(ms>=6e5?n(netOf(LC.filter(function(o){return SH.some(function(s){return s.id===o.shift_id})}))/(ms/36e5))+' ج':'—')+'</b></div>'+
  '<div class="st"><span>عدد الأوردرات</span><b>'+cnt+'</b></div>'+
  '<div class="st"><span>عمولة '+esc(cfg.name)+'</span><b>'+n(cm)+' ج</b></div>'+
  '<div class="st"><span>مجموع الشحن</span><b>'+n(fees)+' ج</b></div>'+
  '<div class="st"><span>تم التسليم</span><b>'+dn+' / '+cnt+'</b></div>'+
+ (cc?'<div class="st"><span>أوردرات ملغية (مش داخلة في الحساب)</span><b>'+cc+'</b></div>':'')+
  '<div class="st"><span>مجموع الطلبات</span><b>'+n(sales)+' ج</b></div>'+
  '<div class="st"><span>🎁 إجمالي التيبس</span><b>'+n(tips)+' ج</b></div>'+
  '<div class="st"><span>أوردرات جابت تيبس</span><b>'+tn+' / '+dn+'</b></div>'+
@@ -271,30 +275,44 @@ function render(){
  $('vo').hidden=view!=='orders';$('vs').hidden=view!=='stats';
  [].forEach.call($('vt').children,function(b){b.classList.toggle('on',b.dataset.v===view)});
  var bars='',max=1,ds=[];
- for(var i=6;i>=0;i--){var d=new Date(Date.now()-i*864e5),k=dk(d),c=orders.filter(function(o){return odDay(o)===k}).length;ds.push([d,c]);if(c>max)max=c}
+ for(var i=6;i>=0;i--){var d=new Date(Date.now()-i*864e5),k=dk(d),c=orders.filter(function(o){return odDay(o)===k&&!o.cancelled}).length;ds.push([d,c]);if(c>max)max=c}
  ds.forEach(function(x){bars+='<div class="bar">'+x[1]+'<i style="height:'+(x[1]/max*70)+'%"></i>'+x[0].toLocaleDateString('ar-EG',{weekday:'narrow'})+'</div>'});
  $('bars').innerHTML=bars;
  $('shl').innerHTML=range==='cur'?'':'<h2>الورديات</h2>'+(SH.length?SH.map(function(s){
-  var so=orders.filter(function(o){return o.shift_id===s.id});
+  var so=orders.filter(function(o){return o.shift_id===s.id&&!o.cancelled});
   return '<div class="o"><div class="r1"><div class="ad">'+new Date(s.start_ts).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})+'</div><div class="tot">'+netOf(so)+' ج</div></div><div class="sub">'+tm(s.start_ts)+' → '+(s.end_ts?tm(s.end_ts):'شغال دلوقتي')+' · '+hm(dur(s))+' · '+so.length+' أوردر</div></div>'}).join(''):'<div class="empty">لا توجد ورديات</div>');
  $('list').innerHTML=L.length?L.map(function(o){
-  return '<div class="o'+(o.done?' done':'')+'"><div class="r1"><div><div class="ad">'+esc(o.addr||'بدون عنوان')+'</div><div class="ph">'+esc(o.phone)+(o.phone2?' · '+esc(o.phone2):'')+'</div></div><div class="tot">'+n(+o.price+ +o.fee)+' ج</div></div>'+
-  '<div class="sub">الطلب '+n(o.price)+' + شحن '+n(o.fee)+(+o.comm?' · عمولة '+n(o.comm):'')+(+o.tip?' · 🎁 تيبس '+n(o.tip):'')+' · '+tm(o.ts)+(o.done?' · ✅ تم':'')+'</div>'+(o.notes?'<div class="sub">📝 '+esc(o.notes)+'</div>':'')+
-  '<div class="acts"><a class="call" href="tel:'+esc(o.phone)+'">📞 اتصال</a><a class="wa" target="_blank" rel="noopener" href="'+wa(o.phone,o)+'">💬 واتساب</a>'+(o.phone2?'<a class="call" href="tel:'+esc(o.phone2)+'">📞 رقم ٢</a><a class="wa" target="_blank" rel="noopener" href="'+wa(o.phone2,o)+'">💬 ٢</a>':'')+'</div><div class="acts">'+
-  '<button class="'+(o.done?'un':'dn')+'" onclick="tg('+o.id+')">'+(o.done?'تراجع':'تم التسليم')+'</button>'+
-  '<button class="call" onclick="edit('+o.id+')">✏️ تعديل</button><button class="x" onclick="rm('+o.id+')">🗑</button></div></div>'}).join(''):'<div class="empty">لا توجد أوردرات هنا بعد</div>';
+  return '<div class="o'+(o.cancelled?' canc':(o.done?' done':''))+'"><div class="r1"><div><div class="ad">'+esc(o.addr||'بدون عنوان')+(o.cancelled?'<span class="cb">ملغي</span>':'')+'</div><div class="ph">'+esc(o.phone)+(o.phone2?' · '+esc(o.phone2):'')+'</div></div><div class="tot">'+n(+o.price+ +o.fee)+' ج</div></div>'+
+  '<div class="sub">الطلب '+n(o.price)+' + شحن '+n(o.fee)+(+o.comm?' · عمولة '+n(o.comm):'')+(+o.tip?' · 🎁 تيبس '+n(o.tip):'')+' · '+tm(o.ts)+(o.cancelled?' · ❌ ملغي':(o.done?' · ✅ تم':''))+'</div>'+(o.notes?'<div class="sub">📝 '+esc(o.notes)+'</div>':'')+
+  (o.cancelled
+   ?'<div class="acts"><button class="un" style="flex:1 1 100%" onclick="restoreOrder('+o.id+')">↩️ رجّع الأوردر</button></div>'
+   :'<div class="acts"><a class="call" href="tel:'+esc(o.phone)+'">📞 اتصال</a><a class="wa" target="_blank" rel="noopener" href="'+wa(o.phone,o)+'">💬 واتساب</a>'+(o.phone2?'<a class="call" href="tel:'+esc(o.phone2)+'">📞 رقم ٢</a><a class="wa" target="_blank" rel="noopener" href="'+wa(o.phone2,o)+'">💬 ٢</a>':'')+'</div><div class="acts">'+
+    '<button class="'+(o.done?'un':'dn')+'" onclick="tg('+o.id+')">'+(o.done?'تراجع':'تم التسليم')+'</button>'+
+    '<button class="call" onclick="edit('+o.id+')">✏️ تعديل</button><button class="x" onclick="cancelOrder('+o.id+')">إلغاء</button></div>')+
+  '</div>'}).join(''):'<div class="empty">لا توجد أوردرات هنا بعد</div>';
 }
 function find(id){return orders.filter(function(x){return x.id===id})[0]}
 async function patch(o,f){Object.assign(o,f);render();var r=await sb.from('orders').update(f).eq('id',o.id);fail(r.error)}
 var tipId=null,editId=null;
 async function tg(id){
- var o=find(id);if(!o)return;
+ var o=find(id);if(!o||o.cancelled)return;
  if(o.done){if(+o.tip&&!confirm('التراجع هيمسح التيبس المسجل، متأكد؟'))return;await patch(o,{done:false,tip:0});return}
  tipId=id;$('t_v').value='';$('tp').classList.add('on');$('t_v').focus()}
-async function rm(id){
- if(!confirm('حذف الأوردر؟'))return;
- orders=orders.filter(function(o){return o.id!==id});render();
- var r=await sb.from('orders').delete().eq('id',id);fail(r.error)}
+function cErr(e){var m=String((e&&e.message)||e||'');
+ if(/42703|PGRST204|schema cache|column[^.]{0,40}cancelled|cancelled[^.]{0,40}does not exist/i.test(m))return 'مش عارف يسجل الإلغاء: عمود cancelled مش موجود في الداتا بيز لسه.\nشغّل ملف cancel-orders.sql في Supabase مرة واحدة، وبعدها جرّب تاني.';
+ return 'حصل خطأ في الحفظ على الداتا بيز: '+m}
+async function cancelOrder(id){
+ var o=find(id);if(!o||o.cancelled)return;
+ if(!confirm('إلغاء الأوردر؟\nهيتسجل \'ملغي\' ومش هيتحسب في الإحصائيات، ومش هيتمسح من السجل.'))return;
+ o.cancelled=true;render();
+ var r=await sb.from('orders').update({cancelled:true}).eq('id',o.id);
+ if(r.error){o.cancelled=false;render();alert(cErr(r.error))}}
+async function restoreOrder(id){
+ var o=find(id);if(!o||!o.cancelled)return;
+ if(!confirm('ترجيع الأوردر؟ هيرجع يتحسب في الإحصائيات تاني.'))return;
+ o.cancelled=false;render();
+ var r=await sb.from('orders').update({cancelled:false}).eq('id',o.id);
+ if(r.error){o.cancelled=true;render();alert(cErr(r.error))}}
 
 function sum(){
  var p=+$('pr').value||0,f=+$('fe').value||0;
@@ -491,7 +509,7 @@ toggleShift=function(){
     try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){}
   }else if(had&&!has){
     snd('end');
-    var so=orders.filter(function(o){return o.shift_id===s.id});
+    var so=orders.filter(function(o){return o.shift_id===s.id&&!o.cancelled});
     ntf('✅ خلص الشفت',so.length+' أوردر · صافي '+netOf(so)+' ج · '+hm(dur(s)),'end');
   }
   return r};
@@ -503,10 +521,16 @@ tg=function(id){
   if(o&&o.done!==was)snd(o.done?'done':'undo');
   return r};
 
-var _rm=rm;
-rm=function(id){
-  var c=orders.length,r=_rm.apply(this,arguments);
-  if(orders.length<c)snd('del');
+var _cn=cancelOrder;
+cancelOrder=function(id){
+  var o=find(id),r=_cn.apply(this,arguments);
+  if(o&&o.cancelled)snd('del');
+  return r};
+
+var _rs=restoreOrder;
+restoreOrder=function(id){
+  var o=find(id),r=_rs.apply(this,arguments);
+  if(o&&!o.cancelled)snd('undo');
   return r};
 
 var _sv=$('save').onclick;
@@ -523,7 +547,7 @@ setInterval(function(){try{
     ntf('🛵 الشفت لسه شغال','بقاله '+hm(dur(s))+'، لو خلصت إنهيه','shift')}
   var seen=JSON.parse(localStorage.getItem('nd')||'{}');
   orders.forEach(function(o){
-    if(o.shift_id===s.id&&!o.done&&Date.now()-o.ts>27e5&&!seen[o.id]){
+    if(o.shift_id===s.id&&!o.done&&!o.cancelled&&Date.now()-o.ts>27e5&&!seen[o.id]){
       seen[o.id]=1;ntf('📦 أوردر لسه ماتسلمش',o.addr||o.phone,'o'+o.id)}});
   localStorage.setItem('nd',JSON.stringify(seen))
 }catch(e){}},60000);
