@@ -135,6 +135,7 @@ button:disabled{opacity:.55;transform:none}
 <div class="tabs" id="tabs">
   <button data-t="ov" class="on">نظرة عامة</button>
   <button data-t="of">المكاتب</button>
+  <button data-t="cap">الكباتن</button>
   <button data-t="acc">الحسابات</button>
   <button data-t="sub">الاشتراكات</button>
   <button data-t="ord">الأوردرات</button>
@@ -154,6 +155,17 @@ button:disabled{opacity:.55;transform:none}
 <div id="vOf" hidden>
   <div class="search"><input id="qOf2" placeholder="دوّر باسم المكتب أو التليفون أو المالك"><button class="btn" style="margin:0;width:auto;padding:12px 16px;font-size:14px" id="newOf">＋</button></div>
   <div id="ofList"></div>
+</div>
+
+<div id="vCap" hidden>
+  <div class="seg" id="capSeg">
+    <button data-d="1">النهاردة</button>
+    <button data-d="7" class="on">٧ أيام</button>
+    <button data-d="30">٣٠ يوم</button>
+  </div>
+  <div class="search"><input id="qCap" placeholder="دوّر باسم الكابتن أو رقمه"></div>
+  <div class="stats" id="capKpi"></div>
+  <div id="capList"></div>
 </div>
 
 <div id="vAcc" hidden>
@@ -243,6 +255,11 @@ button:disabled{opacity:.55;transform:none}
 <button class="btn s" id="detClose">إغلاق</button>
 </div></div>
 
+<div class="sh" id="shCap"><div class="pn">
+<div id="capBody"></div>
+<button class="btn s" id="capClose">إغلاق</button>
+</div></div>
+
 <!-- ==================== شيت: إعدادات ==================== -->
 <div class="sh" id="shSet"><div class="pn">
 <h3>⚙️ إعدادات</h3>
@@ -256,6 +273,7 @@ button:disabled{opacity:.55;transform:none}
 • حذف مكتب بيشيل المكتب وأعضاؤه وأكواد الدعوة، وأوردرات الكباتن بتفضل موجودة.<br>
 • إيقاف حساب بيقفل الدخول على طول من غير ما يمسح أي بيانات.
 </div>
+<a class="btn bl" href="about.html" style="display:block;text-align:center;text-decoration:none">ℹ️ صفحة التعريف بالتطبيق</a>
 <button class="btn bl" id="setRefresh">🔄 تحديث البيانات</button>
 <button class="btn r" id="setOut">تسجيل خروج</button>
 <button class="btn s" id="setClose">إغلاق</button>
@@ -365,7 +383,7 @@ var sb=supabase.createClient(SB_URL,SB_KEY);
 var PH_DOMAIN='phone.tayar.app';
 
 var uid=null,me=null,tab='ov';
-var OV=null,OF=[],ACC=[],ORD=[],DET=null;
+var OV=null,OF=[],ACC=[],ORD=[],DET=null,CAP=[],capDays=7,qCapV='',CPD=null,cpDays=30,cpUid='';
 var editId=null,pwUser=null,ordDays=1,qOf='',qAcc='',qOrd='';
 
 function $(i){return document.getElementById(i)}
@@ -451,13 +469,65 @@ async function refreshOrders(){
  catch(e){fail(e)}
 }
 
+async function refreshCap(){
+ try{CAP=(await sb.rpc('tayar_admin_captains',{p_days:capDays}).then(function(r){if(r.error)throw new Error(r.error.message);return r.data||{}})).captains||[];renderCap()}
+ catch(e){fail(e)}
+}
+function hrs(ms){return ms?new Date(ms).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'—'}
+function avatar(a,sz){var nm=a.name||phOf(a.email);return '<div class="av" '+(a.photo?'style="background-image:url('+esc(a.photo)+')"':'')+'>'+(a.photo?'':esc(initial(nm)))+'</div>'}
+function renderCap(){
+ var q=qCapV.trim().toLowerCase();
+ var L=CAP.filter(function(c){return !q||(c.name||'').toLowerCase().indexOf(q)>-1||String(c.email||'').toLowerCase().indexOf(q)>-1});
+ var tot=0,ord=0,act=0;CAP.forEach(function(c){tot+=+c.net||0;ord+=+c.orders||0;if(+c.orders>0)act++});
+ $('capKpi').innerHTML='<div class="st hl"><span>صافي الكباتن</span><b>'+n(tot)+' ج</b><em>'+ord+' أوردر</em></div><div class="st"><span>كباتن شغالين</span><b>'+act+'</b><em>من '+CAP.length+' كابتن</em></div>';
+ $('capList').innerHTML=L.length?L.map(function(c,i){
+  return '<div class="o" data-cap="'+esc(c.user_id)+'" style="cursor:pointer"><div class="r1"><div class="hd">'+avatar(c)+'<div>'+
+   '<div class="ad">'+(i+1)+'. '+esc(c.name||'بدون اسم')+'</div><div class="sub" dir="ltr" style="text-align:right">'+esc(phOf(c.email))+'</div></div></div>'+
+   (c.banned?'<span class="badge warn">موقوف</span>':'<span class="badge ok">'+n(c.net)+' ج</span>')+'</div>'+
+   '<div class="sub">📦 '+c.orders+' أوردر ('+c.done+' اتسلّم) · 💰 تيبس '+n(c.tips)+' ج</div>'+
+   '<div class="sub">'+(c.offices?'🏪 '+esc(c.offices):'<span class="muted">كابتن مستقل</span>')+' · آخر أوردر '+hrs(c.last_ts)+'</div></div>'}).join('')
+  :empty('🛵',q?'مفيش نتايج':'مفيش كباتن','');
+}
+async function openCap(uid){
+ cpUid=uid;$('capBody').innerHTML='<div class="empty"><div class="ei">⏳</div></div>';$('shCap').classList.add('on');
+ try{
+  var r=await sb.rpc('tayar_admin_captain',{p_user:uid,p_days:cpDays});
+  if(r.error)throw new Error(r.error.message);
+  CPD=r.data||{};renderCapDet();
+ }catch(e){fail(e);$('shCap').classList.remove('on')}
+}
+function renderCapDet(){
+ var d=CPD,u=d.user||{},st=d.stats||{},sh=d.shifts||{},offs=(d.offices||[]).map(function(x){return x.name}).join(' · ');
+ var h='<div class="hd" style="margin-bottom:10px">'+avatar(u)+'<div><div class="ad">'+esc(u.name||'بدون اسم')+(u.banned?' <span class="badge warn">موقوف</span>':'')+'</div>'+
+  '<div class="sub" dir="ltr" style="text-align:right">'+esc(phOf(u.email))+'</div>'+
+  '<div class="sub">'+(offs?'🏪 '+esc(offs):'كابتن مستقل')+' · اتسجل '+(u.created_at?dt(u.created_at):'—')+'</div></div></div>';
+ h+='<div class="seg" id="cpSeg" style="padding:0 0 10px"><button data-d="1"'+(cpDays===1?' class="on"':'')+'>النهاردة</button><button data-d="7"'+(cpDays===7?' class="on"':'')+'>٧ أيام</button><button data-d="30"'+(cpDays===30?' class="on"':'')+'>٣٠ يوم</button></div>';
+ var net=(+st.comm||0)+(+st.tips||0);
+ h+='<div class="stats" style="padding:0 0 10px">'+
+  '<div class="st hl"><span>صافي</span><b>'+n(net)+' ج</b><em>عمولة '+n(st.comm)+' + تيبس '+n(st.tips)+'</em></div>'+
+  '<div class="st"><span>الأوردرات</span><b>'+(st.orders||0)+'</b><em>اتسلّم '+(st.done||0)+'</em></div>'+
+  '<div class="st"><span>الشيفتات</span><b>'+(sh.count||0)+'</b><em>'+n(sh.hours)+' ساعة'+(sh.open?' · شيفت مفتوح':'')+'</em></div>'+
+  '<div class="st"><span>آخر أوردر</span><b style="font-size:14px">'+hrs(st.last_ts)+'</b></div></div>';
+ h+='<div class="mini" style="margin-bottom:10px"><button data-pw="'+esc(u.user_id)+'" data-who="'+esc(u.name||phOf(u.email))+'">🔑 كلمة سر</button><button data-ban="'+esc(u.user_id)+'" data-b="'+(u.banned?0:1)+'">'+(u.banned?'تشغيل':'إيقاف')+'</button></div>';
+ var O=d.orders||[];
+ h+='<h2 style="margin:6px 0">آخر الأوردرات</h2>'+(O.length?O.map(function(o){
+  return '<div class="o"><div class="r1"><div class="ad" dir="ltr">'+esc(o.phone||'—')+'</div><span class="badge '+(o.done?'ok':'')+'">'+(o.done?'اتسلّم':'مستني')+'</span></div>'+
+   '<div class="sub">'+esc(o.addr||'')+'</div><div class="sub">'+dtm(o.ts)+(o.office_name?' · 🏪 '+esc(o.office_name):'')+' · توصيل '+n(o.fee)+' · عمولة '+n(o.comm)+(+o.tip?' · تيبس '+n(o.tip):'')+'</div></div>'}).join(''):empty('📦','مفيش أوردرات في الفترة دي',''));
+ $('capBody').innerHTML=h;
+}
+$('capSeg').onclick=function(e){var d=e.target.dataset.d;if(!d)return;capDays=+d;[].forEach.call(this.children,function(b){b.classList.toggle('on',b.dataset.d===d)});refreshCap()};
+$('qCap').oninput=function(){qCapV=this.value;renderCap()};
+$('capClose').onclick=function(){$('shCap').classList.remove('on')};
+$('capBody').onclick=function(e){var d=e.target.dataset&&e.target.dataset.d;if(d&&e.target.closest('#cpSeg')){cpDays=+d;openCap(cpUid)}};
+
 function paint(){
  renderOv();renderOf();renderAcc();renderSub();
  $('vOv').hidden=tab!=='ov';$('vOf').hidden=tab!=='of';$('vAcc').hidden=tab!=='acc';
- $('vSub').hidden=tab!=='sub';$('vOrd').hidden=tab!=='ord';
+ $('vCap').hidden=tab!=='cap';$('vSub').hidden=tab!=='sub';$('vOrd').hidden=tab!=='ord';
  [].forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.dataset.t===tab)});
  $('fab').hidden=tab!=='of';
  if(tab==='ord'&&!ORD.length)refreshOrders();
+ if(tab==='cap')refreshCap();
 }
 
 /* ---------------- نظرة عامة ---------------- */
@@ -508,7 +578,7 @@ function renderAcc(){
    (a.banned?'<span class="badge warn">موقوف</span>':'')+'</div>'+
    '<div class="sub">'+(offs?'🏪 '+esc(offs):'<span class="muted">مش تابع لمكتب</span>')+'</div>'+
    '<div class="sub">📦 '+a.orders_7d+' أوردر في ٧ أيام · اتسجل '+dt(a.created_at)+'</div>'+
-   '<div class="mini"><button data-pw="'+esc(a.user_id)+'" data-who="'+esc(a.name||phOf(a.email))+'">🔑 كلمة سر</button>'+
+   '<div class="mini"><button class="p" data-cap="'+esc(a.user_id)+'">👤 بروفايل</button><button data-pw="'+esc(a.user_id)+'" data-who="'+esc(a.name||phOf(a.email))+'">🔑 كلمة سر</button>'+
    '<button data-ban="'+esc(a.user_id)+'" data-b="'+(a.banned?0:1)+'">'+(a.banned?'تشغيل':'إيقاف')+'</button>'+
    '<button class="r" data-del="'+esc(a.user_id)+'" data-who2="'+esc(phOf(a.email))+'">حذف</button></div></div>'}).join('')
   :empty('👥',qAcc?'مفيش نتايج':'مفيش حسابات',qAcc?'جرّب كلمة تانية':'');
@@ -694,13 +764,14 @@ $('ordSeg').onclick=function(e){
 };
 
 document.addEventListener('click',async function(e){
- var el=e.target.closest?e.target.closest('[data-det],[data-edit],[data-pw],[data-ban],[data-del],[data-act],[data-add30],[data-pause],[data-mpw],[data-mrole],[data-mrm],[data-newinv],[data-cp],[data-offinv],[data-delof]'):null;
+ var el=e.target.closest?e.target.closest('[data-cap],[data-det],[data-edit],[data-pw],[data-ban],[data-del],[data-act],[data-add30],[data-pause],[data-mpw],[data-mrole],[data-mrm],[data-newinv],[data-cp],[data-offinv],[data-delof]'):null;
  if(!el)return;
  var g=function(k){return el.getAttribute(k)};
  try{
+  if(g('data-cap')){openCap(g('data-cap'));return}
   if(g('data-det')){openDet(g('data-det'));return}
   if(g('data-edit')){$('shDet').classList.remove('on');openOf(g('data-edit'));return}
-  if(g('data-pw')){openPw(g('data-pw'),g('data-who'));return}
+  if(g('data-pw')){$('shCap').classList.remove('on');openPw(g('data-pw'),g('data-who'));return}
   if(g('data-mpw')){openPw(g('data-mpw'),g('data-mwho'));return}
   if(g('data-ban')){
    var b=g('data-b')==='1';
@@ -739,4 +810,4 @@ setTimeout(function(){var b=document.getElementById('boot');if(b)b.classList.rem
 boot();
 </script>
 </body>
-  </html>
+</html>
