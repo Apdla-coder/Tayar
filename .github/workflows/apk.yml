@@ -37,11 +37,11 @@ jobs:
         run: |
           npm init -y
           npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6 @capacitor/app@6
-          npx cap init Tayar com.apdla.tayar --web-dir www
+          npx cap init "Tayar Banha" com.apdla.tayar --web-dir www
           cat > capacitor.config.json <<'JSON'
           {
             "appId": "com.apdla.tayar",
-            "appName": "Tayar",
+            "appName": "Tayar Banha",
             "webDir": "www",
             "server": {
               "url": "https://apdla-coder.github.io/Tayar/",
