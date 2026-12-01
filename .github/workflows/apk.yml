@@ -14,6 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -91,12 +93,34 @@ jobs:
           os.makedirs(f'{R}/values', exist_ok=True)
           open(f'{R}/values/tayar_colors.xml', 'w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="tayar_bg">' + BG + '</color></resources>\n')
           PY
-      - name: Fixed signing key
+      - name: Private signing key
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
+          set -e
+          if [ ${#KEYSTORE_PASSWORD} -lt 16 ]; then
+            echo "Add a repository secret named KEYSTORE_PASSWORD (16+ characters) first."; exit 1
+          fi
+          if [ -f tayar-release.keystore.enc ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:KEYSTORE_PASSWORD -in tayar-release.keystore.enc -out tayar-release.keystore
+          else
+            keytool -genkeypair -keystore tayar-release.keystore -alias tayar -keyalg RSA -keysize 2048 -validity 10000 -storepass "$KEYSTORE_PASSWORD" -keypass "$KEYSTORE_PASSWORD" -dname "CN=Tayar Banha, O=Tayar, C=EG"
+            openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:KEYSTORE_PASSWORD -in tayar-release.keystore -out tayar-release.keystore.enc
+            git config user.name "tayar-bot"
+            git config user.email "tayar-bot@users.noreply.github.com"
+            git add tayar-release.keystore.enc
+            git rm -q --ignore-unmatch debug.keystore
+            git commit -m "Add encrypted signing key, remove public debug.keystore"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
           python3 - <<'PY'
+          import os
           p = 'android/app/build.gradle'
           s = open(p).read()
-          blk = 'android {\n    signingConfigs {\n        debug {\n            storeFile file("$rootDir/../debug.keystore")\n            storePassword "android"\n            keyAlias "androiddebugkey"\n            keyPassword "android"\n        }\n    }'
+          pw = os.environ['KEYSTORE_PASSWORD']
+          kf = os.path.abspath('tayar-release.keystore')
+          blk = 'android {\n    signingConfigs {\n        debug {\n            storeFile file("%s")\n            storePassword "%s"\n            keyAlias "tayar"\n            keyPassword "%s"\n        }\n    }' % (kf, pw, pw)
           assert 'android {' in s
           open(p, 'w').write(s.replace('android {', blk, 1))
           PY
