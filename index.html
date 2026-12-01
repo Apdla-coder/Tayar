@@ -206,11 +206,21 @@ input,select{background:var(--card);border:1px solid var(--br);border-radius:13p
 :root[data-theme="dark"] .usb.bad{color:#FF8A8A}
 .rtry{margin:10px 16px 0;width:calc(100% - 32px)}
 #e_tp:disabled{opacity:.5}
+.tlg{width:40px;height:40px;flex:none;position:relative}
+.tlg img{width:40px;height:40px;border-radius:11px;display:block}
+.tlg .td{display:none}
+:root[data-theme="dark"] .tlg .to{display:none}:root[data-theme="dark"] .tlg .td{display:block}
+.pfh{text-align:center}.pfa{width:96px;height:96px;border-radius:50%;margin:0 auto 8px;background:var(--bg) center/cover;border:3px solid var(--pr);display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:800;color:var(--pr)}
+.pfh h3{margin:4px 0 2px}.pfh small{color:var(--mu);display:block}
+.pfs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.pfs div{background:var(--bg);border:1px solid var(--br);border-radius:14px;padding:10px;text-align:center}
+.pfs b{display:block;font-size:18px;color:var(--pr)}.pfs span{font-size:12px;color:var(--mu)}
+.pfi{font-size:14px;color:var(--mu);line-height:2}.pfi b{color:var(--tx)}
 </style>
 </head>
 <body>
 <div class="boot on" id="boot"><span class="bsp"></span><b>بنجهز حسابك...</b></div>
-<header><div class="hd"><img id="logo" class="logo" alt="" hidden><div><h1 id="h1">🛵 طيّار بنها</h1><small id="dt"></small></div></div><div class="hr"><div class="av" id="av">👤</div><button class="thb gear" id="thb" aria-label="نهاري / ليلي" onclick="toggleTheme()"></button><button class="gear" id="gb" aria-label="الإعدادات"></button></div></header>
+<header><div class="hd"><span class="tlg"><img class="to" src="logo-orange.png" alt="" width="40" height="40"><img class="td" src="logo-dark.png" alt="" width="40" height="40"></span><img id="logo" class="logo" alt="" hidden><div><h1 id="h1">طيّار بنها</h1><small id="dt"></small></div></div><div class="hr"><div class="av" id="av">👤</div><button class="thb gear" id="thb" aria-label="نهاري / ليلي" onclick="toggleTheme()"></button><button class="gear" id="gb" aria-label="الإعدادات"></button></div></header>
 <div class="shb" id="shb"></div>
 <div class="ub web" id="ubw"><div class="ubt"><b>فيه تحديث جديد</b><span id="ubwt">اضغط تحديث عشان يوصلك آخر تعديل.</span></div><button id="ubwb">تحديث</button><button class="ubx" id="ubwx" aria-label="لاحقاً">✕</button></div>
 <div class="ub apk" id="uba"><div class="ubt"><b>فيه نسخة جديدة من التطبيق</b><span id="ubat"></span></div><a class="ubb" id="ubab" href="#" target="_blank" rel="noopener">تحميل</a><button class="ubx" id="ubax" aria-label="لاحقاً">✕</button></div>
@@ -258,6 +268,14 @@ input,select{background:var(--card);border:1px solid var(--br);border-radius:13p
 <button class="btn" id="tno" style="background:var(--mu)">لا، تم التسليم من غير تيبس</button>
 <button class="btn s" id="tcn">إلغاء</button>
 </div></div>
+<div class="sh" id="pf"><div class="pn">
+<div class="pfh"><div class="pfa" id="pfa"></div><h3 id="pfn"></h3><small id="pfc"></small></div>
+<div class="pfs" id="pfs"></div>
+<div class="pfi" id="pfi"></div>
+<button class="btn" id="pfph">📷 غيّر صورتي</button>
+<button class="btn s" id="pfed" style="color:var(--tx)">تعديل الاسم والإعدادات</button>
+<button class="btn s" id="pfcl">إغلاق</button>
+</div></div>
 <div class="sh" id="cf"><div class="pn">
 <h3>الملف الشخصي</h3>
 <label>اسم الكابتن</label><input id="cap" placeholder="اسمك">
@@ -265,6 +283,12 @@ input,select{background:var(--card);border:1px solid var(--br);border-radius:13p
 <input type="file" id="fph" accept="image/*" hidden><input type="file" id="flg" accept="image/*" hidden>
 <h3 style="margin-top:20px">المظهر</h3>
 <select id="theme"><option value="auto">تلقائي (حسب الموبايل)</option><option value="light">نهاري</option><option value="dark">ليلي</option></select>
+<h3 style="margin-top:20px">🔔 التنبيهات</h3>
+<label>التنبيهات</label><select id="nt_on"><option value="1">شغالة</option><option value="0">موقوفة</option></select>
+<label>نبّهني لو أوردر لسه ماتسلمش بعد</label><select id="nt_late"><option value="10">١٠ دقايق</option><option value="15">١٥ دقيقة</option><option value="30">٣٠ دقيقة</option><option value="45">٤٥ دقيقة</option></select>
+<label>تذكير لو الشفت فاتح من ٤ و٨ و١٢ ساعة</label><select id="nt_long"><option value="1">شغال</option><option value="0">موقوف</option></select>
+<label>تذكير أفتح شفت جديد بعد ٨ ساعات من آخر شفت</label><select id="nt_again"><option value="1">شغال</option><option value="0">موقوف</option></select>
+<div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
 <h3 style="margin-top:20px">إعدادات العمولة</h3>
 <label>اسم الجهة (مطعم / مكتب)</label><input id="cname" placeholder="المطعم">
 <label>نوع العمولة</label><select id="ctype"><option value="pct">نسبة مئوية %</option><option value="fix">مبلغ ثابت لكل أوردر</option></select>
@@ -296,7 +320,7 @@ input,select{background:var(--card);border:1px solid var(--br);border-radius:13p
 <button class="btn s" type="button" id="sp" style="margin-top:4px">إظهار كلمة السر</button>
 <button class="btn" id="li">دخول</button>
 <button class="btn s" id="su">إنشاء حساب جديد</button>
-<button class="btn s" type="button" id="adl" disabled aria-disabled="true" style="color:var(--mu);cursor:not-allowed">دخول مكتب / مطعم · هيتوفر قريبًا</button>
+<button class="btn s" type="button" id="adl" style="color:var(--bl)" onclick="location.href='admin.html'">🏪 دخول مكتب / مطعم</button>
 <div class="note" id="lm"></div>
 <div class="note" id="earlynote" style="margin-top:12px">نسخة تجريبية مبكرة. لو حصلت أي مشكلة <a href="https://wa.me/201220200747" target="_blank" rel="noopener" style="color:var(--pr);font-weight:700">تواصل معنا على واتساب</a></div>
 <div class="dev" style="margin-top:14px">تم تطوير طيّار بنها بواسطة شركة العبد للبرمجيات</div>
@@ -560,7 +584,8 @@ async function saveProf(){if(loadErr){TY.toast('مفيش اتصال، التعد
 function applyProf(){
  var a=$('av');a.style.backgroundImage=prof.photo?'url('+prof.photo+')':'';a.textContent=prof.photo?'':'👤';
  if(prof.logo)$('logo').src=prof.logo;else $('logo').removeAttribute('src');$('logo').hidden=!prof.logo;
- $('h1').textContent=prof.name?'كابتن '+prof.name:'طيّار بنها'}
+ $('h1').textContent=prof.name?'كابتن '+prof.name:'طيّار بنها';
+ var pa=$('pfa');if(pa){pa.style.backgroundImage=prof.photo?'url('+prof.photo+')':'';pa.textContent=prof.photo?'':((prof.name||'ط').charAt(0))}}
 
 async function toggleShift(){
  if(loadErr&&!staleAt){TY.toast('استنى لما البيانات تتحمّل الأول','err');return}
@@ -711,7 +736,23 @@ function readImg(f,max){return new Promise(function(res,rej){var u=URL.createObj
 function pick(id,key){$(id).onchange=async function(){var f=this.files[0];this.value='';if(!f)return;
  var c=await readImg(f,key==='photo'?256:320);prof[key]=c.toDataURL(key==='logo'?'image/png':'image/jpeg',.85);applyProf();await saveProf()}}
 pick('fph','photo');pick('flg','logo');
-$('av').onclick=function(){$('gb').click()};
+$('av').onclick=openProfile;
+function openProfile(){
+ var d=orders.filter(function(o){return o.done&&!o.cancelled}),tips=0;d.forEach(function(o){tips+=+o.tip||0});
+ var nm=(cfg.full_name||prof.name||'').trim();
+ $('pfn').textContent=nm||'كابتن';$('pfc').textContent=cfg.city?('📍 '+cfg.city):'';
+ $('pfs').innerHTML='<div><b>'+d.length+'</b><span>أوردر اتسلّم</span></div><div><b>'+n(netOf(orders))+' ج</b><span>صافي المكسب</span></div><div><b>'+n(tips)+' ج</b><span>إجمالي التيبس</span></div><div><b>'+shifts.length+'</b><span>شفت</span></div>';
+ var ph='',since='';
+ sb.auth.getSession().then(function(r){var u=r&&r.data&&r.data.session&&r.data.session.user;if(!u)return;
+  ph=String(u.email||'').split('@')[0];since=u.created_at?new Date(u.created_at).toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'}):'';
+  paintPfi(ph,since)});
+ paintPfi('','');applyProf();$('pf').classList.add('on')}
+function paintPfi(ph,since){
+ $('pfi').innerHTML=(ph&&/^\d+$/.test(ph)?'📞 <b dir="ltr">'+esc(ph)+'</b><br>':'')+(office?'🏢 مربوط بـ <b>'+esc(office.name||'مكتب')+'</b><br>':'🛵 كابتن مستقل<br>')+(since?'🗓 كابتن من <b>'+esc(since)+'</b>':'')}
+$('pfcl').onclick=function(){$('pf').classList.remove('on')};
+$('pf').onclick=function(e){if(e.target===this)this.classList.remove('on')};
+$('pfph').onclick=function(){$('fph').click()};
+$('pfed').onclick=function(){$('pf').classList.remove('on');$('gb').click()};
 function wa(p,o){
  var d=String(p).replace(/\D/g,'');
  if(d.indexOf('00')===0)d=d.slice(2);else if(d.charAt(0)==='0')d='20'+d.slice(1);
@@ -859,7 +900,13 @@ function snd(t){try{
     o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+.16)})
 }catch(e){}}
 
+function tayarNS(){var d={on:true,late:15,long:true,again:true};try{var s=JSON.parse(localStorage.getItem('tayar_ntf')||'{}');for(var k in s)d[k]=s[k]}catch(e){}d.late=+d.late||15;return d}
+function ntfInit(){var S=tayarNS();$('nt_on').value=S.on?'1':'0';$('nt_late').value=String(S.late);$('nt_long').value=S.long?'1':'0';$('nt_again').value=S.again?'1':'0'}
+function ntfSave(){try{localStorage.setItem('tayar_ntf',JSON.stringify({on:$('nt_on').value==='1',late:+$('nt_late').value,long:$('nt_long').value==='1',again:$('nt_again').value==='1'}))}catch(e){}}
+['nt_on','nt_late','nt_long','nt_again'].forEach(function(i){$(i).onchange=ntfSave});
+var _gb0=$('gb').onclick;$('gb').onclick=function(){ntfInit();return _gb0.apply(this,arguments)};
 function ntf(t,b,tag){try{
+  if(!tayarNS().on)return;
   if(!('Notification' in window)||Notification.permission!=='granted')return;
   var o={body:b,icon:'icon-192.png',tag:tag,vibrate:[120,60,120],lang:'ar',dir:'rtl'};
   if(navigator.serviceWorker&&navigator.serviceWorker.ready)
@@ -912,12 +959,12 @@ $('save').onclick=function(){
 setInterval(function(){try{
   var s=act();if(!uid||!s)return;
   var h=Math.floor(dur(s)/144e5),k='nh'+s.id;
-  if(h>0&&(+localStorage.getItem(k)||0)<h){
+  if(tayarNS().long&&h>0&&(+localStorage.getItem(k)||0)<h){
     localStorage.setItem(k,h);
     ntf('🛵 الشفت لسه شغال','بقاله '+hm(dur(s))+'، لو خلصت إنهيه','shift')}
   var seen=JSON.parse(localStorage.getItem('nd')||'{}');
   orders.forEach(function(o){
-    if(o.shift_id===s.id&&!o.done&&!o.cancelled&&Date.now()-o.ts>27e5&&!seen[o.id]){
+    if(o.shift_id===s.id&&!o.done&&!o.cancelled&&Date.now()-o.ts>tayarNS().late*6e4&&!seen[o.id]){
       seen[o.id]=1;ntf('📦 أوردر لسه ماتسلمش',o.addr||o.phone,'o'+o.id)}});
   localStorage.setItem('nd',JSON.stringify(seen))
 }catch(e){}},60000);
@@ -1141,4 +1188,4 @@ if(isNative())apkCheck();
 <script src="app-tour.js"></script>
 <script src="native-notify.js"></script>
 </body>
-   </html>
+</html>
