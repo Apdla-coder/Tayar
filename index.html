@@ -216,6 +216,40 @@ input,select{background:var(--card);border:1px solid var(--br);border-radius:13p
 .pfs div{background:var(--bg);border:1px solid var(--br);border-radius:14px;padding:10px;text-align:center}
 .pfs b{display:block;font-size:18px;color:var(--pr)}.pfs span{font-size:12px;color:var(--mu)}
 .pfi{font-size:14px;color:var(--mu);line-height:2}.pfi b{color:var(--tx)}
+/* refresh v1 */
+
+:root[data-theme=light]{--bg:#FFF7F0;--card:#FFFFFF;--tx:#2A1F17;--mu:#8C7B6D;--br:#F0E3D8;--pr:#FF6B1A}
+:root[data-theme=dark]{--bg:#120F0D;--card:#1C1816;--tx:#F6EEE7;--mu:#A99C91;--br:#2B2420;--pr:#FF7A2E}
+body{background:radial-gradient(120% 50% at 50% 0,rgba(255,107,26,.13),transparent 60%),var(--bg)}
+:root[data-theme=dark] body{background:radial-gradient(120% 45% at 50% 0,rgba(255,107,26,.18),transparent 60%),var(--bg)}
+.st{border:0;box-shadow:0 1px 2px rgba(60,30,10,.06),0 6px 18px rgba(60,30,10,.06);border-radius:18px;position:relative;overflow:hidden;animation:up .5s both}
+:root[data-theme=dark] .st{box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 8px 20px rgba(0,0,0,.35)}
+.st .ic{width:30px;height:30px;padding:6px;border-radius:10px;margin-bottom:8px;background:var(--t1);color:var(--t2)}
+.st b{color:var(--tx)}
+.st.hl{background:linear-gradient(135deg,#FF9B4A 0%,#FF6B1A 55%,#F2441D 100%);color:#fff;box-shadow:0 12px 28px rgba(255,90,20,.38);padding:20px 18px}
+.st.hl::before,.st.hl::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.14)}
+.st.hl::before{width:150px;height:150px;top:-60px;inset-inline-end:-40px}
+.st.hl::after{width:90px;height:90px;bottom:-40px;inset-inline-start:30px;background:rgba(255,255,255,.1)}
+.st.hl span{color:rgba(255,255,255,.92);font-weight:700}
+.st.hl b{color:#fff;text-shadow:0 2px 10px rgba(120,30,0,.25)}
+.k-o{--t1:rgba(79,70,229,.12);--t2:#4F46E5}.k-m{--t1:rgba(22,163,74,.13);--t2:#16A34A}.k-t{--t1:rgba(217,119,6,.15);--t2:#D97706}.k-x{--t1:rgba(220,38,38,.12);--t2:#DC2626}.k-c{--t1:rgba(8,145,178,.13);--t2:#0891B2}
+:root[data-theme=dark] .k-o{--t2:#A5B4FC;--t1:rgba(129,140,248,.16)}
+:root[data-theme=dark] .k-m{--t2:#4ADE80;--t1:rgba(74,222,128,.14)}
+:root[data-theme=dark] .k-t{--t2:#FBBF24;--t1:rgba(251,191,36,.15)}
+:root[data-theme=dark] .k-x{--t2:#F87171;--t1:rgba(248,113,113,.15)}
+:root[data-theme=dark] .k-c{--t2:#22D3EE;--t1:rgba(34,211,238,.14)}
+.k-x{background:linear-gradient(0deg,var(--t1),var(--t1)),var(--card)}
+.sg{color:var(--mu);font-size:13px;font-weight:800;letter-spacing:.2px;display:flex;align-items:center;gap:8px}
+.sg::before{content:"";width:4px;height:14px;border-radius:4px;background:var(--pr)}
+.vt,.tabs{box-shadow:0 1px 2px rgba(60,30,10,.06);border:0}
+.vt button.on,.tabs button.on{background:linear-gradient(135deg,#FF8A3D,#FF5A1F);color:#fff;box-shadow:0 6px 14px rgba(255,90,20,.35)}
+.shb{border:0;box-shadow:0 6px 18px rgba(60,30,10,.07)}
+.shb button{background:linear-gradient(135deg,#FF8A3D,#FF5A1F);color:#fff;box-shadow:0 6px 14px rgba(255,90,20,.35)}
+.fab{background:linear-gradient(135deg,#FF8A3D,#FF5A1F);color:#fff}
+button:active,.st:active{transform:scale(.97)}
+.st:nth-child(2){animation-delay:.04s}.st:nth-child(4){animation-delay:.08s}.st:nth-child(5){animation-delay:.12s}.st:nth-child(7){animation-delay:.16s}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.st{animation:none}}
 </style>
 </head>
 <body>
@@ -626,26 +660,26 @@ function render(){
  LC.forEach(function(o){if(!o.done)return;dn++;sales+=+o.price;fees+=+o.fee;cm+=+o.comm||0;var t=+o.tip||0;tips+=t;if(t>0){tn++;if(t>tmax)tmax=t}});
  SH.forEach(function(s){ms+=dur(s);days[dk(new Date(s.start_ts))]=1});
  var nd=Object.keys(days).length,net=n(fees-cm+tips);
- var T=function(l,v,i,c){return '<div class="st'+(c?' '+c:'')+'">'+(i?ico(i):'')+'<span>'+l+'</span><b>'+v+'</b></div>'};
+ var T=function(l,v,i,c,k){return '<div class="st'+(c?' '+c:'')+(k?' '+k:'')+'">'+(i?ico(i):'')+'<span>'+l+'</span><b>'+v+'</b></div>'};
  $('stats').innerHTML=
  '<div class="st hl"><span>صافي مكسبي من المسلّمة (الشحن + التيبس − العمولة)</span><b>'+net+' ج</b></div>'+
  '<h2 class="sg">الأوردرات</h2>'+
- T('عدد الأوردرات',cnt,'box')+
- T('تم التسليم',dn+' من '+cnt,'box')+
- (cc?T('أوردرات ملغية (مش داخلة في الحساب)',cc,'','wide'):'')+
+ T('عدد الأوردرات',cnt,'box','','k-o')+
+ T('تم التسليم',dn+' من '+cnt,'box','','k-m')+
+ (cc?T('أوردرات ملغية (مش داخلة في الحساب)',cc,'x','wide','k-x'):'')+
  '<h2 class="sg">الوقت</h2>'+
- T('ساعات الشغل',hm(ms),'clock')+
- T('أيام الشغل',nd,'clock')+
- T('مكسب الساعة',(ms>=6e5?n(netOf(LC.filter(function(o){return SH.some(function(s){return s.id===o.shift_id})}))/(ms/36e5))+' ج':'—'),'clock','wide')+
+ T('ساعات الشغل',hm(ms),'clock','','k-c')+
+ T('أيام الشغل',nd,'clock','','k-c')+
+ T('مكسب الساعة',(ms>=6e5?n(netOf(LC.filter(function(o){return SH.some(function(s){return s.id===o.shift_id})}))/(ms/36e5))+' ج':'—'),'clock','wide','k-c')+
  '<h2 class="sg">الفلوس (الأوردرات المسلّمة بس)</h2>'+
- T('مجموع الطلبات',n(sales)+' ج','cash')+
- T('مجموع الشحن',n(fees)+' ج','cash')+
- T('إجمالي التيبس',n(tips)+' ج','gift')+
- T('عمولة '+esc(cfg.name),'− '+n(cm)+' ج','pct')+
+ T('مجموع الطلبات',n(sales)+' ج','cash','','k-m')+
+ T('مجموع الشحن',n(fees)+' ج','cash','','k-m')+
+ T('إجمالي التيبس',n(tips)+' ج','gift','','k-t')+
+ T('عمولة '+esc(cfg.name),'− '+n(cm)+' ج','pct','','k-x')+
  '<h2 class="sg">التيبس</h2>'+
- T('أوردرات جابت تيبس',tn+' من '+dn,'gift','wide')+
- T('متوسط التيبس',(tn?n(tips/tn):0)+' ج','gift')+
- T('أعلى تيبس',n(tmax)+' ج','gift');
+ T('أوردرات جابت تيبس',tn+' من '+dn,'gift','wide','k-t')+
+ T('متوسط التيبس',(tn?n(tips/tn):0)+' ج','gift','','k-t')+
+ T('أعلى تيبس',n(tmax)+' ج','gift','','k-t');
  $('qs').innerHTML='<div>أوردرات<b>'+cnt+'</b></div><div>تم التسليم<b>'+dn+' من '+cnt+'</b></div><div>صافي مكسبك (مسلّم)<b>'+net+' ج</b></div>';
  $('vo').hidden=view!=='orders';$('vs').hidden=view!=='stats';
  [].forEach.call($('vt').children,function(b){b.classList.toggle('on',b.dataset.v===view)});
