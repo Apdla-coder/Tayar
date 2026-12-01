@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
-<title>Tayar</title>
+<title>طيّار بنها</title>
 <link rel="manifest" href="manifest.json">
 <script src="install.js"></script>
 <meta name="theme-color" content="#ff6b1a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Tayar">
+<meta name="apple-mobile-web-app-title" content="طيّار بنها">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>(function(){try{var m=localStorage.getItem('tayar_theme')||'auto';var d=m==='auto'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):m;document.documentElement.setAttribute('data-theme',d)}catch(e){}})()</script>
@@ -210,7 +210,7 @@ input,select{background:var(--card);border:1px solid var(--br);border-radius:13p
 </head>
 <body>
 <div class="boot on" id="boot"><span class="bsp"></span><b>بنجهز حسابك...</b></div>
-<header><div class="hd"><img id="logo" class="logo" alt="" hidden><div><h1 id="h1">🛵 Tayar</h1><small id="dt"></small></div></div><div class="hr"><div class="av" id="av">👤</div><button class="thb gear" id="thb" aria-label="نهاري / ليلي" onclick="toggleTheme()"></button><button class="gear" id="gb" aria-label="الإعدادات"></button></div></header>
+<header><div class="hd"><img id="logo" class="logo" alt="" hidden><div><h1 id="h1">🛵 طيّار بنها</h1><small id="dt"></small></div></div><div class="hr"><div class="av" id="av">👤</div><button class="thb gear" id="thb" aria-label="نهاري / ليلي" onclick="toggleTheme()"></button><button class="gear" id="gb" aria-label="الإعدادات"></button></div></header>
 <div class="shb" id="shb"></div>
 <div class="ub web" id="ubw"><div class="ubt"><b>فيه تحديث جديد</b><span id="ubwt">اضغط تحديث عشان يوصلك آخر تعديل.</span></div><button id="ubwb">تحديث</button><button class="ubx" id="ubwx" aria-label="لاحقاً">✕</button></div>
 <div class="ub apk" id="uba"><div class="ubt"><b>فيه نسخة جديدة من التطبيق</b><span id="ubat"></span></div><a class="ubb" id="ubab" href="#" target="_blank" rel="noopener">تحميل</a><button class="ubx" id="ubax" aria-label="لاحقاً">✕</button></div>
@@ -223,7 +223,7 @@ input,select{background:var(--card);border:1px solid var(--br);border-radius:13p
 <div id="vs" hidden><div class="stats" id="stats"></div>
 <div class="chart"><small style="color:var(--mu)">عدد الأوردرات في الأسبوع (من السبت للجمعة)</small><div class="bars" id="bars"></div></div>
 <div id="shl"></div></div>
-<div class="dev" style="padding:18px 16px 0">تم تطوير Tayar بواسطة شركة العبد للبرمجيات</div>
+<div class="dev" style="padding:18px 16px 0">تم تطوير طيّار بنها بواسطة شركة العبد للبرمجيات</div>
 <button class="fab" id="add"></button>
 
 <div class="sh" id="sh"><div class="pn">
@@ -299,7 +299,7 @@ input,select{background:var(--card);border:1px solid var(--br);border-radius:13p
 <button class="btn s" type="button" id="adl" disabled aria-disabled="true" style="color:var(--mu);cursor:not-allowed">دخول مكتب / مطعم · هيتوفر قريبًا</button>
 <div class="note" id="lm"></div>
 <div class="note" id="earlynote" style="margin-top:12px">نسخة تجريبية مبكرة. لو حصلت أي مشكلة <a href="https://wa.me/201220200747" target="_blank" rel="noopener" style="color:var(--pr);font-weight:700">تواصل معنا على واتساب</a></div>
-<div class="dev" style="margin-top:14px">تم تطوير Tayar بواسطة شركة العبد للبرمجيات</div>
+<div class="dev" style="margin-top:14px">تم تطوير طيّار بنها بواسطة شركة العبد للبرمجيات</div>
 </div></div>
 
 <div class="sh" id="of"><div class="pn">
@@ -548,7 +548,7 @@ $('expb').onclick=async function(){
  var txt='\ufeff'+rows.map(function(r){return r.map(csvCell).join(',')}).join('\r\n');
  var name='tayar-orders-'+dk(new Date())+'.csv',file=null;
  try{file=new File([txt],name,{type:'text/csv'})}catch(e){}
- try{if(file&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'أوردرات Tayar'});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{if(file&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'أوردرات طيّار بنها'});return}}catch(e){if(e&&e.name==='AbortError')return}
  try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000);TY.toast('اتنزّل ملف '+name+' ('+orders.length+' أوردر)','ok')}catch(e){TY.toast('التصدير ماشتغلش على الجهاز ده','err')}};
 async function loadProf(){
  var r=await sb.from('profiles').select('*').eq('user_id',uid).maybeSingle();
@@ -560,7 +560,7 @@ async function saveProf(){if(loadErr){TY.toast('مفيش اتصال، التعد
 function applyProf(){
  var a=$('av');a.style.backgroundImage=prof.photo?'url('+prof.photo+')':'';a.textContent=prof.photo?'':'👤';
  if(prof.logo)$('logo').src=prof.logo;else $('logo').removeAttribute('src');$('logo').hidden=!prof.logo;
- $('h1').textContent=prof.name?'كابتن '+prof.name:'Tayar'}
+ $('h1').textContent=prof.name?'كابتن '+prof.name:'طيّار بنها'}
 
 async function toggleShift(){
  if(loadErr&&!staleAt){TY.toast('استنى لما البيانات تتحمّل الأول','err');return}
@@ -726,7 +726,7 @@ function wa(p,o){
   '💰 الإجمالي: '+n(price+fee)+' ج\n\n'+
   'لو جاتلك الرسالة دي يبقى غالباً معرفتش أوصلّك دلوقتي أو معايا أوردر تاني في الطريق وهكون عند حضرتك في أقرب وقت 🙏\n'+
   'شكراً لذوق حضرتك 🌷\n\n'+
-  '_تمت معالجة هذه الرسالة بواسطة تطبيق Tayar_';
+  '_تمت معالجة هذه الرسالة بواسطة تطبيق طيّار بنها_';
  return u+'?text='+encodeURIComponent(t)}
 
 /* ==== المكتب / المطعم (إضافة: مش بتغيّر سلوك الكابتن المستقل) ==== */
@@ -1061,7 +1061,7 @@ async function apkCheck(force){
   if(b){b.setAttribute('data-code',String(v.code));b.classList.add('on')}}
  return{mine:mine,tag:L.tag,newer:!!(v&&v.code>mine.code),shown:!!(el('uba')&&el('uba').classList.contains('on'))}}
 
-/* فحص يدوي بدون مسح بيانات: اضغط 5 مرات على سطر "تم تطوير Tayar" في الشاشة الرئيسية */
+/* فحص يدوي بدون مسح بيانات: اضغط 5 مرات على سطر "تم تطوير طيّار بنها" في الشاشة الرئيسية */
 (function(){
  var n=0,t0=0;
  document.addEventListener('click',function(e){
@@ -1141,4 +1141,4 @@ if(isNative())apkCheck();
 <script src="app-tour.js"></script>
 <script src="native-notify.js"></script>
 </body>
-</html>
+   </html>
