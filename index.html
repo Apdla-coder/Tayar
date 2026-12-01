@@ -278,6 +278,10 @@ input,select{background:var(--card);border:1px solid var(--br);border-radius:13p
 <button class="btn r" id="ofout" hidden>فك الربط بالمكتب</button>
 <h3 style="margin-top:20px">نسخة احتياطية</h3><div class="note">بينزّل كل أوردراتك في ملف CSV يفتح في Excel أو Google Sheets.</div><button class="btn" id="expb" style="background:var(--bl)">تصدير الأوردرات (CSV)</button>
 <h3 style="margin-top:20px">تغيير كلمة السر</h3><label>كلمة السر الجديدة</label><input id="npw" type="password" dir="ltr" autocomplete="new-password" placeholder="٦ حروف على الأقل"><button class="btn" id="pwb" style="background:var(--bl)">تغيير كلمة السر</button>
+<h3 style="margin-top:20px">الدعم الفني</h3>
+<div class="note">دي نسخة تجريبية مبكرة. لو حصلت مشكلة أو الأرقام مش مظبوطة، ابعت لنا رسالة وصورة للشاشة.</div>
+<a class="btn" id="sup_wa" href="https://wa.me/201220200747" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:10px;font-size:14px">تواصل معنا على واتساب</a>
+<div class="note" style="margin-top:10px">لو ظهر شريط "تغييرات لسه ما اتحفظتش"، سيب التطبيق مفتوح لحد ما يختفي. متسجلش خروج ومتمسحش بيانات التطبيق قبل كده.</div>
 <button class="btn r" id="lo">تسجيل خروج</button>
 <button class="btn" id="instBtn" style="background:var(--bl);display:none" onclick="TayarInstall.install()">ثبّت التطبيق على موبايلك</button>
 <button class="btn" id="updBtn" style="background:transparent;color:var(--tx);border:2px solid var(--tx)">🔄 تحقق من التحديثات</button>
@@ -294,6 +298,7 @@ input,select{background:var(--card);border:1px solid var(--br);border-radius:13p
 <button class="btn s" id="su">إنشاء حساب جديد</button>
 <button class="btn s" type="button" id="adl" disabled aria-disabled="true" style="color:var(--mu);cursor:not-allowed">دخول مكتب / مطعم · هيتوفر قريبًا</button>
 <div class="note" id="lm"></div>
+<div class="note" id="earlynote" style="margin-top:12px">نسخة تجريبية مبكرة. لو حصلت أي مشكلة <a href="https://wa.me/201220200747" target="_blank" rel="noopener" style="color:var(--pr);font-weight:700">تواصل معنا على واتساب</a></div>
 <div class="dev" style="margin-top:14px">تم تطوير Tayar بواسطة شركة العبد للبرمجيات</div>
 </div></div>
 
@@ -429,8 +434,18 @@ function dur(s){return (s.end_ts||Date.now())-s.start_ts}
 /* ==== طابور الحفظ + نسخة محفوظة + ترقيم الصفحات ==== */
 var Q=[],loadErr=false,staleAt=0,syncing=false;
 function QK(){return 'tayar_q_'+uid}function CK(){return 'tayar_c_'+uid}
-function qsave(){try{if(Q.length)localStorage.setItem(QK(),JSON.stringify(Q));else localStorage.removeItem(QK())}catch(e){}}
-function qload(){try{Q=JSON.parse(localStorage.getItem(QK())||'[]')||[]}catch(e){Q=[]}}
+var persistFail=false,persistWarned=false;
+function genId(){return Date.now()*1000+Math.floor(Math.random()*1000)}
+function qsave(){
+ try{if(Q.length)localStorage.setItem(QK(),JSON.stringify(Q));else localStorage.removeItem(QK());persistFail=false;return true}catch(e){}
+ try{localStorage.removeItem(CK());if(Q.length)localStorage.setItem(QK(),JSON.stringify(Q));persistFail=false;return true}catch(e){}
+ persistFail=true;
+ if(!persistWarned){persistWarned=true;try{TY.alert({icon:'⚠️',kind:'warn',title:'مساحة التخزين على الموبايل مليانة',text:'مش قادر أحفظ الأوردرات اللي لسه ما اتبعتتش على الموبايل. سيب التطبيق مفتوح لحد ما النت يرجع وتتبعت، وفضّي مساحة من الموبايل.',ok:'تمام'})}catch(e2){}}
+ return false}
+function qload(){var raw=null;try{raw=localStorage.getItem(QK())}catch(e){}
+ try{Q=JSON.parse(raw||'[]')||[];if(!Array.isArray(Q))throw 0}catch(e){
+  Q=[];try{localStorage.setItem('tayar_q_corrupt_'+uid+'_'+Date.now(),raw)}catch(e2){}
+  try{TY.alert({icon:'⚠️',kind:'warn',title:'في تغييرات محفوظة على الموبايل ماقدرتش أقراها',text:'اتحفظت نسخة منها على الموبايل. ابعت لي صورة الرسالة دي قبل ما تمسح بيانات التطبيق.',ok:'تمام'})}catch(e3){}}}
 function cacheSave(){try{localStorage.setItem(CK(),JSON.stringify({ts:Date.now(),o:orders,s:shifts,p:prof,c:cfg}))}catch(e){}}
 function cacheLoad(){try{var c=JSON.parse(localStorage.getItem(CK())||'null');if(c&&c.o&&c.s){orders=c.o;shifts=c.s;if(c.p)prof=c.p;if(c.c)cfg=Object.assign({},DEF,c.c);staleAt=c.ts||1;return true}}catch(e){}return false}
 function saved(m){TY.toast(navigator.onLine===false?'اتسجل عندك، هيتحفظ لما النت يرجع':m,'ok')}
@@ -440,10 +455,25 @@ function arrOf(t){return t==='orders'?orders:shifts}
 function pendIds(){var p={};Q.forEach(function(x){if(x.t==='orders')p[x.id]=x.bad?2:1});return p}
 function qop(t,op,id,f,prev){
  f=Object.assign({},f);
- var ex=Q.filter(function(x){return x.t===t&&x.id===id&&!x.bad})[0];
+ var ex=Q.filter(function(x){return x.t===t&&x.id===id&&!x.bad&&!x.sent})[0];
  if(op==='update'&&ex){ex.f=Object.assign({},ex.f,f);if(ex.op==='update')ex.prev=Object.assign({},prev||{},ex.prev||{})}
  else Q.push({t:t,op:op,id:id,f:f,prev:prev||null});
  qsave();paintSync();return kick()}
+function sameVal(a,b){if(a===b||a==null&&b==null)return true;if(a==null||b==null)return false;var na=Number(a),nb=Number(b);if(typeof a!=='object'&&typeof b!=='object'&&a!==''&&b!==''&&!isNaN(na)&&!isNaN(nb))return na===nb;return String(a)===String(b)}
+async function ownsRow(x){
+ try{var r=await Promise.race([sb.from(x.t).select('*').eq('id',x.id).eq('user_id',uid).maybeSingle(),new Promise(function(res){setTimeout(function(){res({error:{message:'timeout'}})},20000)})]);
+  if(r.error)return null;if(!r.data)return 'other';
+  var o=x.orig||x.f,same=true;Object.keys(o).forEach(function(k){if(k in r.data&&!sameVal(r.data[k],o[k]))same=false});
+  return same?'same':'other'}catch(e){return null}}
+function remapId(x){
+ var old=x.id,nid=genId();
+ if(nid===old)nid=old+1;
+ x.sent=false;delete x.orig;
+ Q.forEach(function(y){if(y.t===x.t&&y.id===old){y.id=nid;if(y.f&&y.op==='insert')y.f.id=nid}
+  if(x.t==='shifts'&&y.t==='orders'&&y.f&&y.f.shift_id===old)y.f.shift_id=nid});
+ arrOf(x.t).forEach(function(y){if(y.id===old)y.id=nid});
+ if(x.t==='shifts'){orders.forEach(function(y){if(y.shift_id===old)y.shift_id=nid});
+  if(typeof selShift!=='undefined'&&selShift==old)selShift=nid}}
 function runOp(x){
  var p=x.op==='insert'?sb.from(x.t).insert(x.f):sb.from(x.t).update(x.f).eq('id',x.id);
  return Promise.race([p,new Promise(function(res){setTimeout(function(){res({error:{message:'timeout'},status:408})},20000)})])}
@@ -453,8 +483,16 @@ async function kick(){
   for(var i=0;i<Q.length;){
    var x=Q[i],r;
    if(x.bad){i++;continue}
+   if(x.t==='orders'&&x.op==='insert'&&Q.some(function(y){return y.t==='shifts'&&y.op==='insert'&&y.bad&&y.id===x.f.shift_id})){x.bad='الشفت بتاعه ماتحفظش، فالأوردر ده مستني';qsave();newBad.push(x.bad);i++;continue}
+   var first=!x.sent;if(!x.orig)x.orig=JSON.parse(JSON.stringify(x.f));x.sent=true;qsave();
    try{r=await runOp(x)}catch(e){r={error:e,status:0}}
-   if(!r.error||(x.op==='insert'&&r.error.code==='23505')){Q.splice(i,1);qsave();changed=true;continue}
+   if(!r.error){Q.splice(i,1);qsave();changed=true;continue}
+   if(x.op==='insert'&&r.error.code==='23505'){
+    var own=first?'other':await ownsRow(x);
+    if(own==='same'){Q.splice(i,1);qsave();changed=true;continue}
+    if(own==='other'&&(x.tries||0)<5){x.tries=(x.tries||0)+1;remapId(x);qsave();changed=true;continue}
+    if(own===null)break;
+    x.bad='تعذر حفظ العنصر بسبب تكرار الرقم';qsave();newBad.push(x.bad);i++;continue}
    if(transient(r))break;
    var msg=('cancelled' in x.f)?cErr(r.error):String(r.error.message||r.error);
    if(x.op==='update'&&x.prev){
@@ -473,6 +511,7 @@ function paintSync(){
  else if(p){l1=p+' تغيير لسه ما اتحفظش على السيرفر';l2=navigator.onLine===false?'مفيش نت دلوقتي. هيتحفظ لوحده لما النت يرجع.':'بنحاول نحفظه.'}
  else if(staleAt&&loadErr){l1='بتشوف نسخة محفوظة على الموبايل';l2='آخر تحديث '+new Date(staleAt).toLocaleString('ar-EG',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'. الأرقام ممكن تكون قديمة.'}
  if((bad||p)&&staleAt&&loadErr)l2+=' والأرقام من نسخة محفوظة (آخر تحديث '+new Date(staleAt).toLocaleString('ar-EG',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+').';
+ if(persistFail){l1=(l1?l1+' - ':'')+'التخزين على الموبايل مليان';l2='التغييرات اللي لسه ما اتبعتتش مش محفوظة على الموبايل. سيب التطبيق مفتوح لحد ما تتبعت.'}
  b.classList.toggle('on',!!l1);$('ubst').textContent=l1;$('ubss').textContent=l2}
 async function pageAll(t,col){
  var out=[],from=0;
@@ -481,7 +520,7 @@ async function pageAll(t,col){
   if(r.error)throw r.error;var d=r.data||[];if(!d.length)break;out=out.concat(d);from+=d.length}
  return out}
 function mergeQueue(){
- qload();
+ if(!persistFail)qload();
  Q.forEach(function(x){var a=arrOf(x.t),o=a.filter(function(y){return y.id===x.id})[0];
   if(x.op==='insert'){if(!o)a.push(Object.assign({},x.f))}else if(o)Object.assign(o,x.f)});
  shifts.sort(function(a,b){return b.start_ts-a.start_ts})}
@@ -527,7 +566,7 @@ async function toggleShift(){
  if(loadErr&&!staleAt){TY.toast('استنى لما البيانات تتحمّل الأول','err');return}
  var s=act();
  if(s){if(!(await TY.confirm({icon:'⏹',kind:'info',title:'إنهاء الشفت؟',text:'هيتقفل الشفت الحالي وتقدر تبدأ واحد جديد بعد كده.',ok:'إنهاء الشفت',cancel:'لسه شغال'})))return;s.end_ts=Date.now();render();qop('shifts','update',s.id,{end_ts:s.end_ts},{end_ts:null});saved('خلص الشفت')}
- else{s={id:Date.now(),start_ts:Date.now(),end_ts:null};if(office)s.office_id=office.id;shifts.unshift(s);range='cur';setTab();render();qop('shifts','insert',s.id,s);saved('بدأ الشفت')}}
+ else{s={id:genId(),start_ts:Date.now(),end_ts:null};if(office)s.office_id=office.id;shifts.unshift(s);range='cur';setTab();render();qop('shifts','insert',s.id,s);saved('بدأ الشفت')}}
 
 var selDay=dk(new Date()),selShift='all';
 function sday(s){return dk(new Date(s.start_ts))}
@@ -649,7 +688,7 @@ $('save').onclick=async function(){
  var p=$('ph').value.trim();if(!p){TY.toast('اكتب رقم العميل الأول','err');$('ph').focus();return}
  var bm=badMoney([['pr','سعر الطلب'],['fe','الشحن'],['cm','العمولة']]);if(bm)return;
  var s=act();if(!s){TY.toast('الشفت خلص، ابدأ شفت جديد','err');closeSh();return}
- var now=new Date(),o={id:Date.now(),ts:now.getTime(),day:sday(s),shift_id:s.id,phone:p,phone2:$('ph2').value.trim(),notes:$('nt').value.trim(),tip:0,addr:$('ad').value.trim(),price:+$('pr').value||0,fee:+$('fe').value||0,comm:+$('cm').value||0,done:false};if(office)o.office_id=office.id;
+ var now=new Date(),o={id:genId(),ts:now.getTime(),day:sday(s),shift_id:s.id,phone:p,phone2:$('ph2').value.trim(),notes:$('nt').value.trim(),tip:0,addr:$('ad').value.trim(),price:+$('pr').value||0,fee:+$('fe').value||0,comm:+$('cm').value||0,done:false};if(office)o.office_id=office.id;
  orders.push(o);['ph','ph2','ad','nt','pr','fe','cm'].forEach(function(i){$(i).value=''});closeSh();view='orders';render();try{window.scrollTo(0,0)}catch(e){}
  qop('orders','insert',o.id,o);saved('تم حفظ الأوردر')};
 function setTab(){[].forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.dataset.r===range)})}
@@ -771,7 +810,7 @@ async function auth(up){
 $('li').onclick=function(){auth(false)};
 $('su').onclick=function(){ if(window.Welcome){$('lg').classList.remove('on');Welcome.open(1)} else {auth(true)} };
 $('lo').onclick=async function(){
- if(pendingN()&&!(await TY.confirm({icon:'⚠️',kind:'warn',danger:true,title:'فيه تغييرات لسه ما اتحفظتش',text:'لو خرجت دلوقتي هتضيع. استنى لما النت يرجع وتتحفظ، أو اخرج وتتجاهلها.',ok:'اخرج واتجاهلها',cancel:'استنى'})))return;
+ if(Q.length&&!(await TY.confirm({icon:'⚠️',kind:'warn',danger:true,title:'فيه تغييرات لسه ما اتحفظتش',text:'لو خرجت دلوقتي هتضيع. استنى لما النت يرجع وتتحفظ، أو اخرج وتتجاهلها.',ok:'اخرج واتجاهلها',cancel:'استنى'})))return;
  try{localStorage.removeItem(QK());localStorage.removeItem(CK())}catch(e){}
  await sb.auth.signOut();uid=null;Q=[];loadErr=false;staleAt=0;paintSync();orders=[];shifts=[];prof={name:'',photo:'',logo:''};cfg=Object.assign({},DEF);
  office=null;paintOffice();applyProf();render();$('cf').classList.remove('on');
@@ -1102,4 +1141,4 @@ if(isNative())apkCheck();
 <script src="app-tour.js"></script>
 <script src="native-notify.js"></script>
 </body>
-   </html>
+</html>
