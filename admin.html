@@ -88,6 +88,22 @@ button:disabled{opacity:.55;transform:none}
 .boot.on{display:flex}
 .bsp{width:30px;height:30px;border:3px solid var(--br);border-top-color:var(--pr);border-radius:50%;animation:bsp .8s linear infinite}
 @keyframes bsp{to{transform:rotate(360deg)}}
+/* refresh v1 */
+:root{--bg:#FFF7F0;--card:#FFFFFF;--tx:#2A1F17;--mu:#8C7B6D;--br:#F0E3D8}
+@media (prefers-color-scheme:dark){:root{--bg:#120F0D;--card:#1C1816;--tx:#F6EEE7;--mu:#A99C91;--br:#2B2420}}
+body{background:radial-gradient(120% 40% at 50% 0,rgba(255,107,26,.12),transparent 60%),var(--bg)}
+.st{border:0;box-shadow:0 1px 2px rgba(60,30,10,.06),0 6px 18px rgba(60,30,10,.06);border-radius:18px;position:relative;overflow:hidden;animation:up .5s both;border-top:3px solid var(--t2,transparent)}
+@media (prefers-color-scheme:dark){.st{box-shadow:0 8px 20px rgba(0,0,0,.35)}}
+.st b{color:var(--t2,var(--tx))}
+.st.hl{border-top:0;background:linear-gradient(135deg,#FF9B4A 0%,#FF6B1A 55%,#F2441D 100%);box-shadow:0 12px 28px rgba(255,90,20,.38);padding:20px 18px}
+.st.hl::before{content:"";position:absolute;width:150px;height:150px;top:-60px;inset-inline-end:-40px;border-radius:50%;background:rgba(255,255,255,.14)}
+.st.hl span{color:rgba(255,255,255,.92);font-weight:700}.st.hl b{color:#fff;text-shadow:0 2px 10px rgba(120,30,0,.25)}
+.k-o{--t2:#4F46E5}.k-m{--t2:#16A34A}.k-t{--t2:#D97706}.k-x{--t2:#DC2626}.k-c{--t2:#0891B2}
+@media (prefers-color-scheme:dark){.k-o{--t2:#A5B4FC}.k-m{--t2:#4ADE80}.k-t{--t2:#FBBF24}.k-x{--t2:#F87171}.k-c{--t2:#22D3EE}}
+.tabs button.on{background:linear-gradient(135deg,#FF8A3D,#FF5A1F);border-color:transparent;box-shadow:0 6px 14px rgba(255,90,20,.35)}
+button:active,.st:active{transform:scale(.97)}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.st{animation:none}}
 </style>
 </head>
 <body>
@@ -447,12 +463,12 @@ function paint(){
  var a=sumOf(inR(orders));
  $('sum').innerHTML=
   '<div class="st hl"><span>صافي مكسب الكباتن '+rlabel()+' (شحن + تيبس − عمولة)</span><b>'+a.net+' ج</b></div>'+
-  '<div class="st"><span>الأوردرات</span><b>'+a.cnt+'</b></div>'+
-  '<div class="st"><span>تم التسليم</span><b dir="ltr" style="display:block;text-align:right">'+a.done+' / '+a.cnt+'</b></div>'+
-  '<div class="st"><span>مجموع الشحن</span><b>'+a.fee+' ج</b></div>'+
-  '<div class="st"><span>العمولات</span><b>'+a.comm+' ج</b></div>'+
-  '<div class="st"><span>التيبس</span><b>'+a.tip+' ج</b></div>'+
-  '<div class="st"><span>متوسط الأوردر (شحن)</span><b>'+(a.cnt?n(a.fee/a.cnt):0)+' ج</b></div>';
+  '<div class="st k-o"><span>الأوردرات</span><b>'+a.cnt+'</b></div>'+
+  '<div class="st k-m"><span>تم التسليم</span><b dir="ltr" style="display:block;text-align:right">'+a.done+' / '+a.cnt+'</b></div>'+
+  '<div class="st k-m"><span>مجموع الشحن</span><b>'+a.fee+' ج</b></div>'+
+  '<div class="st k-x"><span>العمولات</span><b>'+a.comm+' ج</b></div>'+
+  '<div class="st k-t"><span>التيبس</span><b>'+a.tip+' ج</b></div>'+
+  '<div class="st k-c"><span>متوسط الأوردر (شحن)</span><b>'+(a.cnt?n(a.fee/a.cnt):0)+' ج</b></div>';
 
  var late=orders.filter(function(o){return !o.done&&!o.cancelled&&o.ts>=t0()&&Date.now()-o.ts>18e5});
  $('lateBox').innerHTML=late.length?'<div class="late">⚠️ <b>'+late.length+'</b> أوردر لسه ماتسلمش من أكتر من ٣٠ دقيقة:<br>'+late.slice(0,5).map(function(o){return esc(pname(o.user_id))+' · '+esc(o.addr||o.phone||'')+' · من '+tm(o.ts)}).join('<br>')+'</div>':'';
