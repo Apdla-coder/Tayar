@@ -104,6 +104,8 @@ body{background:radial-gradient(120% 40% at 50% 0,rgba(255,107,26,.12),transpare
 button:active,.st:active{transform:scale(.97)}
 @keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.st{animation:none}}
+button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
+.vt button *,.tabs button *,.otabs button *{pointer-events:none}
 </style>
 </head>
 <body>
@@ -588,11 +590,11 @@ document.addEventListener('click',async function(e){
 });
 
 /* ---------- الأحداث ---------- */
-$('rtabs').onclick=function(e){var r=e.target.dataset.r;if(!r)return;rng=+r;paint()};
-$('ofil').onclick=function(e){var f=e.target.dataset.f;if(!f)return;ofl=f;paint()};
+$('rtabs').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-r]');var r=bt&&bt.dataset.r;if(!r)return;rng=+r;paint()};
+$('ofil').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-f]');var f=bt&&bt.dataset.f;if(!f)return;ofl=f;paint()};
 $('ocap').onchange=function(){ocp=this.value;paint()};
 document.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('[data-cap]');if(c&&!e.target.closest('button'))openCap(c.getAttribute('data-cap'))});
-$('tabs').onclick=function(e){var t=e.target.dataset.t;if(!t)return;tab=t;paint();if(t==='codes')paintCodes()};
+$('tabs').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-t]');var t=bt&&bt.dataset.t;if(!t)return;tab=t;paint();if(t==='codes')paintCodes()};
 $('q').oninput=function(){q=this.value;paint();$('q').focus()};
 $('gb').onclick=function(){$('cf').classList.add('on')};
 $('sClose').onclick=function(){$('cf').classList.remove('on')};
