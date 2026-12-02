@@ -250,6 +250,8 @@ button:active,.st:active{transform:scale(.97)}
 .st:nth-child(2){animation-delay:.04s}.st:nth-child(4){animation-delay:.08s}.st:nth-child(5){animation-delay:.12s}.st:nth-child(7){animation-delay:.16s}
 @keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.st{animation:none}}
+button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
+.vt button *,.tabs button *,.otabs button *{pointer-events:none}
 </style>
 </head>
 <body>
@@ -753,7 +755,7 @@ $('save').onclick=async function(){
 function setTab(){[].forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.dataset.r===range)})}
 $('fd').onchange=function(){selDay=this.value||selDay;selShift='all';render()};
 $('fs').onchange=function(){selShift=this.value;render()};
-$('tabs').onclick=function(e){var r=e.target.dataset.r;if(!r)return;range=r;setTab();render()};
+$('tabs').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-r]');var r=bt&&bt.dataset.r;if(!r)return;range=r;setTab();render()};
 
 function cbw(){$('cbw').style.display=$('ctype').value==='pct'?'block':'none'}
 $('ctype').onchange=cbw;
@@ -910,7 +912,7 @@ $('esave').onclick=async function(){var o=find(editId);if(!o)return;var p=$('e_p
  if(badMoney([['e_pr','سعر الطلب'],['e_fe','الشحن'],['e_cm','العمولة'],['e_tp','التيبس']]))return;
  var f={phone:p,phone2:$('e_ph2').value.trim(),addr:$('e_ad').value.trim(),price:+$('e_pr').value||0,fee:+$('e_fe').value||0,comm:+$('e_cm').value||0,tip:o.done?(+$('e_tp').value||0):0,notes:$('e_nt').value.trim()};
  closeEd();if(await patch(o,f))saved('اتحفظ التعديل')};
-$('vt').onclick=function(e){var v=e.target.dataset.v;if(!v)return;view=v;render();try{window.scrollTo(0,0)}catch(e){}};
+$('vt').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-v]');var v=bt&&bt.dataset.v;if(!v)return;view=v;render();try{window.scrollTo(0,0)}catch(e){}};
 $('sp').onclick=function(){var i=$('pw'),h=i.type==='password';i.type=h?'text':'password';this.textContent=h?'🙈 إخفاء كلمة السر':'إظهار كلمة السر'};
 applyProf();render();boot();
 setInterval(function(){if(uid&&act()&&range!=='day')render()},30000);
@@ -1222,4 +1224,4 @@ if(isNative())apkCheck();
 <script src="app-tour.js"></script>
 <script src="native-notify.js"></script>
 </body>
-</html>
+         </html>
