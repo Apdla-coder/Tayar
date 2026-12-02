@@ -1,161 +1,167 @@
-/* جولة تعريفية لتطبيق Tayar — تظهر أول مرة فقط لكل حساب
-   بتتحفظ "شاف الجولة" جوه cfg في جدول profiles (من غير أي تعديل في الداتا بيز) */
 (function () {
-  const STEPS = [
-    {
-      title: 'أهلاً بيك في Tayar 🛵',
-      text: 'التطبيق بيسجّل أوردراتك وورديّاتك وبيحسب صافي مكسبك لوحده:\nالشحن + التيبس − عمولة المطعم.\nالجولة دي دقيقة وتشرح كل حاجة. تقدر تتخطاها، وتعيدها بعد كده من ⚙️.'
-    },
-    {
-      target: '#shb',
-      title: 'الشفت (الوردية)',
-      text: 'أول خطوة في يومك: اضغط "▶ ابدأ الشفت". من غير شفت شغال مش هتقدر تسجل أوردر.\nالشفت مش بيخلص لوحده ولا بيبدأ يوم جديد تلقائي: بيفضل شغال لحد ما تضغط "⏹ إنهاء الشفت"، حتى بعد نص الليل.\nبيحسب مدة شغلك، ولما تنهيه بيجيلك إشعار بملخصه. ولو نسيته شغال هينبهك كل ٤ ساعات. (اسمح بالإشعارات لما يطلبها.)'
-    },
-    {
-      target: '#add',
-      title: 'أوردر جديد',
-      text: 'كل ما تستلم أوردر اضغط هنا واكتب:\n• رقم العميل (إجباري)، ورقم تاني لو عنده.\n• العنوان وملاحظات (زي: الدور التالت).\n• سعر الطلب وسعر الشحن.\n• العمولة: بتتحسب لوحدها من إعداداتك، وتقدر تعدّلها بإيدك.\nتحت الخانات بتشوف الإجمالي على العميل وصافي مكسبك من الأوردر.'
-    },
-    {
-      target: '#list',
-      title: 'كارت الأوردر',
-      text: 'كل أوردر بيظهر هنا بعنوانه ورقمه، والإجمالي (الطلب + الشحن) على اليمين.\nتحتهم التفاصيل: العمولة والتيبس والوقت.\nالأزرار: 📞 اتصال بالعميل، 💬 واتساب بيفتح محادثة برقمه، وزرار ثاني لرقمه التاني لو سجلته.'
-    },
-    {
-      target: '#list',
-      title: 'التسليم والتيبس',
-      text: 'لما توصّل اضغط "تم التسليم". هيسألك: استلمت تيبس؟ لو آه اكتب القيمة، ولو لا اضغط تسليم من غير تيبس.\n"تراجع" بيرجّع الأوردر غير مسلّم ويمسح التيبس المسجل.\n✏️ تعديل بيصحّح أي بيانات (حتى العمولة والتيبس)، و"إلغاء" بيسجل الأوردر ملغي من غير ما يتمسح: مش بيتحسب في الإحصائيات، وتقدر ترجّعه في أي وقت.'
-    },
-    {
-      target: '#qs',
-      title: 'الملخص السريع',
-      text: 'ملخص الفترة اللي إنت فيها: عدد الأوردرات، كام اتسلّم منهم، وصافي مكسبك.'
-    },
-    {
-      target: '#tabs',
-      title: 'اختار الفترة',
-      text: '• الشفت: الشفت الحالي (أو آخر شفت لو مفيش شغال).\n• آخر ٧ أيام.\n• 📅 يوم: تختار أي تاريخ، وتقدر تفلتر على شفت معين جواه.\n• الكل: كل شغلك من الأول.\nكل الأرقام في الشاشة بتتغير حسب اللي تختاره.'
-    },
-    {
-      target: '#vt',
-      title: 'الأوردرات والإحصائيات',
-      text: 'بدّل بين 📦 الأوردرات و📊 الإحصائيات.\nالإحصائيات فيها: صافي مكسبك، ساعات وأيام الشغل، مكسب الساعة، عمولة المطعم، مجموع الشحن والطلبات، إجمالي التيبس ومتوسطه وأعلى تيبس، ورسم لعدد الأوردرات آخر ٧ أيام، وقائمة بورديّاتك.'
-    },
-    {
-      target: '#gb',
-      title: 'الإعدادات ⚙️',
-      text: 'من هنا بتضبط:\n• اسمك وصورتك ولوجو المطعم.\n• العمولة: اسم الجهة، ونوعها (نسبة % من الشحن أو من سعر الطلب، أو مبلغ ثابت لكل أوردر).\n• تغيير كلمة السر وتسجيل الخروج.\nالعمولة بتتسجل على كل أوردر وقت إضافته، فتغيير الإعدادات مش بيغيّر أوردراتك القديمة.\nكل ده محفوظ على حسابك وبيظهر على أي جهاز.'
-    },
-    {
-      title: 'خلصنا ✅',
-      text: 'جاهز تبدأ. أول حاجة: ابدأ الشفت.\nلو احتجت الشرح تاني هتلاقي زر "❓ شرح التطبيق" جوه ⚙️.'
-    }
+  var STEPS = [
+    { ico: 'logo', title: 'أهلاً يا كابتن', line: 'طيّار بنها بيسجّل أوردراتك وشيفتك وبيحسب صافي مكسبك لوحده. جولة سريعة وتبقى خبير.',
+      chips: ['الشحن + التيبس − العمولة = مكسبك'] },
+    { target: '#shb', ico: '⏱️', title: 'ابدأ الشفت', line: 'أول حاجة في يومك. من غير شفت شغال مش هتقدر تسجّل أوردر.',
+      chips: ['بيفضل شغال لحد ما تنهيه', 'تنبيه كل ٤ ساعات لو نسيته', 'اسمح بالإشعارات'] },
+    { target: '#add', ico: '➕', title: 'أوردر جديد', line: 'استلمت أوردر؟ اضغط هنا واكتب الرقم والعنوان والسعر والشحن.',
+      chips: ['رقم العميل بس هو الإجباري', 'العمولة بتتحسب لوحدها', 'بتشوف مكسبك قبل ما تحفظ'] },
+    { target: '#list', ico: '📞', title: 'كارت الأوردر', line: 'كل أوردر في كارت: العنوان والرقم والإجمالي، وتحتهم الأزرار.',
+      chips: ['اتصال بالعميل', 'واتساب على رقمه', 'رقم تاني لو سجلته'] },
+    { target: '#list', ico: '✅', title: 'التسليم والتيبس', line: 'وصّلت؟ اضغط تم التسليم وهيسألك لو جالك تيبس.',
+      chips: ['تراجع بيرجّع الأوردر ويمسح التيبس', 'تعديل لأي بيان', 'إلغاء من غير ما يتمسح، ورجّعه وقت ما تحب'] },
+    { target: '#qs', ico: '⚡', title: 'الملخص السريع', line: 'عدد الأوردرات، كام اتسلّم، وصافي مكسبك للفترة اللي إنت فيها.', chips: [] },
+    { target: '#tabs', ico: '🗓️', title: 'اختار الفترة', line: 'الأرقام كلها بتتغير حسب اللي تختاره هنا.',
+      chips: ['الشفت الحالي', 'آخر ٧ أيام', 'يوم معيّن وشفت جواه', 'الكل'] },
+    { target: '#vt', ico: '📊', title: 'الإحصائيات', line: 'بدّل بين الأوردرات والإحصائيات في أي وقت.',
+      chips: ['صافي مكسبك ومكسب الساعة', 'ساعات وأيام الشغل', 'إجمالي التيبس وأعلى تيبس', 'رسم آخر ٧ أيام'] },
+    { target: '#gb', ico: '⚙️', title: 'الإعدادات', line: 'اسمك وصورتك والعمولة وكلمة السر. وكل ده محفوظ على حسابك على أي جهاز.',
+      chips: ['العمولة نسبة أو مبلغ ثابت', 'تغييرها مش بيمس أوردراتك القديمة'] },
+    { ico: '🚀', title: 'يلا بينا', line: 'جاهز؟ ابدأ الشفت وسجّل أول أوردر. الشرح تلاقيه تاني من ⚙️.', chips: [], end: true }
   ];
 
-  // "شاف الجولة" بيتخزن في cfg بتاع البروفايل (profiles.cfg) مع باقي إعدادات الحساب
-  const hooks = {
-    isDone: async () => !!(window.cfg && window.cfg.tour_done),
-    markDone: async () => {
+  var hooks = {
+    isDone: async function () { return !!(window.cfg && window.cfg.tour_done); },
+    markDone: async function () {
       if (!window.cfg || window.cfg.tour_done) return;
       window.cfg.tour_done = true;
       try { await window.saveProf(); } catch (e) {}
     }
   };
 
-  const css = `
-  .tour-block{position:fixed;inset:0;z-index:99997}
-  .tour-hole{position:fixed;z-index:99998;border-radius:10px;pointer-events:none;
-    box-shadow:0 0 0 9999px rgba(0,0,0,.7);transition:all .25s ease}
-  .tour-tip{position:fixed;z-index:99999;width:min(340px,92vw);background:#fff;color:#1b1f27;border-radius:16px;
-    padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.4);direction:rtl;font-family:inherit;line-height:1.7;
-    max-height:80vh;overflow:auto}
-  .tour-tip h3{margin:0 0 6px;font-size:17px}
-  .tour-tip p{margin:0 0 14px;font-size:14px;white-space:pre-line}
-  .tour-tip .tour-meta{font-size:12px;color:#6b7280;margin-bottom:6px}
-  .tour-tip .tour-row{display:flex;gap:8px;align-items:center}
-  .tour-tip button{font:inherit;font-size:14px;border:0;border-radius:10px;padding:10px 14px;cursor:pointer}
-  .tour-next{background:#ff6b1a;color:#fff;flex:1;font-weight:700}
-  .tour-prev{background:#e5e7eb;color:#1b1f27}
-  .tour-skip{background:none;color:#6b7280;padding:10px 4px!important}
-  @media (prefers-color-scheme:dark){
-    .tour-tip{background:#1a1d24;color:#f1f3f6}.tour-prev{background:#2a2f3a;color:#f1f3f6}}
-  `;
+  var css = '\
+.tr-bk{position:fixed;inset:0;z-index:99997;touch-action:manipulation}\
+.tr-hole{position:fixed;z-index:99998;border-radius:16px;pointer-events:none;box-shadow:0 0 0 9999px rgba(18,12,8,.74);transition:left .35s cubic-bezier(.3,1.2,.4,1),top .35s cubic-bezier(.3,1.2,.4,1),width .35s cubic-bezier(.3,1.2,.4,1),height .35s cubic-bezier(.3,1.2,.4,1)}\
+.tr-hole::after{content:"";position:absolute;inset:-3px;border-radius:19px;border:3px solid #ff7a2e;animation:trp 1.4s ease-out infinite}\
+.tr-hole.off::after{display:none}\
+@keyframes trp{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.18)}}\
+.tr-card{position:fixed;z-index:99999;left:12px;right:12px;margin:0 auto;max-width:420px;direction:rtl;font-family:inherit;color:#2a1f17;background:linear-gradient(160deg,#fffaf5,#fff1e4);border-radius:26px;padding:20px 18px 16px;box-shadow:0 24px 60px rgba(0,0,0,.45),0 0 0 1px rgba(255,122,46,.25);max-height:78vh;overflow:auto;transform:translateY(24px) scale(.96);opacity:0;transition:transform .45s cubic-bezier(.2,1.3,.4,1),opacity .25s}\
+.tr-card.in{transform:none;opacity:1}\
+.tr-card.mid{top:50%;margin-top:-190px}\
+.tr-bd{display:flex;gap:12px;align-items:center;margin-bottom:8px}\
+.tr-ic{flex:0 0 auto;width:54px;height:54px;border-radius:18px;background:linear-gradient(135deg,#ff9b4a,#ff5a1f);display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 8px 18px rgba(255,90,20,.4);animation:trw .6s cubic-bezier(.2,1.6,.4,1) both}\
+.tr-ic img{width:34px;height:34px;object-fit:contain}\
+@keyframes trw{0%{transform:scale(.3) rotate(-18deg)}100%{transform:none}}\
+.tr-card h3{margin:0;font-size:21px;line-height:1.3}\
+.tr-card p{margin:0 0 10px;font-size:15px;line-height:1.7;color:#5a4a3d}\
+.tr-ch{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}\
+.tr-ch span{background:rgba(255,122,46,.13);color:#b4410c;border-radius:99px;padding:5px 11px;font-size:12.5px;font-weight:700;animation:trc .4s both}\
+@keyframes trc{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}\
+.tr-dots{display:flex;gap:5px;justify-content:center;margin:2px 0 12px}\
+.tr-dots i{width:7px;height:7px;border-radius:99px;background:#e8d6c6;transition:all .3s}\
+.tr-dots i.on{width:22px;background:#ff6b1a}\
+.tr-row{display:flex;gap:8px;align-items:center}\
+.tr-row button{font:inherit;border:0;border-radius:14px;padding:12px 16px;font-size:15px;font-weight:800;cursor:pointer;touch-action:manipulation}\
+.tr-row button:active{transform:scale(.96)}\
+.tr-nx{flex:1;background:linear-gradient(135deg,#ff8a3d,#ff5a1f);color:#fff;box-shadow:0 8px 18px rgba(255,90,20,.35)}\
+.tr-pv{background:#f0e3d8;color:#5a4a3d}\
+.tr-sk{background:none!important;color:#9a8878;padding:12px 6px!important;font-weight:600!important}\
+.tr-cf{position:fixed;top:-20px;z-index:100000;font-size:22px;pointer-events:none;animation:trf 1.8s ease-in forwards}\
+@keyframes trf{to{transform:translateY(105vh) rotate(360deg);opacity:.9}}\
+[data-theme="dark"] .tr-card{background:linear-gradient(160deg,#241c17,#1b1512);color:#f6eee7;box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 0 1px rgba(255,122,46,.3)}[data-theme="dark"] .tr-card p{color:#c8b8aa}[data-theme="dark"] .tr-ch span{background:rgba(255,122,46,.18);color:#ffb380}[data-theme="dark"] .tr-dots i{background:#3a2e27}[data-theme="dark"] .tr-pv{background:#2e2520;color:#e8d9cc}[data-theme="dark"] .tr-sk{color:#9a8878}}\
+@media (prefers-reduced-motion:reduce){.tr-hole,.tr-card,.tr-ic,.tr-ch span{transition:none;animation:none}.tr-hole::after{animation:none}.tr-cf{display:none}}';
 
-  let block, hole, tip, idx = 0, running = false;
+  var bk, hole, card, idx = 0, running = false, token = 0;
 
   function visible(el) {
     if (!el) return false;
-    const r = el.getBoundingClientRect();
+    var r = el.getBoundingClientRect();
     return r.width > 0 && r.height > 0;
+  }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  function confetti() {
+    var e = ['🎉', '🛵', '🧡', '✨', '💸', '🎊'];
+    for (var i = 0; i < 16; i++) {
+      var c = document.createElement('div');
+      c.className = 'tr-cf';
+      c.textContent = e[i % e.length];
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.animationDelay = Math.random() * 0.6 + 's';
+      c.style.fontSize = 16 + Math.random() * 16 + 'px';
+      document.body.appendChild(c);
+      (function (n) { setTimeout(function () { n.remove(); }, 2600); })(c);
+    }
   }
 
   async function show(i) {
     idx = i;
-    const s = STEPS[i];
-    const el = s.target ? document.querySelector(s.target) : null;
-    const ok = visible(el);
+    var my = ++token;
+    var s = STEPS[i];
+    var el = s.target ? document.querySelector(s.target) : null;
+    var ok = visible(el);
+    card.classList.remove('in');
     if (ok) {
-      const r0 = el.getBoundingClientRect();
-      const tall = r0.height > window.innerHeight * 0.5;
-      el.scrollIntoView({ block: tall ? 'start' : 'center', behavior: 'smooth' });
-      await new Promise(r => setTimeout(r, 350));
+      var r0 = el.getBoundingClientRect();
+      var tall = r0.height > window.innerHeight * 0.5;
+      try { el.scrollIntoView({ block: tall ? 'start' : 'center', behavior: 'smooth' }); } catch (e) {}
+      await wait(380);
+      if (my !== token || !running) return;
     }
+    var dots = '';
+    for (var d = 0; d < STEPS.length; d++) dots += '<i' + (d === i ? ' class="on"' : '') + '></i>';
+    var chips = (s.chips || []).map(function (c, k) { return '<span style="animation-delay:' + (0.12 + k * 0.07) + 's"></span>'; }).join('');
+    card.innerHTML =
+      '<div class="tr-bd"><div class="tr-ic"></div><h3></h3></div><p></p>' +
+      (chips ? '<div class="tr-ch">' + chips + '</div>' : '') +
+      '<div class="tr-dots">' + dots + '</div>' +
+      '<div class="tr-row">' +
+      (i > 0 ? '<button class="tr-pv">رجوع</button>' : '') +
+      '<button class="tr-nx">' + (i === STEPS.length - 1 ? 'يلا نبدأ' : (i === 0 ? 'يلا بينا' : 'التالي')) + '</button>' +
+      (i < STEPS.length - 1 ? '<button class="tr-sk">تخطي</button>' : '') +
+      '</div>';
+    var ic = card.querySelector('.tr-ic');
+    if (s.ico === 'logo') { var im = document.createElement('img'); im.src = 'logo-orange.png'; im.alt = ''; ic.appendChild(im); } else ic.textContent = s.ico;
+    card.querySelector('h3').textContent = s.title;
+    card.querySelector('p').textContent = s.line;
+    [].forEach.call(card.querySelectorAll('.tr-ch span'), function (n, k) { n.textContent = s.chips[k]; });
+    card.querySelector('.tr-nx').onclick = function () { i === STEPS.length - 1 ? finish(true) : show(i + 1); };
+    var pv = card.querySelector('.tr-pv'); if (pv) pv.onclick = function () { show(i - 1); };
+    var sk = card.querySelector('.tr-sk'); if (sk) sk.onclick = function () { finish(false); };
 
-    tip.innerHTML =
-      `<div class="tour-meta">${i + 1} / ${STEPS.length}</div><h3></h3><p></p>` +
-      `<div class="tour-row">` +
-      (i > 0 ? `<button class="tour-prev">السابق</button>` : '') +
-      `<button class="tour-next">${i === STEPS.length - 1 ? 'تم' : 'التالي'}</button>` +
-      (i < STEPS.length - 1 ? `<button class="tour-skip">تخطي</button>` : '') +
-      `</div>`;
-    tip.querySelector('h3').textContent = s.title;
-    tip.querySelector('p').textContent = s.text;
-    tip.querySelector('.tour-next').onclick = () => (i === STEPS.length - 1 ? finish() : show(i + 1));
-    const pv = tip.querySelector('.tour-prev'); if (pv) pv.onclick = () => show(i - 1);
-    const sk = tip.querySelector('.tour-skip'); if (sk) sk.onclick = finish;
-
-    const vw = window.innerWidth, vh = window.innerHeight;
-    tip.style.visibility = 'hidden';
-    const th = tip.offsetHeight, tw = tip.offsetWidth;
-
+    var vw = window.innerWidth, vh = window.innerHeight;
+    card.classList.remove('mid');
+    card.style.top = card.style.bottom = '';
     if (ok) {
-      const r = el.getBoundingClientRect(), p = 6;
-      // العناصر الطويلة (زي قائمة الأوردرات) نظلّل أول جزء منها بس
-      const h = Math.min(r.height, vh * 0.35);
-      Object.assign(hole.style, {
-        left: r.left - p + 'px', top: r.top - p + 'px',
-        width: r.width + p * 2 + 'px', height: h + p * 2 + 'px'
-      });
-      const bottom = r.top + h;
-      const below = bottom + 12 + th < vh;
-      const top = below ? bottom + 12 + p : Math.max(8, r.top - 12 - th);
-      const left = Math.min(Math.max(8, r.left + r.width / 2 - tw / 2), vw - tw - 8);
-      Object.assign(tip.style, { top: top + 'px', left: left + 'px' });
+      var r = el.getBoundingClientRect(), p = 6;
+      var h = Math.min(r.height, vh * 0.35);
+      hole.classList.remove('off');
+      Object.assign(hole.style, { left: r.left - p + 'px', top: r.top - p + 'px', width: r.width + p * 2 + 'px', height: h + p * 2 + 'px' });
+      var center = r.top + h / 2;
+      if (center > vh * 0.5) card.style.top = 'calc(env(safe-area-inset-top,0px) + 10px)';
+      else card.style.bottom = 'calc(env(safe-area-inset-bottom,0px) + 10px)';
     } else {
+      hole.classList.add('off');
       Object.assign(hole.style, { left: vw / 2 + 'px', top: vh / 2 + 'px', width: '0px', height: '0px' });
-      Object.assign(tip.style, { top: Math.max(8, (vh - th) / 2) + 'px', left: (vw - tw) / 2 + 'px' });
+      card.classList.add('mid');
+      card.style.marginTop = '';
+      card.style.top = Math.max(10, (vh - 330) / 2) + 'px';
     }
-    tip.style.visibility = 'visible';
+    requestAnimationFrame(function () { requestAnimationFrame(function () { card.classList.add('in'); }); });
+    if (s.end) confetti();
   }
 
-  async function finish() {
+  async function finish(done) {
     running = false;
-    block.remove(); hole.remove(); tip.remove();
+    token++;
+    if (bk) bk.remove();
+    if (hole) hole.remove();
+    if (card) card.remove();
     window.removeEventListener('resize', onResize);
     await hooks.markDone();
   }
-  const onResize = () => running && show(idx);
+  var onResize = function () { if (running) show(idx); };
 
   function start() {
     if (running) return;
     if (!document.getElementById('tour-css')) {
-      const st = document.createElement('style'); st.id = 'tour-css'; st.textContent = css;
+      var st = document.createElement('style'); st.id = 'tour-css'; st.textContent = css;
       document.head.appendChild(st);
     }
-    block = document.createElement('div'); block.className = 'tour-block';
-    hole = document.createElement('div'); hole.className = 'tour-hole';
-    tip = document.createElement('div'); tip.className = 'tour-tip';
-    document.body.append(block, hole, tip);
+    bk = document.createElement('div'); bk.className = 'tr-bk';
+    hole = document.createElement('div'); hole.className = 'tr-hole off';
+    card = document.createElement('div'); card.className = 'tr-card';
+    document.body.append(bk, hole, card);
     running = true;
     window.addEventListener('resize', onResize);
     show(0);
@@ -165,5 +171,5 @@
     if (!(await hooks.isDone())) start();
   }
 
-  window.AppTour = { start, maybeStart, hooks, steps: STEPS };
+  window.AppTour = { start: start, maybeStart: maybeStart, hooks: hooks, steps: STEPS };
 })();
