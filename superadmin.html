@@ -94,6 +94,8 @@ button:disabled{opacity:.55;transform:none}
 .boot.on{display:flex}
 .bsp{width:30px;height:30px;border:3px solid var(--br);border-top-color:var(--pr);border-radius:50%;animation:bsp .8s linear infinite}
 @keyframes bsp{to{transform:rotate(360deg)}}
+button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
+.vt button *,.tabs button *,.otabs button *{pointer-events:none}
 </style>
 </head>
 <body>
@@ -515,7 +517,7 @@ function renderCapDet(){
    '<div class="sub">'+esc(o.addr||'')+'</div><div class="sub">'+dtm(o.ts)+(o.office_name?' · 🏪 '+esc(o.office_name):'')+' · توصيل '+n(o.fee)+' · عمولة '+n(o.comm)+(+o.tip?' · تيبس '+n(o.tip):'')+'</div></div>'}).join(''):empty('📦','مفيش أوردرات في الفترة دي',''));
  $('capBody').innerHTML=h;
 }
-$('capSeg').onclick=function(e){var d=e.target.dataset.d;if(!d)return;capDays=+d;[].forEach.call(this.children,function(b){b.classList.toggle('on',b.dataset.d===d)});refreshCap()};
+$('capSeg').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-d]');var d=bt&&bt.dataset.d;if(!d)return;capDays=+d;[].forEach.call(this.children,function(b){b.classList.toggle('on',b.dataset.d===d)});refreshCap()};
 $('qCap').oninput=function(){qCapV=this.value;renderCap()};
 $('capClose').onclick=function(){$('shCap').classList.remove('on')};
 $('capBody').onclick=function(e){var d=e.target.dataset&&e.target.dataset.d;if(d&&e.target.closest('#cpSeg')){cpDays=+d;openCap(cpUid)}};
@@ -741,7 +743,7 @@ function askCopy(t){
 
 /* ---------------- الأحداث ---------------- */
 $('tabs').onclick=function(e){
- var t=e.target.dataset.t;if(!t)return;tab=t;paint();
+ var bt=e.target.closest&&e.target.closest('button[data-t]');var t=bt&&bt.dataset.t;if(!t)return;tab=t;paint();
  try{window.scrollTo(0,0)}catch(x){}
 };
 $('gb').onclick=function(){$('shSet').classList.add('on')};
@@ -758,7 +760,7 @@ $('qOf2').oninput=function(){qOf=this.value;clearTimeout(this._h);var v=this;thi
 $('qAcc2').oninput=function(){qAcc=this.value;clearTimeout(this._h);this._h=setTimeout(function(){api('accounts',{q:qAcc}).then(function(r){ACC=r.accounts||[];renderAcc()}).catch(fail)},350)};
 $('qOrd').oninput=function(){qOrd=this.value;clearTimeout(this._h);this._h=setTimeout(refreshOrders,350)};
 $('ordSeg').onclick=function(e){
- var d=e.target.dataset.d;if(!d)return;ordDays=+d;
+ var bt=e.target.closest&&e.target.closest('button[data-d]');var d=bt&&bt.dataset.d;if(!d)return;ordDays=+d;
  [].forEach.call(this.children,function(b){b.classList.toggle('on',b.dataset.d===d)});
  ORD=[];refreshOrders();
 };
@@ -810,4 +812,4 @@ setTimeout(function(){var b=document.getElementById('boot');if(b)b.classList.rem
 boot();
 </script>
 </body>
-</html>
+               </html>
