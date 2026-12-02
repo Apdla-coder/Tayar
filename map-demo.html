@@ -2,39 +2,38 @@
 <style>body{margin:0;font-family:system-ui,sans-serif;background:#f4f1ec;color:#222;padding:14px}h1{font-size:20px;margin:6px 0 4px}p{margin:0 0 12px;opacity:.75;font-size:14px}
 .o{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px #0001}.ad{font-weight:800;font-size:17px}.sub{opacity:.7;font-size:13px;margin:4px 0 10px}
 button.go{width:100%;border:0;border-radius:12px;padding:13px;background:#ff7a1a;color:#fff;font:inherit;font-weight:800;font-size:16px}</style></head><body>
-<h1>تجربة الخريطة 🧭</h1><p>3 أوردرات تجريبية. دوس "ابدأ الرحلة" واسمح للموقع. اضغط مطوّلاً على الخريطة لتحديد نقطة بالظبط.</p>
+<h1>تجربة الخريطة 🧭</h1><p>3 أوردرات تجريبية. دوس "ابدأ الرحلة" واسمح للموقع. جوه الخريطة زرار "ضبط النقط" لتظبيط أماكن المناطق.</p>
 <div id="l"></div>
 <script>
-var TY={toast:function(t){var d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;z-index:999999';document.body.appendChild(d);setTimeout(function(){d.remove()},2500)}};
+var TY={toast:function(t){var d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;z-index:999999';document.body.appendChild(d);setTimeout(function(){d.remove()},2500)}};
 var orders=[{id:9001,addr:'منطقة الفلل - عمارة 4'},{id:9002,addr:'كوبري بنها'},{id:9003,addr:'جامعة بنها - بوابة 2'}];
 document.getElementById('l').innerHTML=orders.map(function(o){return '<div class="o"><div class="ad">'+o.addr+'</div><div class="sub">أوردر تجريبي</div><button class="go" onclick="TMAP.open('+o.id+')">ابدأ الرحلة 🧭</button></div>'}).join('');
 </script>
 <script>
 (function(){
 var ZONES=[
-['محطة قطار بنها',30.4640,31.1830],
-['وسط البلد',30.4668,31.1855],
+['محطة قطار بنها',30.4561,31.1810],
+['وسط البلد',30.4625,31.1841],
+['شارع الجمهورية',30.4640,31.1840],
 ['كوبري بنها',30.4700,31.1900],
-['شارع الجمهورية',30.4672,31.1838],
-['منطقة الفلل',30.4590,31.1990],
-['جامعة بنها',30.4425,31.1790],
-['كفر الجزار',30.4780,31.1760],
-['المنشية',30.4620,31.1900],
+['منطقة الفلل',30.4802,31.1807],
+['جامعة بنها',30.4760,31.1968],
+['كفر الجزار',30.4742,31.1710],
+['كفر سعد',30.4877,31.1953],
+['مستشفى بنها الجامعي',30.4695,31.1785],
 ['الإسكان الاجتماعي',30.4520,31.2060],
-['مستشفى بنها الجامعي',30.4590,31.1810],
-['الشركة',30.4730,31.1960],
-['كفر سعد',30.4480,31.1650],
 ['طريق مصر إسكندرية',30.4560,31.1700],
-['كفر فرسيس',30.4850,31.1950],
-['ميت العطار',30.4380,31.1900],
-['الشارع الجديد',30.4650,31.1810],
-['طوخ',30.3530,31.2000],
-['كفر شكر',30.5510,31.2180],
-['قليوب',30.1780,31.2050],
-['شبين القناطر',30.2900,31.3200],
-['ميت عاصم',30.4930,31.2140],
-['كفر البطيخ',30.4300,31.2250]
+['كفر فرسيس',30.4131,31.2106],
+['ميت العطار',30.4348,31.1349],
+['طوخ',30.3541,31.2010],
+['كفر شكر',30.5478,31.2594],
+['قليوب',30.1789,31.2064],
+['شبين القناطر',30.3125,31.3176]
 ];
+(function(){try{var cz=JSON.parse(localStorage.getItem('tayar_map_custom')||'[]');cz.forEach(function(z){ZONES.push(z)})}catch(e){}try{var m=JSON.parse(localStorage.getItem('tayar_map_zones')||'{}');ZONES.forEach(function(z){if(m[z[0]]){z[1]=m[z[0]][0];z[2]=m[z[0]][1]}})}catch(e){}})();
+function zsave(i,lat,lng){ZONES[i][1]=lat;ZONES[i][2]=lng;try{var c=JSON.parse(localStorage.getItem('tayar_map_custom')||'[]');c.forEach(function(z){if(z[0]===ZONES[i][0]){z[1]=lat;z[2]=lng}});localStorage.setItem('tayar_map_custom',JSON.stringify(c))}catch(e){}try{var m=JSON.parse(localStorage.getItem('tayar_map_zones')||'{}');m[ZONES[i][0]]=[lat,lng];localStorage.setItem('tayar_map_zones',JSON.stringify(m))}catch(e){}}
+function zadd(n,lat,lng){ZONES.push([n,lat,lng]);try{var c=JSON.parse(localStorage.getItem('tayar_map_custom')||'[]');c.push([n,lat,lng]);localStorage.setItem('tayar_map_custom',JSON.stringify(c))}catch(e){}return ZONES.length-1}
+function zsaved(i){try{return !!JSON.parse(localStorage.getItem('tayar_map_zones')||'{}')[ZONES[i][0]]}catch(e){return false}}
 var K='tayar_map_dest',LV='https://unpkg.com/leaflet@1.9.4/dist/',OSRM='https://router.project-osrm.org/route/v1/driving/';
 var S=null;
 function ls(){try{return JSON.parse(localStorage.getItem(K)||'{}')}catch(e){return {}}}
@@ -45,7 +44,7 @@ function fd(m){return m>=1000?(m/1000).toFixed(1)+' كم':Math.round(m/10)*10+' 
 function fm(s){var m=Math.max(1,Math.round(s/60));return m+' دقيقة'}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function guess(addr){var a=String(addr||'');for(var i=0;i<ZONES.length;i++){if(a.indexOf(ZONES[i][0])>-1)return ZONES[i]}return null}
-function dest(o){var m=ls()[o.id];if(m)return m;var z=guess(o.addr);return z?{lat:z[1],lng:z[2],z:z[0],g:1}:null}
+function dest(o){var m=ls()[o.id];if(m){for(var i=0;i<ZONES.length;i++){if(ZONES[i][0]===m.z)return{lat:ZONES[i][1],lng:ZONES[i][2],z:m.z}}return m}var z=guess(o.addr);return z?{lat:z[1],lng:z[2],z:z[0],g:1}:null}
 function actives(){var a=[];try{(orders||[]).forEach(function(o){if(!o.done&&!o.cancelled)a.push(o)})}catch(e){}return a}
 function css(){if(document.getElementById('tmcss'))return;var s=document.createElement('style');s.id='tmcss';s.textContent=
 '#tm{position:fixed;inset:0;z-index:99990;background:#111;direction:rtl;font-family:inherit;display:flex;flex-direction:column}'+
@@ -73,10 +72,10 @@ try{
 if(S)return;
 css();
 var el=document.createElement('div');el.id='tm';
-el.innerHTML='<div class="tmm"><div id="tmmap"></div><div class="tmh"><button class="tmx" id="tmc">✕ قفل</button><button class="tmg" id="tmf">📍 أنا فين</button></div></div><div class="tmp" id="tmp">بنحمّل الخريطة...</div>';
+el.innerHTML='<div class="tmm"><div id="tmmap"></div><div class="tmh"><button class="tmx" id="tmc">✕ قفل</button><button class="tmg" id="tmf">📍 أنا فين</button><button class="tmx" id="tmk">⚙ ضبط النقط</button></div></div><div class="tmp" id="tmp">بنحمّل الخريطة...</div>';
 document.body.appendChild(el);
 S={el:el,id:id,pos:null,mk:{},step:1,rt:null,lastR:0,lastP:null,rl:null,stops:[]};
-el.querySelector('#tmc').onclick=close;
+el.querySelector('#tmc').onclick=close;el.querySelector('#tmk').onclick=function(){if(S.map)calPanel()};
 load().then(function(){init()}).catch(function(){toast('الخريطة محتاجة نت. الأوردرات شغالة عادي');close()})
 }catch(e){try{close()}catch(x){}toast('الخريطة مش متاحة دلوقتي')}}
 function init(){
@@ -89,11 +88,11 @@ S.el.querySelector('#tmf').onclick=function(){if(S.pos)map.setView([S.pos.lat,S.
 var t0=0,tp=null;
 map.on('mousedown touchstart',function(e){var ev=e.originalEvent;if(ev&&ev.touches&&ev.touches.length>1)return;tp=e.latlng;clearTimeout(t0);t0=setTimeout(function(){if(tp)pin(tp)},700)});
 map.on('mouseup touchend dragstart zoomstart',function(){clearTimeout(t0);tp=null});
-map.on('contextmenu',function(e){pin(e.latlng)});
+map.on('contextmenu',function(e){pin(e.latlng)});map.on('click',function(e){if(S.calOpen&&S.cal!=null)pin(e.latlng)});
 S.map.on('move',function(){clearTimeout(t0)});
 if(navigator.geolocation){S.w=navigator.geolocation.watchPosition(onPos,function(){var p=document.getElementById('tmt');if(p)p.textContent='مش قادر أوصل لموقعك. اتأكد إن الـGPS شغال وإنك سمحت للتطبيق'},{enableHighAccuracy:true,maximumAge:5000,timeout:20000})}
 plan(true)}
-function pin(ll){if(!S)return;var m=ls();m[S.id]={lat:ll.lat,lng:ll.lng,z:'نقطة على الخريطة'};sv(m);try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}toast('اتحدد مكان الأوردر');plan(false)}
+function pin(ll){if(!S)return;if(S.calOpen&&S.cal==null)return;if(S.cal!=null){var ci=S.cal;S.cal=null;zsave(ci,ll.lat,ll.lng);toast('اتحفظت نقطة '+ZONES[ci][0]);calPanel();return}var m=ls();m[S.id]={lat:ll.lat,lng:ll.lng,z:'نقطة على الخريطة'};sv(m);try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}toast('اتحدد مكان الأوردر');plan(false)}
 function onPos(p){if(!S)return;var c={lat:p.coords.latitude,lng:p.coords.longitude};var first=!S.pos;S.pos=c;
 if(!S.me){S.me=L.marker([c.lat,c.lng],{icon:L.divIcon({className:'',html:'<div class="tmd"></div>',iconSize:[18,18],iconAnchor:[9,9]}),interactive:false,zIndexOffset:1000}).addTo(S.map)}else S.me.setLatLng([c.lat,c.lng]);
 if(first){S.map.setView([c.lat,c.lng],15);plan(false);return}
@@ -113,7 +112,7 @@ panel(miss);
 if(fit&&S.stops.length){var b=L.latLngBounds(S.stops.map(function(s){return[s.d.lat,s.d.lng]}));if(S.pos)b.extend([S.pos.lat,S.pos.lng]);S.map.fitBounds(b,{padding:[50,50],maxZoom:16})}
 route()}
 function panel(miss){
-var p=document.getElementById('tmp');if(!p||!S)return;
+var p=document.getElementById('tmp');if(!p||!S||S.calOpen)return;
 var h='<div class="tmn" id="tmnx">'+(S.stops.length?'مستني موقعك من الـGPS...':'مفيش أوردرات مستنية')+'</div><div id="tmt0"></div>';
 var all=S.stops.map(function(s){return{o:s.o,d:s.d,air:s.air}}).concat(miss.map(function(o){return{o:o,d:null}}));
 h+=all.map(function(s,i){var o=s.o;var opts='<option value="">'+(s.d?(s.d.z||'نقطة'):'اختار المنطقة')+'</option>'+ZONES.map(function(z,j){return'<option value="'+j+'">'+z[0]+'</option>'}).join('');
@@ -121,11 +120,31 @@ return'<div class="tmr"><div class="tmi" style="flex:none;'+(s.d?'':'background:
 h+='<div class="tmt" id="tmt">اضغط على الخريطة مطوّلاً عشان تحط الدبوس على مكان الأوردر بالظبط. التتبع شغال طول ما التطبيق مفتوح والشاشة منوّرة.</div>';
 p.innerHTML=h;
 [].forEach.call(p.querySelectorAll('select'),function(sel){sel.onchange=function(){var z=ZONES[+sel.value];if(!z||sel.value==='')return;var m=ls();m[+sel.getAttribute('data-o')]={lat:z[1],lng:z[2],z:z[0]};sv(m);plan(true)}})}
+function calPanel(){
+var p=document.getElementById('tmp');if(!p||!S)return;S.calOpen=true;
+var st=document.getElementById('tms2');var keep=st?st.value:'';
+var h='<div class="tmn">ظبط نقط المناطق</div><div class="tmt" style="margin:0 0 6px">'+(S.cal!=null?'<b>دوس على الخريطة في مكان "'+ZONES[S.cal][0]+'" بالظبط</b>':'اختار منطقة (دوس "حدد على الخريطة") وبعدين دوس على مكانها في الخريطة. تقدر تكبّر وتحرّك الخريطة قبل ما تدوس. أو ابحث بالاسم.')+'</div>';
+h+='<div class="tmr"><input id="tms2" placeholder="ابحث عن مكان (مثلاً: محطة بنها)" style="flex:1;min-width:0;font:inherit;padding:10px;border-radius:12px;border:1px solid #8886;background:transparent;color:inherit"><button class="tmg" id="tmgo">بحث</button></div><div id="tmres"></div>';
+h+=ZONES.map(function(z,i){return'<div class="tmr"'+(S.cal===i?' style="background:#ff7a1a22"':'')+'><b>'+(zsaved(i)?'✓ ':'')+z[0]+'<small>'+z[1].toFixed(5)+', '+z[2].toFixed(5)+'</small></b><button class="tmg" data-m="'+i+'">حدد على الخريطة</button><button class="tmx" data-h="'+i+'" style="background:#8882;color:inherit">أنا هنا</button></div>'}).join('');
+h+='<div class="tmr"><input id="tmnn" placeholder="اسم منطقة جديدة" style="flex:1;min-width:0;font:inherit;padding:10px;border-radius:12px;border:1px solid #8886;background:transparent;color:inherit"><button class="tmg" id="tmad">ضيف</button></div>';
+h+='<div class="tmr"><button class="tmg" id="tmsd" style="flex:1">ابعت النقط</button><button class="tmx" id="tmb" style="flex:1;background:#8882;color:inherit">رجوع</button></div><textarea id="tmo" readonly style="display:none;width:100%;box-sizing:border-box;height:140px;direction:ltr;margin-top:6px"></textarea>';
+p.innerHTML=h;
+var q=p.querySelector('#tms2');q.value=keep;
+[].forEach.call(p.querySelectorAll('[data-h]'),function(b){b.onclick=function(){var i=+b.getAttribute('data-h');if(!S.pos){toast('لسه ماوصلناش لموقعك');return}zsave(i,S.pos.lat,S.pos.lng);toast('اتحفظت '+ZONES[i][0]);calPanel()}});
+[].forEach.call(p.querySelectorAll('[data-m]'),function(b){b.onclick=function(){S.cal=+b.getAttribute('data-m');S.map.setView([ZONES[S.cal][1],ZONES[S.cal][2]],15);calPanel();var m=document.getElementById('tmp');m.scrollTop=0}});
+p.querySelector('#tmad').onclick=function(){var n=p.querySelector('#tmnn').value.replace(/^\s+|\s+$/g,'');if(!n)return;var c=S.map.getCenter();S.cal=zadd(n,c.lat,c.lng);toast('دوس على الخريطة في مكان '+n);calPanel()};
+p.querySelector('#tmgo').onclick=function(){var t=q.value.replace(/^\s+|\s+$/g,'');if(!t)return;var r=document.getElementById('tmres');r.textContent='بنبحث...';
+fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&accept-language=ar&viewbox=31.05,30.60,31.40,30.10&q='+encodeURIComponent(t)).then(function(x){return x.json()}).then(function(j){if(!j.length){r.textContent='مفيش نتيجة. جرّب اسم تاني أو كبّر الخريطة وحدد بإيدك';return}
+r.innerHTML=j.map(function(x,i){return'<div class="tmr"><b>'+esc(x.display_name.slice(0,60))+'</b><button class="tmx" data-r="'+i+'">روح</button></div>'}).join('');
+[].forEach.call(r.querySelectorAll('[data-r]'),function(b){b.onclick=function(){var x=j[+b.getAttribute('data-r')];S.map.setView([+x.lat,+x.lon],16)}})}).catch(function(){r.textContent='البحث محتاج نت'})};
+p.querySelector('#tmb').onclick=function(){S.cal=null;S.calOpen=false;plan(true)};
+p.querySelector('#tmsd').onclick=function(){var t=ZONES.map(function(z){return z[0]+': '+z[1].toFixed(5)+', '+z[2].toFixed(5)}).join('\n');var o=p.querySelector('#tmo');o.style.display='block';o.value=t;o.focus();o.select();try{navigator.clipboard.writeText(t).then(function(){toast('اتنسخت. ابعتها في الواتساب')},function(){})}catch(e){}}}
 function route(){
 if(!S)return;
 var pts=[];if(S.pos)pts.push(S.pos);S.stops.forEach(function(s){pts.push({lat:s.d.lat,lng:s.d.lng})});
 if(S.rl){S.map.removeLayer(S.rl);S.rl=null}
 S.rt=null;
+if(S.cal!=null)return;
 if(pts.length<2){var n=document.getElementById('tmnx');if(n&&S.stops.length&&!S.pos)n.textContent='مستني موقعك من الـGPS...';return}
 S.lastR=Date.now();S.lastP=S.pos;
 var seq=S.stops.length;
