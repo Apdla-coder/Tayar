@@ -27,30 +27,46 @@ function hav(a,b,c,d){var R=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function norm(s){return String(s||'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[ً-ْـ]/g,'')}
 function guess(addr){var a=norm(addr),b=null,bl=0;for(var i=0;i<ZONES.length;i++){var n=norm(ZONES[i][0]);if(a.indexOf(n)>-1&&n.length>bl){b=ZONES[i];bl=n.length}}return b}
-function dest(o){var m=ls()[o.id];if(m){for(var i=0;i<ZONES.length;i++){if(ZONES[i][0]===m.z)return{lat:ZONES[i][1],lng:ZONES[i][2],z:m.z}}return m}var z=guess(o.addr);return z?{lat:z[1],lng:z[2],z:z[0],g:1}:null}
 function actives(){var a=[];try{(orders||[]).forEach(function(o){if(!o.done&&!o.cancelled)a.push(o)})}catch(e){}return a}
 function findOrder(id){try{for(var i=0;i<orders.length;i++){if(orders[i].id===id)return orders[i]}}catch(e){}return null}
-function order(from,list){var rest=list.slice(),out=[],cur=from;while(rest.length){var b=0,bd=1e12;rest.forEach(function(s,i){var d=hav(cur.lat,cur.lng,s.d.lat,s.d.lng);if(d<bd){bd=d;b=i}});var s=rest.splice(b,1)[0];out.push(s);cur={lat:s.d.lat,lng:s.d.lng}}return out}
-function gurl(stops,pos){
-var pts=stops.map(function(s){return s.d.lat.toFixed(6)+','+s.d.lng.toFixed(6)});
-if(!pts.length)return null;
-var u='https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+pts[pts.length-1];
-if(pos)u+='&origin='+pos.lat.toFixed(6)+','+pos.lng.toFixed(6);
+function stopFor(o){
+var m=ls()[o.id];
+if(m){
+for(var i=0;i<ZONES.length;i++){if(ZONES[i][0]===m.z)return{t:ZONES[i][0]+'، بنها، القليوبية',c:{lat:ZONES[i][1],lng:ZONES[i][2]}}}
+return{t:m.lat.toFixed(6)+','+m.lng.toFixed(6),c:{lat:m.lat,lng:m.lng}}}
+var a=String(o.addr||'').replace(/^\s+|\s+$/g,'');
+if(!a)return null;
+var z=guess(a);
+return{t:a+'، بنها، القليوبية',c:z?{lat:z[1],lng:z[2]}:null}}
+function order(from,list){var rest=list.slice(),out=[],cur=from;while(rest.length){var b=0,bd=1e12;rest.forEach(function(s,i){var d=hav(cur.lat,cur.lng,s.c.lat,s.c.lng);if(d<bd){bd=d;b=i}});var s=rest.splice(b,1)[0];out.push(s);cur={lat:s.c.lat,lng:s.c.lng}}return out}
+function gurl(stops){
+var pts=stops.map(function(s){return s.t});
+var u='https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(pts[pts.length-1]);
 if(pts.length>1)u+='&waypoints='+encodeURIComponent(pts.slice(0,-1).join('|'));
 return u}
-function gm(){
-var w=null;try{w=window.open('about:blank','_blank')}catch(e){}
-function go(pos){
-var list=[];actives().forEach(function(o){var d=dest(o);if(d)list.push({o:o,d:d})});
-if(!list.length){try{if(w)w.close()}catch(e){}toast('مفيش أوردر ليه مكان محدد. اختار منطقة الأوردر من القايمة الأول');return}
-var from=pos||{lat:list[0].d.lat,lng:list[0].d.lng};
-var stops=order(from,list);
-if(stops.length>9){stops=stops.slice(0,9);toast('جوجل بياخد ٩ وقفات بس. ضفنا الأقرب ليك')}
-var u=gurl(stops,pos);
-if(!u){try{if(w)w.close()}catch(e){}return}
+function openMaps(u,w){
+if(/Android/i.test(navigator.userAgent)){
+var p=u.indexOf('?');
+var iv='intent://www.google.com/maps/dir/'+u.slice(p)+'#Intent;scheme=https;package=com.google.android.apps.maps;S.browser_fallback_url='+encodeURIComponent(u)+';end';
+try{if(w)w.close()}catch(e){}
+setTimeout(function(){try{if(document.visibilityState!=='hidden')location.href=u}catch(e){}},1800);
+try{location.href=iv}catch(e){try{location.href=u}catch(x){}}
+return}
 try{if(w){w.location.href=u;return}}catch(e){}
 try{var w2=window.open(u,'_blank');if(w2)return}catch(e){}
 try{location.href=u}catch(e){}}
+function gm(){
+var isAnd=/Android/i.test(navigator.userAgent);
+var w=null;
+if(!isAnd){try{w=window.open('about:blank','_blank')}catch(e){}}
+function go(pos){
+var items=[];actives().forEach(function(o){var s=stopFor(o);if(s)items.push({o:o,t:s.t,c:s.c})});
+if(!items.length){try{if(w)w.close()}catch(e){}toast('مفيش أوردر ليه مكان. اكتب عنوان الأوردر أو احفظ نقطته بـ 📍');return}
+var wc=items.filter(function(x){return x.c}),nc=items.filter(function(x){return !x.c});
+var from=pos||(wc[0]?wc[0].c:{lat:30.4660,lng:31.1850});
+var stops=order(from,wc).concat(nc);
+if(stops.length>9){stops=stops.slice(0,9);toast('جوجل بياخد ٩ وقفات بس. ضفنا الأقرب ليك')}
+openMaps(gurl(stops),w)}
 if(navigator.geolocation){var done=false;var t=setTimeout(function(){if(!done){done=true;go(null)}},4500);
 try{navigator.geolocation.getCurrentPosition(function(p){if(!done){done=true;clearTimeout(t);go({lat:p.coords.latitude,lng:p.coords.longitude})}},function(){if(!done){done=true;clearTimeout(t);go(null)}},{enableHighAccuracy:true,timeout:4000,maximumAge:60000})}catch(e){if(!done){done=true;clearTimeout(t);go(null)}}}
 else go(null)}
