@@ -147,6 +147,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
   <button data-t="today" class="on">النهاردة</button>
   <button data-t="orders">الأوردرات</button>
   <button data-t="captains">الكباتن</button>
+  <button data-t="live">🛵 مباشر</button>
   <button data-t="codes">أكواد الدعوة</button>
 </div>
 <div class="chips rt" id="rtabs"><button data-r="1" class="on">النهاردة</button><button data-r="7">آخر ٧ أيام</button><button data-r="30">آخر ٣٠ يوم</button></div>
@@ -155,6 +156,12 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
   <div class="stats" id="sum"></div>
   <h2>الكباتن النهاردة</h2>
   <div id="capToday"></div>
+</div>
+<div id="vLive" hidden>
+  <div class="stats" id="lvSum"></div>
+  <h2>الكباتن دلوقتي</h2>
+  <div id="lvList"></div>
+  <div class="note" style="margin:12px 16px">🔒 عرض فقط. الكابتن هو اللي بيفتح مشاركة موقعه من تطبيقه وبيقفلها وقت ما يحب، والمكان بيظهر وهو في شفت شغال والتطبيق مفتوح عنده. مفيش سجل تحركات.</div>
 </div>
 <div id="vOrders" hidden>
   <div class="search"><input id="q" placeholder="دوّر برقم العميل أو العنوان أو اسم الكابتن"></div>
@@ -498,8 +505,31 @@ function paint(){
  if(tab==='codes')paintCodes();
  [].forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.dataset.t===tab)});
  $('rtabs').hidden=tab==='codes';
- $('vToday').hidden=tab!=='today';$('vOrders').hidden=tab!=='orders';$('vCaptains').hidden=tab!=='captains';$('vCodes').hidden=tab!=='codes';
+ paintLive();$('vLive').hidden=tab!=='live';$('vToday').hidden=tab!=='today';$('vOrders').hidden=tab!=='orders';$('vCaptains').hidden=tab!=='captains';$('vCodes').hidden=tab!=='codes';
 }
+
+/* ---------- مباشر ---------- */
+var locs={};
+function agoTxt(ts){var m=Math.max(0,Math.round((Date.now()-new Date(ts).getTime())/6e4));return m<1?'دلوقتي':m<2?'من دقيقة':m<11?'من '+m+' دقايق':'من '+m+' دقيقة'}
+function paintLive(){
+ if(!$('lvList'))return;
+ var a=sumOf(inR(orders));
+ $('lvSum').innerHTML='<div class="st k-o"><span>الأوردرات '+rlabel()+'</span><b>'+a.cnt+'</b></div><div class="st k-m"><span>مجموع الشحن</span><b>'+a.fee+' ج</b></div><div class="st k-x"><span>العمولات</span><b>'+a.comm+' ج</b></div><div class="st k-t"><span>تم التسليم</span><b dir="ltr" style="display:block;text-align:right">'+a.done+' / '+a.cnt+'</b></div>';
+ var caps=members.filter(function(m){return m.role==='captain'});
+ $('lvList').innerHTML=caps.length?caps.map(function(m){
+  var l=locs[m.user_id],s=sumOf(inR(orders.filter(function(o){return o.user_id===m.user_id})));
+  var live=l&&Date.now()-new Date(l.updated_at).getTime()<6e5;
+  var st=l?(live?'<span style="color:var(--ok)">● متصل</span> · '+agoTxt(l.updated_at):'<span style="color:var(--mu)">● آخر ظهور '+agoTxt(l.updated_at)+'</span>'):'<span style="color:var(--mu)">مشاركة الموقع مقفولة</span>';
+  return '<div class="o"><div class="r1"><div class="ad">'+esc(pname(m.user_id))+'</div>'+(l?'<a href="https://www.google.com/maps/search/?api=1&query='+(+l.lat).toFixed(6)+','+(+l.lng).toFixed(6)+'" target="_blank" rel="noopener" style="font-size:13px;font-weight:800;color:var(--bl);text-decoration:none;border:1px solid var(--br);border-radius:10px;padding:6px 10px;white-space:nowrap">خرائط جوجل ↗</a>':'')+'</div>'+
+   '<div class="sub">'+st+'</div><div class="sub">'+s.cnt+' أوردر · '+s.done+' تم · شحن '+s.fee+' · عمولة '+s.comm+'</div></div>';
+ }).join(''):empty('🧑‍🔧','مفيش كباتن مربوطين لسه','');
+}
+async function loadLocs(){
+ try{var ids=members.map(function(m){return m.user_id});if(!ids.length){paintLive();return}
+  var r=await sb.from('captain_locations').select('user_id,lat,lng,updated_at').in('user_id',ids);
+  if(r.error){if($('lvList'))$('lvList').innerHTML=empty('📍','محتاج تشغّل ملف الـ SQL بتاع الموقع','');return}
+  locs={};(r.data||[]).forEach(function(x){locs[x.user_id]=x});paintLive()}catch(e){}}
+setInterval(function(){if(tab==='live'&&!document.hidden&&office)loadLocs()},30000);
 
 /* ---------- تفاصيل الكابتن ---------- */
 var cdId=null;
@@ -594,7 +624,7 @@ $('rtabs').onclick=function(e){var bt=e.target.closest&&e.target.closest('button
 $('ofil').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-f]');var f=bt&&bt.dataset.f;if(!f)return;ofl=f;paint()};
 $('ocap').onchange=function(){ocp=this.value;paint()};
 document.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('[data-cap]');if(c&&!e.target.closest('button'))openCap(c.getAttribute('data-cap'))});
-$('tabs').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-t]');var t=bt&&bt.dataset.t;if(!t)return;tab=t;paint();if(t==='codes')paintCodes()};
+$('tabs').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-t]');var t=bt&&bt.dataset.t;if(!t)return;tab=t;paint();if(t==='codes')paintCodes();if(t==='live')loadLocs()};
 $('q').oninput=function(){q=this.value;paint();$('q').focus()};
 $('gb').onclick=function(){$('cf').classList.add('on')};
 $('sClose').onclick=function(){$('cf').classList.remove('on')};
