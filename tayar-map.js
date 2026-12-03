@@ -65,12 +65,15 @@ function inj(){
 try{
 var bs=document.querySelectorAll('button[onclick]');
 for(var i=0;i<bs.length;i++){var b=bs[i];var oc=b.getAttribute('onclick')||'';
-if(oc.indexOf('TMAP.open')<0||b.getAttribute('data-gm'))continue;
-var mm=oc.match(/TMAP\.open\((\d+)\)/);if(!mm)continue;
-var oid=+mm[1];
+if(b.getAttribute('data-gm'))continue;
+var mm=oc.match(/TMAP\.open\((\d+)\)/);
+if(mm){b.setAttribute('data-gm','1');if(b.parentNode)b.parentNode.removeChild(b);continue}
+mm=oc.match(/(?:^|[^\w.])tg\((\d+)\)/);if(!mm)continue;
 b.setAttribute('data-gm','1');
-var g=document.createElement('button');g.type='button';g.className=b.className;g.textContent='افتح في خرائط جوجل 🧭';
-g.setAttribute('style','flex:1 1 100%;background:#1a73e8;color:#fff;font-weight:800');
+var oid=+mm[1];
+var fo=findOrder(oid);if(fo&&(fo.done||fo.cancelled))continue;
+var g=document.createElement('button');g.type='button';g.className='ed';g.textContent='افتح في خرائط جوجل 🧭';
+g.setAttribute('style','flex:1 1 100%;background:#1a73e8!important;color:#fff!important;font-weight:800;border:0!important');
 g.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();gm()});
 var w=document.createElement('div');w.setAttribute('style','flex:1 1 100%;display:flex;gap:8px;margin-top:6px');
 var sel=document.createElement('select');
@@ -84,7 +87,7 @@ pb.setAttribute('data-oid',oid);
 pb.addEventListener('click',function(){var self=this,oid2=+self.getAttribute('data-oid');self.textContent='…';
 navigator.geolocation.getCurrentPosition(function(ps){var m3=ls();m3[oid2]={lat:ps.coords.latitude,lng:ps.coords.longitude,z:'نقطة محفوظة'};sv(m3);self.textContent='📍';toast('اتحفظ مكان الأوردر من موقعك الحالي');var s2=self.parentNode.querySelector('select');if(s2)fillSel(s2,oid2)},function(){self.textContent='📍';toast('مش قادر أوصل لموقعك. اتأكد إن الـGPS شغال وإنك سمحت للتطبيق')},{enableHighAccuracy:true,timeout:8000,maximumAge:0})});
 w.appendChild(sel);w.appendChild(pb);
-b.parentNode.insertBefore(w,b);b.parentNode.insertBefore(g,w);b.parentNode.removeChild(b)}
+var pn=b.parentNode;pn.insertBefore(w,pn.firstChild);pn.insertBefore(g,w)}
 }catch(e){}}
 var _mo=null;
 function watch(){if(_mo||!document.body)return;try{_mo=new MutationObserver(function(){inj()});_mo.observe(document.body,{childList:true,subtree:true})}catch(e){}inj()}
