@@ -252,14 +252,24 @@ button:active,.st:active{transform:scale(.97)}
 @media (prefers-reduced-motion:reduce){.st{animation:none}}
 button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 .vt button *,.tabs button *,.otabs button *{pointer-events:none}
+.nsum{display:flex;margin:12px 0 4px;border-radius:16px;padding:10px 6px;background:linear-gradient(135deg,#FF8A3D,#FF5A1F);color:#fff;text-align:center}
+.nsum div{flex:1;font-size:11px;line-height:1.5}.nsum b{display:block;font-size:18px}
+.nsum div+div{border-right:1px solid rgba(255,255,255,.4)}
+.xl{display:block;width:100%;background:transparent;border:0;color:var(--mu);font:inherit;font-size:13px;padding:8px 0 2px}
+#sh .pn{max-height:96%}
+.ub.web.on,.ub.apk.on{position:sticky;top:0;z-index:50;flex-wrap:wrap;margin:8px 16px 10px;padding:14px;border:0;border-radius:18px;background:linear-gradient(135deg,#FF8A3D,#FF5A1F);color:#fff;box-shadow:0 8px 22px rgba(255,90,31,.4)}
+.ub.web.on .ubt,.ub.apk.on .ubt{flex:1 1 100%}
+.ub.web.on .ubt b,.ub.apk.on .ubt b{font-size:17px;margin-bottom:4px}
+.ub.web.on .ubt span,.ub.apk.on .ubt span{font-size:13px}
+.ub.web.on button,.ub.web.on a.ubb,.ub.apk.on button,.ub.apk.on a.ubb{flex:1 1 100%;display:block;background:#fff;color:#E8480C;font-size:16px;font-weight:900;padding:12px;border-radius:13px;box-shadow:none}
 </style>
 </head>
 <body>
 <div class="boot on" id="boot"><span class="bsp"></span><b>بنجهز حسابك...</b></div>
 <header><div class="hd"><span class="tlg"><img class="to" src="logo-orange.png" alt="" width="40" height="40"><img class="td" src="logo-dark.png" alt="" width="40" height="40"></span><img id="logo" class="logo" alt="" hidden><div><h1 id="h1">طيّار بنها</h1><small id="dt"></small></div></div><div class="hr"><div class="av" id="av">👤</div><button class="thb gear" id="thb" aria-label="نهاري / ليلي" onclick="toggleTheme()"></button><button class="gear" id="gb" aria-label="الإعدادات"></button></div></header>
 <div class="shb" id="shb"></div>
-<div class="ub web" id="ubw"><div class="ubt"><b>فيه تحديث جديد</b><span id="ubwt">اضغط تحديث عشان يوصلك آخر تعديل.</span></div><button id="ubwb">تحديث</button><button class="ubx" id="ubwx" aria-label="لاحقاً">✕</button></div>
-<div class="ub apk" id="uba"><div class="ubt"><b>فيه نسخة جديدة من التطبيق</b><span id="ubat"></span></div><a class="ubb" id="ubab" href="#" target="_blank" rel="noopener">تحميل</a><button class="ubx" id="ubax" aria-label="لاحقاً">✕</button></div>
+<div class="ub web" id="ubw"><div class="ubt"><b>فيه تحديث جديد جاهز</b><span id="ubwt">تحديث خفيف، بياخد ثواني ومش هيمسح حاجة.</span></div><button id="ubwb">حدّث دلوقتي</button></div>
+<div class="ub apk" id="uba"><div class="ubt"><b>فيه نسخة جديدة من طيّار</b><span id="ubat"></span></div><a class="ubb" id="ubab" href="#" target="_blank" rel="noopener">حمّل التحديث</a></div>
 <div class="ub sync" id="ubs"><div class="ubt"><b id="ubst"></b><span id="ubss"></span></div><button id="ubsb">إعادة المحاولة</button></div>
 <div class="vt" id="vt"><button data-v="orders" class="on" id="vt_o"></button><button data-v="stats" id="vt_s"></button></div>
 <div class="tabs" id="tabs">
@@ -275,13 +285,16 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <div class="sh" id="sh"><div class="pn">
 <h3>أوردر جديد</h3>
 <label>رقم العميل</label><input id="ph" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx">
-<label>رقم تاني للعميل (اختياري)</label><input id="ph2" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx">
 <label>العنوان</label><input id="ad" placeholder="الشارع، العمارة، علامة مميزة">
-<label>ملاحظات (اختياري)</label><input id="nt" placeholder="مثلاً: الدور التالت، يتصل قبل الوصول">
-<div class="row"><div><label>سعر الطلب</label><input id="pr" type="number" inputmode="decimal" placeholder="0"></div>
+<div class="row"><div><label>الإجمالي على العميل</label><input id="pr" type="number" inputmode="decimal" placeholder="0"></div>
 <div><label>الشحن</label><input id="fe" type="number" inputmode="decimal" placeholder="0"></div></div>
-<label id="cml">العمولة</label><input id="cm" type="number" inputmode="decimal" placeholder="0">
-<div class="sum" id="sum"></div>
+<input id="cm" type="hidden">
+<div class="nsum" id="sum"></div>
+<button type="button" class="xl" id="xl">＋ رقم تاني · ملاحظة (اختياري)</button>
+<div id="xt" hidden>
+<label>رقم تاني للعميل (اختياري)</label><input id="ph2" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx">
+<label>ملاحظات (اختياري)</label><input id="nt" placeholder="مثلاً: الدور التالت، يتصل قبل الوصول">
+</div>
 <button class="btn" id="save">حفظ الأوردر</button>
 <button class="btn s" id="cn">إلغاء</button>
 </div></div>
@@ -319,6 +332,9 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <input type="file" id="fph" accept="image/*" hidden><input type="file" id="flg" accept="image/*" hidden>
 <h3 style="margin-top:20px">المظهر</h3>
 <select id="theme"><option value="auto">تلقائي (حسب الموبايل)</option><option value="light">نهاري</option><option value="dark">ليلي</option></select>
+<div id="locbox" hidden><h3 style="margin-top:20px">📍 موقعي للمكتب</h3>
+<label>شارك موقعي مع المكتب</label><select id="locsh"><option value="0">مقفول</option><option value="1">شغال</option></select>
+<div class="note" id="locst">بيتشارك مكانك الحالي بس وانت في شفت شغال، ومفيش سجل تحركات. تقدر تقفله في أي وقت.</div></div>
 <h3 style="margin-top:20px">🔔 التنبيهات</h3>
 <label>التنبيهات</label><select id="nt_on"><option value="1">شغالة</option><option value="0">موقوفة</option></select>
 <label>نبّهني لو أوردر لسه ماتسلمش بعد</label><select id="nt_late"><option value="10">١٠ دقايق</option><option value="15">١٥ دقيقة</option><option value="30">٣٠ دقيقة</option><option value="45">٤٥ دقيقة</option></select>
@@ -734,22 +750,25 @@ function badMoney(L){
   if(!isFinite(x)||x<0||x>100000){TY.toast(L[i][1]+': اكتب رقم صح (من صفر لـ ١٠٠٠٠٠)','err');el.focus();return true}}
  return false}
 function sum(){
- var p=+$('pr').value||0,f=+$('fe').value||0;
- if(!manual)$('cm').value=calc(p,f)||'';
- $('sum').textContent='الإجمالي على العميل: '+n(p+f)+' ج · صافي مكسبك: '+n(f-(+$('cm').value||0))+' ج'}
-$('pr').oninput=sum;$('fe').oninput=sum;$('cm').oninput=function(){manual=true;sum()};
+ var t=+$('pr').value||0,f=+$('fe').value||0,p=Math.max(0,t-f);
+ var c=calc(p,f)||0;$('cm').value=c||'';
+ $('sum').innerHTML='<div>سعر المطعم (تلقائي)<b>'+n(p)+' ج</b></div><div id="cml">'+('عمولة '+esc(cfg.name))+'<b>'+n(c)+' ج</b></div><div>صافي مكسبك<b>'+n(f-c)+' ج</b></div>'}
+$('pr').oninput=sum;$('fe').oninput=sum;
+$('xl').onclick=function(){var x=$('xt');x.hidden=!x.hidden;this.textContent=x.hidden?'＋ رقم تاني · ملاحظة (اختياري)':'− إخفاء'};
 $('add').onclick=function(){
  if(loadErr&&!staleAt){TY.toast('استنى لما البيانات تتحمّل الأول','err');return}
  if(!act()){TY.toast('ابدأ الشفت الأول عشان تسجل أوردر','err');return}
- manual=false;$('cml').textContent='عمولة '+cfg.name;sum();$('sh').classList.add('on');$('ph').focus()};
+ $('xt').hidden=true;$('xl').textContent='＋ رقم تاني · ملاحظة (اختياري)';sum();$('sh').classList.add('on');$('ph').focus()};
 function closeSh(){$('sh').classList.remove('on')}
 $('cn').onclick=closeSh;
 $('sh').onclick=function(e){if(e.target===this)closeSh()};
 $('save').onclick=async function(){
  var p=$('ph').value.trim();if(!p){TY.toast('اكتب رقم العميل الأول','err');$('ph').focus();return}
- var bm=badMoney([['pr','سعر الطلب'],['fe','الشحن'],['cm','العمولة']]);if(bm)return;
+ var bm=badMoney([['pr','الإجمالي على العميل'],['fe','الشحن']]);if(bm)return;
+ var tt=+$('pr').value||0,ff=+$('fe').value||0;if(tt<ff){TY.toast('الإجمالي لازم يكون أكبر من أو يساوي الشحن','err');$('pr').focus();return}
+ var pp=tt-ff,cc=calc(pp,ff)||0;
  var s=act();if(!s){TY.toast('الشفت خلص، ابدأ شفت جديد','err');closeSh();return}
- var now=new Date(),o={id:genId(),ts:now.getTime(),day:sday(s),shift_id:s.id,phone:p,phone2:$('ph2').value.trim(),notes:$('nt').value.trim(),tip:0,addr:$('ad').value.trim(),price:+$('pr').value||0,fee:+$('fe').value||0,comm:+$('cm').value||0,done:false};if(office)o.office_id=office.id;
+ var now=new Date(),o={id:genId(),ts:now.getTime(),day:sday(s),shift_id:s.id,phone:p,phone2:$('ph2').value.trim(),notes:$('nt').value.trim(),tip:0,addr:$('ad').value.trim(),price:pp,fee:ff,comm:cc,done:false};if(office)o.office_id=office.id;
  orders.push(o);['ph','ph2','ad','nt','pr','fe','cm'].forEach(function(i){$(i).value=''});closeSh();view='orders';render();try{window.scrollTo(0,0)}catch(e){}
  qop('orders','insert',o.id,o);saved('تم حفظ الأوردر')};
 function setTab(){[].forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.dataset.r===range)})}
@@ -818,6 +837,7 @@ async function loadOffice(){
 }
 function paintOffice(){
  var n=$('ofn');if(!n)return;
+ try{$('locbox').hidden=!office;locSync()}catch(e){}
  if(office){
   n.innerHTML='مربوط بـ <b>'+esc(office.name||'مكتب')+'</b>'+(office.role==='admin'?' · أدمن':'');
   $('oflink').hidden=true;$('ofout').hidden=false;
@@ -916,6 +936,33 @@ $('vt').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[da
 $('sp').onclick=function(){var i=$('pw'),h=i.type==='password';i.type=h?'text':'password';this.textContent=h?'🙈 إخفاء كلمة السر':'إظهار كلمة السر'};
 applyProf();render();boot();
 setInterval(function(){if(uid&&act()&&range!=='day')render()},30000);
+var locW=null,locT=0,locP=null,locOn=false;
+function locWant(){try{return !!uid&&localStorage.getItem('tayar_locshare_'+uid)==='1'}catch(e){return false}}
+function locStop(del){
+ if(locW!=null){try{navigator.geolocation.clearWatch(locW)}catch(e){}locW=null}
+ if(locOn&&del&&uid){try{sb.from('captain_locations').delete().eq('user_id',uid).then(function(){},function(){})}catch(e){}}
+ locOn=false;locP=null;locT=0;locMsg()}
+function locMsg(){var e=$('locst');if(!e)return;
+ e.textContent=!locWant()?'بيتشارك مكانك الحالي بس وانت في شفت شغال، ومفيش سجل تحركات. تقدر تقفله في أي وقت.':(act()?'موقعك بيتشارك دلوقتي مع '+((office&&office.name)||'المكتب')+' طول ما التطبيق مفتوح.':'شغال. هيبدأ يتشارك أول ما تفتح شفت.')}
+function locSend(p){
+ if(!uid||!office)return;
+ var now=Date.now(),c={lat:p.coords.latitude,lng:p.coords.longitude};
+ if(locP&&now-locT<30000)return;
+ locT=now;locP=c;
+ try{sb.from('captain_locations').upsert({user_id:uid,lat:c.lat,lng:c.lng,updated_at:new Date().toISOString()}).then(function(){},function(){})}catch(e){}}
+function locSync(){
+ var ok=locWant()&&office&&uid&&act();
+ if(!ok){if(locW!=null||locOn)locStop(true);locMsg();return}
+ if(locW==null&&navigator.geolocation){locOn=true;try{locW=navigator.geolocation.watchPosition(locSend,function(){},{enableHighAccuracy:true,maximumAge:15000,timeout:30000})}catch(e){}}
+ locMsg()}
+$('locsh').onchange=function(){
+ try{localStorage.setItem('tayar_locshare_'+uid,this.value)}catch(e){}
+ if(this.value==='1'){TY.toast('تمام، موقعك هيتشارك مع المكتب وانت في شفت شغال')}
+ else{locStop(true);TY.toast('وقفنا مشاركة الموقع')}
+ locSync()};
+(function(){try{$('locsh').value=locWant()?'1':'0'}catch(e){}})();
+setInterval(function(){try{$('locsh').value=locWant()?'1':'0';locSync()}catch(e){}},20000);
+
 setTimeout(function(){var b=document.getElementById('boot');if(b)b.classList.remove('on')},6000);
 
  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(r){window.swReg=r;try{window.dispatchEvent(new Event('tayar-sw'))}catch(e){}}).catch(function(){})})}
@@ -1061,8 +1108,7 @@ function swVer(w){
 async function swOffer(w){
  if(!w||(isNative()&&location.hostname!=='apdla-coder.github.io'))return;
  var v=await swVer(w);
- if(v&&localStorage.getItem('tayar_sw_skip')===v)return;
- ubShow('ubw',1)}
+  ubShow('ubw',1)}
 
 function swWatch(r){
  if(!r)return;swReg=r;
@@ -1137,9 +1183,9 @@ async function apkCheck(force){
  if(!isNative()||!el('uba'))return null;
  var mine=await nativeVer();
  var L=await apkLatest(mine.code,force),v=L.v;
- if(v&&v.code>mine.code&&localStorage.getItem('tayar_apk_skip')!==String(v.code)){
+ if(v&&v.code>mine.code){
   var t=el('ubat'),a=el('ubab'),b=el('uba');
-  if(t)t.textContent='النسخة '+v.name+' متاحة. اضغط تحميل.';
+  if(t)t.textContent='النسخة '+v.name+' جاهزة للتحميل. حمّلها وثبّتها فوق القديمة.';
   if(a)a.setAttribute('href',v.url);
   if(b){b.setAttribute('data-code',String(v.code));b.classList.add('on')}}
  return{mine:mine,tag:L.tag,newer:!!(v&&v.code>mine.code),shown:!!(el('uba')&&el('uba').classList.contains('on'))}}
@@ -1225,4 +1271,4 @@ if(isNative())apkCheck();
 <script src="native-notify.js"></script>
    <script src="tayar-map.js" defer></script>
 </body>
-         </html>
+</html>
