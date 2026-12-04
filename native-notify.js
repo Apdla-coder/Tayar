@@ -19,8 +19,8 @@
    ok=g;
   }catch(e){}
   return ok}
- function now(t,b,id){try{LN.schedule({notifications:[{id:id,title:t,body:b,schedule:{at:new Date(Date.now()+800)},channelId:CH}]})}catch(e){}}
- function remind(){if(!NS().again)return;try{LN.schedule({notifications:[{id:REMIND_ID,title:'☀️ جاهز تفتح شيفت النهاردة؟',body:'عدّى '+(REMIND_MS/36e5)+' ساعات من آخر شيفت. افتح شيفت جديد وابدأ تكسب 💪',schedule:{at:new Date(Date.now()+REMIND_MS),allowWhileIdle:true},channelId:CH}]})}catch(e){}}
+ function now(t,b,id){try{LN.schedule({notifications:[{id:id,title:t,body:b,schedule:{at:new Date(Date.now()+800)},channelId:CH,largeIcon:'tayar_large'}]})}catch(e){}}
+ function remind(){if(!NS().again)return;try{LN.schedule({notifications:[{id:REMIND_ID,title:'☀️ جاهز تفتح شيفت النهاردة؟',body:'عدّى '+(REMIND_MS/36e5)+' ساعات من آخر شيفت. افتح شيفت جديد وابدأ تكسب 💪',schedule:{at:new Date(Date.now()+REMIND_MS),allowWhileIdle:true},channelId:CH,largeIcon:'tayar_large'}]})}catch(e){}}
  window.ntf=function(t,b,tag){if(tag==='end'&&ok&&NS().on){now(t,b,20);remind()}};
  async function sync(){
   if(busy)return;
@@ -47,10 +47,28 @@
    if(lastLate!==String(S.late)){pend.forEach(function(n){if(n.id>=1000)drop.push({id:n.id})});pend=pend.filter(function(n){return n.id<1000});try{localStorage.setItem('nn_late',String(S.late))}catch(e){}}
    pend.forEach(function(n){if(n.id===REMIND_ID&&s){drop.push({id:n.id});return}if(n.id>13&&n.id<1000)return;have[n.id]=1;if(!want[n.id])drop.push({id:n.id})});
    if(drop.length)await LN.cancel({notifications:drop});
+   var DAILY=[
+    ['صباح الفل يا كابتن 🛵','الشارع مستنيك، افتح شفتك وابدأ تكسب'],
+    ['يوم جديد وفرصة جديدة 💪','شغّل التطبيق وافتح شفتك، وخلّي طيّار يحسب مكسبك'],
+    ['قهوتك وشفتك ولا يهمك ☕','ابدأ النهاردة صح، وسجّل كل أوردر من أوله'],
+    ['النهاردة أحسن من إمبارح 🌞','الدنيا لسه بكره والمكسب مستني، يلا بينا'],
+    ['خلّي النهاردة رقم قياسي 🏆','كل أوردر زيادة بيقرّبك من هدفك. افتح الشفت'],
+    ['التيبس بيحب الكابتن النشيط 🎁','النشاط من بدري بيبان في آخر اليوم'],
+    ['مكسبك بيتحسب من دلوقتي 📊','الكابتن اللي بيسجّل أوردراته بيعرف مكسبه الحقيقي'],
+    ['خطوة بخطوة والمحفظة بتكبر 💰','افتح شفتك وابدأ يومك'],
+    ['يلا يا بطل 🛵','أوردرات النهاردة مستنياك، وفلوسها في جيبك'],
+    ['أسبوعك بيتحسب من النهاردة 📈','ابدأ قوي من أول يوم'],
+    ['افتخر بشغلك 🧡','كل أوردر بيوصّل حاجة حلوة لحد. يومك سعيد'],
+    ['الشارع مليان فرص 🚀','افتح شفتك قبل الزحمة ما تبدأ'],
+    ['انت بتعملها كل يوم 👏','مين قال التوصيل صعب؟ يلا نكمل'],
+    ['ابدأ بدري وكسبك أكبر ⏰','أول الأوردرات بتفتح يومك كله']];
+   var b0=new Date();b0.setHours(9,0,0,0);if(b0.getTime()<=t)b0=new Date(b0.getTime()+864e5);
+   for(var di=0;di<14;di++){var at2=b0.getTime()+di*864e5,mg=DAILY[Math.floor(at2/864e5)%DAILY.length];
+    want[5000+di]={t:mg[0],b:mg[1],at:at2}}
    var add=[];
    Object.keys(want).forEach(function(id){
     if(have[id])return;var w=want[id];
-    add.push({id:+id,title:w.t,body:w.b,schedule:{at:new Date(w.at),allowWhileIdle:true},channelId:CH})});
+    add.push({id:+id,title:w.t,body:w.b,schedule:{at:new Date(w.at),allowWhileIdle:true},channelId:CH,largeIcon:'tayar_large'})});
    if(add.length)await LN.schedule({notifications:add});
   }catch(e){}
   busy=false}
