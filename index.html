@@ -936,24 +936,32 @@ $('vt').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[da
 $('sp').onclick=function(){var i=$('pw'),h=i.type==='password';i.type=h?'text':'password';this.textContent=h?'🙈 إخفاء كلمة السر':'إظهار كلمة السر'};
 applyProf();render();boot();
 setInterval(function(){if(uid&&act()&&range!=='day')render()},30000);
-var locW=null,locT=0,locP=null,locOn=false;
+var locW=null,locT=0,locP=null,locOn=false,locErr='',locSent=0;
 function locWant(){try{return !!uid&&localStorage.getItem('tayar_locshare_'+uid)==='1'}catch(e){return false}}
 function locStop(del){
  if(locW!=null){try{navigator.geolocation.clearWatch(locW)}catch(e){}locW=null}
  if(locOn&&del&&uid){try{sb.from('captain_locations').delete().eq('user_id',uid).then(function(){},function(){})}catch(e){}}
- locOn=false;locP=null;locT=0;locMsg()}
+ locOn=false;locP=null;locT=0;locErr='';locSent=0;locMsg()}
 function locMsg(){var e=$('locst');if(!e)return;
- e.textContent=!locWant()?'بيتشارك مكانك الحالي بس وانت في شفت شغال، ومفيش سجل تحركات. تقدر تقفله في أي وقت.':(act()?'موقعك بيتشارك دلوقتي مع '+((office&&office.name)||'المكتب')+' طول ما التطبيق مفتوح.':'شغال. هيبدأ يتشارك أول ما تفتح شفت.')}
+ var t;
+ if(!locWant())t='بيتشارك مكانك الحالي بس وانت في شفت شغال، ومفيش سجل تحركات. تقدر تقفله في أي وقت.';
+ else if(!office)t='شغال، بس حسابك مش مربوط بمكتب، فمفيش حد يتشارك معاه. المشاركة بتشتغل بس لما تكون تابع لمكتب.';
+ else if(!act())t='شغال. هيبدأ يتشارك أول ما تفتح شفت.';
+ else if(locErr==='perm')t='⚠️ الموبايل رافض يدينا موقعك. من إعدادات الموبايل: التطبيقات ← طيّار ← الأذونات ← الموقع ← سماح، وبعدها افتح التطبيق تاني.';
+ else if(locErr==='save')t='⚠️ موقعك اتحدد بس مش بيتسجل عند المكتب. تأكد إن النت شغال، ولو فضلت كده قفل التطبيق وافتحه.';
+ else if(locSent)t='✅ موقعك بيتشارك دلوقتي مع '+((office&&office.name)||'المكتب')+'. آخر تحديث '+new Date(locSent).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})+'.';
+ else t='شغال. لسه بنحدد موقعك… لو طولت كتير، تأكد إن الـGPS شغال.';
+ e.textContent=t}
 function locSend(p){
  if(!uid||!office)return;
  var now=Date.now(),c={lat:p.coords.latitude,lng:p.coords.longitude};
  if(locP&&now-locT<30000)return;
  locT=now;locP=c;
- try{sb.from('captain_locations').upsert({user_id:uid,lat:c.lat,lng:c.lng,updated_at:new Date().toISOString()}).then(function(){},function(){})}catch(e){}}
+ try{sb.from('captain_locations').upsert({user_id:uid,lat:c.lat,lng:c.lng,updated_at:new Date().toISOString()}).then(function(r){if(r&&r.error){locErr='save'}else{locErr='';locSent=Date.now()}locMsg()},function(){locErr='save';locMsg()})}catch(e){locErr='save';locMsg()}}
 function locSync(){
  var ok=locWant()&&office&&uid&&act();
  if(!ok){if(locW!=null||locOn)locStop(true);locMsg();return}
- if(locW==null&&navigator.geolocation){locOn=true;try{locW=navigator.geolocation.watchPosition(locSend,function(){},{enableHighAccuracy:true,maximumAge:15000,timeout:30000})}catch(e){}}
+ if(locW==null){if(navigator.geolocation){locOn=true;try{locW=navigator.geolocation.watchPosition(locSend,function(){locErr='perm';locMsg()},{enableHighAccuracy:true,maximumAge:15000,timeout:30000})}catch(e){locErr='perm';locMsg()}}else{locErr='perm'}}
  locMsg()}
 $('locsh').onchange=function(){
  try{localStorage.setItem('tayar_locshare_'+uid,this.value)}catch(e){}
