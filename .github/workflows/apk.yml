@@ -46,6 +46,12 @@ jobs:
             "server": {
               "url": "https://apdla-coder.github.io/Tayar/",
               "errorPath": "offline.html"
+            },
+            "plugins": {
+              "LocalNotifications": {
+                "smallIcon": "ic_stat_tayar",
+                "iconColor": "#FF6B1A"
+              }
             }
           }
           JSON
@@ -92,6 +98,14 @@ jobs:
           open(f'{R}/mipmap-anydpi-v26/ic_launcher_round.xml', 'w').write(xml)
           os.makedirs(f'{R}/values', exist_ok=True)
           open(f'{R}/values/tayar_colors.xml', 'w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="tayar_bg">' + BG + '</color></resources>\n')
+          for d, sz in {'mdpi': 24, 'hdpi': 36, 'xhdpi': 48, 'xxhdpi': 72, 'xxxhdpi': 96}.items():
+              os.makedirs(f'{R}/drawable-{d}', exist_ok=True)
+              a = fg.resize((sz, sz), Image.LANCZOS).split()[3]
+              w = Image.new('RGBA', (sz, sz), (255, 255, 255, 255))
+              w.putalpha(a)
+              w.save(f'{R}/drawable-{d}/ic_stat_tayar.png')
+          os.makedirs(f'{R}/drawable', exist_ok=True)
+          full.resize((256, 256), Image.LANCZOS).save(f'{R}/drawable/tayar_large.png')
           PY
       - name: Private signing key
         env:
