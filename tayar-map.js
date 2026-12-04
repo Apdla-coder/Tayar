@@ -75,7 +75,10 @@ var fo=null;try{for(var k=0;k<orders.length;k++){if(orders[k].id===oid){fo=order
 if(fo&&(fo.done||fo.cancelled))continue;
 var g=document.createElement('button');g.type='button';g.className='ed';g.textContent='افتح في خرائط جوجل 🧭';
 g.setAttribute('style','flex:1 1 100%;background:#1a73e8!important;color:#fff!important;font-weight:800;border:0!important');
-g.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();gm()});
+g._o=fo;
+g.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();
+var st=stopFor(ev.currentTarget._o);if(!st){toast('الأوردر ده مفيهوش عنوان');return}
+openMaps(gurl([st]),null)});
 var pn=b.parentNode;pn.insertBefore(g,pn.firstChild)}
 }catch(e){}}
 var _mo=null;
