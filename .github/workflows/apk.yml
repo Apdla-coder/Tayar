@@ -36,7 +36,7 @@ jobs:
           RUN_NUMBER: ${{ github.run_number }}
         run: |
           npm init -y
-          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6 @capacitor/app@6 capacitor-native-settings@^6.0.0
+          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6 @capacitor/app@6 @capacitor/geolocation@6 capacitor-native-settings@^6.0.0
           npx cap init "Tayar Banha" com.apdla.tayar --web-dir www
           cat > capacitor.config.json <<'JSON'
           {
@@ -72,7 +72,7 @@ jobs:
         run: |
           python3 -m pip install --break-system-packages pillow
           python3 - <<'PY'
-          from PIL import Image, ImageDraw
+          from PIL import Image, ImageDraw, ImageChops, ImageFilter
           import os
           R = 'android/app/src/main/res'
           BG = '#FF6B1A'
@@ -98,11 +98,21 @@ jobs:
           open(f'{R}/mipmap-anydpi-v26/ic_launcher_round.xml', 'w').write(xml)
           os.makedirs(f'{R}/values', exist_ok=True)
           open(f'{R}/values/tayar_colors.xml', 'w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="tayar_bg">' + BG + '</color></resources>\n')
+          bg = Image.new('RGB', fg.size, (255, 107, 26))
+          diff = ImageChops.difference(fg.convert('RGB'), bg).convert('L')
+          mask = diff.point(lambda v: 255 if v > 60 else 0).filter(ImageFilter.GaussianBlur(1)).point(lambda v: 255 if v > 128 else 0)
+          bbox = mask.getbbox()
+          if bbox:
+              mask = mask.crop(bbox)
           for d, sz in {'mdpi': 24, 'hdpi': 36, 'xhdpi': 48, 'xxhdpi': 72, 'xxxhdpi': 96}.items():
               os.makedirs(f'{R}/drawable-{d}', exist_ok=True)
-              a = fg.resize((sz, sz), Image.LANCZOS).split()[3]
+              inner = int(sz * 0.92)
+              m = mask.copy()
+              m.thumbnail((inner, inner), Image.LANCZOS)
+              canvas = Image.new('L', (sz, sz), 0)
+              canvas.paste(m, ((sz - m.width) // 2, (sz - m.height) // 2))
               w = Image.new('RGBA', (sz, sz), (255, 255, 255, 255))
-              w.putalpha(a)
+              w.putalpha(canvas)
               w.save(f'{R}/drawable-{d}/ic_stat_tayar.png')
           os.makedirs(f'{R}/drawable', exist_ok=True)
           full.resize((256, 256), Image.LANCZOS).save(f'{R}/drawable/tayar_large.png')
