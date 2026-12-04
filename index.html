@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<!-- v2026-12-04.1 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
@@ -1154,7 +1155,8 @@ function swVer(w){
 async function swOffer(w){
  if(!w||(isNative()&&location.hostname!=='apdla-coder.github.io'))return;
  var v=await swVer(w);
-  ubShow('ubw',1)}
+ try{if(v&&localStorage.getItem('tayar_sw_skip')===v)return}catch(e){}
+ ubShow('ubw',1)}
 
 function swWatch(r){
  if(!r)return;swReg=r;
