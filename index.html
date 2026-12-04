@@ -317,6 +317,14 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <button class="btn" id="tno" style="background:var(--mu)">لا، تم التسليم من غير تيبس</button>
 <button class="btn s" id="tcn">إلغاء</button>
 </div></div>
+<div class="sh" id="lp"><div class="pn">
+<h3 id="lp_t">📍 مشاركة موقعك مع المكتب</h3>
+<div class="note" id="lp_x" style="margin:6px 0 12px"></div>
+<div class="note" id="lp_steps" style="display:none;margin:0 0 12px"></div>
+<button class="btn" id="lp_ok">سماح بالموقع</button>
+<button class="btn" id="lp_set" style="display:none">افتح إعدادات التطبيق</button>
+<button class="btn s" id="lp_no">ليس دلوقتي</button>
+</div></div>
 <div class="sh" id="pf"><div class="pn">
 <div class="pfh"><div class="pfa" id="pfa"></div><h3 id="pfn"></h3><small id="pfc"></small></div>
 <div class="pfs" id="pfs"></div>
@@ -839,7 +847,7 @@ function paintOffice(){
  var n=$('ofn');if(!n)return;
  try{$('locbox').hidden=!office;locSync()}catch(e){}
  if(office){
-  n.innerHTML='مربوط بـ <b>'+esc(office.name||'مكتب')+'</b>'+(office.role==='admin'?' · أدمن':'');
+  n.innerHTML='مربوط بـ <b>'+esc(office.name||'مكتب')+'</b>'+(office.role==='admin'?' · أدمن · <a href="admin.html" style="color:var(--bl);font-weight:800">افتح لوحة المكتب ↗</a>':'');
   $('oflink').hidden=true;$('ofout').hidden=false;
  }else{
   n.textContent='مش مربوط بمكتب. الكابتن المستقل بيشتغل زي ما هو.';
@@ -875,11 +883,16 @@ function showAuth(){
  if(window.Welcome){Welcome.open(0);return}
  var go=function(){if(window.Welcome&&!$('wl'))Welcome.open(0);else $('lg').classList.add('on')};
  if(document.readyState==='complete')go();else window.addEventListener('load',go)}
+function clearAuthStore(){
+ try{for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&k.indexOf('sb-')===0&&k.indexOf('-auth-token')>-1)localStorage.removeItem(k)}}catch(e){}
+ try{localStorage.removeItem('tayar_active_uid')}catch(e){}}
 async function boot(){
  var s;try{s=await sb.auth.getSession()}catch(e){s={data:{session:null}}}
  if(!s||!s.data||!s.data.session){showAuth();return}
+ var lastId='';try{lastId=localStorage.getItem('tayar_active_uid')||''}catch(e){}
+ if(lastId&&s.data.session.user.id!==lastId){try{await sb.auth.signOut()}catch(e){}clearAuthStore();showAuth();return}
  if(window.Welcome&&Welcome.close)Welcome.close();
- uid=s.data.session.user.id;$('lg').classList.remove('on');
+ uid=s.data.session.user.id;try{localStorage.setItem('tayar_active_uid',uid)}catch(e){}$('lg').classList.remove('on');
  await loadData();
  await loadOffice();
  paintOffice();applyProf();render();paintSync();kick();var b=$('boot');if(b)b.classList.remove('on');
@@ -909,7 +922,7 @@ $('su').onclick=function(){ if(window.Welcome){$('lg').classList.remove('on');We
 $('lo').onclick=async function(){
  if(Q.length&&!(await TY.confirm({icon:'⚠️',kind:'warn',danger:true,title:'فيه تغييرات لسه ما اتحفظتش',text:'لو خرجت دلوقتي هتضيع. استنى لما النت يرجع وتتحفظ، أو اخرج وتتجاهلها.',ok:'اخرج واتجاهلها',cancel:'استنى'})))return;
  try{localStorage.removeItem(QK());localStorage.removeItem(CK())}catch(e){}
- await sb.auth.signOut();uid=null;Q=[];loadErr=false;staleAt=0;paintSync();orders=[];shifts=[];prof={name:'',photo:'',logo:''};cfg=Object.assign({},DEF);
+ await sb.auth.signOut();clearAuthStore();uid=null;Q=[];loadErr=false;staleAt=0;paintSync();orders=[];shifts=[];prof={name:'',photo:'',logo:''};cfg=Object.assign({},DEF);
  office=null;paintOffice();applyProf();render();$('cf').classList.remove('on');
  if(window.Welcome){Welcome.open(0)}else{$('lg').classList.add('on')}};
 $('pwb').onclick=async function(){var v=$('npw').value;if(v.length<6){TY.toast('كلمة السر لازم ٦ حروف على الأقل','err');$('npw').focus();return}
@@ -937,6 +950,27 @@ $('sp').onclick=function(){var i=$('pw'),h=i.type==='password';i.type=h?'text':'
 applyProf();render();boot();
 setInterval(function(){if(uid&&act()&&range!=='day')render()},30000);
 var locW=null,locT=0,locP=null,locOn=false,locErr='',locSent=0;
+var locPermTried=false;
+function locPermHide(){var e=$('lp');if(e)e.classList.remove('on')}
+function locPermShow(denied){
+ var e=$('lp');if(!e)return;
+ var nat=false;try{nat=isNative()}catch(x){}
+ $('lp_t').textContent=denied?'📍 إذن الموقع متقفول':'📍 مشاركة موقعك مع المكتب';
+ $('lp_x').textContent=denied?'الموبايل رافض إذن الموقع للتطبيق، فمش قادرين نشارك مكانك مع المكتب دلوقتي. تقدر تفتحه من الإعدادات وترجع هنا.':'عشان المكتب يشوف مكانك وانت في شفت شغال، محتاجين إذن الموقع من الموبايل. دوس «سماح بالموقع» والموبايل هيظهرلك سؤال الإذن.';
+ $('lp_ok').style.display=denied?'none':'';
+ $('lp_set').style.display=(denied&&nat)?'':'none';
+ var st=$('lp_steps');
+ st.textContent=nat?'من إعدادات الموبايل: التطبيقات ← طيّار ← الأذونات ← الموقع ← سماح، وبعدها ارجع للتطبيق.':'من المتصفح: دوس على علامة القفل جنب العنوان فوق ← الأذونات ← الموقع ← سماح، وبعدها حدّث الصفحة.';
+ st.style.display=(denied&&!nat)?'':'none';
+ e.classList.add('on')}
+function locPermAsk(){
+ if(!navigator.geolocation){locPermShow(true);return}
+ try{navigator.geolocation.getCurrentPosition(function(){locErr='';locMsg();locPermHide();locSync()},function(err){if(err&&err.code===1){locErr='perm';locMsg();locPermShow(true)}else locPermHide()},{enableHighAccuracy:false,timeout:10000,maximumAge:60000})}catch(e){locPermShow(true)}}
+$('lp_ok').onclick=function(){locPermAsk()};
+$('lp_no').onclick=function(){locPermHide()};
+$('lp_set').onclick=function(){
+ try{var P=window.Capacitor&&window.Capacitor.Plugins;if(P&&P.NativeSettings&&P.NativeSettings.openAndroid){P.NativeSettings.openAndroid({option:'application_details'});return}}catch(e){}
+ $('lp_steps').style.display=''};
 function locWant(){try{return !!uid&&localStorage.getItem('tayar_locshare_'+uid)==='1'}catch(e){return false}}
 function locStop(del){
  if(locW!=null){try{navigator.geolocation.clearWatch(locW)}catch(e){}locW=null}
@@ -957,16 +991,20 @@ function locSend(p){
  var now=Date.now(),c={lat:p.coords.latitude,lng:p.coords.longitude};
  if(locP&&now-locT<30000)return;
  locT=now;locP=c;
- try{sb.from('captain_locations').upsert({user_id:uid,lat:c.lat,lng:c.lng,updated_at:new Date().toISOString()}).then(function(r){if(r&&r.error){locErr='save'}else{locErr='';locSent=Date.now()}locMsg()},function(){locErr='save';locMsg()})}catch(e){locErr='save';locMsg()}}
+ try{sb.from('captain_locations').upsert({user_id:uid,lat:c.lat,lng:c.lng,updated_at:new Date().toISOString()}).then(function(r){if(r&&r.error){locErr='save'}else{locErr='';locSent=Date.now();locPermTried=false;locPermHide()}locMsg()},function(){locErr='save';locMsg()})}catch(e){locErr='save';locMsg()}}
 function locSync(){
  var ok=locWant()&&office&&uid&&act();
  if(!ok){if(locW!=null||locOn)locStop(true);locMsg();return}
- if(locW==null){if(navigator.geolocation){locOn=true;try{locW=navigator.geolocation.watchPosition(locSend,function(){locErr='perm';locMsg()},{enableHighAccuracy:true,maximumAge:15000,timeout:30000})}catch(e){locErr='perm';locMsg()}}else{locErr='perm'}}
+ if(locW==null){if(navigator.geolocation){locOn=true;try{locW=navigator.geolocation.watchPosition(locSend,function(){locErr='perm';locMsg();if(!locPermTried){locPermTried=true;locPermShow(true)}},{enableHighAccuracy:true,maximumAge:15000,timeout:30000})}catch(e){locErr='perm';locMsg()}}else{locErr='perm'}}
  locMsg()}
 $('locsh').onchange=function(){
  try{localStorage.setItem('tayar_locshare_'+uid,this.value)}catch(e){}
- if(this.value==='1'){TY.toast('تمام، موقعك هيتشارك مع المكتب وانت في شفت شغال')}
- else{locStop(true);TY.toast('وقفنا مشاركة الموقع')}
+ if(this.value==='1'){TY.toast('تمام، موقعك هيتشارك مع المكتب وانت في شفت شغال');
+  if(office&&act()){try{
+   if(navigator.permissions&&navigator.permissions.query){navigator.permissions.query({name:'geolocation'}).then(function(r){if(r.state!=='granted')locPermShow(false)},function(){locPermShow(false)})}
+   else locPermShow(false)}catch(e){}}
+ }
+ else{locStop(true);locPermHide();TY.toast('وقفنا مشاركة الموقع')}
  locSync()};
 (function(){try{$('locsh').value=locWant()?'1':'0'}catch(e){}})();
 setInterval(function(){try{$('locsh').value=locWant()?'1':'0';locSync()}catch(e){}},20000);
