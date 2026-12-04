@@ -488,7 +488,7 @@ function paint(){
  var late=orders.filter(function(o){return !o.done&&!o.cancelled&&o.ts>=t0()&&Date.now()-o.ts>18e5});
  $('lateBox').innerHTML=late.length?'<div class="late">⚠️ <b>'+late.length+'</b> أوردر لسه ماتسلمش من أكتر من ٣٠ دقيقة:<br>'+late.slice(0,5).map(function(o){return esc(pname(o.user_id))+' · '+esc(o.addr||o.phone||'')+' · من '+tm(o.ts)}).join('<br>')+'</div>':'';
 
- var caps=members.filter(function(m){return m.role==='captain'});
+ var caps=members.filter(function(m){return m.role==='captain'||locs[m.user_id]});
  var net={};caps.forEach(function(m){net[m.user_id]=sumOf(inR(orders.filter(function(o){return o.user_id===m.user_id}))).net});
  caps.sort(function(x,y){return net[y.user_id]-net[x.user_id]});
  $('capToday').innerHTML=caps.length?caps.map(function(m){return capRow(m.user_id)}).join(''):empty('🧑‍🔧','مفيش كباتن مربوطين لسه','اعمل كود دعوة من تبويب «أكواد الدعوة» وابعتهولهم');
@@ -526,7 +526,7 @@ function paintLive(){
   var l=locs[m.user_id],s=sumOf(inR(orders.filter(function(o){return o.user_id===m.user_id})));
   var live=l&&Date.now()-new Date(l.updated_at).getTime()<6e5;
   var st=l?(live?'<span style="color:var(--ok)">● متصل</span> · '+agoTxt(l.updated_at):'<span style="color:var(--mu)">● آخر ظهور '+agoTxt(l.updated_at)+'</span>'):'<span style="color:var(--mu)">مشاركة الموقع مقفولة</span>';
-  return '<div class="o"><div class="r1"><div class="ad">'+esc(pname(m.user_id))+'</div>'+(l?'<a href="https://www.google.com/maps/search/?api=1&query='+(+l.lat).toFixed(6)+','+(+l.lng).toFixed(6)+'" target="_blank" rel="noopener" style="font-size:13px;font-weight:800;color:var(--bl);text-decoration:none;border:1px solid var(--br);border-radius:10px;padding:6px 10px;white-space:nowrap">خرائط جوجل ↗</a>':'')+'</div>'+
+  return '<div class="o"><div class="r1"><div class="ad">'+esc(pname(m.user_id))+(m.role==='admin'?' <span style="font-size:12px;color:var(--mu);font-weight:700">(أدمن)</span>':'')+'</div>'+(l?'<a href="https://www.google.com/maps/search/?api=1&query='+(+l.lat).toFixed(6)+','+(+l.lng).toFixed(6)+'" target="_blank" rel="noopener" style="font-size:13px;font-weight:800;color:var(--bl);text-decoration:none;border:1px solid var(--br);border-radius:10px;padding:6px 10px;white-space:nowrap">خرائط جوجل ↗</a>':'')+'</div>'+
    '<div class="sub">'+st+'</div><div class="sub">'+s.cnt+' أوردر · '+s.done+' تم · شحن '+s.fee+' · عمولة '+s.comm+'</div></div>';
  }).join(''):empty('🧑‍🔧','مفيش كباتن مربوطين لسه','');
 }
