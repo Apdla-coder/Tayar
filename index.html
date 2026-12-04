@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- v2026-12-04.1 -->
+<!-- v2026-12-04.3 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
@@ -318,6 +318,11 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <button class="btn" id="tno" style="background:var(--mu)">لا، تم التسليم من غير تيبس</button>
 <button class="btn s" id="tcn">إلغاء</button>
 </div></div>
+<div class="sh" id="sd"><div class="pn">
+<h3>🏁 خلص الشفت</h3>
+<div id="sdBody"></div>
+<button class="btn" id="sdOk" style="margin-top:12px">تمام</button>
+</div></div>
 <div class="sh" id="lp"><div class="pn">
 <h3 id="lp_t">📍 مشاركة موقعك مع المكتب</h3>
 <div class="note" id="lp_x" style="margin:6px 0 12px"></div>
@@ -493,7 +498,7 @@ var SB_URL='https://kuzdbttvyoltjrwazfqh.supabase.co';
 var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt1emRidHR2eW9sdGpyd2F6ZnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTM3NTUsImV4cCI6MjExMTI4OTc1NX0.aeVgGuzN9Wv9kA30mW8c_khEmVGWkS-6nBJtBWnYxlI';
 var sb=supabase.createClient(SB_URL,SB_KEY);
 var DEF={name:'المطعم',type:'pct',base:'fee',val:0};
-var otab='new',cfg=Object.assign({},DEF),prof={name:'',photo:'',logo:''},orders=[],shifts=[],range='cur',view='orders',manual=false,uid=null;
+var otab='new',cfg=Object.assign({},DEF),prof={name:'',photo:'',logo:''},orders=[],shifts=[],range='cur',view='orders',manual=false,uid=null,stl=[];
 var office=null;
 function $(i){return document.getElementById(i)}
 function dk(d){return d.toLocaleDateString('en-CA')}
@@ -612,7 +617,7 @@ function mergeQueue(){
 async function loadData(){
  try{
   var res=await Promise.all([loadProf(),pageAll('shifts','start_ts'),pageAll('orders','ts')]);
-  prof=res[0].p;cfg=res[0].c;shifts=res[1];orders=res[2];loadErr=false;staleAt=0;mergeQueue();cacheSave();return true
+  prof=res[0].p;cfg=res[0].c;shifts=res[1];orders=res[2];loadErr=false;staleAt=0;mergeQueue();cacheSave();try{await loadStl()}catch(e){}return true
  }catch(e){loadErr=true;orders=[];shifts=[];prof={name:'',photo:'',logo:''};cfg=Object.assign({},DEF);cacheLoad();mergeQueue();return false}}
 async function reloadData(){
  if(!uid)return;
@@ -651,9 +656,46 @@ function applyProf(){
 async function toggleShift(){
  if(loadErr&&!staleAt){TY.toast('استنى لما البيانات تتحمّل الأول','err');return}
  var s=act();
- if(s){if(!(await TY.confirm({icon:'⏹',kind:'info',title:'إنهاء الشفت؟',text:'هيتقفل الشفت الحالي وتقدر تبدأ واحد جديد بعد كده.',ok:'إنهاء الشفت',cancel:'لسه شغال'})))return;s.end_ts=Date.now();render();qop('shifts','update',s.id,{end_ts:s.end_ts},{end_ts:null});saved('خلص الشفت')}
- else{s={id:genId(),start_ts:Date.now(),end_ts:null};if(office)s.office_id=office.id;shifts.unshift(s);range='cur';setTab();render();qop('shifts','insert',s.id,s);saved('بدأ الشفت')}}
+ if(s){if(!(await TY.confirm({icon:'⏹',kind:'info',title:'إنهاء الشفت؟',text:'هيتقفل الشفت الحالي وتقدر تبدأ واحد جديد بعد كده.',ok:'إنهاء الشفت',cancel:'لسه شغال'})))return;s.end_ts=Date.now();render();try{locSync()}catch(e){}qop('shifts','update',s.id,{end_ts:s.end_ts},{end_ts:null});saved('خلص الشفت');showShiftSummary(s)}
+ else{s={id:genId(),start_ts:Date.now(),end_ts:null};if(office)s.office_id=office.id;shifts.unshift(s);range='cur';setTab();render();try{locArm=true;locSync()}catch(e){}qop('shifts','insert',s.id,s);saved('بدأ الشفت')}}
 
+function stlOf(sid){return stl.filter(function(x){return x.shift_id===sid})[0]}
+function stlTag(s){var x=stlOf(s.id);return x?'<div class="sub">التصفية: '+(x.status==='approved'?'تمت ✓':x.status==='review'?'مطلوب مراجعة':'قيد المراجعة')+'</div>':''}
+async function loadStl(){try{var r=await sb.from('settlements').select('id,shift_id,status,note,decided_at').eq('captain_id',uid);if(!r.error)stl=r.data||[]}catch(e){}}
+function showShiftSummary(s){
+ var so=orders.filter(function(o){return o.shift_id===s.id});
+ var dn=0,cc=0,f=0,c=0,t=0,cust=0;
+ so.forEach(function(o){if(o.cancelled){cc++;return}if(o.done){dn++;f+=+o.fee||0;c+=+o.comm||0;t+=+o.tip||0;cust+=+o.price||0}});
+ var pd=so.length-dn-cc;
+ var R=function(l,v){return '<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--br)"><span style="color:var(--mu)">'+l+'</span><b>'+v+'</b></div>'};
+ var h='<div style="text-align:center;margin:2px 0 10px"><div style="font-size:13px;color:var(--mu)">من '+tm(s.start_ts)+' لـ '+tm(s.end_ts)+' · '+hm(dur(s))+'</div>'+
+ '<div style="font-size:32px;font-weight:800;margin:6px 0 2px">'+n(f-c+t)+' ج</div><div style="font-size:13px;color:var(--mu)">صافي مكسبك من الشفت ده</div></div>'+
+ R('عدد الأوردرات',so.length)+R('تم التسليم ✅',dn)+(pd?R('لسه ماتسلّمتش ⏳',pd):'')+(cc?R('ملغية ❌',cc):'')+
+ R('مجموع الشحن',n(f)+' ج')+(c?R('عمولة '+esc(cfg.name),'− '+n(c)+' ج'):'')+(t?R('التيبس 🎁',n(t)+' ج'):'')+
+ (pd?'<div class="note" style="margin-top:10px">في '+pd+' أوردر لسه ماتسلّمتش من الشفت ده، هتلاقيهم في قائمة الأوردرات.</div>':'');
+ if(office){
+  h+=R('العُهدة للمكتب (فلوس الطلبات المسلّمة)',n(cust)+' ج');
+  var x=stlOf(s.id);
+  if(x&&x.status==='approved')h+='<div class="note" style="margin-top:10px">✅ المكتب قبِل التصفية واستلم العُهدة'+(x.decided_at?' · '+new Date(x.decided_at).toLocaleDateString('ar-EG',{day:'numeric',month:'short'}):'')+'</div>';
+  else if(x&&x.status==='pending')h+='<div class="note" style="margin-top:10px">📤 التصفية اتقدّمت للمكتب ومستنية المراجعة.</div>';
+  else{h+='<button class="btn" id="sdSettle" style="margin-top:10px">قدّم تصفية الشفت للمكتب 💰</button>';
+   if(x&&x.status==='review')h+='<div class="note" style="margin-top:8px">المكتب طلب مراجعة'+(x.note?': '+esc(x.note):'')+'. عدّل اللي محتاج يتعدل وقدّم تاني بنفس الزرار.</div>'}
+ }
+ $('sdBody').innerHTML=h;
+ $('sdOk').style.background=office?'var(--mu)':'';
+ var b=$('sdSettle');if(b)b.onclick=function(){submitSettle(s)};
+ $('sd').classList.add('on')}
+async function submitSettle(s){
+ var so=orders.filter(function(o){return o.shift_id===s.id});
+ var dn=0,cc=0,f=0,c=0,t=0,cust=0;
+ so.forEach(function(o){if(o.cancelled){cc++;return}if(o.done){dn++;f+=+o.fee||0;c+=+o.comm||0;t+=+o.tip||0;cust+=+o.price||0}});
+ var pd=so.length-dn-cc;
+ var b=$('sdSettle');if(b){b.disabled=true;b.textContent='بنقدّم...'}
+ var x=stlOf(s.id),r;
+ if(x)r=await sb.from('settlements').update({orders_count:so.length,delivered:dn,pending:pd,cancelled:cc,fees:n(f),commission:n(c),tips:n(t),net:n(f-c+t),custody:n(cust),status:'pending',note:''}).eq('id',x.id);
+ else r=await sb.from('settlements').insert({id:genId(),office_id:office.id,captain_id:uid,shift_id:s.id,orders_count:so.length,delivered:dn,pending:pd,cancelled:cc,fees:n(f),commission:n(c),tips:n(t),net:n(f-c+t),custody:n(cust)});
+ if(r&&r.error){if(b){b.disabled=false;b.textContent='قدّم تصفية الشفت للمكتب 💰'}TY.alert({icon:'⚠️',kind:'warn',title:'التصفية ماتقدّمتش',text:'حصل خطأ في الحفظ على السيرفر.\n'+(r.error.message||r.error),ok:'تمام'});return}
+ await loadStl();showShiftSummary(s);render();TY.toast('اتقدّمت التصفية للمكتب','ok')}
 var selDay=dk(new Date()),selShift='all';
 function sday(s){return dk(new Date(s.start_ts))}
 function odDay(o){var s=shifts.filter(function(x){return x.id===o.shift_id})[0];return s?sday(s):o.day}
@@ -716,7 +758,7 @@ function render(){
  $('bars').innerHTML=bars;
  $('shl').innerHTML=range==='cur'?'':'<h2>الورديات</h2>'+(SH.length?SH.map(function(s){
   var so=orders.filter(function(o){return o.shift_id===s.id&&!o.cancelled});
-  return '<div class="o"><div class="r1"><div class="ad">'+new Date(s.start_ts).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})+'</div><div class="tot">'+netOf(so)+' ج</div></div><div class="sub">'+tm(s.start_ts)+' → '+(s.end_ts?tm(s.end_ts):'شغال دلوقتي')+' · '+hm(dur(s))+' · '+so.length+' أوردر</div></div>'}).join(''):empty('🗓️','لا توجد ورديات في الفترة دي','اختار فترة تانية من فوق'));
+  return '<div class="o"><div class="r1"><div class="ad">'+new Date(s.start_ts).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})+'</div><div class="tot">'+netOf(so)+' ج</div></div><div class="sub">'+tm(s.start_ts)+' → '+(s.end_ts?tm(s.end_ts):'شغال دلوقتي')+' · '+hm(dur(s))+' · '+so.length+' أوردر</div>'+stlTag(s)+'</div>'}).join(''):empty('🗓️','لا توجد ورديات في الفترة دي','اختار فترة تانية من فوق'));
  var PI=pendIds(),ND=L.filter(function(o){return !o.done&&!o.cancelled}),DD=L.filter(function(o){return o.done&&!o.cancelled}),CC=L.filter(function(o){return o.cancelled}),LL=otab==='new'?ND:DD.concat(CC);
  $('otabs').children[0].innerHTML='لسه ما اتسلّمتش <span class="cnt">'+ND.length+'</span>';$('otabs').children[1].innerHTML='تم التسليم <span class="cnt">'+DD.length+'</span>';
  [].forEach.call($('otabs').children,function(b){b.classList.toggle('on',b.dataset.o===otab)});
@@ -937,6 +979,7 @@ async function finishTip(v){var o=find(tipId);closeTp();if(!o)return;if(await pa
 $('tyes').onclick=function(){var v=+$('t_v').value||0;if(v<=0){TY.toast('اكتب قيمة التيبس','err');$('t_v').focus();return}finishTip(v)};
 $('tno').onclick=function(){finishTip(0)};
 $('tcn').onclick=closeTp;$('tp').onclick=function(e){if(e.target===this)closeTp()};
+$('sdOk').onclick=function(){$('sd').classList.remove('on')};$('sd').onclick=function(e){if(e.target===this)this.classList.remove('on')};
 function edit(id){var o=find(id);if(!o)return;editId=id;
  $('e_ph').value=o.phone||'';$('e_ph2').value=o.phone2||'';$('e_ad').value=o.addr||'';$('e_pr').value=o.price||'';$('e_fe').value=o.fee||'';
  $('e_cm').value=o.comm||'';$('e_tp').value=o.done?(o.tip||''):'';$('e_tp').disabled=!o.done;$('e_tp').placeholder=o.done?'':'بعد التسليم';$('e_nt').value=o.notes||'';$('ed').classList.add('on')}
@@ -950,7 +993,7 @@ $('vt').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[da
 $('sp').onclick=function(){var i=$('pw'),h=i.type==='password';i.type=h?'text':'password';this.textContent=h?'🙈 إخفاء كلمة السر':'إظهار كلمة السر'};
 applyProf();render();boot();
 setInterval(function(){if(uid&&act()&&range!=='day')render()},30000);
-var locW=null,locT=0,locP=null,locOn=false,locErr='',locSent=0;
+var locW=null,locT=0,locP=null,locOn=false,locErr='',locSent=0,locArm=false,locWait=false;
 var locPermTried=false;
 function locPermHide(){var e=$('lp');if(e)e.classList.remove('on')}
 function locPermShow(denied){
@@ -982,6 +1025,7 @@ function locMsg(){var e=$('locst');if(!e)return;
  if(!locWant())t='بيتشارك مكانك الحالي بس وانت في شفت شغال، ومفيش سجل تحركات. تقدر تقفله في أي وقت.';
  else if(!office)t='شغال، بس حسابك مش مربوط بمكتب، فمفيش حد يتشارك معاه. المشاركة بتشتغل بس لما تكون تابع لمكتب.';
  else if(!act())t='شغال. هيبدأ يتشارك أول ما تفتح شفت.';
+ else if(locWait)t='شغال. هيسألك عن إذن الموقع أول ما تبدأ شفت جديد، وبعدها هيتشارك لوحده.';
  else if(locErr==='perm')t='⚠️ الموبايل رافض يدينا موقعك. من إعدادات الموبايل: التطبيقات ← طيّار ← الأذونات ← الموقع ← سماح، وبعدها افتح التطبيق تاني.';
  else if(locErr==='save')t='⚠️ موقعك اتحدد بس مش بيتسجل عند المكتب. تأكد إن النت شغال، ولو فضلت كده قفل التطبيق وافتحه.';
  else if(locSent)t='✅ موقعك بيتشارك دلوقتي مع '+((office&&office.name)||'المكتب')+'. آخر تحديث '+new Date(locSent).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})+'.';
@@ -995,12 +1039,19 @@ function locSend(p){
  try{sb.from('captain_locations').upsert({user_id:uid,lat:c.lat,lng:c.lng,updated_at:new Date().toISOString()}).then(function(r){if(r&&r.error){locErr='save'}else{locErr='';locSent=Date.now();locPermTried=false;locPermHide()}locMsg()},function(){locErr='save';locMsg()})}catch(e){locErr='save';locMsg()}}
 function locSync(){
  var ok=locWant()&&office&&uid&&act();
- if(!ok){if(locW!=null||locOn)locStop(true);locMsg();return}
- if(locW==null){if(navigator.geolocation){locOn=true;try{locW=navigator.geolocation.watchPosition(locSend,function(){locErr='perm';locMsg();if(!locPermTried){locPermTried=true;locPermShow(true)}},{enableHighAccuracy:true,maximumAge:15000,timeout:30000})}catch(e){locErr='perm';locMsg()}}else{locErr='perm'}}
+ if(!ok){if(locW!=null||locOn)locStop(true);locWait=false;locMsg();return}
+ if(locW==null){
+  if(!navigator.geolocation){locErr='perm';locMsg();return}
+  var start=function(){locWait=false;locOn=true;try{locW=navigator.geolocation.watchPosition(locSend,function(){locErr='perm';locMsg();if(!locPermTried){locPermTried=true;locPermShow(true)}},{enableHighAccuracy:true,maximumAge:15000,timeout:30000})}catch(e){locErr='perm';locMsg()}};
+  if(locArm)start();
+  else if(navigator.permissions&&navigator.permissions.query){
+   try{navigator.permissions.query({name:'geolocation'}).then(function(r){if(r&&r.state==='granted'){locArm=true;start();locMsg()}else{locWait=true;locMsg()}},function(){locWait=true;locMsg()})}catch(e){locWait=true}
+  }else locWait=true;
+ }
  locMsg()}
 $('locsh').onchange=function(){
  try{localStorage.setItem('tayar_locshare_'+uid,this.value)}catch(e){}
- if(this.value==='1'){TY.toast('تمام، موقعك هيتشارك مع المكتب وانت في شفت شغال');
+ if(this.value==='1'){locArm=true;TY.toast('تمام، موقعك هيتشارك مع المكتب وانت في شفت شغال');
   if(office&&act()){try{
    if(navigator.permissions&&navigator.permissions.query){navigator.permissions.query({name:'geolocation'}).then(function(r){if(r.state!=='granted')locPermShow(false)},function(){locPermShow(false)})}
    else locPermShow(false)}catch(e){}}
