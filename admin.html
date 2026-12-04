@@ -308,7 +308,7 @@ var TY=(function(){
 <script>
 var SB_URL='https://kuzdbttvyoltjrwazfqh.supabase.co';
 var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt1emRidHR2eW9sdGpyd2F6ZnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTM3NTUsImV4cCI6MjExMTI4OTc1NX0.aeVgGuzN9Wv9kA30mW8c_khEmVGWkS-6nBJtBWnYxlI';
-var sb=supabase.createClient(SB_URL,SB_KEY);
+var sb=supabase.createClient(SB_URL,SB_KEY,{auth:{storageKey:'tayar-admin-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 var PH_DOMAIN='phone.tayar.app';
 var uid=null,office=null,members=[],profs={},orders=[],shifts=[],tab='today',q='',rng=1,ofl='all',ocp='';
 
@@ -348,12 +348,18 @@ $('li').onclick=async function(){
 };
 $('pw').addEventListener('keydown',function(e){if(e.key==='Enter')$('li').click()});
 
+function clearAuthStore(){
+ try{localStorage.removeItem('tayar-admin-auth')}catch(e){}
+ try{localStorage.removeItem('tayar_active_uid_admin')}catch(e){}}
 async function start(){
  var b=$('boot');if(b)b.classList.add('on');
  var s=await sb.auth.getSession();
  var bh=$('boot');if(bh)bh.classList.remove('on');
  if(!s.data.session){$('lg').classList.add('on');$('app').hidden=true;return}
+ var lastId='';try{lastId=localStorage.getItem('tayar_active_uid_admin')||''}catch(e){}
+ if(lastId&&s.data.session.user.id!==lastId){try{await sb.auth.signOut()}catch(e){}clearAuthStore();$('lg').classList.add('on');$('app').hidden=true;return}
  uid=s.data.session.user.id;
+ try{localStorage.setItem('tayar_active_uid_admin',uid)}catch(e){}
  $('lg').classList.remove('on');
  var r=await sb.from('office_members')
    .select('office_id,role,status,offices(id,name,kind,phone,plan,trial_ends_at,max_captains)')
@@ -384,7 +390,7 @@ $('joinBtn').onclick=async function(){
  if(r.data&&r.data.ok===false){$('ofMsg').textContent=r.data.error;return}
  await start();
 };
-$('lo2').onclick=function(){sb.auth.signOut().then(function(){location.reload()})};
+$('lo2').onclick=function(){sb.auth.signOut().then(function(){clearAuthStore();location.reload()})};
 
 /* ---------- تحميل الداتا ---------- */
 async function loadAll(){
@@ -630,7 +636,7 @@ $('gb').onclick=function(){$('cf').classList.add('on')};
 $('sClose').onclick=function(){$('cf').classList.remove('on')};
 $('cf').onclick=function(e){if(e.target===this)this.classList.remove('on')};
 $('sCap').onclick=function(){location.href='index.html?cap=1'};
-$('sOut').onclick=async function(){await sb.auth.signOut();location.reload()};
+$('sOut').onclick=async function(){await sb.auth.signOut();clearAuthStore();location.reload()};
 $('sSave').onclick=async function(){
  $('sSave').disabled=true;$('sSave').textContent='بيتحفظ...';
  var r=await sb.from('offices').update({name:$('sName').value.trim()||office.name,kind:$('sKind').value,phone:$('sPhone').value.trim()}).eq('id',office.id);
