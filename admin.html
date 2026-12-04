@@ -143,12 +143,13 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
   <div class="hd"><span class="tlg"><img class="to" src="logo-orange.png" alt="" width="38" height="38"><img class="td" src="logo-dark.png" alt="" width="38" height="38"></span><div><h1 id="ofTitle">المكتب</h1><small id="ofSub"></small></div></div>
   <div style="display:flex;align-items:center;gap:8px"><span class="plan" id="planBadge">تجريبي</span><button class="gear" id="gb">⚙️</button></div>
 </header>
-<div style="font-size:11px;color:var(--mu);text-align:left;padding:2px 2px 0" id="vermark" dir="ltr">v2026-12-04.4</div>
+<!-- v2026-12-04.6 -->
 <div class="tabs" id="tabs">
   <button data-t="today" class="on">النهاردة</button>
   <button data-t="orders">الأوردرات</button>
   <button data-t="captains">الكباتن</button>
   <button data-t="live">🛵 مباشر</button>
+  <button data-t="settle">التصفيات والعُهدة</button>
   <button data-t="codes">أكواد الدعوة</button>
 </div>
 <div class="chips rt" id="rtabs"><button data-r="1" class="on">النهاردة</button><button data-r="7">آخر ٧ أيام</button><button data-r="30">آخر ٣٠ يوم</button></div>
@@ -162,8 +163,16 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
   <div class="stats" id="lvSum"></div>
   <h2>الكباتن دلوقتي</h2>
   <div id="lvList"></div>
-  <div id="lvDbg" dir="ltr" style="margin:4px 16px 0;font-size:11px;color:var(--mu);text-align:left"></div>
   <div class="note" style="margin:12px 16px">🔒 عرض فقط. الكابتن هو اللي بيفتح مشاركة موقعه من تطبيقه وبيقفلها وقت ما يحب، والمكان بيظهر وهو في شفت شغال والتطبيق مفتوح عنده. مفيش سجل تحركات.</div>
+</div>
+<div id="vSettle" hidden>
+  <div class="stats" id="stSum"></div>
+  <h2>مستنية مراجعتك</h2>
+  <div id="stPend"></div>
+  <h2 id="stRevH" hidden>رجّعتها للكابتن للمراجعة</h2>
+  <div id="stRev"></div>
+  <h2 id="stDoneH" hidden>اتصفّت</h2>
+  <div id="stDone"></div>
 </div>
 <div id="vOrders" hidden>
   <div class="search"><input id="q" placeholder="دوّر برقم العميل أو العنوان أو اسم الكابتن"></div>
@@ -312,7 +321,7 @@ var SB_URL='https://kuzdbttvyoltjrwazfqh.supabase.co';
 var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt1emRidHR2eW9sdGpyd2F6ZnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTM3NTUsImV4cCI6MjExMTI4OTc1NX0.aeVgGuzN9Wv9kA30mW8c_khEmVGWkS-6nBJtBWnYxlI';
 var sb=supabase.createClient(SB_URL,SB_KEY,{auth:{storageKey:'tayar-admin-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 var PH_DOMAIN='phone.tayar.app';
-var uid=null,office=null,members=[],profs={},orders=[],shifts=[],tab='today',q='',rng=1,ofl='all',ocp='';
+var uid=null,office=null,members=[],profs={},orders=[],shifts=[],tab='today',q='',rng=1,ofl='all',ocp='',stl=[];
 
 function $(i){return document.getElementById(i)}
 function n(v){return Math.round((+v||0)*100)/100}
@@ -409,6 +418,7 @@ async function loadAll(){
  var sB=await sb.from('shifts').select('*').gte('start_ts',since).eq('office_id',oid);
  orders=merge(oA.data,oB.data,oid,ids);shifts=merge(sA.data,sB.data,oid,ids);
  orders.sort(function(a,b){return b.ts-a.ts});
+ try{var st=await sb.from('settlements').select('*').eq('office_id',oid).order('created_at',{ascending:false});if(!st.error)stl=st.data||[]}catch(e){}
 }
 function merge(a,b,oid,ids){
  var out={},list=[].concat(a||[],b||[]);
@@ -512,8 +522,8 @@ function paint(){
 
  if(tab==='codes')paintCodes();
  [].forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.dataset.t===tab)});
- $('rtabs').hidden=tab==='codes';
- paintLive();$('vLive').hidden=tab!=='live';$('vToday').hidden=tab!=='today';$('vOrders').hidden=tab!=='orders';$('vCaptains').hidden=tab!=='captains';$('vCodes').hidden=tab!=='codes';
+ $('rtabs').hidden=tab==='codes'||tab==='settle';
+ paintLive();$('vLive').hidden=tab!=='live';$('vToday').hidden=tab!=='today';$('vOrders').hidden=tab!=='orders';$('vCaptains').hidden=tab!=='captains';$('vCodes').hidden=tab!=='codes';$('vSettle').hidden=tab!=='settle';
 }
 
 /* ---------- مباشر ---------- */
@@ -531,7 +541,6 @@ function paintLive(){
   return '<div class="o"><div class="r1"><div class="ad">'+esc(pname(m.user_id))+(m.role==='admin'?' <span style="font-size:12px;color:var(--mu);font-weight:700">(أدمن)</span>':'')+'</div>'+(l?'<a href="https://www.google.com/maps/search/?api=1&query='+(+l.lat).toFixed(6)+','+(+l.lng).toFixed(6)+'" target="_blank" rel="noopener" style="font-size:13px;font-weight:800;color:var(--bl);text-decoration:none;border:1px solid var(--br);border-radius:10px;padding:6px 10px;white-space:nowrap">خرائط جوجل ↗</a>':'')+'</div>'+
    '<div class="sub">'+st+'</div><div class="sub">'+s.cnt+' أوردر · '+s.done+' تم · شحن '+s.fee+' · عمولة '+s.comm+'</div></div>';
  }).join(''):empty('🧑‍🔧','مفيش كباتن مربوطين لسه','');
- var dbg=$('lvDbg');if(dbg){var ks=Object.keys(locs);dbg.textContent='rows: '+ks.length+(ks.length?' · ids: '+ks.map(function(k){return String(k).slice(0,8)}).join(', '):'')+' · members: '+members.length}
 }
 async function loadLocs(){
  try{var ids=members.map(function(m){return m.user_id});if(!ids.length){paintLive();return}
@@ -539,6 +548,42 @@ async function loadLocs(){
   if(r.error){if($('lvList'))$('lvList').innerHTML=empty('📍','محتاج تشغّل ملف الـ SQL بتاع الموقع','');return}
   locs={};(r.data||[]).forEach(function(x){locs[x.user_id]=x});paintLive()}catch(e){}}
 setInterval(function(){if(tab==='live'&&!document.hidden&&office)loadLocs()},30000);
+
+/* ---------- التصفيات والعُهدة ---------- */
+function paintSettle(){
+ if(!$('stPend'))return;
+ var pend=stl.filter(function(x){return x.status==='pending'});
+ var rev=stl.filter(function(x){return x.status==='review'});
+ var dn=stl.filter(function(x){return x.status==='approved'});
+ var cust=pend.reduce(function(a,x){return a+(+x.custody||0)},0);
+ $('stSum').innerHTML='<div class="st hl"><span>عُهدة مستنية التحصيل ('+pend.length+' تصفية)</span><b>'+n(cust)+' ج</b></div>';
+ $('stPend').innerHTML=pend.length?pend.map(stlCard).join(''):empty('💰','مفيش تصفيات مستنية','لما كابتن يقفل شفت ويقدّم تصفيته هتظهر هنا');
+ $('stRevH').hidden=!rev.length;$('stRev').innerHTML=rev.map(stlCard).join('');
+ $('stDoneH').hidden=!dn.length;$('stDone').innerHTML=dn.slice(0,30).map(stlCard).join('');
+}
+function stlCard(x){
+ var done=x.status==='approved';
+ return '<div class="o"><div class="r1"><div class="ad">'+esc(pname(x.captain_id))+(done?' <span class="badge">تمت التصفية ✓</span>':'')+'</div><div class="tot">'+n(x.custody)+' ج</div></div>'+
+ '<div class="sub">'+x.orders_count+' أوردر · '+x.delivered+' تم · '+x.pending+' لسه · '+x.cancelled+' ملغي</div>'+
+ '<div class="sub">فلوس الطلبات المحصّلة (العُهدة): '+n(x.custody)+' ج · شحن '+n(x.fees)+' · عمولة '+n(x.commission)+' · تيبس '+n(x.tips)+' · صافي الكابتن '+n(x.net)+' ج</div>'+
+ '<div class="sub">'+dt(x.created_at)+' '+tm(x.created_at)+(x.decided_at?' · اتقفلت '+dt(x.decided_at)+' '+tm(x.decided_at):'')+'</div>'+
+ (x.note?'<div class="sub">ملاحظة: '+esc(x.note)+'</div>':'')+
+ (done?'':'<div class="acts"><button class="btn" style="flex:1" onclick="settleOk('+x.id+')">تأكيد الاستلام والتصفية</button>'+(x.status==='pending'?'<button class="btn s" onclick="settleRev('+x.id+')">اطلب مراجعة</button>':'')+'</div>')+'</div>'}
+async function settleOk(id){
+ var x=stl.filter(function(y){return y.id===id})[0];if(!x)return;
+ if(!(await TY.confirm({icon:'💰',kind:'info',title:'تأكيد استلام العُهدة؟',text:'هتأكد إنك استلمت '+n(x.custody)+' ج من '+pname(x.captain_id)+' وتقفل التصفية.',ok:'تأكيد الاستلام',cancel:'رجوع'})))return;
+ var r=await sb.from('settlements').update({status:'approved',decided_by:uid,decided_at:new Date().toISOString()}).eq('id',id);
+ if(r.error){TY.toast('حصل خطأ، جرّب تاني','err');return}
+ try{var st=await sb.from('settlements').select('*').eq('office_id',office.id).order('created_at',{ascending:false});if(!st.error)stl=st.data||[]}catch(e){}
+ paintSettle();TY.toast('تمت التصفية','ok')}
+async function settleRev(id){
+ var x=stl.filter(function(y){return y.id===id})[0];if(!x)return;
+ var v=await TY.prompt({icon:'📝',kind:'info',title:'اطلب مراجعة',text:'اكتب ملاحظة للكابتن توضح إيه اللي محتاج يتراجع.',ok:'ابعت',cancel:'رجوع',input:{placeholder:'مثال: في أوردر ناقص في العد'}});
+ if(v==null)return;
+ var r=await sb.from('settlements').update({status:'review',note:String(v||''),decided_by:uid,decided_at:new Date().toISOString()}).eq('id',id);
+ if(r.error){TY.toast('حصل خطأ، جرّب تاني','err');return}
+ try{var st=await sb.from('settlements').select('*').eq('office_id',office.id).order('created_at',{ascending:false});if(!st.error)stl=st.data||[]}catch(e){}
+ paintSettle();TY.toast('اتبعتت للكابتن للمراجعة','ok')}
 
 /* ---------- تفاصيل الكابتن ---------- */
 var cdId=null;
@@ -633,7 +678,7 @@ $('rtabs').onclick=function(e){var bt=e.target.closest&&e.target.closest('button
 $('ofil').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-f]');var f=bt&&bt.dataset.f;if(!f)return;ofl=f;paint()};
 $('ocap').onchange=function(){ocp=this.value;paint()};
 document.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('[data-cap]');if(c&&!e.target.closest('button'))openCap(c.getAttribute('data-cap'))});
-$('tabs').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-t]');var t=bt&&bt.dataset.t;if(!t)return;tab=t;paint();if(t==='codes')paintCodes();if(t==='live')loadLocs()};
+$('tabs').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-t]');var t=bt&&bt.dataset.t;if(!t)return;tab=t;paint();if(t==='codes')paintCodes();if(t==='live')loadLocs();if(t==='settle')paintSettle()};
 $('q').oninput=function(){q=this.value;paint();$('q').focus()};
 $('gb').onclick=function(){$('cf').classList.add('on')};
 $('sClose').onclick=function(){$('cf').classList.remove('on')};
