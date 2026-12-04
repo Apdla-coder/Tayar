@@ -36,7 +36,7 @@ jobs:
           RUN_NUMBER: ${{ github.run_number }}
         run: |
           npm init -y
-          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6 @capacitor/app@6
+          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6 @capacitor/app@6 capacitor-native-settings@^6.0.0
           npx cap init "Tayar Banha" com.apdla.tayar --web-dir www
           cat > capacitor.config.json <<'JSON'
           {
@@ -60,7 +60,7 @@ jobs:
           assert a == 1 and b == 1, 'versionCode/versionName not found'
           open(p, 'w').write(s)
           PY
-          sed -i 's#</manifest>#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.USE_EXACT_ALARM"/></manifest>#' android/app/src/main/AndroidManifest.xml
+          sed -i 's#</manifest>#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.USE_EXACT_ALARM"/><uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/><uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/></manifest>#' android/app/src/main/AndroidManifest.xml
           npx cap sync android
       - name: App icon
         run: |
