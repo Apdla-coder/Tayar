@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- v2026-12-04.3 -->
+<!-- v2026-12-04.5 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
@@ -59,7 +59,13 @@ h2{font-size:15px;margin:14px 16px 8px}
 .cb{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(220,38,38,.14);color:var(--bad);font-weight:800;margin-inline-start:6px;vertical-align:middle}
 .empty{text-align:center;color:var(--mu);padding:30px 16px}
 .fab{position:fixed;inset-inline-start:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--pr);color:#fff;border:0;border-radius:18px;padding:15px 22px;font:inherit;font-size:16px;font-weight:800;box-shadow:0 8px 24px rgba(255,107,26,.4)}
-.sh{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;z-index:5}
+.sh{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;z-index:60}
+.grps{margin-top:18px}
+.grp{background:var(--card);border:1px solid var(--br);border-radius:14px;margin-top:8px;overflow:hidden}
+.gr{width:100%;display:flex;justify-content:space-between;align-items:center;background:none;border:0;padding:13px 14px;font:inherit;font-size:14.5px;font-weight:800;color:var(--tx);text-align:right;cursor:pointer}
+.gr span{color:var(--mu);font-size:13px;transition:transform .15s ease}
+.gr.open span{transform:rotate(-90deg)}
+.grb{padding:2px 14px 14px}
 .sh.on{display:flex}
 .pn{background:var(--card);width:100%;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:92%;overflow:auto}
 .pn h3{margin:0 0 12px}
@@ -71,7 +77,7 @@ input,select{width:100%;padding:13px;border-radius:12px;border:1px solid var(--b
 .btn.s{background:transparent;color:var(--mu);margin-top:6px;padding:10px;font-weight:400}
 .btn.r{background:transparent;color:var(--bad);border:1px solid var(--br)}
 .note{color:var(--mu);font-size:12px;margin-top:6px}
-#lg{z-index:9;background:var(--bg);align-items:center}
+#lg{z-index:61;background:var(--bg);align-items:center}
 #lg .pn{border-radius:22px;margin:16px;width:auto;max-width:420px;margin-inline:auto}
 .hd{display:flex;align-items:center;gap:10px}.logo{width:44px;height:44px;border-radius:12px;object-fit:contain;background:var(--card);border:1px solid var(--br)}
 .hr{display:flex;align-items:center;gap:8px}.av{width:42px;height:42px;border-radius:50%;background:var(--card) center/cover;border:2px solid var(--pr);display:flex;align-items:center;justify-content:center;font-size:20px}
@@ -344,38 +350,48 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>اسم الكابتن</label><input id="cap" placeholder="اسمك">
 <div class="row" style="margin-top:10px"><button class="btn" style="background:var(--bl);margin:0;font-size:14px" onclick="$('fph').click()">صورتي</button><button class="btn" style="background:var(--bl);margin:0;font-size:14px" onclick="$('flg').click()">لوجو المطعم</button></div>
 <input type="file" id="fph" accept="image/*" hidden><input type="file" id="flg" accept="image/*" hidden>
-<h3 style="margin-top:20px">المظهر</h3>
+<div class="grps">
+<div class="grp"><button type="button" class="gr" onclick="grpTog(this)">المظهر<span>‹</span></button><div class="grb" hidden>
 <select id="theme"><option value="auto">تلقائي (حسب الموبايل)</option><option value="light">نهاري</option><option value="dark">ليلي</option></select>
-<div id="locbox" hidden><h3 style="margin-top:20px">📍 موقعي للمكتب</h3>
+</div></div>
+<div class="grp" id="locbox" hidden><button type="button" class="gr" onclick="grpTog(this)">📍 موقعي للمكتب<span>‹</span></button><div class="grb" hidden>
 <label>شارك موقعي مع المكتب</label><select id="locsh"><option value="0">مقفول</option><option value="1">شغال</option></select>
-<div class="note" id="locst">بيتشارك مكانك الحالي بس وانت في شفت شغال، ومفيش سجل تحركات. تقدر تقفله في أي وقت.</div></div>
-<h3 style="margin-top:20px">🔔 التنبيهات</h3>
+<div class="note" id="locst">بيتشارك مكانك الحالي بس وانت في شفت شغال، ومفيش سجل تحركات. تقدر تقفله في أي وقت.</div>
+</div></div>
+<div class="grp"><button type="button" class="gr" onclick="grpTog(this)">🔔 التنبيهات<span>‹</span></button><div class="grb" hidden>
 <label>التنبيهات</label><select id="nt_on"><option value="1">شغالة</option><option value="0">موقوفة</option></select>
 <label>نبّهني لو أوردر لسه ماتسلمش بعد</label><select id="nt_late"><option value="10">١٠ دقايق</option><option value="15">١٥ دقيقة</option><option value="30">٣٠ دقيقة</option><option value="45">٤٥ دقيقة</option></select>
 <label>تذكير لو الشفت فاتح من ٤ و٨ و١٢ ساعة</label><select id="nt_long"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <label>تذكير أفتح شفت جديد بعد ٨ ساعات من آخر شفت</label><select id="nt_again"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
-<h3 style="margin-top:20px">إعدادات العمولة</h3>
+</div></div>
+<div class="grp"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
 <label>اسم الجهة (مطعم / مكتب)</label><input id="cname" placeholder="المطعم">
 <label>نوع العمولة</label><select id="ctype"><option value="pct">نسبة مئوية %</option><option value="fix">مبلغ ثابت لكل أوردر</option></select>
 <div id="cbw"><label>تُحسب من</label><select id="cbase"><option value="fee">قيمة الشحن</option><option value="price">سعر الطلب</option></select></div>
 <label>القيمة</label><input id="cval" type="number" inputmode="decimal" placeholder="0">
 <div class="note">البيانات دي محفوظة على حسابك وتظهر على أي جهاز. العمولة بتتسجل على كل أوردر وقت إضافته، وتغيير الإعدادات مش بيغير الأوردرات القديمة.</div>
 <button class="btn" id="csave">حفظ</button>
-<h3 style="margin-top:20px">المكتب / المطعم</h3>
+</div></div>
+<div class="grp"><button type="button" class="gr" onclick="grpTog(this)">المكتب / المطعم<span>‹</span></button><div class="grb" hidden>
 <div class="note" id="ofn">مش مربوط بمكتب. الكابتن المستقل بيشتغل زي ما هو.</div>
 <button class="btn" id="oflink" style="background:var(--bl)">اربط حسابي بمكتب بكود</button>
 <button class="btn r" id="ofout" hidden>فك الربط بالمكتب</button>
-<h3 style="margin-top:20px">نسخة احتياطية</h3><div class="note">بينزّل كل أوردراتك في ملف CSV يفتح في Excel أو Google Sheets.</div><button class="btn" id="expb" style="background:var(--bl)">تصدير الأوردرات (CSV)</button>
-<h3 style="margin-top:20px">تغيير كلمة السر</h3><label>كلمة السر الجديدة</label><input id="npw" type="password" dir="ltr" autocomplete="new-password" placeholder="٦ حروف على الأقل"><button class="btn" id="pwb" style="background:var(--bl)">تغيير كلمة السر</button>
-<h3 style="margin-top:20px">الدعم الفني</h3>
+</div></div>
+<div class="grp"><button type="button" class="gr" onclick="grpTog(this)">أدوات<span>‹</span></button><div class="grb" hidden>
+<label style="margin-top:2px">نسخة احتياطية</label><div class="note">بينزّل كل أوردراتك في ملف CSV يفتح في Excel أو Google Sheets.</div><button class="btn" id="expb" style="background:var(--bl)">تصدير الأوردرات (CSV)</button>
+<label style="margin-top:14px">تغيير كلمة السر</label><input id="npw" type="password" dir="ltr" autocomplete="new-password" placeholder="٦ حروف على الأقل"><button class="btn" id="pwb" style="background:var(--bl)">تغيير كلمة السر</button>
+<button class="btn" id="instBtn" style="background:var(--bl);display:none;margin-top:14px" onclick="TayarInstall.install()">ثبّت التطبيق على موبايلك</button>
+<button class="btn" id="updBtn" style="background:transparent;color:var(--tx);border:2px solid var(--tx);margin-top:10px">🔄 تحقق من التحديثات</button>
+<button class="btn" style="background:var(--bl);margin-top:10px" onclick="$('cf').classList.remove('on');AppTour.start()">شرح التطبيق</button>
+</div></div>
+<div class="grp"><button type="button" class="gr" onclick="grpTog(this)">الدعم الفني<span>‹</span></button><div class="grb" hidden>
 <div class="note">دي نسخة تجريبية مبكرة. لو حصلت مشكلة أو الأرقام مش مظبوطة، ابعت لنا رسالة وصورة للشاشة.</div>
 <a class="btn" id="sup_wa" href="https://wa.me/201220200747" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:10px;font-size:14px">تواصل معنا على واتساب</a>
 <div class="note" style="margin-top:10px">لو ظهر شريط "تغييرات لسه ما اتحفظتش"، سيب التطبيق مفتوح لحد ما يختفي. متسجلش خروج ومتمسحش بيانات التطبيق قبل كده.</div>
-<button class="btn r" id="lo">تسجيل خروج</button>
-<button class="btn" id="instBtn" style="background:var(--bl);display:none" onclick="TayarInstall.install()">ثبّت التطبيق على موبايلك</button>
-<button class="btn" id="updBtn" style="background:transparent;color:var(--tx);border:2px solid var(--tx)">🔄 تحقق من التحديثات</button>
-<button class="btn" style="background:var(--bl)" onclick="$('cf').classList.remove('on');AppTour.start()">شرح التطبيق</button>
+</div></div>
+</div>
+<button class="btn r" id="lo" style="margin-top:14px">تسجيل خروج</button>
 <button class="btn s" id="ccl">إغلاق</button>
 </div></div>
 
@@ -1008,6 +1024,8 @@ function locPermShow(denied){
  st.style.display=(denied&&!nat)?'':'none';
  e.classList.add('on')}
 function locPermAsk(){
+ try{var G=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Geolocation;
+ if(G&&G.requestPermissions){G.requestPermissions().then(function(r){if(r&&(r.location==='granted'||r.coarseLocation==='granted')){locErr='';locPermHide();locArm=true;locSync()}else{locErr='perm';locMsg();locPermShow(true)}},function(){locPermShow(true)});return}}catch(e){}
  if(!navigator.geolocation){locPermShow(true);return}
  try{navigator.geolocation.getCurrentPosition(function(){locErr='';locMsg();locPermHide();locSync()},function(err){if(err&&err.code===1){locErr='perm';locMsg();locPermShow(true)}else locPermHide()},{enableHighAccuracy:false,timeout:10000,maximumAge:60000})}catch(e){locPermShow(true)}}
 $('lp_ok').onclick=function(){locPermAsk()};
@@ -1015,6 +1033,7 @@ $('lp_no').onclick=function(){locPermHide()};
 $('lp_set').onclick=function(){
  try{var P=window.Capacitor&&window.Capacitor.Plugins;if(P&&P.NativeSettings&&P.NativeSettings.openAndroid){P.NativeSettings.openAndroid({option:'application_details'});return}}catch(e){}
  $('lp_steps').style.display=''};
+function grpTog(b){var g=b.nextElementSibling;if(!g||!g.classList.contains('grb'))return;g.hidden=!g.hidden;b.classList.toggle('open',!g.hidden)}
 function locWant(){try{return !!uid&&localStorage.getItem('tayar_locshare_'+uid)==='1'}catch(e){return false}}
 function locStop(del){
  if(locW!=null){try{navigator.geolocation.clearWatch(locW)}catch(e){}locW=null}
@@ -1042,7 +1061,12 @@ function locSync(){
  if(!ok){if(locW!=null||locOn)locStop(true);locWait=false;locMsg();return}
  if(locW==null){
   if(!navigator.geolocation){locErr='perm';locMsg();return}
-  var start=function(){locWait=false;locOn=true;try{locW=navigator.geolocation.watchPosition(locSend,function(){locErr='perm';locMsg();if(!locPermTried){locPermTried=true;locPermShow(true)}},{enableHighAccuracy:true,maximumAge:15000,timeout:30000})}catch(e){locErr='perm';locMsg()}};
+  var start=function(){locWait=false;locOn=true;
+   var go=function(){try{locW=navigator.geolocation.watchPosition(locSend,function(){locErr='perm';locMsg();if(!locPermTried){locPermTried=true;locPermShow(true)}},{enableHighAccuracy:true,maximumAge:15000,timeout:30000})}catch(e){locErr='perm';locMsg()}};
+   var denied=function(){locOn=false;locErr='perm';locMsg();if(!locPermTried){locPermTried=true;locPermShow(true)}};
+   try{var G=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Geolocation;
+    if(G&&G.requestPermissions){G.requestPermissions().then(function(r){if(r&&(r.location==='granted'||r.coarseLocation==='granted'))go();else denied()},function(){go()});return}}catch(e){}
+   go()};
   if(locArm)start();
   else if(navigator.permissions&&navigator.permissions.query){
    try{navigator.permissions.query({name:'geolocation'}).then(function(r){if(r&&r.state==='granted'){locArm=true;start();locMsg()}else{locWait=true;locMsg()}},function(){locWait=true;locMsg()})}catch(e){locWait=true}
@@ -1370,4 +1394,4 @@ if(isNative())apkCheck();
 <script src="native-notify.js"></script>
    <script src="tayar-map.js" defer></script>
 </body>
-</html>
+   </html>
