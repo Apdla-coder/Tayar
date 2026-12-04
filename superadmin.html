@@ -381,7 +381,7 @@ var TY=(function(){
 <script>
 var SB_URL='https://kuzdbttvyoltjrwazfqh.supabase.co';
 var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt1emRidHR2eW9sdGpyd2F6ZnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTM3NTUsImV4cCI6MjExMTI4OTc1NX0.aeVgGuzN9Wv9kA30mW8c_khEmVGWkS-6nBJtBWnYxlI';
-var sb=supabase.createClient(SB_URL,SB_KEY);
+var sb=supabase.createClient(SB_URL,SB_KEY,{auth:{storageKey:'tayar-sa-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 var PH_DOMAIN='phone.tayar.app';
 
 var uid=null,me=null,tab='ov';
@@ -435,7 +435,10 @@ $('li').onclick=async function(){
 $('pw').addEventListener('keydown',function(e){if(e.key==='Enter')$('li').click()});
 $('naCopy').onclick=function(){copy($('naSql').textContent)};
 $('naReload').onclick=function(){location.reload()};
-$('naOut').onclick=function(){sb.auth.signOut().then(function(){location.reload()})};
+function clearAuthStore(){
+ try{localStorage.removeItem('tayar-sa-auth')}catch(e){}
+ try{localStorage.removeItem('tayar_active_uid_sa')}catch(e){}}
+$('naOut').onclick=function(){sb.auth.signOut().then(function(){clearAuthStore();location.reload()})};
 
 function showLogin(){var b=$('boot');if(b)b.classList.remove('on');$('lg').classList.add('on');$('app').hidden=true;$('noauth').hidden=true;$('fab').hidden=true}
 function showNoAuth(w){
@@ -449,7 +452,10 @@ async function boot(){
  var bb=$('boot');if(bb)bb.classList.add('on');
  var s=await sb.auth.getSession();
  if(!s.data.session){showLogin();return}
+ var lastId='';try{lastId=localStorage.getItem('tayar_active_uid_sa')||''}catch(e){}
+ if(lastId&&s.data.session.user.id!==lastId){try{await sb.auth.signOut()}catch(e){}clearAuthStore();showLogin();return}
  uid=s.data.session.user.id;
+ try{localStorage.setItem('tayar_active_uid_sa',uid)}catch(e){}
  var w;
  try{w=await api('whoami')}catch(e){showLogin();$('lm').textContent=fail(e)||'';return}
  if(!w.is_admin){showNoAuth(w);var b2=$('boot');if(b2)b2.classList.remove('on');return}
@@ -749,7 +755,7 @@ $('tabs').onclick=function(e){
 $('gb').onclick=function(){$('shSet').classList.add('on')};
 $('setClose').onclick=function(){$('shSet').classList.remove('on')};
 $('setRefresh').onclick=async function(){this.disabled=true;await refresh();await refreshOrders();this.disabled=false;toast('اتحدث ✅')};
-$('setOut').onclick=async function(){await sb.auth.signOut();location.reload()};
+$('setOut').onclick=async function(){await sb.auth.signOut();clearAuthStore();location.reload()};
 $('setCopy').onclick=function(){copy($('setSql').textContent)};
 $('fab').onclick=function(){openOf(null)};
 $('newOf').onclick=function(){openOf(null)};
@@ -812,4 +818,4 @@ setTimeout(function(){var b=document.getElementById('boot');if(b)b.classList.rem
 boot();
 </script>
 </body>
-               </html>
+  </html>
