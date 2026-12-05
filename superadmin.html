@@ -142,6 +142,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
   <button data-t="sub">الاشتراكات</button>
   <button data-t="ord">الأوردرات</button>
   <button data-t="rest">التوزيع</button>
+  <button data-t="set">الإعدادات</button>
 </div>
 
 <div id="vOv">
@@ -195,6 +196,26 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <div id="vRest" hidden>
   <div class="mini" style="padding:0 16px 8px"><button class="p" id="rReload">تحديث</button><button id="rInfo">—</button></div>
   <div id="restList"></div>
+</div>
+
+<div id="vSet" hidden>
+  <div class="mini" style="padding:0 16px 8px"><button class="p" id="sReload">تحديث</button></div>
+  <div style="margin:0 16px 10px;background:var(--card);border:1px solid var(--br);border-radius:16px;padding:12px">
+   <div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:14px">أسعار المناطق</b><span style="font-size:11px;color:var(--mu)">سعر التوصيل لكل منطقة</span></div>
+   <div id="zoneList"></div>
+   <div style="display:flex;gap:6px;margin-top:10px">
+    <input id="zNewName" placeholder="منطقة جديدة" style="flex:2;padding:9px 10px;border-radius:11px;border:1px solid var(--br);background:var(--bg);color:var(--tx);font:inherit;font-size:13px">
+    <input id="zNewFee" type="number" inputmode="decimal" placeholder="السعر" style="flex:1;padding:9px 10px;border-radius:11px;border:1px solid var(--br);background:var(--bg);color:var(--tx);font:inherit;font-size:13px">
+    <button id="zAdd" style="border:1px solid var(--pr);background:rgba(255,107,26,.1);color:var(--pr);border-radius:11px;padding:9px 12px;font:inherit;font-size:12px;font-weight:800">إضافة</button>
+   </div>
+  </div>
+  <div style="margin:0 16px 10px;background:var(--card);border:1px solid var(--br);border-radius:16px;padding:12px">
+   <b style="font-size:14px">إعدادات التوصيل</b>
+   <div style="display:flex;justify-content:space-between;gap:10px;margin-top:10px;font-size:12.5px"><span style="color:var(--mu)">مهلة كباتن المطعم قبل ما الطلب يفتح للكل</span><b>90 ثانية</b></div>
+   <div style="display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:12.5px"><span style="color:var(--mu)">عمولة طيّار من قيمة التوصيل</span><b>20%</b></div>
+   <div style="display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:12.5px"><span style="color:var(--mu)">الكابتن بياخد من قيمة التوصيل</span><b>80%</b></div>
+   <div style="font-size:11px;color:var(--mu);margin-top:8px">التلاتة دول ثابتين في كود الداتا بيز حالياً، وبيتغيروا بملف SQL واحد لو حبيت.</div>
+  </div>
   <div id="linkList"></div>
 </div>
 </div>
@@ -540,7 +561,9 @@ function paint(){
  $('vOv').hidden=tab!=='ov';$('vOf').hidden=tab!=='of';$('vAcc').hidden=tab!=='acc';
  $('vCap').hidden=tab!=='cap';$('vSub').hidden=tab!=='sub';$('vOrd').hidden=tab!=='ord';
  $('vRest').hidden=tab!=='rest';
+ $('vSet').hidden=tab!=='set';
  if(tab==='rest')loadRest();
+ if(tab==='set')loadSet();
  [].forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.dataset.t===tab)});
  $('fab').hidden=tab!=='of';
  if(tab==='ord'&&!ORD.length)refreshOrders();
@@ -844,15 +867,46 @@ function ask2(msg){
  });
 }
 
+var ZONES=[];
+async function loadZones(){
+ var r=await sb.from('rest_zones').select('*').order('sort',{ascending:true});
+ ZONES=(r&&!r.error&&r.data)?r.data:[];
+ renderZones();
+}
+function renderZones(){
+ var box=$('zoneList');if(!box)return;
+ if(!ZONES.length){box.innerHTML='<div style="font-size:12px;color:var(--mu);margin-top:6px">مفيش مناطق لسه</div>';return}
+ box.innerHTML=ZONES.map(function(z){
+  return '<div style="display:flex;gap:6px;align-items:center;margin-top:7px">'+
+   '<div style="flex:2;font-size:13px;font-weight:800">'+esc(z.name)+'</div>'+
+   '<input data-zf="'+z.id+'" type="number" inputmode="decimal" value="'+n(z.fee)+'" style="flex:1;padding:8px 10px;border-radius:11px;border:1px solid var(--br);background:var(--bg);color:var(--tx);font:inherit;font-size:13px">'+
+   '<button data-zs="'+z.id+'" data-zn="'+esc(z.name)+'" style="border:1px solid var(--br);background:var(--card);color:var(--tx);border-radius:11px;padding:8px 12px;font:inherit;font-size:12px;font-weight:800">حفظ</button></div>';
+ }).join('');
+ [].forEach.call(box.querySelectorAll('[data-zs]'),function(btn){
+  btn.onclick=async function(){
+   var inp=box.querySelector('[data-zf="'+btn.dataset.zs+'"]');var f=+((inp&&inp.value)||0);
+   if(!(f>0)){toast('اكتب سعر صح','err');return}
+   btn.disabled=true;
+   var r=await sb.rpc('tayar_rest_set_zone',{p_name:btn.dataset.zn,p_fee:f});
+   btn.disabled=false;
+   if(r&&r.error){toast(r.error.message,'err');return}
+   toast('السعر اتحفظ ✅');loadZones();
+  };
+ });
+}
 async function loadRest(){
  var r=await sb.from('rest_orders').select('*').order('ts',{ascending:false}).limit(40);
  if(r.error){toast('مش قادرين نحمّل طلبات المطاعم: '+r.error.message);return}
  REST=r.data||[];
  var c=await sb.rpc('tayar_rest_captains');
  RCAP=(c&&!c.error&&c.data)?c.data:[];
- var l=await sb.rpc('tayar_rest_links');
- RLINKS=(l&&!l.error&&l.data)?l.data:[];
- renderRest();renderLinks();
+ renderRest();
+}
+async function loadSet(){
+ await loadZones();
+ try{var c=await sb.rpc('tayar_rest_captains');RCAP=(c&&!c.error&&c.data)?c.data:[]}catch(e){RCAP=[]}
+ try{var l=await sb.rpc('tayar_rest_links');RLINKS=(l&&!l.error&&l.data)?l.data:[]}catch(e){RLINKS=[]}
+ renderLinks();
 }
 function restPill(s){
  var m={new:['جديد','pr'],assigned:['مستلم','tr'],picked:['في الطريق','tr'],done:['اتسلّم','ok'],cancelled:['ملغي','warn']};
@@ -933,18 +987,30 @@ function renderLinks(){
  [].forEach.call($('linkList').querySelectorAll('[data-add]'),function(b){b.onclick=function(){linkFor=(linkFor===b.dataset.add?'':b.dataset.add);renderLinks()}});
  [].forEach.call($('linkList').querySelectorAll('[data-lk]'),function(b){b.onclick=async function(){
   var r=await sb.rpc('tayar_rest_link',{p_office:b.dataset.lk,p_cap:b.dataset.lc});
-  if(r.error){toast(r.error.message);return}linkFor='';loadRest();
+  if(r.error){toast(r.error.message);return}linkFor='';loadSet();
  }});
  [].forEach.call($('linkList').querySelectorAll('[data-un]'),function(b){b.onclick=async function(){
   var r=await sb.rpc('tayar_rest_unlink',{p_office:b.dataset.un,p_cap:b.dataset.uc});
-  if(r.error){toast(r.error.message);return}loadRest();
+  if(r.error){toast(r.error.message);return}loadSet();
  }});
  [].forEach.call($('linkList').querySelectorAll('[data-gen]'),function(b){b.onclick=async function(){
   var r=await sb.rpc('tayar_rest_code',{p_office:b.dataset.gen});
-  if(r.error){toast(r.error.message);return}loadRest();
+  if(r.error){toast(r.error.message);return}loadSet();
  }});
 }
+$('zAdd').onclick=async function(){
+ var nm=($('zNewName').value||'').trim(), f=+($('zNewFee').value||0);
+ if(nm.length<2){toast('اكتب اسم المنطقة','err');return}
+ if(!(f>0)){toast('اكتب سعر صح','err');return}
+ this.disabled=true;
+ var r=await sb.rpc('tayar_rest_set_zone',{p_name:nm,p_fee:f});
+ this.disabled=false;
+ if(r&&r.error){toast(r.error.message,'err');return}
+ $('zNewName').value='';$('zNewFee').value='';
+ toast('المنطقة اتضافت ✅');loadZones();
+};
 $('rReload').onclick=function(){loadRest()};
+$('sReload').onclick=function(){loadSet()};
 setInterval(function(){if(!document.hidden&&!$('vRest').hidden)loadRest()},20000);
 </script>
 
