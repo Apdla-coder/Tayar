@@ -638,7 +638,7 @@ async function loadData(){
 async function reloadData(){
  if(!uid)return;
  await kick();if(pendingN()){paintSync();return}
- var ok=await loadData();applyProf();paintOffice();render();paintSync();
+ var ok=await loadData();await loadRestMap();applyProf();paintOffice();render();paintSync();
  if(!ok)TY.toast('لسه مفيش اتصال','err')}
 window.addEventListener('online',function(){reloadData()});
 window.addEventListener('offline',function(){paintSync()});
@@ -784,12 +784,29 @@ function render(){
   (o.cancelled
    ?'<div class="acts"><button class="un" style="flex:1 1 100%" onclick="restoreOrder('+o.id+')">'+ico('undo')+'رجّع الأوردر</button></div>'
    :'<div class="acts"><a class="call" href="tel:'+esc(o.phone)+'">'+ico('phone')+'اتصال</a><a class="wa" target="_blank" rel="noopener" href="'+wa(o.phone,o)+'">'+wai()+'واتساب</a>'+(o.phone2?'<a class="call" href="tel:'+esc(o.phone2)+'">'+ico('phone')+'رقم ٢</a><a class="wa" target="_blank" rel="noopener" href="'+wa(o.phone2,o)+'">'+wai()+'٢</a>':'')+'</div><div class="acts">'+
-    '<button class="'+(o.done?'un':'dn')+'" onclick="tg('+o.id+')">'+ico(o.done?'undo':'check')+(o.done?'تراجع':'تم التسليم')+'</button>'+
+    actBtn(o)+
     '<button class="ed" onclick="edit('+o.id+')">'+ico('edit')+'تعديل</button><button class="x" onclick="cancelOrder('+o.id+')">'+ico('x')+'إلغاء</button></div>')+
   '</div>'}).join(''):(otab==='new'?(DD.length?empty('✓','مفيش أوردرات مستنية','كل الأوردرات اتسلّمت. اضغط «تم التسليم» فوق عشان تشوفها'):empty('📦','لا توجد أوردرات هنا بعد','اضغط «＋ أوردر جديد» عشان تسجل أول أوردر')):empty('📦','لسه مفيش أوردر اتسلّم','الأوردرات اللي تسلّمها هتظهر هنا'));
  if(loadErr&&!staleAt){var rp=empty('📡','مش قادر أحمّل بياناتك','أرقامك محفوظة وسليمة على السيرفر. تأكد من النت وجرّب تاني.')+'<button class="btn rtry" onclick="reloadData()">إعادة المحاولة</button>';
   $('shb').className='shb';$('shb').innerHTML='';$('list').innerHTML=rp;$('stats').innerHTML=rp;$('qs').innerHTML='';$('shl').innerHTML='';$('bars').innerHTML='';
   $('otabs').children[0].innerHTML='لسه ما اتسلّمتش';$('otabs').children[1].innerHTML='تم التسليم'}
+}
+var RMAP={};
+async function loadRestMap(){
+ RMAP={};if(!uid)return;
+ try{var r=await sb.from('rest_orders').select('id,order_id,status').eq('cap_id',uid).in('status',['assigned','picked']);
+  (r&&r.data||[]).forEach(function(x){if(x.order_id)RMAP[x.order_id]={id:x.id,status:x.status}})}catch(e){}
+}
+async function rpick(oid){
+ var rj=RMAP[oid];if(!rj)return;
+ var res=await sb.rpc('tayar_rest_pick',{p_id:rj.id});
+ if(res&&res.error){TY.toast(res.error.message||'مش قادر أسجل الاستلام','err');return}
+ rj.status='picked';render();TY.toast('تمام، الطلب في إيدك · المطعم شاف إنك استلمت','ok');
+}
+function actBtn(o){
+ var rj=RMAP[o.id];
+ if(!o.done&&rj&&rj.status==='assigned')return '<button class="dn" onclick="rpick('+o.id+')">'+ico('check')+'استلمت من المطعم</button>';
+ return '<button class="'+(o.done?'un':'dn')+'" onclick="tg('+o.id+')">'+ico(o.done?'undo':'check')+(o.done?'تراجع':'تم التسليم')+'</button>';
 }
 function find(id){return orders.filter(function(x){return x.id===id})[0]}
 async function patch(o,f){var prev={};Object.keys(f).forEach(function(k){prev[k]=o[k]});Object.assign(o,f);render();qop('orders','update',o.id,f,prev);return true}
@@ -896,17 +913,18 @@ function wa(p,o){
 async function loadOffice(){
  office=null;
  try{
-  var r=await sb.from('office_members').select('office_id,role,offices(name)').eq('user_id',uid).eq('status','active');
+  var r=await sb.from('office_members').select('office_id,role,offices(name,kind)').eq('user_id',uid).eq('status','active');
   if(r.error)return;
   var m=(r.data||[])[0];if(!m)return;
-  office={id:m.office_id,role:m.role,name:(m.offices&&m.offices.name)||''};
+  office={id:m.office_id,role:m.role,name:(m.offices&&m.offices.name)||'',kind:(m.offices&&m.offices.kind)||''};
  }catch(e){}
 }
 function paintOffice(){
  var n=$('ofn');if(!n)return;
  try{$('locbox').hidden=!office;locSync()}catch(e){}
  if(office){
-  n.innerHTML='مربوط بـ <b>'+esc(office.name||'مكتب')+'</b>'+(office.role==='admin'?' · أدمن · <a href="admin.html" style="color:var(--bl);font-weight:800">افتح لوحة المكتب ↗</a>':'');
+  var rgo=office.kind==='restaurant'?['restaurant.html','افتح صفحة المطعم ↗']:['admin.html','افتح لوحة المكتب ↗'];
+  n.innerHTML='مربوط بـ <b>'+esc(office.name||'مكتب')+'</b>'+(office.role==='admin'?' · أدمن · <a href="'+rgo[0]+'" style="color:var(--bl);font-weight:800">'+rgo[1]+'</a>':'');
   $('oflink').hidden=true;$('ofout').hidden=false;
  }else{
   n.textContent='مش مربوط بمكتب. الكابتن المستقل بيشتغل زي ما هو.';
@@ -953,7 +971,9 @@ async function boot(){
  if(window.Welcome&&Welcome.close)Welcome.close();
  uid=s.data.session.user.id;try{localStorage.setItem('tayar_active_uid',uid)}catch(e){}$('lg').classList.remove('on');
  await loadData();
+ await loadRestMap();
  await loadOffice();
+ if(office&&office.role==='admin'&&office.kind==='restaurant'){location.replace('restaurant.html');return}
  paintOffice();applyProf();render();paintSync();kick();var b=$('boot');if(b)b.classList.remove('on');
  setTimeout(function(){window.AppTour&&AppTour.maybeStart()},600)}
 var PH_DOMAIN='phone.tayar.app';
@@ -991,7 +1011,11 @@ $('pwb').onclick=async function(){var v=$('npw').value;if(v.length<6){TY.toast('
  $('npw').value='';TY.toast('تم تغيير كلمة السر','ok')};
 
 function closeTp(){$('tp').classList.remove('on');tipId=null}
-async function finishTip(v){var o=find(tipId);closeTp();if(!o)return;if(await patch(o,{done:true,tip:v}))saved(v?'تم التسليم وسجلنا تيبس '+n(v)+' ج':'تم التسليم');try{snd('done')}catch(e){}}
+async function finishTip(v){var o=find(tipId);closeTp();if(!o)return;
+ if(await patch(o,{done:true,tip:v}))saved(v?'تم التسليم وسجلنا تيبس '+n(v)+' ج':'تم التسليم');
+ try{snd('done')}catch(e){}
+ var rj=RMAP[o.id];
+ if(rj){try{var rr=await sb.rpc('tayar_rest_done',{p_id:rj.id});if(!rr.error)delete RMAP[o.id]}catch(e){}}}
 $('tyes').onclick=function(){var v=+$('t_v').value||0;if(v<=0){TY.toast('اكتب قيمة التيبس','err');$('t_v').focus();return}finishTip(v)};
 $('tno').onclick=function(){finishTip(0)};
 $('tcn').onclick=closeTp;$('tp').onclick=function(e){if(e.target===this)closeTp()};
