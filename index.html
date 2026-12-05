@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- v2026-12-04.5 -->
+<!-- v2026-12-05.1 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
@@ -1393,5 +1393,93 @@ if(isNative())apkCheck();
 <script src="app-tour.js"></script>
 <script src="native-notify.js"></script>
    <script src="tayar-map.js" defer></script>
+
+<script>
+/* توصيل المطاعم: عرض الطلبات الجاية من المطاعم على الكابتن */
+(function(){
+ var SEEN_KEY='tayar_rest_seen', seen={}, offered=null, busy=false;
+ try{seen=JSON.parse(localStorage.getItem(SEEN_KEY)||'{}')}catch(e){seen={}}
+ function sv(){try{localStorage.setItem(SEEN_KEY,JSON.stringify(seen))}catch(e){}}
+ function $(i){return document.getElementById(i)}
+ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+ function n(v){return Math.round((+v||0)*100)/100}
+ function money(v){return n(v)+' ج'}
+
+ function css(){
+  if($('rOffCss'))return;
+  var st=document.createElement('style');st.id='rOffCss';
+  st.textContent='.rOv{position:fixed;inset:0;background:rgba(20,10,4,.55);z-index:9500;display:none;align-items:flex-end}'+
+   '.rOv.on{display:flex}'+
+   '.rSh{background:var(--bg);color:var(--tx);width:100%;max-width:520px;margin-inline:auto;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:92%;overflow:auto;border:1px solid var(--br);border-bottom:0}'+
+   '.rSh h3{margin:0;font-size:18px;font-weight:800}'+
+   '.rTag{display:inline-block;font-size:11px;font-weight:800;border-radius:8px;padding:3px 9px;background:rgba(255,107,26,.14);color:#e35a00}'+
+   '.rRow{display:flex;gap:9px;align-items:flex-start;padding:8px 0}'+
+   '.rDot{width:8px;height:8px;border-radius:50%;background:var(--pr);margin-top:7px;flex:none}'+
+   '.rRow b{font-size:13.5px;display:block;line-height:1.5}'+
+   '.rRow span{font-size:12px;color:var(--mu);display:block;margin-top:2px;line-height:1.6}'+
+   '.rBox{background:var(--card);border:1px solid var(--br);border-radius:16px;padding:12px 13px;margin-top:12px}'+
+   '.rBox .rB1{display:flex;justify-content:space-between;align-items:center;gap:10px}'+
+   '.rBig{font-size:22px;font-weight:800;color:#e35a00}'+
+   '.rNet{font-size:17px;font-weight:800;color:var(--ok)}'+
+   '.rBtns{display:flex;gap:8px;margin-top:14px}'+
+   '.rBtns button{flex:1;border:0;border-radius:16px;padding:15px;font:inherit;font-weight:800;font-size:16px;cursor:pointer}'+
+   '.rGo{background:linear-gradient(135deg,#FF8A3D,#FF5A1F);color:#fff;box-shadow:0 8px 20px rgba(255,90,31,.3)}'+
+   '.rNo{background:var(--card);color:var(--tx);border:1px solid var(--br)!important;font-size:14px!important}'+
+   '.rCd{font-size:11px;font-weight:800;color:#e35a00;background:rgba(255,107,26,.12);border-radius:8px;padding:3px 9px}';
+  document.head.appendChild(st);
+ }
+
+ function close(){var o=$('rOff');if(o)o.classList.remove('on');offered=null;busy=false}
+
+ function show(o){
+  css();
+  var box=$('rOff');
+  if(!box){box=document.createElement('div');box.id='rOff';box.className='rOv';document.body.appendChild(box)}
+  var collect=n(o.price)+n(o.fee);
+  var net=n(o.fee*0.8);
+  box.innerHTML='<div class="rSh">'+
+   '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>طلب توصيل جديد</h3><span class="rCd">مطعم</span></div>'+
+   '<div class="rRow"><div class="rDot"></div><div><b>استلام من: '+esc(o.rest_name||'مطعم')+'</b><span>'+esc(o.rest_addr||'')+'</span></div></div>'+
+   '<div class="rRow"><div class="rDot"></div><div><b>تسليم لـ: '+esc(o.addr)+'</b><span>'+esc(o.zone||'')+(o.note?' · '+esc(o.note):'')+'</span></div></div>'+
+   '<div class="rBox"><div class="rB1"><div><b style="font-size:13.5px">هتاخد من العميل</b><div style="font-size:11.5px;color:var(--mu);margin-top:2px">'+n(o.price)+' أوردر + '+n(o.fee)+' توصيل</div></div><div class="rBig">'+money(collect)+'</div></div>'+
+   '<div style="border-top:1px dashed var(--br);margin:10px 0"></div>'+
+   '<div class="rB1"><div><b style="font-size:13.5px;color:var(--ok)">صافيك من التوصيل</b><div style="font-size:11.5px;color:var(--mu);margin-top:2px">بعد عمولة طيّار '+money(n(o.fee*0.2))+'</div></div><div class="rNet">'+money(net)+'</div></div></div>'+
+   '<div class="rBtns"><button class="rGo" id="rGo">استلم الطلب</button><button class="rNo" id="rNo">سيبها لغيري</button></div>'+
+   '</div>';
+  box.classList.add('on');
+  $('rNo').onclick=function(){seen[o.id]=Date.now();sv();close()};
+  $('rGo').onclick=async function(){
+   busy=true;this.disabled=true;this.textContent='بنستلم...';
+   var r=await sb.rpc('tayar_rest_accept',{p_id:o.id});
+   if(r.error){this.disabled=false;this.textContent='استلم الطلب';
+    if(window.TY&&TY.toast)TY.toast(r.error.message,'err');close();return}
+   if(window.TY&&TY.toast)TY.toast('الطلب جالك · استلمه من '+(o.rest_name||'المطعم'),'ok');
+   seen[o.id]=Date.now();sv();close();
+   try{await reloadData()}catch(e){}
+  };
+ }
+
+ async function check(){
+  if(!window.uid||document.hidden||offered)return;
+  if(typeof act!=='function')return;
+  var s=null;try{s=act()}catch(e){}
+  if(!s)return;
+  var r=await sb.from('rest_orders').select('id,addr,phone,price,fee,zone,note,ts,office_name,office_addr,office_phone').eq('status','new').order('ts',{ascending:true}).limit(6);
+  if(r.error||!r.data||!r.data.length)return;
+  var fresh=r.data.filter(function(x){return !seen[x.id]});
+  if(!fresh.length)return;
+  var o=fresh[0];
+  o.rest_name=o.office_name||'مطعم';
+  o.rest_addr=(o.office_addr||'')+(o.office_phone?' · '+o.office_phone:'');
+  offered=o;show(o);
+ }
+
+ setInterval(check,15000);
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(check,1200)});
+ setTimeout(check,6000);
+ setInterval(function(){var now=Date.now();for(var k in seen){if(now-seen[k]>36e5)delete seen[k]}sv()},600000);
+})();
+</script>
+
 </body>
-   </html>
+</html>
