@@ -386,6 +386,7 @@ async function start(){
    return;
  }
  office=Object.assign({},adm.offices,{role:'admin'});
+ if(office.kind==='restaurant'){location.replace('restaurant.html');return}
  $('setup').classList.remove('on');
  $('app').hidden=false;
  await loadAll();
