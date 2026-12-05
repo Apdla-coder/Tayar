@@ -143,7 +143,7 @@ textarea{min-height:34px;height:34px}
     <div style="flex:1"><label class="lbl">رقم العميل</label><input id="fPhone" type="tel" inputmode="tel" dir="ltr" placeholder="اختياري"></div>
    </div>
    <label class="lbl">المنطقة</label>
-   <div class="chips" id="zones"></div>
+   <select id="zones"></select>
    <label class="lbl">ملاحظة للكابتن (اختياري)</label>
    <textarea id="fNote" placeholder="الدور التالت — اسم العميل أم محمد"></textarea>
    <div class="sum"><div><b id="fTotal">0 ج</b><div class="sub" style="text-align:right;font-size:11px;margin-top:2px" id="fBreak">0 أوردر + 0 توصيل</div></div><span>هيتحصل من العميل</span></div>
@@ -282,8 +282,12 @@ async function loadZones(){
  paintZones();
 }
 function paintZones(){
- $('zones').innerHTML=zones.map(function(z){return '<div class="chip'+(z.name===zone?' on':'')+'" data-z="'+esc(z.name)+'">'+esc(z.name)+' · '+n(z.fee)+'</div>'}).join('')||'<div class="chip on">وسط البلد · 15</div>';
- [].forEach.call($('zones').children,function(c){c.onclick=function(){zone=c.dataset.z||'';paintZones();calc()}});
+ var sel=$('zones');if(!sel)return;
+ if(!zones.length){sel.innerHTML='<option value="">وسط البلد · 15</option>';calc();return}
+ sel.innerHTML=zones.map(function(z){return '<option value="'+esc(z.name)+'">'+esc(z.name)+' · '+n(z.fee)+' ج</option>'}).join('');
+ if(!zone||!zones.some(function(z){return z.name===zone}))zone=zones[0].name;
+ sel.value=zone;
+ sel.onchange=function(){zone=this.value;calc()};
  calc();
 }
 function feeOf(z){for(var i=0;i<zones.length;i++)if(zones[i].name===z)return +zones[i].fee;return 15}
