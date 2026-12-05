@@ -113,8 +113,8 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 
 <!-- دخول -->
 <div class="sh on" id="lg"><div class="pn">
-<h3>🏪 لوحة المكتب / المطعم</h3>
-<div class="note" style="margin:0 0 6px">الصفحة دي لصاحب المكتب أو المطعم اللي بيدير كباتنه وأوردراتهم. لو انت كابتن، ادخل من تطبيق الكابتن.</div>
+<h3>🏪 لوحة المكتب</h3>
+<div class="note" style="margin:0 0 6px">الصفحة دي لصاحب المكتب اللي بيدير كباتنه وأوردراتهم. لو انت كابتن، ادخل من تطبيق الكابتن. ولو صاحب مطعم، ادخل من صفحة المطعم.</div>
 <label>رقم الموبايل (أو الإيميل لو حسابك قديم)</label>
 <input id="em" type="text" dir="ltr" autocomplete="username" placeholder="01xxxxxxxxx">
 <label>كلمة السر</label>
@@ -213,7 +213,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <div class="sh" id="cf"><div class="pn">
 <h3>إعدادات المكتب</h3>
 <label>الاسم</label><input id="sName">
-<label>النوع</label><select id="sKind"><option value="office">مكتب شحن</option><option value="restaurant">مطعم</option></select>
+<label>النوع</label><select id="sKind"><option value="office">مكتب شحن</option></select>
 <label>رقم تليفون المكتب</label><input id="sPhone" dir="ltr" type="tel" inputmode="tel">
 <button class="btn" id="sSave">حفظ</button>
 <div class="note" id="sPlan"></div>
@@ -688,10 +688,10 @@ $('sCap').onclick=function(){location.href='index.html?cap=1'};
 $('sOut').onclick=async function(){await sb.auth.signOut();clearAuthStore();location.reload()};
 $('sSave').onclick=async function(){
  $('sSave').disabled=true;$('sSave').textContent='بيتحفظ...';
- var r=await sb.from('offices').update({name:$('sName').value.trim()||office.name,kind:$('sKind').value,phone:$('sPhone').value.trim()}).eq('id',office.id);
+ var r=await sb.from('offices').update({name:$('sName').value.trim()||office.name,kind:($('sKind').value||office.kind),phone:$('sPhone').value.trim()}).eq('id',office.id);
  $('sSave').disabled=false;$('sSave').textContent='حفظ';
  if(r.error){TY.alert({icon:'⚠️',kind:'warn',title:'الإعدادات ماتحفظتش',text:(r.error.message||r.error),ok:'تمام'});return}
- office.name=$('sName').value.trim()||office.name;office.kind=$('sKind').value;office.phone=$('sPhone').value.trim();
+ office.name=$('sName').value.trim()||office.name;office.kind=($('sKind').value||office.kind);office.phone=$('sPhone').value.trim();
  $('cf').classList.remove('on');paint();TY.toast('اتحفظت الإعدادات','ok');
 };
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&office)loadAll().then(paint).catch(function(){})});
