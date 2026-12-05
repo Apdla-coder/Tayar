@@ -402,7 +402,8 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <button class="btn s" type="button" id="sp" style="margin-top:4px">إظهار كلمة السر</button>
 <button class="btn" id="li">دخول</button>
 <button class="btn s" id="su">إنشاء حساب جديد</button>
-<button class="btn s" type="button" id="adl" style="color:var(--bl)" onclick="location.href='admin.html'">🏪 دخول مكتب / مطعم</button>
+<button class="btn s" type="button" id="adl" style="color:var(--bl)" onclick="location.href='admin.html'">🏪 دخول المكتب</button>
+<button class="btn s" type="button" style="color:var(--bl);margin-top:8px" onclick="location.href='restaurant.html'">🍽️ دخول المطعم</button>
 <div class="note" id="lm"></div>
 <div class="note" id="earlynote" style="margin-top:12px">نسخة تجريبية مبكرة. لو حصلت أي مشكلة <a href="https://wa.me/201220200747" target="_blank" rel="noopener" style="color:var(--pr);font-weight:700">تواصل معنا على واتساب</a></div>
 <div class="dev" style="margin-top:14px">تم تطوير طيّار بنها بواسطة شركة العبد للبرمجيات</div>
@@ -805,7 +806,7 @@ async function rpick(oid){
 }
 function actBtn(o){
  var rj=RMAP[o.id];
- if(!o.done&&rj&&rj.status==='assigned')return '<button class="dn" onclick="rpick('+o.id+')">'+ico('check')+'استلمت من المطعم</button>';
+ if(!o.done&&rj&&rj.status==='assigned')return '<button class="dn" onclick="rpick('+o.id+')">'+ico('check')+'استلام</button>';
  return '<button class="'+(o.done?'un':'dn')+'" onclick="tg('+o.id+')">'+ico(o.done?'undo':'check')+(o.done?'تراجع':'تم التسليم')+'</button>';
 }
 function find(id){return orders.filter(function(x){return x.id===id})[0]}
