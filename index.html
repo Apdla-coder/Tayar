@@ -363,6 +363,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>نبّهني لو أوردر لسه ماتسلمش بعد</label><select id="nt_late"><option value="10">١٠ دقايق</option><option value="15">١٥ دقيقة</option><option value="30">٣٠ دقيقة</option><option value="45">٤٥ دقيقة</option></select>
 <label>تذكير لو الشفت فاتح من ٤ و٨ و١٢ ساعة</label><select id="nt_long"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <label>تذكير أفتح شفت جديد بعد ٨ ساعات من آخر شفت</label><select id="nt_again"><option value="1">شغال</option><option value="0">موقوف</option></select>
+<label>صوت الطلبات الجديدة (مطعم / سريع)</label><select id="nt_snd"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
 </div></div>
 <div class="grp"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
@@ -1131,10 +1132,10 @@ function snd(t){try{
     o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+.16)})
 }catch(e){}}
 
-function tayarNS(){var d={on:true,late:15,long:true,again:true};try{var s=JSON.parse(localStorage.getItem('tayar_ntf')||'{}');for(var k in s)d[k]=s[k]}catch(e){}d.late=+d.late||15;return d}
-function ntfInit(){var S=tayarNS();$('nt_on').value=S.on?'1':'0';$('nt_late').value=String(S.late);$('nt_long').value=S.long?'1':'0';$('nt_again').value=S.again?'1':'0'}
-function ntfSave(){try{localStorage.setItem('tayar_ntf',JSON.stringify({on:$('nt_on').value==='1',late:+$('nt_late').value,long:$('nt_long').value==='1',again:$('nt_again').value==='1'}))}catch(e){}}
-['nt_on','nt_late','nt_long','nt_again'].forEach(function(i){$(i).onchange=ntfSave});
+function tayarNS(){var d={on:true,late:15,long:true,again:true,snd:true};try{var s=JSON.parse(localStorage.getItem('tayar_ntf')||'{}');for(var k in s)d[k]=s[k]}catch(e){}d.late=+d.late||15;return d}
+function ntfInit(){var S=tayarNS();$('nt_on').value=S.on?'1':'0';$('nt_late').value=String(S.late);$('nt_long').value=S.long?'1':'0';$('nt_again').value=S.again?'1':'0';$('nt_snd').value=S.snd?'1':'0'}
+function ntfSave(){try{localStorage.setItem('tayar_ntf',JSON.stringify({on:$('nt_on').value==='1',late:+$('nt_late').value,long:$('nt_long').value==='1',again:$('nt_again').value==='1',snd:$('nt_snd').value==='1'}))}catch(e){}}
+['nt_on','nt_late','nt_long','nt_again','nt_snd'].forEach(function(i){$(i).onchange=ntfSave});
 var _gb0=$('gb').onclick;$('gb').onclick=function(){ntfInit();return _gb0.apply(this,arguments)};
 function ntf(t,b,tag){try{
   if(!tayarNS().on)return;
@@ -1455,7 +1456,22 @@ if(isNative())apkCheck();
   document.head.appendChild(st);
  }
 
- function close(){var o=$('rOff');if(o)o.classList.remove('on');offered=null;busy=false}
+ var LT=null,RN=0,RK='';
+ function unlock(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+ ['touchstart','click','keydown'].forEach(function(e){document.addEventListener(e,unlock,{passive:true})});
+ function tone(f,t0,d,ty,v){var o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t0;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.015);g.gain.setValueAtTime(v,s+d-.04);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+d+.02)}
+ function burst(k){try{
+  unlock();
+  if(k==='quick'){[0,.22,.44,.66].forEach(function(t){tone(1568,t,.15,'sawtooth',.95)});try{navigator.vibrate([160,70,160,70,160,70,160])}catch(e){}}
+  else{tone(880,0,.32,'square',.9);tone(1175,.34,.32,'square',.9);tone(880,.68,.32,'square',.9);tone(1175,1.02,.32,'square',.9);try{navigator.vibrate([400,140,400,140,400])}catch(e){}}
+ }catch(e){}}
+ function ring(k){
+  if(!tayarNS().snd)return;
+  stopRing();RK=k;RN=Date.now();burst(k);
+  LT=setInterval(function(){if(document.hidden||Date.now()-RN>180000){stopRing();return}burst(k)},k==='quick'?1300:2400);
+ }
+ function stopRing(){if(LT){clearInterval(LT);LT=null}try{navigator.vibrate(0)}catch(e){}}
+ function close(){stopRing();var o=$('rOff');if(o)o.classList.remove('on');offered=null;busy=false}
 
  function show(o){
   css();
@@ -1474,6 +1490,8 @@ if(isNative())apkCheck();
    '<div class="rBtns"><button class="rGo" id="rGo">استلم الطلب</button><button class="rNo" id="rNo">سيبها لغيري</button></div>'+
    '</div>';
   box.classList.add('on');
+  var qk=(o.pool==='open')&&!(o.offer_tried&&o.offer_tried.length)&&!!o.zone&&String(o.addr||'')===String(o.zone);
+  ring(qk?'quick':'rest');
   $('rNo').onclick=function(){
    seen[o.id]=Date.now();sv();
    try{sb.rpc('tayar_rest_skip',{p_id:o.id}).then(function(){},function(){})}catch(e){}
@@ -1497,7 +1515,7 @@ if(isNative())apkCheck();
   var s=null;try{s=act()}catch(e){}
   if(!s)return;
   try{await sb.rpc('tayar_rest_tick')}catch(e){}
-  var r=await sb.from('rest_orders').select('id,addr,phone,price,fee,zone,note,ts,office_name,office_addr,office_phone,cap_cut').eq('status','new').order('ts',{ascending:true}).limit(6);
+  var r=await sb.from('rest_orders').select('id,addr,phone,price,fee,zone,note,ts,office_name,office_addr,office_phone,cap_cut,pool,offer_tried').eq('status','new').order('ts',{ascending:true}).limit(6);
   if(r.error||!r.data||!r.data.length)return;
   var fresh=r.data.filter(function(x){return !seen[x.id]});
   if(!fresh.length)return;
@@ -1513,9 +1531,12 @@ if(isNative())apkCheck();
   try{
    sb.channel('rest-offers')
     .on('postgres_changes',{event:'UPDATE',schema:'public',table:'rest_orders',filter:'offer_cap=eq.'+uid},function(){check()})
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'rest_orders',filter:'pool=eq.open'},function(){check()})
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'rest_orders',filter:'pool=eq.open'},function(){check()})
     .subscribe();
   }catch(e){}
  }
+ document.addEventListener('visibilitychange',function(){if(!document.hidden&&offered&&$('rOff')&&$('rOff').classList.contains('on'))ring(RK||'rest')});
  setInterval(check,60000);
  document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(check,1200)});
  setTimeout(check,6000);
