@@ -855,10 +855,12 @@ document.addEventListener('click',async function(e){
    if(b&&!(await TY.confirm({icon:'⏸',kind:'warn',danger:true,title:'توقف الحساب؟',text:'مش هيقدر يدخل التطبيق لحد ما تشغله تاني. بياناته بتفضل زي ما هي.',ok:'إيقاف الحساب',cancel:'رجوع'})))return;
    await api('set_banned',{user_id:g('data-ban'),banned:b});toast(b?'اتوقف':'اتشغل',b?'':'ok');await refresh();return}
   if(g('data-del')){
-   var t=await TY.prompt({icon:'🗑️',kind:'warn',danger:true,title:'حذف الحساب نهائي؟',text:'الحساب '+(g('data-who2')||'')+' هيتحذف نهائي ومش هيرجع.\nاكتب DELETE في الخانة عشان تأكد.',input:{placeholder:'DELETE'},ok:'احذف نهائي',cancel:'رجوع'});
+   var t=await TY.prompt({icon:'🗑️',kind:'warn',danger:true,title:'حذف الحساب نهائي؟',text:'الحساب '+(g('data-who2')||'')+' هيتحذف نهائي ومش هيرجع. أي أوردر شغال عليه هيرجع للطلبات السريعة.\nاكتب DELETE في الخانة عشان تأكد.',input:{placeholder:'DELETE'},ok:'احذف نهائي',cancel:'رجوع'});
    if(t===null)return;
    if(String(t).trim().toUpperCase()!=='DELETE'){toast('التأكيد غلط، ماتحذفش','err');return}
-   await api('delete_user',{user_id:g('data-del'),confirm:'DELETE'});toast('اتحذف');await refresh();return}
+   var rr=await sb.rpc('tayar_cap_delete',{p_user:g('data-del')});
+   if(rr.error)throw new Error(rr.error.message);
+   toast('اتحذف');await refresh();return}
   if(g('data-delof')){
    if(!(await TY.confirm({icon:'🗑️',kind:'warn',danger:true,title:'حذف المكتب؟',text:'«'+(g('data-name')||'')+'» هيتشال مع الأعضاء وأكواد الدعوة، وأوردرات الكباتن بتفضل موجودة في حسابهم.',ok:'احذف المكتب',cancel:'رجوع'})))return;
    await api('delete_office',{id:g('data-delof')});toast('اتحذف المكتب');$('shDet').classList.remove('on');await refresh();return}
@@ -1064,4 +1066,4 @@ setInterval(function(){if(!document.hidden&&!$('vRest').hidden)loadRest()},20000
 </script>
 
 </body>
-</html>
+  </html>
