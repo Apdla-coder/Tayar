@@ -282,11 +282,13 @@ async function boot(){
 }
 
 async function loadOffice(){
- var r=await sb.from('office_members').select('office_id,role,offices(id,name,kind,phone,addr,rest_code,rest_cut,rest_cut_type)').eq('user_id',uid).eq('status','active');
+ var r=await sb.from('office_members').select('office_id,role,offices(id,name,kind,phone,addr,rest_code,rest_cut,rest_cut_type,rest_mode)').eq('user_id',uid).eq('status','active');
  if(r.error){showLogin('مش قادرين نجيب بيانات الحساب: '+r.error.message);return false}
  var list=(r.data||[]).filter(function(x){return x.role==='admin'&&x.offices&&x.offices.kind==='restaurant'});
  if(!list.length){showLogin('الحساب ده مش مربوط بمطعم. كلّم إدارة طيّار بنها.');return false}
- office=list[0].offices;return true;
+ office=list[0].offices;
+ if(office.rest_mode==='quick'){showLogin();$('lm').innerHTML='<b>الحساب ده مطعم خارجي — طلب سريع بس.</b><br>لوحة المطعم للمطاعم اللي ليها كباتن.<br><a href="quick.html" style="color:var(--pr);font-weight:800">افتح صفحة الطلب السريع ←</a>';return false}
+ return true;
 }
 function applyOffice(){
  $('ofName').textContent=office.name||'المطعم';
@@ -434,7 +436,7 @@ async function createOrder(){
 }
 
 function cutTxt(){var t=office.rest_cut_type||'pct',v=n(office.rest_cut==null?20:office.rest_cut);return t==='fix'?v+' ج':v+'%'}
-function nextCap(){var e=caps.filter(function(c){return c.on_shift&&!c.busy}).sort(function(a,b){return (a.last_offered||0)-(b.last_offered||0)});return e[0]||null}
+function nextCap(){var e=caps.filter(function(c){return c.on_shift&&!c.busy&&!c.off}).sort(function(a,b){return (a.last_offered||0)-(b.last_offered||0)});return e[0]||null}
 async function loadCaps(){
  var r=await sb.rpc('tayar_rest_caps');
  if(r.error){toast('مش قادرين نحمّل الكباتن: '+r.error.message,'err');return}
@@ -446,12 +448,12 @@ function paintCaps(){
  $('turnCard').hidden=!caps.length;
  if(caps.length){
   $('turnNext').textContent=nxt?nxt.name:'مفيش كابتن فاضي دلوقتي';
-  $('turnOrder').textContent='الترتيب: '+caps.slice().sort(function(a,b){return (a.last_offered||0)-(b.last_offered||0)}).map(function(c){return c.name}).join(' ثم ');
+  $('turnOrder').textContent='الترتيب: '+caps.filter(function(c){return !c.off}).sort(function(a,b){return (a.last_offered||0)-(b.last_offered||0)}).map(function(c){return c.name}).join(' ثم ');
  }
  $('capsT').textContent='كباتن المطعم'+(caps.length?' · '+caps.length+' كباتن':'');
  $('caps').innerHTML=caps.length?caps.map(function(c){
   var st=c.on_shift?(c.busy?'في الشفت · مشغول':'في الشفت · فاضي'):'مش في الشفت';
-  var pill=(nxt&&c.id===nxt.id)?'<span class="pill pw">الدور الجاي</span>':'';
+  var pill=c.off?'<span class="pill pd">الطلبات موقوفة</span>':((nxt&&c.id===nxt.id)?'<span class="pill pw">الدور الجاي</span>':'');
   return '<div class="o" data-id="'+c.id+'"><div class="r1"><b>'+esc(c.name)+'</b>'+pill+'</div>'+
    '<div class="m">'+esc(c.phone)+' · '+st+' · أوردرات النهاردة '+(c.today||0)+'</div></div>'}).join(''):
   '<div class="empty">لسه مفيش كباتن مربوطين بالمطعم</div>';
@@ -459,14 +461,15 @@ function paintCaps(){
 }
 function openAdd(){
  $('shBody').innerHTML='<h3>ضيف كابتن</h3>'+
-  '<label class="lbl">رقم موبايل الكابتن</label><input id="nPh" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx">'+
-  '<div class="note">الكابتن يكون عامل حساب في تطبيق طيّار بنفس الرقم ده. العمولة واحدة لكل كباتنك وبتتظبط من كارت العمولة فوق.</div>'+
+  '<label class="lbl">رقم موبايل الكابتن أو إيميله</label><input id="nPh" type="text" dir="ltr" placeholder="01xxxxxxxxx أو name@mail.com" autocomplete="off">'+
+  '<div class="note">الكابتن يكون عامل حساب في تطبيق طيّار بنفس الرقم أو الإيميل ده. العمولة واحدة لكل كباتنك وبتتظبط من كارت العمولة فوق.</div>'+
   '<button class="btn" id="nGo">ضيف الكابتن</button><button class="btn s" id="nNo">إلغاء</button>';
  $('sh').classList.add('on');
  $('nNo').onclick=function(){$('sh').classList.remove('on')};
  $('nGo').onclick=async function(){
-  var p=normPh($('nPh').value);
-  if(!p){toast('اكتب رقم موبايل صحيح','err');return}
+  var raw=$('nPh').value.trim();
+  var p=raw.indexOf('@')>-1?raw.toLowerCase():normPh(raw);
+  if(!p){toast('اكتب رقم موبايل صحيح أو إيميل','err');return}
   this.disabled=true;
   var r=await sb.rpc('tayar_rest_cap_add',{p_phone:p});
   this.disabled=false;
