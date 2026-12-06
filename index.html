@@ -1195,10 +1195,25 @@ setInterval(function(){try{
     localStorage.setItem(k,h);
     ntf('🛵 الشفت لسه شغال','بقاله '+hm(dur(s))+'، لو خلصت إنهيه','shift')}
   var seen=JSON.parse(localStorage.getItem('nd')||'{}');
-  orders.forEach(function(o){
-    if(o.shift_id===s.id&&!o.done&&!o.cancelled&&Date.now()-o.ts>tayarNS().late*6e4&&!seen[o.id]){
-      seen[o.id]=1;ntf('📦 أوردر لسه ماتسلمش',o.addr||o.phone,'o'+o.id)}});
-  localStorage.setItem('nd',JSON.stringify(seen))
+  var due=orders.filter(function(o){
+    return o.shift_id===s.id&&!o.done&&!o.cancelled&&Date.now()-o.ts>tayarNS().late*6e4&&!seen[o.id]});
+  if(!due.length)return;
+  var isRest=function(o){return String(o.notes||'').indexOf('توصيل مطعم')===0||!!RMAP[o.id]};
+  var restIds=due.filter(isRest).map(function(o){return o.id});
+  var fire=function(ok){
+    var st=JSON.parse(localStorage.getItem('nd')||'{}');
+    due.forEach(function(o){
+      if(isRest(o)&&!ok[o.id]){st[o.id]=1;return}
+      st[o.id]=1;ntf('📦 أوردر لسه ماتسلمش',o.addr||o.phone,'o'+o.id)});
+    localStorage.setItem('nd',JSON.stringify(st))};
+  if(!restIds.length){fire({});return}
+  sb.from('rest_orders').select('order_id,status,cap_id').in('order_id',restIds).then(function(r){
+    var ok={};
+    if(r&&!r.error)(r.data||[]).forEach(function(x){
+      if(x.order_id&&x.cap_id===uid&&(x.status==='assigned'||x.status==='picked'))ok[x.order_id]=1});
+    if(r&&r.error)restIds.forEach(function(id){ok[id]=1});
+    fire(ok);
+  },function(){var ok={};restIds.forEach(function(id){ok[id]=1});fire(ok)})
 }catch(e){}},60000);
 
  
