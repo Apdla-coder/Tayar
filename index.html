@@ -795,8 +795,8 @@ function render(){
 var RMAP={};
 async function loadRestMap(){
  RMAP={};if(!uid)return;
- try{var r=await sb.from('rest_orders').select('id,order_id,status').eq('cap_id',uid).in('status',['assigned','picked']);
-  (r&&r.data||[]).forEach(function(x){if(x.order_id)RMAP[x.order_id]={id:x.id,status:x.status}})}catch(e){}
+ try{var r=await sb.from('rest_orders').select('id,order_id,status,office_addr').eq('cap_id',uid).in('status',['assigned','picked']);
+  (r&&r.data||[]).forEach(function(x){if(x.order_id)RMAP[x.order_id]={id:x.id,status:x.status,office_addr:x.office_addr||''}})}catch(e){}
 }
 async function rpick(oid){
  var rj=RMAP[oid];if(!rj)return;
@@ -1023,12 +1023,12 @@ $('tcn').onclick=closeTp;$('tp').onclick=function(e){if(e.target===this)closeTp(
 $('sdOk').onclick=function(){$('sd').classList.remove('on')};$('sd').onclick=function(e){if(e.target===this)this.classList.remove('on')};
 function edit(id){var o=find(id);if(!o)return;editId=id;
  $('e_ph').value=o.phone||'';$('e_ph2').value=o.phone2||'';$('e_ad').value=o.addr||'';$('e_pr').value=o.price||'';$('e_fe').value=o.fee||'';
- $('e_cm').value=o.comm||'';$('e_tp').value=o.done?(o.tip||''):'';$('e_tp').disabled=!o.done;$('e_tp').placeholder=o.done?'':'بعد التسليم';$('e_nt').value=o.notes||'';$('ed').classList.add('on')}
+ $('e_cm').value=o.comm||'';$('e_cm').disabled=!!RMAP[id];$('e_cm').title=RMAP[id]?'العمولة دي محددة من المطعم':'';$('e_tp').value=o.done?(o.tip||''):'';$('e_tp').disabled=!o.done;$('e_tp').placeholder=o.done?'':'بعد التسليم';$('e_nt').value=o.notes||'';$('ed').classList.add('on')}
 function closeEd(){$('ed').classList.remove('on');editId=null}
 $('ecn').onclick=closeEd;$('ed').onclick=function(e){if(e.target===this)closeEd()};
 $('esave').onclick=async function(){var o=find(editId);if(!o)return;var p=$('e_ph').value.trim();if(!p){TY.toast('اكتب رقم العميل الأول','err');$('e_ph').focus();return}
  if(badMoney([['e_pr','سعر الطلب'],['e_fe','الشحن'],['e_cm','العمولة'],['e_tp','التيبس']]))return;
- var f={phone:p,phone2:$('e_ph2').value.trim(),addr:$('e_ad').value.trim(),price:+$('e_pr').value||0,fee:+$('e_fe').value||0,comm:+$('e_cm').value||0,tip:o.done?(+$('e_tp').value||0):0,notes:$('e_nt').value.trim()};
+ var f={phone:p,phone2:$('e_ph2').value.trim(),addr:$('e_ad').value.trim(),price:+$('e_pr').value||0,fee:+$('e_fe').value||0,comm:(RMAP[editId]?(+o.comm||0):(+$('e_cm').value||0)),tip:o.done?(+$('e_tp').value||0):0,notes:$('e_nt').value.trim()};
  closeEd();if(await patch(o,f))saved('اتحفظ التعديل')};
 $('vt').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-v]');var v=bt&&bt.dataset.v;if(!v)return;view=v;render();try{window.scrollTo(0,0)}catch(e){}};
 $('sp').onclick=function(){var i=$('pw'),h=i.type==='password';i.type=h?'text':'password';this.textContent=h?'🙈 إخفاء كلمة السر':'إظهار كلمة السر'};
@@ -1461,18 +1461,23 @@ if(isNative())apkCheck();
   var box=$('rOff');
   if(!box){box=document.createElement('div');box.id='rOff';box.className='rOv';document.body.appendChild(box)}
   var collect=n(o.price)+n(o.fee);
-  var net=n(o.fee*0.8);
+  var cut=(o.cap_cut==null)?n(o.fee*0.2):n(o.cap_cut);
+  var net=n(o.fee)-cut;
   box.innerHTML='<div class="rSh">'+
    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>طلب توصيل جديد</h3><span class="rCd">مطعم</span></div>'+
    '<div class="rRow"><div class="rDot"></div><div><b>استلام من: '+esc(o.rest_name||'مطعم')+'</b><span>'+esc(o.rest_addr||'')+'</span></div></div>'+
    '<div class="rRow"><div class="rDot"></div><div><b>تسليم لـ: '+esc(o.addr)+'</b><span>'+esc(o.zone||'')+(o.note?' · '+esc(o.note):'')+'</span></div></div>'+
    '<div class="rBox"><div class="rB1"><div><b style="font-size:13.5px">هتاخد من العميل</b><div style="font-size:11.5px;color:var(--mu);margin-top:2px">'+n(o.price)+' أوردر + '+n(o.fee)+' توصيل</div></div><div class="rBig">'+money(collect)+'</div></div>'+
    '<div style="border-top:1px dashed var(--br);margin:10px 0"></div>'+
-   '<div class="rB1"><div><b style="font-size:13.5px;color:var(--ok)">صافيك من التوصيل</b><div style="font-size:11.5px;color:var(--mu);margin-top:2px">بعد عمولة طيّار '+money(n(o.fee*0.2))+'</div></div><div class="rNet">'+money(net)+'</div></div></div>'+
+   '<div class="rB1"><div><b style="font-size:13.5px;color:var(--ok)">صافيك من التوصيل</b><div style="font-size:11.5px;color:var(--mu);margin-top:2px">بعد خصم العمولة '+money(cut)+'</div></div><div class="rNet">'+money(net)+'</div></div></div>'+
    '<div class="rBtns"><button class="rGo" id="rGo">استلم الطلب</button><button class="rNo" id="rNo">سيبها لغيري</button></div>'+
    '</div>';
   box.classList.add('on');
-  $('rNo').onclick=function(){seen[o.id]=Date.now();sv();close()};
+  $('rNo').onclick=function(){
+   seen[o.id]=Date.now();sv();
+   try{sb.rpc('tayar_rest_skip',{p_id:o.id}).then(function(){},function(){})}catch(e){}
+   close();
+  };
   $('rGo').onclick=async function(){
    busy=true;this.disabled=true;this.textContent='بنستلم...';
    var r=await sb.rpc('tayar_rest_accept',{p_id:o.id});
@@ -1486,10 +1491,12 @@ if(isNative())apkCheck();
 
  async function check(){
   if(!window.uid||document.hidden||offered)return;
+  watch();
   if(typeof act!=='function')return;
   var s=null;try{s=act()}catch(e){}
   if(!s)return;
-  var r=await sb.from('rest_orders').select('id,addr,phone,price,fee,zone,note,ts,office_name,office_addr,office_phone').eq('status','new').order('ts',{ascending:true}).limit(6);
+  try{await sb.rpc('tayar_rest_tick')}catch(e){}
+  var r=await sb.from('rest_orders').select('id,addr,phone,price,fee,zone,note,ts,office_name,office_addr,office_phone,cap_cut').eq('status','new').order('ts',{ascending:true}).limit(6);
   if(r.error||!r.data||!r.data.length)return;
   var fresh=r.data.filter(function(x){return !seen[x.id]});
   if(!fresh.length)return;
@@ -1499,12 +1506,20 @@ if(isNative())apkCheck();
   offered=o;show(o);
  }
 
- setInterval(check,15000);
+ var watched=false;
+ function watch(){
+  if(watched||!window.uid)return;watched=true;
+  try{
+   sb.channel('rest-offers')
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'rest_orders',filter:'offer_cap=eq.'+uid},function(){check()})
+    .subscribe();
+  }catch(e){}
+ }
+ setInterval(check,60000);
  document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(check,1200)});
  setTimeout(check,6000);
  setInterval(function(){var now=Date.now();for(var k in seen){if(now-seen[k]>36e5)delete seen[k]}sv()},600000);
 })();
 </script>
-
 </body>
 </html>
