@@ -1508,8 +1508,19 @@ if(isNative())apkCheck();
   };
  }
 
+ var blocked=false,lastBlk=0;
+ async function loadBlock(){
+  try{
+   var r=await sb.from('captain_flags').select('orders_off').eq('cap_id',uid).maybeSingle();
+   var b=!!(r&&r.data&&r.data.orders_off);
+   if(b&&!blocked&&window.TY&&TY.toast)TY.toast('استقبال الطلبات موقوف عندك مؤقتاً من إدارة طيّار بنها','err');
+   blocked=b;
+  }catch(e){}
+ }
  async function check(){
   if(!window.uid||document.hidden||offered)return;
+  if(!lastBlk||Date.now()-lastBlk>120000){lastBlk=Date.now();await loadBlock()}
+  if(blocked)return;
   watch();
   if(typeof act!=='function')return;
   var s=null;try{s=act()}catch(e){}
