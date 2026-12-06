@@ -161,6 +161,26 @@ textarea{min-height:34px;height:34px}
   <div id="hist"></div>
  </main>
 
+ <main id="vCaps" hidden>
+  <div class="card">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+    <div><b style="font-size:15px">عمولة المطعم من الشحن</b><div class="sub" style="text-align:right;font-size:11px;margin-top:3px">بتتخصم من كل أوردر من مطعمك، والباقي للكابتن</div></div>
+    <b id="cutV" style="font-size:21px;color:#e35a00;white-space:nowrap">—</b>
+   </div>
+   <button class="btn s" id="cutEdit" style="margin-top:10px">تعديل العمولة</button>
+  </div>
+  <div class="card" id="turnCard" hidden>
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+    <div><b id="turnNext" style="font-size:14.5px;color:#e35a00">—</b><div class="sub" style="text-align:right;font-size:11px;margin-top:2px">الدور الجاي عليه</div></div>
+    <div class="sub" id="turnOrder" style="font-size:11px;max-width:55%;text-align:left"></div>
+   </div>
+  </div>
+  <div class="sec" id="capsT">كباتن المطعم</div>
+  <div id="caps"></div>
+  <button class="btn" id="capAdd">ضيف كابتن<small>برقم الموبايل اللي بيدخل بيه التطبيق</small></button>
+  <div class="note" style="margin-top:10px">الطلبات بتروح لكباتنك بالدور: الدور على واحد واحد بس، ولو مااستلمش في وقته الدور بيعدّي للي بعده. لو كلهم عدّوا، الطلب بيروح لباقي كباتن طيّار.</div>
+ </main>
+
  <main id="vAcc" hidden>
   <div class="card">
    <b style="font-size:14.5px">الدعم على واتساب</b>
@@ -181,7 +201,8 @@ textarea{min-height:34px;height:34px}
   </div>
   <div class="card">
    <b style="font-size:14.5px">كباتن المطعم</b>
-   <div class="note" style="text-align:right;margin-top:5px">لو عندك كباتن مخصوصين للمطعم، الإدارة تربطهم بكود المطعم. الطلبات بتروحلهم الأول، ولو محدش رد في دقيقة ونص بتروح لباقي الكباتن.</div>
+   <div class="note" style="text-align:right;margin-top:5px">ضيف وشيل كباتنك وتابع الدور عليهم من تاب كباتني تحت.</div>
+   <button class="btn s" id="aCaps" style="margin-top:10px">افتح كباتني</button>
   </div>
   <div class="card">
    <b style="font-size:14.5px">سعر التوصيل</b>
@@ -194,6 +215,7 @@ textarea{min-height:34px;height:34px}
  <nav>
   <button data-t="home" class="on"><b>＋</b>طلب جديد</button>
   <button data-t="orders"><b>☰</b>طلباتي</button>
+  <button data-t="caps"><b>◉</b>كباتني</button>
   <button data-t="acc"><b>◍</b>حسابي</button>
  </nav>
 </div>
@@ -206,7 +228,7 @@ var SB_URL='https://kuzdbttvyoltjrwazfqh.supabase.co';
 var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt1emRidHR2eW9sdGpyd2F6ZnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTM3NTUsImV4cCI6MjExMTI4OTc1NX0.aeVgGuzN9Wv9kA30mW8c_khEmVGWkS-6nBJtBWnYxlI';
 var sb=supabase.createClient(SB_URL,SB_KEY,{auth:{storageKey:'tayar-rest-auth',persistSession:true,autoRefreshToken:true}});
 var PH_DOMAIN='phone.tayar.app';
-var uid=null,office=null,zones=[],rows=[],zone='',tab='home',cur=null,flt='today',lastActive=-1,tmr=null;
+var uid=null,office=null,zones=[],rows=[],zone='',tab='home',cur=null,flt='today',lastActive=-1,tmr=null,caps=[];
 
 function $(i){return document.getElementById(i)}
 function n(v){return Math.round((+v||0)*100)/100}
@@ -254,13 +276,13 @@ async function boot(){
  if(!ok)return;
  showApp();
  applyOffice();
- await Promise.all([loadZones(),loadOrders()]);
+ await Promise.all([loadZones(),loadOrders(),loadCaps()]);
  renderAll();
  clearInterval(tmr);tmr=setInterval(function(){if(!document.hidden&&uid)poll()},12000);
 }
 
 async function loadOffice(){
- var r=await sb.from('office_members').select('office_id,role,offices(id,name,kind,phone,addr,rest_code)').eq('user_id',uid).eq('status','active');
+ var r=await sb.from('office_members').select('office_id,role,offices(id,name,kind,phone,addr,rest_code,rest_cut,rest_cut_type)').eq('user_id',uid).eq('status','active');
  if(r.error){showLogin('مش قادرين نجيب بيانات الحساب: '+r.error.message);return false}
  var list=(r.data||[]).filter(function(x){return x.role==='admin'&&x.offices&&x.offices.kind==='restaurant'});
  if(!list.length){showLogin('الحساب ده مش مربوط بمطعم. كلّم إدارة طيّار بنها.');return false}
@@ -299,7 +321,9 @@ async function loadOrders(){
  rows=r.data||[];
 }
 async function poll(){
+ try{await sb.rpc('tayar_rest_tick')}catch(e){}
  await loadOrders();
+ if(tab==='caps')await loadCaps();
  var a=rows.filter(active).length;
  if(lastActive>=0&&a!==lastActive){toast(a>lastActive?'فيه تحديث في طلب':'الطلبات اتحدثت','ok')}
  renderAll();
@@ -307,14 +331,27 @@ async function poll(){
 
 function renderAll(){paintLive();paintHist();calc();lastActive=rows.filter(active).length}
 
+function capName(id){for(var i=0;i<caps.length;i++)if(caps[i].id===id)return caps[i].name;return ''}
+function newPill(r){if(r.offer_cap)return '<span class="pill pw">مستني رد</span>';if((r.offer_tried||[]).length)return '<span class="pill pg">مفتوح للكل</span>';return stPill('new')}
+function rotBox(r){
+ if(r.status!=='new')return '';
+ if(r.offer_cap&&r.offer_until){
+  var s=Math.max(0,Math.round((r.offer_until-Date.now())/1000));
+  return '<div class="sum" style="margin-top:10px"><div><b data-ou="'+r.offer_until+'">'+s+' ثانية</b><div class="sub" style="text-align:right;font-size:11px;margin-top:2px">فاضلة قبل ما الدور يعدّي</div></div><span>الدور على '+esc(capName(r.offer_cap)||'كابتن')+'</span></div>';
+ }
+ var t=(r.offer_tried||[]).length;
+ if(t)return '<div class="sum" style="margin-top:10px"><div><b>'+t+' كباتن</b><div class="sub" style="text-align:right;font-size:11px;margin-top:2px">عدّى عليهم الدور</div></div><span>مستني حد يستلم من كباتن طيّار</span></div>';
+ return '';
+}
 function paintLive(){
  var a=rows.filter(active);
  $('live').innerHTML=a.length?a.map(function(r){
-  return '<div class="o" data-id="'+r.id+'"><div class="r1"><b>طلب '+r.id+' · '+esc(r.zone||'—')+'</b>'+stPill(r.status)+'</div>'+
-   '<div class="m">'+esc(r.addr)+'<br>'+n(r.price)+' ج أوردر + '+n(r.fee)+' توصيل · '+ago(r.ts)+(r.cap_name?'<br>الكابتن: '+esc(r.cap_name):'')+'</div></div>'}).join(''):
+  return '<div class="o" data-id="'+r.id+'"><div class="r1"><b>طلب '+r.id+' · '+esc(r.zone||'—')+'</b>'+(r.status==='new'?newPill(r):stPill(r.status))+'</div>'+
+   '<div class="m">'+esc(r.addr)+'<br>'+n(r.price)+' ج أوردر + '+n(r.fee)+' توصيل · '+ago(r.ts)+(r.cap_name?'<br>الكابتن: '+esc(r.cap_name):'')+'</div>'+rotBox(r)+'</div>'}).join(''):
   '<div class="empty">مفيش طلبات شغالة دلوقتي</div>';
  bindRows('live');
 }
+setInterval(function(){var els=document.querySelectorAll('[data-ou]');for(var i=0;i<els.length;i++){var s=Math.max(0,Math.round((+els[i].getAttribute('data-ou')-Date.now())/1000));els[i].textContent=s+' ثانية'}},1000);
 function paintHist(){
  var now=new Date(),from=0;
  if(flt==='today'){var d=new Date(now.getFullYear(),now.getMonth(),now.getDate());from=+d}
@@ -361,7 +398,7 @@ function openOrder(id){
  var cancel=(r.status==='new'||r.status==='assigned')?'<button class="btn s" id="cn" style="color:#c62828;margin-top:14px">إلغاء الطلب</button>':'';
  $('shBody').innerHTML='<h3>طلب '+r.id+' · '+esc(r.zone||'')+'</h3>'+
   '<div class="hero"><h2>'+head+'</h2><p>'+sub+'</p></div>'+
-  '<div class="card">'+steps(r)+'</div>'+cap+
+  '<div class="card">'+steps(r)+'</div>'+rotBox(r)+cap+
   '<div class="card">'+
    '<div class="kv"><span>عنوان العميل</span><b>'+esc(r.addr)+'</b></div>'+
    (r.phone?'<div class="kv"><span>رقم العميل</span><b dir="ltr">'+esc(r.phone)+'</b></div>':'')+
@@ -396,12 +433,108 @@ async function createOrder(){
  await poll();go('home');
 }
 
+function cutTxt(){var t=office.rest_cut_type||'pct',v=n(office.rest_cut==null?20:office.rest_cut);return t==='fix'?v+' ج':v+'%'}
+function nextCap(){var e=caps.filter(function(c){return c.on_shift&&!c.busy}).sort(function(a,b){return (a.last_offered||0)-(b.last_offered||0)});return e[0]||null}
+async function loadCaps(){
+ var r=await sb.rpc('tayar_rest_caps');
+ if(r.error){toast('مش قادرين نحمّل الكباتن: '+r.error.message,'err');return}
+ caps=r.data||[];paintCaps();
+}
+function paintCaps(){
+ $('cutV').textContent=cutTxt();
+ var nxt=nextCap();
+ $('turnCard').hidden=!caps.length;
+ if(caps.length){
+  $('turnNext').textContent=nxt?nxt.name:'مفيش كابتن فاضي دلوقتي';
+  $('turnOrder').textContent='الترتيب: '+caps.slice().sort(function(a,b){return (a.last_offered||0)-(b.last_offered||0)}).map(function(c){return c.name}).join(' ثم ');
+ }
+ $('capsT').textContent='كباتن المطعم'+(caps.length?' · '+caps.length+' كباتن':'');
+ $('caps').innerHTML=caps.length?caps.map(function(c){
+  var st=c.on_shift?(c.busy?'في الشفت · مشغول':'في الشفت · فاضي'):'مش في الشفت';
+  var pill=(nxt&&c.id===nxt.id)?'<span class="pill pw">الدور الجاي</span>':'';
+  return '<div class="o" data-id="'+c.id+'"><div class="r1"><b>'+esc(c.name)+'</b>'+pill+'</div>'+
+   '<div class="m">'+esc(c.phone)+' · '+st+' · أوردرات النهاردة '+(c.today||0)+'</div></div>'}).join(''):
+  '<div class="empty">لسه مفيش كباتن مربوطين بالمطعم</div>';
+ [].forEach.call($('caps').querySelectorAll('.o'),function(el){el.onclick=function(){openCap(el.dataset.id)}});
+}
+function openAdd(){
+ $('shBody').innerHTML='<h3>ضيف كابتن</h3>'+
+  '<label class="lbl">رقم موبايل الكابتن</label><input id="nPh" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx">'+
+  '<div class="note">الكابتن يكون عامل حساب في تطبيق طيّار بنفس الرقم ده. العمولة واحدة لكل كباتنك وبتتظبط من كارت العمولة فوق.</div>'+
+  '<button class="btn" id="nGo">ضيف الكابتن</button><button class="btn s" id="nNo">إلغاء</button>';
+ $('sh').classList.add('on');
+ $('nNo').onclick=function(){$('sh').classList.remove('on')};
+ $('nGo').onclick=async function(){
+  var p=normPh($('nPh').value);
+  if(!p){toast('اكتب رقم موبايل صحيح','err');return}
+  this.disabled=true;
+  var r=await sb.rpc('tayar_rest_cap_add',{p_phone:p});
+  this.disabled=false;
+  if(r.error){toast(r.error.message,'err');return}
+  toast('الكابتن اتضاف للمطعم','ok');$('sh').classList.remove('on');await loadCaps();
+ };
+}
+function openCap(id){
+ var c=null;for(var i=0;i<caps.length;i++)if(caps[i].id===id)c=caps[i];if(!c)return;
+ var nxt=nextCap();
+ $('shBody').innerHTML='<h3>'+esc(c.name)+'</h3>'+
+  '<div class="card">'+
+   '<div class="kv"><span>الرقم</span><b dir="ltr">'+esc(c.phone)+'</b></div>'+
+   '<div class="kv"><span>الحالة</span><b>'+(c.on_shift?(c.busy?'في الشفت · مشغول':'في الشفت · فاضي'):'مش في الشفت')+'</b></div>'+
+   '<div class="kv"><span>الدور</span><b>'+((nxt&&c.id===nxt.id)?'الدور الجاي عليه':'—')+'</b></div>'+
+   '<div class="kv"><span>أوردرات النهاردة</span><b>'+(c.today||0)+'</b></div>'+
+   '<div class="kv"><span>آخر أوردر اترن عليه</span><b>'+(c.last_offered?ago(c.last_offered):'لسه')+'</b></div>'+
+  '</div>'+
+  '<button class="btn s" id="cRm" style="color:#c62828">شيله من كباتن المطعم</button>'+
+  '<div class="note">لو شيلته، أوردراته اللي في إيده بتكمل عادي، بس مش هيدخل الدور تاني.</div>'+
+  '<button class="btn s" id="cNo">إغلاق</button>';
+ $('sh').classList.add('on');
+ $('cNo').onclick=function(){$('sh').classList.remove('on')};
+ $('cRm').onclick=async function(){
+  if(!(await ask('تشيل '+c.name+' من كباتن المطعم؟')))return;
+  var r=await sb.rpc('tayar_rest_cap_remove',{p_cap:c.id});
+  if(r.error){toast(r.error.message,'err');return}
+  toast('اتشال من كباتن المطعم','ok');$('sh').classList.remove('on');await loadCaps();
+ };
+}
+function openCut(){
+ var t=office.rest_cut_type||'pct',v=office.rest_cut==null?20:n(office.rest_cut),ct=t;
+ $('shBody').innerHTML='<h3>عمولة المطعم من الشحن</h3>'+
+  '<div class="chips" style="margin-top:4px"><div class="chip'+(t==='pct'?' on':'')+'" data-t="pct">نسبة مئوية %</div><div class="chip'+(t==='fix'?' on':'')+'" data-t="fix">مبلغ ثابت لكل أوردر</div></div>'+
+  '<label class="lbl">القيمة</label><input id="cV" type="number" inputmode="decimal" min="0" dir="ltr" value="'+v+'">'+
+  '<div class="sum" id="cPv"></div>'+
+  '<button class="btn" id="cGo">حفظ</button>'+
+  '<div class="note">العمولة دي بتتطبق على كل كباتنك، وبتتحسب وقت ما الكابتن يستلم الطلب. تغييرها مش بيأثر على أوردرات اتاخدت خلاص.</div>'+
+  '<button class="btn s" id="cNo">إلغاء</button>';
+ function pv(){var f=feeOf(zone),val=+$('cV').value||0;var cut=ct==='fix'?Math.min(val,f):Math.round(f*val)/100;
+  $('cPv').innerHTML='<div><b>'+n(cut)+' ج</b><div class="sub" style="text-align:right;font-size:11px;margin-top:2px">من شحن '+n(f)+' ج</div></div><span>الكابتن بياخد '+n(f-cut)+' ج</span>'}
+ [].forEach.call($('shBody').querySelectorAll('.chip'),function(ch){ch.onclick=function(){ct=ch.dataset.t;
+  [].forEach.call($('shBody').querySelectorAll('.chip'),function(x){x.classList.remove('on')});ch.classList.add('on');pv()}});
+ $('cV').oninput=pv;pv();
+ $('sh').classList.add('on');
+ $('cNo').onclick=function(){$('sh').classList.remove('on')};
+ $('cGo').onclick=async function(){
+  var val=+$('cV').value||0;
+  if(ct==='pct'&&(val<0||val>100)){toast('النسبة من 0 لـ 100','err');return}
+  if(ct==='fix'&&val<0){toast('اكتب مبلغ صحيح','err');return}
+  this.disabled=true;
+  var r=await sb.rpc('tayar_rest_set_cut',{p_type:ct,p_value:val});
+  this.disabled=false;
+  if(r.error){toast(r.error.message,'err');return}
+  office.rest_cut_type=ct;office.rest_cut=val;
+  toast('العمولة اتحفظت','ok');$('sh').classList.remove('on');paintCaps();
+ };
+}
+$('capAdd').onclick=openAdd;
+$('cutEdit').onclick=openCut;
+$('aCaps').onclick=function(){go('caps')};
+
 function go(t){tab=t;[].forEach.call(document.querySelectorAll('nav button'),function(b){b.classList.toggle('on',b.dataset.t===t)});
- $('vHome').hidden=t!=='home';$('vOrders').hidden=t!=='orders';$('vAcc').hidden=t!=='acc'}
+ $('vHome').hidden=t!=='home';$('vOrders').hidden=t!=='orders';$('vCaps').hidden=t!=='caps';$('vAcc').hidden=t!=='acc'}
 
 $('fGo').onclick=createOrder;
 $('fPrice').oninput=calc;
-[].forEach.call(document.querySelectorAll('nav button'),function(b){b.onclick=function(){go(b.dataset.t);if(b.dataset.t==='orders')poll()}});
+[].forEach.call(document.querySelectorAll('nav button'),function(b){b.onclick=function(){go(b.dataset.t);if(b.dataset.t==='orders')poll();if(b.dataset.t==='caps')loadCaps()}});
 [].forEach.call(document.querySelectorAll('#vOrders .chip'),function(c){c.onclick=function(){
  [].forEach.call(document.querySelectorAll('#vOrders .chip'),function(x){x.classList.remove('on')});c.classList.add('on');flt=c.dataset.f;paintHist()}});
 $('rf').onclick=async function(){this.style.opacity=.5;await poll();this.style.opacity=1;toast('اتحدّث','ok')};
