@@ -1471,7 +1471,19 @@ if(isNative())apkCheck();
   LT=setInterval(function(){if(document.hidden||Date.now()-RN>180000){stopRing();return}burst(k)},k==='quick'?1300:2400);
  }
  function stopRing(){if(LT){clearInterval(LT);LT=null}try{navigator.vibrate(0)}catch(e){}}
- function close(){stopRing();var o=$('rOff');if(o)o.classList.remove('on');offered=null;busy=false}
+ var VT=null;
+ function stillLive(){
+  var o=offered;if(!o)return;
+  try{
+   sb.from('rest_orders').select('id,status,pool,offer_cap').eq('id',o.id).maybeSingle().then(function(r){
+    if(!offered||offered.id!==o.id)return;
+    var row=r&&r.data;
+    if(blocked||!row||row.status!=='new'||(row.pool==='linked'&&row.offer_cap&&row.offer_cap!==uid)){close()}
+   },function(){});
+  }catch(e){}
+ }
+ function watchOffer(){if(VT)return;VT=setInterval(stillLive,4000)}
+ function close(){stopRing();if(VT){clearInterval(VT);VT=null}var o=$('rOff');if(o)o.classList.remove('on');offered=null;busy=false}
 
  function show(o){
   css();
@@ -1491,7 +1503,7 @@ if(isNative())apkCheck();
    '</div>';
   box.classList.add('on');
   var qk=(o.pool==='open')&&!(o.offer_tried&&o.offer_tried.length)&&!!o.zone&&String(o.addr||'')===String(o.zone);
-  ring(qk?'quick':'rest');
+  ring(qk?'quick':'rest');watchOffer();
   $('rNo').onclick=function(){
    seen[o.id]=Date.now();sv();
    try{sb.rpc('tayar_rest_skip',{p_id:o.id}).then(function(){},function(){})}catch(e){}
@@ -1512,14 +1524,14 @@ if(isNative())apkCheck();
  async function loadBlock(){
   try{
    var r=await sb.from('captain_flags').select('orders_off').eq('cap_id',uid).maybeSingle();
-   var b=!!(r&&r.data&&r.data.orders_off);
-   if(b&&!blocked&&window.TY&&TY.toast)TY.toast('استقبال الطلبات موقوف عندك مؤقتاً من إدارة طيّار بنها','err');
+   var b=!!(r&&r.data&&r.data.orders_off),was=blocked;
    blocked=b;
+   if(b&&!was&&window.TY&&TY.toast){try{TY.toast('استقبال الطلبات موقوف عندك مؤقتاً من إدارة طيّار بنها','err')}catch(e){}}
   }catch(e){}
  }
  async function check(){
   if(!window.uid||document.hidden||offered)return;
-  if(!lastBlk||Date.now()-lastBlk>120000){lastBlk=Date.now();await loadBlock()}
+  if(!lastBlk||Date.now()-lastBlk>45000){lastBlk=Date.now();await loadBlock()}
   if(blocked)return;
   watch();
   if(typeof act!=='function')return;
