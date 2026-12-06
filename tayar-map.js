@@ -68,16 +68,26 @@ for(var i=0;i<bs.length;i++){var b=bs[i];var oc=b.getAttribute('onclick')||'';
 if(b.getAttribute('data-gm'))continue;
 var mm=oc.match(/TMAP\.open\((\d+)\)/);
 if(mm){b.setAttribute('data-gm','1');if(b.parentNode)b.parentNode.removeChild(b);continue}
-mm=oc.match(/(?:^|[^\w.])tg\((\d+)\)/);if(!mm)continue;
+mm=oc.match(/(?:^|[^\w.])tg\((\d+)\)/);
+if(!mm){var mr=oc.match(/(?:^|[^\w.])rpick\((\d+)\)/);if(mr)mm=mr}
+if(!mm)continue;
 b.setAttribute('data-gm','1');
 var oid=+mm[1];
 var fo=null;try{for(var k=0;k<orders.length;k++){if(orders[k].id===oid){fo=orders[k];break}}}catch(e){}
 if(fo&&(fo.done||fo.cancelled))continue;
-var g=document.createElement('button');g.type='button';g.className='ed';g.textContent='افتح في خرائط جوجل 🧭';
+var rm=null;try{rm=(typeof RMAP!=='undefined'&&RMAP)?RMAP[oid]:null}catch(e){}
+var two=!!(rm&&rm.office_addr);
+var g=document.createElement('button');g.type='button';g.className='ed';
+g.textContent=two?'خرائط: المطعم ← العميل 🧭':'افتح في خرائط جوجل 🧭';
 g.setAttribute('style','flex:1 1 100%;background:#1a73e8!important;color:#fff!important;font-weight:800;border:0!important');
-g._o=fo;
+g._o=fo;g._two=two;
 g.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();
-var st=stopFor(ev.currentTarget._o);if(!st){toast('الأوردر ده مفيهوش عنوان');return}
+var o2=ev.currentTarget._o;
+var st=stopFor(o2);if(!st){toast('الأوردر ده مفيهوش عنوان');return}
+if(ev.currentTarget._two){
+ var rr=null;try{rr=(typeof RMAP!=='undefined'&&RMAP)?RMAP[o2.id]:null}catch(e){}
+ var s1=rr&&rr.office_addr?stopFor({addr:rr.office_addr}):null;
+ if(s1){openMaps(gurl([s1,st]),null);return}}
 openMaps(gurl([st]),null)});
 var pn=b.parentNode;pn.insertBefore(g,pn.firstChild)}
 }catch(e){}}
