@@ -246,11 +246,13 @@ async function boot(){
 }
 
 async function loadOffice(){
- var r=await sb.from('office_members').select('office_id,role,offices(id,name,kind,phone,addr)').eq('user_id',uid).eq('status','active');
+ var r=await sb.from('office_members').select('office_id,role,offices(id,name,kind,phone,addr,rest_mode)').eq('user_id',uid).eq('status','active');
  if(r.error){showLogin('مش قادرين نجيب بيانات الحساب: '+r.error.message);return false}
  var list=(r.data||[]).filter(function(x){return x.role==='admin'&&x.offices&&x.offices.kind==='restaurant'});
  if(!list.length){showLogin('الحساب ده مش مربوط بمطعم. كلّم إدارة طيّار بنها.');return false}
- office=list[0].offices;return true;
+ office=list[0].offices;
+ if((office.rest_mode||'full')==='full'){showLogin();$('lm').innerHTML='<b>الحساب ده مطعم كامل وله لوحة مطعم خاصة بيه.</b><br>صفحة الطلب السريع للمطاعم الخارجية بس.<br><a href="restaurant.html" style="color:var(--pr);font-weight:800">افتح لوحة المطعم ←</a>';return false}
+ return true;
 }
 
 async function loadZones(){
