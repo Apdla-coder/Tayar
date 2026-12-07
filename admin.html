@@ -580,7 +580,7 @@ function stlCard(x){
  (done?'':'<div class="acts"><button class="btn" style="flex:1" onclick="settleOk('+x.id+')">تأكيد الاستلام والتصفية</button>'+(x.status==='pending'?'<button class="btn s" onclick="settleRev('+x.id+')">اطلب مراجعة</button>':'')+'</div>')+'</div>'}
 async function settleOk(id){
  var x=stl.filter(function(y){return y.id===id})[0];if(!x)return;
- if(!(await TY.confirm({icon:'💰',kind:'info',title:'تأكيد استلام العُهدة؟',text:'هتأكد إنك استلمت '+n(x.custody)+' ج من '+pname(x.captain_id)+' وتقفل التصفية.',ok:'تأكيد الاستلام',cancel:'رجوع'})))return;
+ if(!(await TY.confirm({icon:'💰',kind:'info',title:'تأكيد استلام العُهدة؟',text:'لو أكدت، معناها إنك استلمت '+n(x.custody)+' ج من '+pname(x.captain_id)+'، والتصفية هتتقفل خلاص.',ok:'تأكيد الاستلام',cancel:'رجوع'})))return;
  var r=await sb.from('settlements').update({status:'approved',decided_by:uid,decided_at:new Date().toISOString()}).eq('id',id);
  if(r.error){TY.toast('حصل خطأ، جرّب تاني','err');return}
  try{var st=await sb.from('settlements').select('*').eq('office_id',office.id).order('created_at',{ascending:false});if(!st.error)stl=st.data||[]}catch(e){}
@@ -675,7 +675,7 @@ document.addEventListener('click',async function(e){
  if(off){var r=await sb.from('office_invites').update({active:false}).eq('code',off);if(r.error)TY.toast('مش عارف يقفل الكود: '+(r.error.message||r.error),'err',4000);else TY.toast('الكود اتقفل');await paintCodes();return}
  var rm=e.target.getAttribute&&e.target.getAttribute('data-rm');
  if(rm){
-   if(!(await TY.confirm({icon:'🔓',kind:'warn',danger:true,title:'فك ربط الكابتن؟',text:'أوردراته القديمة بتفضل زي ما هي، وتقدر تعمل له كود دعوة جديد بعدين.',ok:'فك الربط',cancel:'رجوع'})))return;
+   if(!(await TY.confirm({icon:'🔓',kind:'warn',danger:true,title:'فك ربط الكابتن؟',text:'أوردراته القديمة هتفضل موجودة زي ما هي، وتقدر تعمله كود دعوة جديد بعدين.',ok:'فك الربط',cancel:'رجوع'})))return;
    var r2=await sb.from('office_members').update({status:'removed'}).eq('office_id',office.id).eq('user_id',rm);
    if(r2.error){TY.alert({icon:'⚠️',kind:'warn',title:'مش عارف يفك الربط',text:(r2.error.message||r2.error),ok:'تمام'});return}
    await loadAll();paint();return;
@@ -736,6 +736,7 @@ setTimeout(function(){var b=document.getElementById('boot');if(b)b.classList.rem
    var why='';
    if(o.last_reject_ts)why+='<div style="color:#b45309">رفض: '+e(o.last_reject_name||'كابتن')+' · '+e(o.last_reject_reason||'من غير سبب')+'</div>';
    if(o.cancel_reason||o.cancelled_ts)why+='<div style="color:#b91c1c">ملغي: '+e(o.cancelled_by||'—')+' · '+e(o.cancel_reason||'من غير سبب')+'</div>';
+   if(o.problem_ts)why+='<div style="color:#b45309;font-weight:700">⚠️ مشكلة: '+e(o.problem_reason||'')+(o.problem_note?' · '+e(o.problem_note):'')+(o.problem_by_name?' · '+e(o.problem_by_name):'')+'</div>';
    var acts='';
    if(o.status==='cancelled')acts='<button data-rp="'+o.id+'" style="margin:6px 4px 0 0;border:1px solid #FF5A1F;background:transparent;color:#FF5A1F;border-radius:10px;padding:6px 10px;font:inherit;font-weight:800">رجّع الطلب</button>';
    else if(o.status==='picked')acts='<button data-ed="'+o.id+'" style="margin:6px 4px 0 0;border:1px solid var(--br);background:transparent;color:inherit;border-radius:10px;padding:6px 10px;font:inherit;font-weight:800">تعديل</button>';
