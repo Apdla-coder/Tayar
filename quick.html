@@ -307,11 +307,16 @@ function paintStrip(){
   '<div><b>'+(canc||'—')+'</b><div class="sub">ملغية</div></div>';
 }
 
+function probLine(r){
+ if(!r||!r.problem_reason)return '';
+ var t='⚠️ مشكلة: '+esc(r.problem_reason)+(r.problem_note?' · '+esc(r.problem_note):'')+(r.problem_by_name?' · '+esc(r.problem_by_name):'');
+ return '<div class="sub" style="color:#b45309;font-weight:700">'+t+'</div>';
+}
 function paintLive(){
  var a=rows.filter(active);
  $('live').innerHTML=a.length?a.map(function(r){
   return '<div class="o" data-id="'+r.id+'"><div class="r1"><b>طلب '+r.id+' · '+esc(r.zone||'—')+'</b>'+stPill(r.status)+'</div>'+
-   '<div class="m">'+(r.phone?esc(r.phone)+' · ':'من غير رقم · ')+(n(r.price)+n(r.fee))+' ج · '+ago(r.ts)+(r.cap_name?'<br>الكابتن: '+esc(r.cap_name):'')+'</div></div>'}).join(''):
+   '<div class="m">'+(r.phone?esc(r.phone)+' · ':'من غير رقم · ')+(n(r.price)+n(r.fee))+' ج · '+ago(r.ts)+(r.cap_name?'<br>الكابتن: '+esc(r.cap_name):'')+'</div>'+probLine(r)+'</div>'}).join(''):
   '<div class="empty">مفيش طلبات شغالة دلوقتي</div>';
  bindRows('live');
 }
@@ -331,7 +336,7 @@ function paintHist(){
   '<div style="flex:1"><b style="font-size:19px;color:#e35a00">'+canc.length+'</b><div class="sub" style="margin-top:2px">ملغي</div></div></div>';
  var h=list.filter(function(r){return r.status==='done'||r.status==='cancelled'});
  $('hist').innerHTML=h.length?h.map(function(r){
-  return '<div class="o" data-id="'+r.id+'"><div class="r1"><div><b>طلب '+r.id+'</b><div class="m">'+dt(r.ts)+' · '+tm(r.ts)+' · '+esc(r.zone||'—')+(r.cap_name?' · '+esc(r.cap_name):'')+'</div></div>'+
+  return '<div class="o" data-id="'+r.id+'"><div class="r1"><div><b>طلب '+r.id+'</b><div class="m">'+dt(r.ts)+' · '+tm(r.ts)+' · '+esc(r.zone||'—')+(r.cap_name?' · '+esc(r.cap_name):'')+'</div>'+probLine(r)+'</div>'+
    '<div style="text-align:left"><b style="color:#e35a00">'+n(r.price)+' ج</b><div style="margin-top:4px">'+stPill(r.status)+'</div></div></div></div>'}).join(''):
   '<div class="empty">مفيش طلبات في الفترة دي</div>';
  bindRows('hist');
@@ -377,7 +382,7 @@ function openOrder(id){
  if($('cn'))$('cn').onclick=async function(){
   if(!(await ask('تلغي الطلب ده؟')))return;
   if(window.TN)TN.mute('cancelled:'+r.id);
-  var w=await askv({icon:'🚫',title:'تلغي الطلب ده؟',text:'الكابتن بيتقفل من غير ما ياخد حاجة.',input:{placeholder:'السبب (اختياري)'},ok:'ألغي',cancel:'رجوع'});
+  var w=await askv({icon:'🚫',title:'تلغي الطلب ده؟',text:'لو لغيت الطلب، هيتشال من عند الكابتن اللي ماسكه ومش هيتحسب له تسليم ولا فلوس، ومش هيرجع للتوزيع تاني.',input:{placeholder:'السبب (اختياري)'},ok:'ألغي',cancel:'رجوع'});
   if(w===null)return;
   if(window.TN)TN.mute('cancelled:'+r.id);
   var x=await sb.rpc('tayar_rest_cancel',{p_id:r.id,p_reason:String(w||'')});
@@ -521,7 +526,8 @@ TN.EVENTS={
  cancelled:['platform_admin','restaurant'],
  cap_cancel:['platform_admin','restaurant'],
  delivered:['platform_admin','restaurant'],
- expired:['platform_admin','restaurant']
+ expired:['platform_admin','restaurant'],
+ problem:['platform_admin','restaurant']
 };
 TN.say=function(t,r,who){
  var R=r.last_reject_reason?' · السبب: '+r.last_reject_reason:'';
@@ -538,6 +544,7 @@ TN.say=function(t,r,who){
   case 'cap_cancel':return [who+' ألغى الطلب',A+C];
   case 'delivered':return [who+' سلّم الطلب',A];
   case 'expired':return ['محدش استلم الطلب',A];
+  case 'problem':return [who+' بلّغ عن مشكلة',A+' · السبب: '+(r.problem_reason||'')+(r.problem_note?' · '+r.problem_note:'')];
  }
  return ['تحديث طلب',A];
 };
@@ -553,7 +560,8 @@ TN.watchOrders=function(getRows,say,opt){
     if(r.status==='new'&&!TN.recentLocal())t='order_new';
     else if(r.status==='assigned'||r.status==='picked')t='cap_accepted';
    }else{
-    if(r.last_reject_ts&&r.last_reject_ts!==p.last_reject_ts)t=r.last_reject_by?'rejected':'released';
+    if(r.problem_ts&&r.problem_ts!==p.problem_ts)t='problem';
+    else if(r.last_reject_ts&&r.last_reject_ts!==p.last_reject_ts)t=r.last_reject_by?'rejected':'released';
     else if(r.cancel_reason&&r.cancel_reason!==p.cancel_reason)t=(/كابتن/.test(r.cancelled_by||''))?'cap_cancel':'cancelled';
     else if(r.status!==p.status){
      if(r.status==='assigned'||r.status==='picked')t='cap_accepted';
@@ -566,7 +574,7 @@ TN.watchOrders=function(getRows,say,opt){
    if(!t)return;
    if(TN.EVENTS[t]&&TN.audience){}
    var m=(say&&say(t,r,who))||TN.say(t,r,who);
-   TN.notify({key:t+':'+r.id+':'+r.status+':'+(r.last_reject_ts||'')+':'+(r.cancelled_ts||''),type:t,title:m[0],body:m[1],audience:TN.audience(t,r),route:opt.route+'#order-'+r.id,tag:'o'+r.id},
+   TN.notify({key:t+':'+r.id+':'+r.status+':'+(r.last_reject_ts||'')+':'+(r.cancelled_ts||'')+':'+(r.problem_ts||''),type:t,title:m[0],body:m[1],audience:TN.audience(t,r),route:opt.route+'#order-'+r.id,tag:'o'+r.id},
     {live:function(){return getRows().some(function(x){return x.id===r.id&&x.status===r.status})}});
   });
   prev=cur;
