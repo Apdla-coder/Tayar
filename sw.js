@@ -1,5 +1,5 @@
 const C='delivery-v15';
-const ASSETS=['./','./index.html','./about.html','./admin.html','./superadmin.html','./manifest.json','./icon-192.png','./logo-orange.png','./logo-dark.png','./icon-512.png','https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js'];
+const ASSETS=['./','./index.html','./restaurant.html','./quick.html','./admin.html','./superadmin.html','./about.html','./offline.html','./manifest.json','./welcome.js','./app-tour.js','./autofill.js','./install.js','./native-notify.js','./tayar-map.js','./icon-192.png','./icon-512.png','./logo-orange.png','./logo-dark.png','https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js'];
 const NET_MS=4000;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(ASSETS.map(a=>c.add(a).catch(()=>{}))))) });
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
