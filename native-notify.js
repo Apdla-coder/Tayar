@@ -35,7 +35,7 @@
     if(S.long)for(var k=1;k<=3;k++){var at=s.start_ts+k*144e5;if(at>t)want[10+k]={t:'🛵 الشفت لسه شغال',b:'بقاله '+(k*4)+' ساعات، لو خلصت إنهيه',at:at}}
     var seen={};try{seen=JSON.parse(localStorage.getItem('nn2')||'{}')}catch(e){}
     orders.forEach(function(o){
-     if(o.shift_id!==s.id||o.done)return;
+     if(o.shift_id!==s.id||o.done||o.cancelled)return;
      var at=o.ts+LATE,id=oid(o.id);
      if(at>t){want[id]={t:'📦 أوردر لسه ماتسلمش',b:o.addr||o.phone,at:at};seen[o.id]=1}
      else if(!seen[o.id]){seen[o.id]=1;now('📦 أوردر لسه ماتسلمش',o.addr||o.phone,100+(cnt++%800))}
