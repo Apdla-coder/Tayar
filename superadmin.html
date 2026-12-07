@@ -852,7 +852,7 @@ document.addEventListener('click',async function(e){
   if(g('data-mpw')){openPw(g('data-mpw'),g('data-mwho'));return}
   if(g('data-ban')){
    var b=g('data-b')==='1';
-   if(b&&!(await TY.confirm({icon:'⏸',kind:'warn',danger:true,title:'توقف الحساب؟',text:'مش هيقدر يدخل التطبيق لحد ما تشغله تاني. بياناته بتفضل زي ما هي.',ok:'إيقاف الحساب',cancel:'رجوع'})))return;
+   if(b&&!(await TY.confirm({icon:'⏸',kind:'warn',danger:true,title:'توقف الحساب؟',text:'مش هيقدر يدخل التطبيق لحد ما تشغله تاني، وأوردراته وبياناته هتفضل زي ما هي.',ok:'إيقاف الحساب',cancel:'رجوع'})))return;
    await api('set_banned',{user_id:g('data-ban'),banned:b});toast(b?'اتوقف':'اتشغل',b?'':'ok');await refresh();return}
   if(g('data-del')){
    var t=await TY.prompt({icon:'🗑️',kind:'warn',danger:true,title:'حذف الحساب نهائي؟',text:'الحساب '+(g('data-who2')||'')+' هيتحذف نهائي ومش هيرجع. الأوردر اللي لسه ماستلمهوش هيرجع للطلبات السريعة، واللي استلمه هيتلغي.\nاكتب DELETE في الخانة عشان تأكد.',input:{placeholder:'DELETE'},ok:'احذف نهائي',cancel:'رجوع'});
@@ -874,7 +874,7 @@ document.addEventListener('click',async function(e){
    await api('set_member',{office_id:DET.office.id,user_id:g('data-mrole'),role:g('data-r'),status:'active'});
    toast('اتغير الدور ✅');DET=await api('office',{id:DET.office.id});renderDet();await refresh();return}
   if(g('data-mrm')){
-   if(!(await TY.confirm({icon:'🔓',kind:'warn',danger:true,title:'فك ربط العضو؟',text:'أوردراته القديمة بتفضل زي ما هي، وتقدر ترجّعه بكود دعوة جديد.',ok:'فك الربط',cancel:'رجوع'})))return;
+   if(!(await TY.confirm({icon:'🔓',kind:'warn',danger:true,title:'فك ربط العضو؟',text:'أوردراته القديمة هتفضل موجودة زي ما هي، وتقدر ترجّعه بكود دعوة جديد.',ok:'فك الربط',cancel:'رجوع'})))return;
    await api('set_member',{office_id:DET.office.id,user_id:g('data-mrm'),status:'removed'});
    DET=await api('office',{id:DET.office.id});renderDet();await refresh();return}
   if(g('data-newinv')){
@@ -969,6 +969,7 @@ function rstWhy(o){
  var h='';
  if(o.last_reject_ts)h+='<div class="sub" style="color:var(--pr)">آخر رفض: '+esc(o.last_reject_name||(o.last_reject_by?'كابتن':'النظام'))+' · '+dtm(o.last_reject_ts)+' · '+esc(o.last_reject_reason||'من غير سبب')+'</div>';
  if(o.cancel_reason||o.cancelled_ts)h+='<div class="sub" style="color:var(--pr)">ملغي: '+esc(o.cancelled_by||'—')+(o.cancelled_ts?' · '+dtm(o.cancelled_ts):'')+' · '+esc(o.cancel_reason||'من غير سبب')+'</div>';
+ if(o.problem_ts)h+='<div class="sub" style="color:#b45309;font-weight:700">⚠️ مشكلة: '+esc(o.problem_reason||'')+(o.problem_note?' · '+esc(o.problem_note):'')+(o.problem_by_name?' · '+esc(o.problem_by_name):'')+'</div>';
  if(+o.attempts>0)h+='<div class="sub">محاولات: '+o.attempts+' · كباتن رفضوا: '+((o.declined||[]).length)+'</div>';
  return h}
 function askv(o){return (window.TY&&TY.prompt)?TY.prompt(o):Promise.resolve(window.prompt(o.title))}
@@ -1207,7 +1208,8 @@ TN.EVENTS={
  cancelled:['platform_admin','restaurant'],
  cap_cancel:['platform_admin','restaurant'],
  delivered:['platform_admin','restaurant'],
- expired:['platform_admin','restaurant']
+ expired:['platform_admin','restaurant'],
+ problem:['platform_admin','restaurant']
 };
 TN.say=function(t,r,who){
  var R=r.last_reject_reason?' · السبب: '+r.last_reject_reason:'';
@@ -1224,6 +1226,7 @@ TN.say=function(t,r,who){
   case 'cap_cancel':return [who+' ألغى الطلب',A+C];
   case 'delivered':return [who+' سلّم الطلب',A];
   case 'expired':return ['محدش استلم الطلب',A];
+  case 'problem':return [who+' بلّغ عن مشكلة',A+' · السبب: '+(r.problem_reason||'')+(r.problem_note?' · '+r.problem_note:'')];
  }
  return ['تحديث طلب',A];
 };
@@ -1239,7 +1242,8 @@ TN.watchOrders=function(getRows,say,opt){
     if(r.status==='new'&&!TN.recentLocal())t='order_new';
     else if(r.status==='assigned'||r.status==='picked')t='cap_accepted';
    }else{
-    if(r.last_reject_ts&&r.last_reject_ts!==p.last_reject_ts)t=r.last_reject_by?'rejected':'released';
+    if(r.problem_ts&&r.problem_ts!==p.problem_ts)t='problem';
+    else if(r.last_reject_ts&&r.last_reject_ts!==p.last_reject_ts)t=r.last_reject_by?'rejected':'released';
     else if(r.cancel_reason&&r.cancel_reason!==p.cancel_reason)t=(/كابتن/.test(r.cancelled_by||''))?'cap_cancel':'cancelled';
     else if(r.status!==p.status){
      if(r.status==='assigned'||r.status==='picked')t='cap_accepted';
@@ -1252,7 +1256,7 @@ TN.watchOrders=function(getRows,say,opt){
    if(!t)return;
    if(TN.EVENTS[t]&&TN.audience){}
    var m=(say&&say(t,r,who))||TN.say(t,r,who);
-   TN.notify({key:t+':'+r.id+':'+r.status+':'+(r.last_reject_ts||'')+':'+(r.cancelled_ts||''),type:t,title:m[0],body:m[1],audience:TN.audience(t,r),route:opt.route+'#order-'+r.id,tag:'o'+r.id},
+   TN.notify({key:t+':'+r.id+':'+r.status+':'+(r.last_reject_ts||'')+':'+(r.cancelled_ts||'')+':'+(r.problem_ts||''),type:t,title:m[0],body:m[1],audience:TN.audience(t,r),route:opt.route+'#order-'+r.id,tag:'o'+r.id},
     {live:function(){return getRows().some(function(x){return x.id===r.id&&x.status===r.status})}});
   });
   prev=cur;
@@ -1289,4 +1293,4 @@ TN.audience=function(){return {role:'platform_admin'}};
 })();
 </script>
 </body>
-</html>
+  </html>
