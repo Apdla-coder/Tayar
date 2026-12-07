@@ -393,7 +393,7 @@ async function sendQuick(){
  if(count===1&&phone&&!normPh(phone)){toast('اكتب رقم موبايل صحيح أو سيبه فاضي','err');$('fPhone').focus();return}
  $('fGo').disabled=true;$('fGo').textContent='بنبعت...';
  if(window.TN)TN.local();
- var r=await sb.rpc('tayar_quick_create',{p_zone:zone,p_price:(count===1&&p>0)?p:null,p_phone:count===1?phone:'',p_count:count});
+ var r=await sb.rpc('tayar_quick_create',{p_zone:zone,p_price:(count===1&&p>0)?p:null,p_phone:count===1?phone:'',p_count:count,p_office:office&&office.id});
  $('fGo').disabled=false;calc();
  if(r.error){toast(r.error.message,'err');return}
  if(window.TN)TN.local();
