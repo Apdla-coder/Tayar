@@ -800,8 +800,8 @@ function render(){
 var RMAP={};
 async function loadRestMap(){
  RMAP={};if(!uid)return;
- try{var r=await sb.from('rest_orders').select('id,order_id,status,office_addr').eq('cap_id',uid).in('status',['assigned','picked']);
-  (r&&r.data||[]).forEach(function(x){if(x.order_id)RMAP[x.order_id]={id:x.id,status:x.status,office_addr:x.office_addr||''}})}catch(e){}
+ try{var r=await sb.from('rest_orders').select('id,order_id,status,office_addr,created_by').eq('cap_id',uid).in('status',['assigned','picked']);
+  (r&&r.data||[]).forEach(function(x){if(x.order_id)RMAP[x.order_id]={id:x.id,status:x.status,office_addr:x.office_addr||'',created_by:x.created_by||null}})}catch(e){}
 }
 async function rpick(oid){
  var rj=RMAP[oid];if(!rj)return;
@@ -810,13 +810,14 @@ async function rpick(oid){
  rj.status='picked';render();TY.toast('تمام، الطلب في إيدك · المطعم شاف إنك استلمت','ok');
 }
 function actBtn(o){
- var rj=RMAP[o.id];
- if(!o.done&&rj&&rj.status==='assigned')return '<button class="dn" onclick="rpick('+o.id+')">'+ico('check')+'استلام</button><button class="un" onclick="rrej('+o.id+')">↩️ رفض</button>';
+ var rj=RMAP[o.id],own=!!(rj&&rj.created_by&&rj.created_by===uid);
+ if(!o.done&&rj&&rj.status==='assigned'&&!own)return '<button class="dn" onclick="rpick('+o.id+')">'+ico('check')+'استلام</button><button class="un" onclick="rrej('+o.id+')">↩️ رفض</button>';
  return '<button class="'+(o.done?'un':'dn')+'" onclick="tg('+o.id+')">'+ico(o.done?'undo':'check')+(o.done?'تراجع':'تم التسليم')+'</button>';
 }
 function find(id){return orders.filter(function(x){return x.id===id})[0]}
 function rrej(id){
  var rj=RMAP[id];if(!rj)return;
+ if(rj.created_by&&rj.created_by===uid){TY.toast('ده طلبك انت، استخدم إلغاء','err');return}
  cancelOrder(id)}
 async function patch(o,f){var prev={};Object.keys(f).forEach(function(k){prev[k]=o[k]});Object.assign(o,f);render();qop('orders','update',o.id,f,prev);return true}
 var tipId=null,editId=null;
@@ -832,6 +833,12 @@ async function cancelOrder(id){
  var rj=RMAP[id],isR=String(o.notes||'').indexOf('توصيل مطعم')===0;
  if(rj){
   var w,r=null;
+  if(rj.created_by&&rj.created_by===uid){
+   w=await TY.prompt({icon:'\ud83d\udeab',kind:'warn',danger:true,title:'تلغي الأوردر؟',text:'ده أوردر انت عملته. الإلغاء بيقفله ومش هيتحسب في الإحصائيات.',input:{placeholder:'السبب (اختياري)'},ok:'ألغي',cancel:'رجوع'});
+   if(w===null)return;
+   try{r=await sb.rpc('tayar_rest_cap_cancel',{p_id:rj.id,p_reason:String(w||'')})}catch(e){r={error:{message:'مفيش اتصال، جرّب تاني'}}}
+   if(!r||r.error){TY.toast((r&&r.error&&r.error.message)||'مش قادر ألغي دلوقتي','err');return}
+   delete RMAP[id];saved('الأوردر اتلغى');await reloadData();return}
   if(rj.status==='assigned'){
    w=await TY.prompt({icon:'↩️',kind:'warn',danger:true,title:'ترفض الأوردر؟',text:'هيرجع للتوزيع ويتعرض على كابتن تاني، ومش هيرجعلك تاني.',input:{placeholder:'السبب (اختياري)'},ok:'ارفض',cancel:'رجوع'});
    if(w===null)return;
@@ -1001,7 +1008,7 @@ async function boot(){
  await loadRestMap();
  await loadOffice();
  if(office&&office.role==='admin'&&office.kind==='restaurant'){location.replace('restaurant.html');return}
- paintOffice();applyProf();render();paintSync();kick();var b=$('boot');if(b)b.classList.remove('on');
+ paintOffice();applyProf();render();paintSync();kick();try{window.tayarLive&&window.tayarLive()}catch(e){}var b=$('boot');if(b)b.classList.remove('on');
  setTimeout(function(){window.AppTour&&AppTour.maybeStart()},600)}
 var PH_DOMAIN='phone.tayar.app';
 function normPh(x){var d=String(x||'').replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}).replace(/\D/g,'');
@@ -1567,7 +1574,9 @@ if(isNative())apkCheck();
   }catch(e){}
  }
  async function check(){
-  if(!window.uid||document.hidden||offered)return;
+  if(!window.uid)return;
+  watch();
+  if(document.hidden||offered)return;
   if(!lastBlk||Date.now()-lastBlk>45000){lastBlk=Date.now();await loadBlock()}
   if(blocked)return;
   watch();
@@ -1591,20 +1600,25 @@ if(isNative())apkCheck();
  function watch(){
   if(watched||!window.uid)return;watched=true;
   try{
-   sb.channel('rest-offers')
+   var ch=sb.channel('rest-offers-'+uid)
     .on('postgres_changes',{event:'UPDATE',schema:'public',table:'rest_orders',filter:'offer_cap=eq.'+uid},function(){check()})
     .on('postgres_changes',{event:'UPDATE',schema:'public',table:'rest_orders',filter:'cap_id=eq.'+uid},function(){try{capCheck()}catch(e){}})
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'rest_orders',filter:'pool=eq.open'},function(){check()})
     .on('postgres_changes',{event:'UPDATE',schema:'public',table:'rest_orders',filter:'pool=eq.open'},function(){check()})
     .on('postgres_changes',{event:'*',schema:'public',table:'orders',filter:'user_id=eq.'+uid},function(){soft()})
-    .on('postgres_changes',{event:'*',schema:'public',table:'rest_orders',filter:'cap_id=eq.'+uid},function(){soft()})
-    .subscribe();
-  }catch(e){}
+    .on('postgres_changes',{event:'*',schema:'public',table:'rest_orders',filter:'cap_id=eq.'+uid},function(){soft()});
+   ch.subscribe(function(st){
+    if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){
+     try{sb.removeChannel(ch)}catch(e){}
+     watched=false;setTimeout(function(){try{watch()}catch(e){}},6000)}});
+  }catch(e){watched=false}
  }
- document.addEventListener('visibilitychange',function(){if(!document.hidden&&offered&&$('rOff')&&$('rOff').classList.contains('on'))ring(RK||'rest')});
+ window.tayarLive=function(){try{watch();check()}catch(e){}};
+ document.addEventListener('visibilitychange',function(){if(!document.hidden&&window.uid){try{watch();soft()}catch(e){}}if(!document.hidden&&offered&&$('rOff')&&$('rOff').classList.contains('on'))ring(RK||'rest')});
  setInterval(check,60000);
  document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(check,1200)});
  setTimeout(check,6000);
+ var liveT=setInterval(function(){if(!window.uid)return;clearInterval(liveT);try{window.tayarLive&&window.tayarLive()}catch(e){}},500);
  setInterval(function(){var now=Date.now();for(var k in seen){if(now-seen[k]>36e5)delete seen[k]}sv()},600000);
 })();
 </script>
