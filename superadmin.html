@@ -132,7 +132,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <div id="app" hidden>
 <header>
   <div><h1 id="ofTitle">طيّار بنها · لوحة المالك</h1><small id="ofSub"></small></div>
-  <div style="display:flex;align-items:center;gap:8px"><span class="own">👑 مالك</span><button class="gear" id="gb">⚙️</button></div>
+  <div style="display:flex;align-items:center;gap:8px"><span class="own">👑 مالك</span><button class="gear" id="nt">🔔</button><button class="gear" id="gb">⚙️</button></div>
 </header>
 <div class="tabs" id="tabs">
   <button data-t="ov" class="on">نظرة عامة</button>
@@ -965,10 +965,29 @@ async function loadSet(){
 function restPill(s){
  var m={new:['جديد','pr'],assigned:['مستلم','tr'],picked:['في الطريق','tr'],done:['اتسلّم','ok'],cancelled:['ملغي','warn']};
  var x=m[s]||m.new;return '<span class="badge '+x[1]+'">'+x[0]+'</span>'}
+function rstWhy(o){
+ var h='';
+ if(o.last_reject_ts)h+='<div class="sub" style="color:var(--pr)">آخر رفض: '+esc(o.last_reject_name||(o.last_reject_by?'كابتن':'النظام'))+' · '+dtm(o.last_reject_ts)+' · '+esc(o.last_reject_reason||'من غير سبب')+'</div>';
+ if(o.cancel_reason||o.cancelled_ts)h+='<div class="sub" style="color:var(--pr)">ملغي: '+esc(o.cancelled_by||'—')+(o.cancelled_ts?' · '+dtm(o.cancelled_ts):'')+' · '+esc(o.cancel_reason||'من غير سبب')+'</div>';
+ if(+o.attempts>0)h+='<div class="sub">محاولات: '+o.attempts+' · كباتن رفضوا: '+((o.declined||[]).length)+'</div>';
+ return h}
+function askv(o){return (window.TY&&TY.prompt)?TY.prompt(o):Promise.resolve(window.prompt(o.title))}
+async function adminEdit(o){
+ var pr=await askv({icon:'✏️',title:'سعر الطلب',text:'الحالي: '+n(o.price)+' ج (من غير التوصيل)',input:{value:String(o.price||0)},ok:'التالي',cancel:'رجوع'});
+ if(pr===null)return;
+ var fe=await askv({icon:'🚚',title:'التوصيل',text:'الحالي: '+n(o.fee)+' ج',input:{value:String(o.fee||0)},ok:'التالي',cancel:'رجوع'});
+ if(fe===null)return;
+ var ad=await askv({icon:'📍',title:'العنوان',text:o.addr||'',input:{value:o.addr||''},ok:'احفظ',cancel:'رجوع'});
+ if(ad===null)return;
+ var r=await sb.rpc('tayar_order_admin_edit',{p_id:o.id,p_addr:String(ad),p_phone:o.phone||'',p_price:+pr||0,p_fee:+fe||0,p_note:o.note||''});
+ if(r&&r.error){toast(r.error.message,'err');return}
+ toast('اتعدل');loadRest();
+}
 function renderRest(){
  var nw=REST.filter(function(x){return x.status==='new'});
  var ac=REST.filter(function(x){return x.status==='assigned'||x.status==='picked'});
  var dn=REST.filter(function(x){return x.status==='done'});
+ var cn=REST.filter(function(x){return x.status==='cancelled'});
  $('rInfo').textContent=nw.length+' جديد · '+ac.length+' شغال · '+dn.length+' اتسلّم';
  if(!REST.length){$('restList').innerHTML='<div class="empty">مفيش طلبات مطاعم لسه</div>';return}
  var h='';
@@ -983,17 +1002,30 @@ function renderRest(){
     '<div class="sub">'+esc(o.addr)+'</div>'+
     '<div class="sub">أوردر '+n(o.price)+' + توصيل '+n(o.fee)+' = '+n(o.price+o.fee)+' ج من العميل · عمولة طيّار '+n(o.tcut)+' ج</div>'+
     (o.note?'<div class="sub">ملاحظة: '+esc(o.note)+'</div>':'')+
-    '<div class="sub">'+restPill(o.status)+' · '+dtm(o.ts)+'</div>'+
-    (o.pool==='linked'&&o.linked_until>Date.now()?'<div class="sub" style="color:var(--pr);font-weight:800">مخصص لكباتن المطعم · فاضل '+Math.max(1,Math.round((o.linked_until-Date.now())/1000))+' ث وبعدها يروح لكل الكباتن</div>':'')+
+    '<div class="sub">'+restPill(o.status)+' · '+dtm(o.ts)+'</div>'+rstWhy(o)+
+
     '<div class="mini" style="gap:6px;flex-wrap:wrap">'+chips+'</div>'+
     '<div class="mini"><button data-x="'+o.id+'">إلغاء الطلب</button></div></div>'}).join('');
  }
  if(ac.length){
   h+='<h2>شغال دلوقتي</h2>';
   h+=ac.map(function(o){
+   var free=RCAP.filter(function(c){return !c.busy&&c.id!==o.cap_id}).slice(0,3);
+   var chips=free.length?free.map(function(c){
+     return '<button data-a="'+o.id+'" data-c="'+c.id+'" style="flex:1 1 30%;border:1px solid var(--br);background:var(--card);color:var(--tx);border-radius:11px;padding:8px;font:inherit;font-size:12px;font-weight:800">'+esc(c.name||c.phone)+'</button>'}).join(''):
+     '<div style="font-size:12px;color:var(--mu);padding:6px 2px">مفيش كابتن فاضي دلوقتي</div>';
    return '<div class="o"><div class="r1"><div class="ad">'+esc(o.office_name||'مطعم')+'</div>'+restPill(o.status)+'</div>'+
     '<div class="sub">'+esc(o.addr)+'</div>'+
-    '<div class="sub">الكابتن: '+esc(o.cap_name||o.cap_phone||'—')+' · '+n(o.price)+' ج · '+dtm(o.ts)+'</div></div>'}).join('');
+    '<div class="sub">الكابتن: '+esc(o.cap_name||o.cap_phone||'—')+' · '+n(o.price)+' ج · '+dtm(o.ts)+'</div>'+rstWhy(o)+
+    '<div class="mini" style="gap:6px;flex-wrap:wrap">'+chips+'</div>'+
+    '<div class="mini"><button data-ed="'+o.id+'">تعديل</button><button data-x="'+o.id+'">إلغاء</button></div></div>'}).join('');
+ }
+ if(cn.length){
+  h+='<h2>ملغي — تقدر ترجّعه</h2>';
+  h+=cn.slice(0,6).map(function(o){
+   return '<div class="o"><div class="r1"><div class="ad">'+esc(o.office_name||'مطعم')+'</div>'+restPill(o.status)+'</div>'+
+    '<div class="sub">'+esc(o.addr)+' · '+n(o.price)+' ج · '+dtm(o.ts)+'</div>'+rstWhy(o)+
+    '<div class="mini"><button data-rp="'+o.id+'">رجّع الطلب</button></div></div>'}).join('');
  }
  if(dn.length){
   h+='<h2>اتسلّمت (آخر 40)</h2>';
@@ -1009,11 +1041,26 @@ function renderRest(){
    if(r.error){toast(r.error.message);b.disabled=false;b.textContent='تعيين';return}
    toast('اتعيّن');loadRest();
   }});
+ [].forEach.call($('restList').querySelectorAll('[data-ed]'),function(b){
+  b.onclick=function(){var o=REST.filter(function(x){return x.id===+b.dataset.ed})[0];if(o)adminEdit(o)};
+ });
+ [].forEach.call($('restList').querySelectorAll('[data-rp]'),function(b){
+  b.onclick=async function(){
+   var w=await askv({icon:'↩️',title:'ترجّع الطلب؟',text:'هيرجع جديد ويتعرض على الكباتن من أول وجديد.',input:{placeholder:'السبب (اختياري)'},ok:'رجّعه',cancel:'رجوع'});
+   if(w===null)return;
+   b.disabled=true;
+   var r=await sb.rpc('tayar_order_admin_reopen',{p_id:+b.dataset.rp,p_reason:String(w||'')});
+   b.disabled=false;
+   if(r&&r.error){toast(r.error.message,'err');return}
+   toast('الطلب رجع');loadRest();
+  };
+ });
  [].forEach.call($('restList').querySelectorAll('[data-x]'),function(b){
   b.onclick=async function(){
-   if(!(await ask2('تلغي الطلب ده؟')))return;
-   var r=await sb.rpc('tayar_rest_cancel',{p_id:+b.dataset.x});
-   if(r.error){toast(r.error.message);return}
+   var w=await askv({icon:'🚫',kind:'warn',danger:true,title:'تلغي الطلب ده؟',text:'الكابتن بيتقفل من غير ما ياخد حاجة، والطلب بيقفل نهائي إلا لو رجّعته.',input:{placeholder:'السبب (اختياري)'},ok:'ألغي',cancel:'رجوع'});
+   if(w===null)return;
+   var r=await sb.rpc('tayar_rest_cancel',{p_id:+b.dataset.x,p_reason:String(w||'')});
+   if(r&&r.error){toast(r.error.message,'err');return}
    toast('الطلب اتلغى');loadRest();
   }});
 }
@@ -1068,5 +1115,178 @@ $('sReload').onclick=function(){loadSet()};
 setInterval(function(){if(!document.hidden&&!$('vRest').hidden)loadRest()},20000);
 </script>
 
+<script>
+/* === إشعارات طيّار الموحّدة: حدث ثم رسالة ثم قنوات التوصيل === */
+var TN=(function(){
+ var KEY='tayar_ntf',SKEY='tayar_nseen',AC=null,touched=false,CH=[],LOC=0,MUTE={};
+ var PAT={
+  order_new:[[660,0],[880,.12],[660,.24],[880,.36]],
+  cap_accepted:[[523,0],[659,.1],[784,.2]],
+  delivered:[[523,0],[659,.1],[784,.2],[1047,.3]],
+  cancelled:[[330,0],[220,.12],[330,.24],[220,.36]],
+  released:[[392,0],[294,.12],[392,.24]],
+  attention:[[880,0],[1175,.15],[880,.3]],
+  error:[[220,0],[196,.16]],
+  test:[[660,0],[880,.1]]
+ };
+ var KIND={cancelled:'err',cap_cancel:'err',rejected:'err',expired:'err',released:'err',order_cancelled:'err',order_reassigned:'err',order_taken_back:'err',order_changed:'err',error:'err'};
+ var TONE={order_cancelled:'cancelled',order_reassigned:'released',order_taken_back:'released',order_changed:'released',order_new:'order_new',offer_new:'order_new',office_new:'attention',captain_new:'attention',rejected:'released',released:'released',reassigned:'released',reopened:'order_new',cap_cancel:'cancelled',expired:'cancelled',delivered:'order_new',cap_accepted:'order_new'};
+ function S(){var d={on:true,snd:true};try{var s=JSON.parse(localStorage.getItem(KEY)||'{}');for(var k in s)d[k]=s[k]}catch(e){}return d}
+ function put(k,v){var s={};try{s=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}s[k]=v;try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+ function unlock(){touched=true;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+ ['touchstart','click','keydown'].forEach(function(e){document.addEventListener(e,unlock,{passive:true})});
+ function canPlay(){return touched&&!!AC&&AC.state==='running'}
+ function play(t){
+  var P=PAT[TONE[t]||t]||PAT.attention;
+  P.forEach(function(p){
+   var o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+p[1];
+   o.type='triangle';o.frequency.value=p[0];
+   g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.45,s+.015);g.gain.exponentialRampToValueAtTime(.0001,s+.18);
+   o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+.19)});
+  try{if(navigator.vibrate)navigator.vibrate([120,60,120])}catch(e){}
+ }
+ function seenMap(){try{return JSON.parse(localStorage.getItem(SKEY)||'{}')}catch(e){return{}}}
+ function claim(k){
+  var m=seenMap(),now=Date.now();
+  for(var x in m)if(now-m[x]>216e5)delete m[x];
+  if(m[k])return false;
+  m[k]=now;try{localStorage.setItem(SKEY,JSON.stringify(m))}catch(e){}
+  return true;
+ }
+ function hears(a){
+  var me=api.me?api.me():{};
+  if(!a)return true;
+  for(var k in a){if(a[k]!=null&&me[k]!==a[k])return false}
+  return true;
+ }
+ function line(p){return p.title+(p.body?' · '+p.body:'')}
+ function addChannel(name,fn){CH=CH.filter(function(c){return c.name!==name});CH.push({name:name,fn:fn})}
+ addChannel('sound',function(p){
+  var s=S();if(!s.snd||!canPlay())return;
+  play(p.type)});
+ addChannel('toast',function(p){
+  var k=KIND[p.type]||'ok',m=line(p);
+  if(window.TY&&TY.toast)TY.toast(m,k,5000);else if(typeof toast==='function')toast(m,k)});
+ addChannel('system',function(p){
+  if(!document.hidden||!S().on)return;
+  if(!('Notification' in window)||Notification.permission!=='granted')return;
+  try{new Notification(p.title,{body:p.body||'',tag:p.tag||p.key,lang:'ar',dir:'rtl'})}catch(e){}});
+ function notify(p,opt){
+  try{
+   opt=opt||{};
+   if(!p||!p.key)return false;
+   if(opt.live&&!opt.live())return false;
+   if(!hears(p.audience))return false;
+   if(!claim(p.key))return false;
+   var skip=opt.skip||[];
+   CH.forEach(function(c){if(skip.indexOf(c.name)>=0)return;try{c.fn(p)}catch(e){}});
+   return true;
+  }catch(e){return false}
+ }
+ function mute(k){MUTE[k]=Date.now()}
+ function muted(k){var t=MUTE[k];return !!t&&Date.now()-t<120000}
+ function local(){LOC=Date.now()}
+ function recentLocal(){return Date.now()-LOC<20000}
+ function bell(id){
+  var b=document.getElementById(id);if(!b)return;
+  function paint(){var on=S().snd;b.textContent=on?'🔔':'🔕';b.title=on?'الصوت شغال':'الصوت موقوف';b.setAttribute('aria-label',b.title)}
+  b.onclick=function(){var on=!S().snd;put('snd',on);unlock();paint();if(on&&canPlay())play('test')};
+  paint();
+ }
+ var api={notify:notify,addChannel:addChannel,mute:mute,muted:muted,local:local,recentLocal:recentLocal,bell:bell,settings:S,me:null,audience:null};
+ return api;
+})();
+
+TN.EVENTS={
+ order_new:['platform_admin','restaurant'],
+ cap_accepted:['platform_admin','restaurant'],
+ rejected:['platform_admin','restaurant'],
+ released:['platform_admin','restaurant'],
+ reassigned:['platform_admin','restaurant'],
+ reopened:['platform_admin','restaurant'],
+ cancelled:['platform_admin','restaurant'],
+ cap_cancel:['platform_admin','restaurant'],
+ delivered:['platform_admin','restaurant'],
+ expired:['platform_admin','restaurant']
+};
+TN.say=function(t,r,who){
+ var R=r.last_reject_reason?' · السبب: '+r.last_reject_reason:'';
+ var C=r.cancel_reason?' · السبب: '+r.cancel_reason:'';
+ var A=(r.office_name||'مطعم')+(r.addr?' · '+r.addr:'');
+ switch(t){
+  case 'order_new':return ['طلب جديد · '+(r.office_name||'مطعم'),(r.addr||'')+((r.price+r.fee)?' · '+n(r.price+r.fee)+' ج':'')];
+  case 'cap_accepted':return [who+' استلم طلب',A];
+  case 'rejected':return [who+' رفض الطلب',A+' · رجع للتوزيع'+R];
+  case 'released':return ['طلب رجع للتوزيع',A+R];
+  case 'reassigned':return ['اتغيّر الكابتن',A+' · الكابتن: '+who];
+  case 'reopened':return ['طلب اتفتح تاني',A];
+  case 'cancelled':return ['طلب اتلغى',A+C];
+  case 'cap_cancel':return [who+' ألغى الطلب',A+C];
+  case 'delivered':return [who+' سلّم الطلب',A];
+  case 'expired':return ['محدش استلم الطلب',A];
+ }
+ return ['تحديث طلب',A];
+};
+TN.watchOrders=function(getRows,say,opt){
+ var prev=null;
+ return function(){
+  var rows=getRows()||[],cur={};
+  rows.forEach(function(r){cur[r.id]=r});
+  if(prev===null){prev=cur;return}
+  rows.forEach(function(r){
+   var p=prev[r.id],t=null,who=r.cap_name||'كابتن';
+   if(p===undefined){
+    if(r.status==='new'&&!TN.recentLocal())t='order_new';
+    else if(r.status==='assigned'||r.status==='picked')t='cap_accepted';
+   }else{
+    if(r.last_reject_ts&&r.last_reject_ts!==p.last_reject_ts)t=r.last_reject_by?'rejected':'released';
+    else if(r.cancel_reason&&r.cancel_reason!==p.cancel_reason)t=(/كابتن/.test(r.cancelled_by||''))?'cap_cancel':'cancelled';
+    else if(r.status!==p.status){
+     if(r.status==='assigned'||r.status==='picked')t='cap_accepted';
+     else if(r.status==='done')t='delivered';
+     else if(r.status==='cancelled')t=(/مفيش كابتن/.test(r.cancelled_by||''))?'expired':'cancelled';
+     else if(r.status==='new'&&p.status==='cancelled')t='reopened';
+     else if(r.status==='new'&&(p.status==='assigned'||p.status==='picked'))t='released';
+    }else if(r.status==='assigned'&&r.cap_id&&p.cap_id&&r.cap_id!==p.cap_id)t='reassigned';
+   }
+   if(!t)return;
+   if(TN.EVENTS[t]&&TN.audience){}
+   var m=(say&&say(t,r,who))||TN.say(t,r,who);
+   TN.notify({key:t+':'+r.id+':'+r.status+':'+(r.last_reject_ts||'')+':'+(r.cancelled_ts||''),type:t,title:m[0],body:m[1],audience:TN.audience(t,r),route:opt.route+'#order-'+r.id,tag:'o'+r.id},
+    {live:function(){return getRows().some(function(x){return x.id===r.id&&x.status===r.status})}});
+  });
+  prev=cur;
+ };
+};
+TN.watchRows=function(a,b,c){return TN.watchOrders(a,b,c)};
+(function(){
+ var w=TN.watchRows(function(){return REST},function(){return null},{route:'superadmin.html'});
+ var lr=loadRest;loadRest=async function(){var x=await lr.apply(this,arguments);try{w()}catch(e){}return x};
+ try{sb.channel('sa-rest-live').on('postgres_changes',{event:'*',schema:'public',table:'rest_orders'},function(){clearTimeout(window._saT);window._saT=setTimeout(function(){try{loadRest()}catch(e){}},2500)}).subscribe()}catch(e){}
+})();
+
+TN.me=function(){return {role:'platform_admin',user_id:uid}};
+TN.audience=function(){return {role:'platform_admin'}};
+(function(){
+ var lastClick=0,P=null;
+ document.addEventListener('click',function(){lastClick=Date.now()},true);
+ function mine(){return Date.now()-lastClick<8000}
+ function ids(list,f){var m={};(list||[]).forEach(function(x){var k=f(x);if(k)m[k]=x});return m}
+ function check(bg){
+  var o=ids(OF,function(x){return x.id}),a=ids(ACC,function(x){return x.user_id||x.id||x.email});
+  if(P&&bg){
+   for(var k in o)if(!P.o[k])TN.notify({key:'office_new:'+k,type:'office_new',title:'مكتب أو مطعم جديد',body:o[k].name||'',audience:TN.audience(),route:'superadmin.html#offices',tag:'of'+k},{live:function(){return !!ids(OF,function(x){return x.id})[k]}});
+   for(var j in a)if(!P.a[j])TN.notify({key:'captain_new:'+j,type:'captain_new',title:'حساب جديد',body:a[j].name||phOf(a[j].email),audience:TN.audience(),route:'superadmin.html#accounts',tag:'ac'+j},{live:function(){return !!ids(ACC,function(x){return x.user_id||x.id||x.email})[j]}});
+  }
+  P={o:o,a:a};
+ }
+ var rf=refresh;
+ refresh=async function(){var bg=!mine();var x=await rf.apply(this,arguments);try{check(bg)}catch(e){}return x};
+ var fl=fail;
+ fail=function(e){fl(e);try{if(!mine())TN.notify({key:'error:'+Math.floor(Date.now()/6e5),type:'error',title:'مشكلة في اللوحة',body:String(e&&e.message?e.message:e).slice(0,80),audience:TN.audience(),route:'superadmin.html',tag:'err'},{skip:['toast']})}catch(x){}};
+ setInterval(function(){if(!document.hidden&&me)refresh()},120000);
+ TN.bell('nt');
+})();
+</script>
 </body>
-  </html>
+</html>
