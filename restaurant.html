@@ -344,11 +344,16 @@ function rotBox(r){
  if(t)return '<div class="sum" style="margin-top:10px"><div><b>'+t+' كباتن</b><div class="sub" style="text-align:right;font-size:11px;margin-top:2px">عدّى عليهم الدور</div></div><span>مستني حد يستلم من كباتن طيّار</span></div>';
  return '';
 }
+function probLine(r){
+ if(!r||!r.problem_reason)return '';
+ var t='⚠️ مشكلة: '+esc(r.problem_reason)+(r.problem_note?' · '+esc(r.problem_note):'')+(r.problem_by_name?' · '+esc(r.problem_by_name):'');
+ return '<div class="sub" style="color:#b45309;font-weight:700">'+t+'</div>';
+}
 function paintLive(){
  var a=rows.filter(active);
  $('live').innerHTML=a.length?a.map(function(r){
   return '<div class="o" data-id="'+r.id+'"><div class="r1"><b>طلب '+r.id+' · '+esc(r.zone||'—')+'</b>'+(r.status==='new'?newPill(r):stPill(r.status))+'</div>'+
-   '<div class="m">'+esc(r.addr)+'<br>'+n(r.price)+' ج أوردر + '+n(r.fee)+' توصيل · '+ago(r.ts)+(r.cap_name?'<br>الكابتن: '+esc(r.cap_name):'')+'</div>'+rotBox(r)+'</div>'}).join(''):
+   '<div class="m">'+esc(r.addr)+'<br>'+n(r.price)+' ج أوردر + '+n(r.fee)+' توصيل · '+ago(r.ts)+(r.cap_name?'<br>الكابتن: '+esc(r.cap_name):'')+'</div>'+probLine(r)+rotBox(r)+'</div>'}).join(''):
   '<div class="empty">مفيش طلبات شغالة دلوقتي</div>';
  bindRows('live');
 }
@@ -416,7 +421,7 @@ function openOrder(id){
  $('sh').classList.add('on');
  $('cls').onclick=function(){$('sh').classList.remove('on')};
  if($('cn'))$('cn').onclick=async function(){
-  var w=await askv({icon:'🚫',title:'تلغي الطلب ده؟',text:'الكابتن بيتقفل من غير ما ياخد حاجة.',input:{placeholder:'السبب (اختياري)'},ok:'ألغي',cancel:'رجوع'});
+  var w=await askv({icon:'🚫',title:'تلغي الطلب ده؟',text:'لو لغيت الطلب، هيتشال من عند الكابتن اللي ماسكه ومش هيتحسب له تسليم ولا فلوس، ومش هيرجع للتوزيع تاني.',input:{placeholder:'السبب (اختياري)'},ok:'ألغي',cancel:'رجوع'});
   if(w===null)return;
   if(window.TN)TN.mute('cancelled:'+r.id);
   var x=await sb.rpc('tayar_rest_cancel',{p_id:r.id,p_reason:String(w||'')});
@@ -665,7 +670,8 @@ TN.EVENTS={
  cancelled:['platform_admin','restaurant'],
  cap_cancel:['platform_admin','restaurant'],
  delivered:['platform_admin','restaurant'],
- expired:['platform_admin','restaurant']
+ expired:['platform_admin','restaurant'],
+ problem:['platform_admin','restaurant']
 };
 TN.say=function(t,r,who){
  var R=r.last_reject_reason?' · السبب: '+r.last_reject_reason:'';
@@ -682,6 +688,7 @@ TN.say=function(t,r,who){
   case 'cap_cancel':return [who+' ألغى الطلب',A+C];
   case 'delivered':return [who+' سلّم الطلب',A];
   case 'expired':return ['محدش استلم الطلب',A];
+  case 'problem':return [who+' بلّغ عن مشكلة',A+' · السبب: '+(r.problem_reason||'')+(r.problem_note?' · '+r.problem_note:'')];
  }
  return ['تحديث طلب',A];
 };
@@ -697,7 +704,8 @@ TN.watchOrders=function(getRows,say,opt){
     if(r.status==='new'&&!TN.recentLocal())t='order_new';
     else if(r.status==='assigned'||r.status==='picked')t='cap_accepted';
    }else{
-    if(r.last_reject_ts&&r.last_reject_ts!==p.last_reject_ts)t=r.last_reject_by?'rejected':'released';
+    if(r.problem_ts&&r.problem_ts!==p.problem_ts)t='problem';
+    else if(r.last_reject_ts&&r.last_reject_ts!==p.last_reject_ts)t=r.last_reject_by?'rejected':'released';
     else if(r.cancel_reason&&r.cancel_reason!==p.cancel_reason)t=(/كابتن/.test(r.cancelled_by||''))?'cap_cancel':'cancelled';
     else if(r.status!==p.status){
      if(r.status==='assigned'||r.status==='picked')t='cap_accepted';
@@ -710,7 +718,7 @@ TN.watchOrders=function(getRows,say,opt){
    if(!t)return;
    if(TN.EVENTS[t]&&TN.audience){}
    var m=(say&&say(t,r,who))||TN.say(t,r,who);
-   TN.notify({key:t+':'+r.id+':'+r.status+':'+(r.last_reject_ts||'')+':'+(r.cancelled_ts||''),type:t,title:m[0],body:m[1],audience:TN.audience(t,r),route:opt.route+'#order-'+r.id,tag:'o'+r.id},
+   TN.notify({key:t+':'+r.id+':'+r.status+':'+(r.last_reject_ts||'')+':'+(r.cancelled_ts||'')+':'+(r.problem_ts||''),type:t,title:m[0],body:m[1],audience:TN.audience(t,r),route:opt.route+'#order-'+r.id,tag:'o'+r.id},
     {live:function(){return getRows().some(function(x){return x.id===r.id&&x.status===r.status})}});
   });
   prev=cur;
