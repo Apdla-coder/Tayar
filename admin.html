@@ -499,7 +499,15 @@ function paint(){
   '<div class="st k-c"><span>متوسط الأوردر (شحن)</span><b>'+(a.cnt?n(a.fee/a.cnt):0)+' ج</b></div>';
 
  var late=orders.filter(function(o){return !o.done&&!o.cancelled&&o.ts>=t0()&&Date.now()-o.ts>18e5});
- $('lateBox').innerHTML=late.length?'<div class="late">⚠️ <b>'+late.length+'</b> أوردر لسه ماتسلمش من أكتر من ٣٠ دقيقة:<br>'+late.slice(0,5).map(function(o){return esc(pname(o.user_id))+' · '+esc(o.addr||o.phone||'')+' · من '+tm(o.ts)}).join('<br>')+'</div>':'';
+ function paintLate(L){$('lateBox').innerHTML=L.length?'<div class="late">⚠️ <b>'+L.length+'</b> أوردر لسه ماتسلمش من أكتر من ٣٠ دقيقة:<br>'+L.slice(0,5).map(function(o){return esc(pname(o.user_id))+' · '+esc(o.addr||o.phone||'')+' · من '+tm(o.ts)}).join('<br>')+'</div>':''}
+ paintLate([]);
+ if(late.length){try{
+  sb.from('rest_orders').select('order_id,status,cap_id').in('order_id',late.map(function(o){return o.id})).then(function(r){
+   if(!r||r.error||!r.data)return;
+   var dead={};r.data.forEach(function(x){if(x.status==='cancelled'||x.status==='done'||!x.cap_id)dead[x.order_id]=1});
+   paintLate(late.filter(function(o){return !dead[o.id]}));
+  },function(){});
+ }catch(e){}}
 
  var caps=members.filter(function(m){return m.role==='captain'||locs[m.user_id]});
  var net={};caps.forEach(function(m){net[m.user_id]=sumOf(inR(orders.filter(function(o){return o.user_id===m.user_id}))).net});
@@ -698,6 +706,76 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden&&off
 
 setTimeout(function(){var b=document.getElementById('boot');if(b)b.classList.remove('on')},6000);
  start();
+</script>
+
+<!-- تحكم الطلبات (إضافة) -->
+<div id="ordBtn" style="position:fixed;left:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;background:linear-gradient(135deg,#FF8A3D,#FF5A1F);color:#fff;border:none;border-radius:16px;padding:12px 16px;font:inherit;font-weight:900;box-shadow:0 8px 22px rgba(255,90,31,.35)">الطلبات الجارية</div>
+<div id="ordSh" style="position:fixed;inset:0;z-index:60;display:none;background:rgba(0,0,0,.45);align-items:flex-end;justify-content:center">
+ <div style="background:var(--card);width:100%;max-width:430px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:16px">الطلبات الجارية</b><button id="ordCl" style="border:none;background:var(--bg);color:var(--tx);border-radius:10px;padding:6px 10px;font:inherit;font-weight:800">إغلاق</button></div>
+  <div id="ordList" style="font-size:13px"></div>
+ </div>
+</div>
+<script>
+(function(){
+ var RC=[];
+ function q(t){return (window.TY&&TY.prompt)?TY.prompt(t):Promise.resolve(window.prompt(t.title))}
+ function askr(t){return (window.TY&&TY.confirm)?TY.confirm(t):Promise.resolve(window.confirm(t.title))}
+ function msg(m){if(window.TY&&TY.toast)TY.toast(m,'ok');else try{toast(m,'ok')}catch(e){}}
+ function e(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+ async function load(){
+  var box=document.getElementById('ordList');box.innerHTML='<div style="color:#888">بنحمّل…</div>';
+  if(!window.office||!office.id){box.innerHTML='<div style="color:#888">الحساب ده مش مربوط بمكتب</div>';return}
+  var r=await sb.from('rest_orders').select('*').eq('office_id',office.id).in('status',['new','assigned','picked','cancelled']).order('ts',{ascending:false}).limit(30);
+  var c=await sb.rpc('tayar_rest_captains');RC=(c&&!c.error&&c.data)?c.data:[];
+  if(r.error){box.innerHTML='<div style="color:#c62828">'+e(r.error.message)+'</div>';return}
+  var rows=r.data||[];
+  if(!rows.length){box.innerHTML='<div style="color:#888">مفيش طلبات</div>';return}
+  box.innerHTML=rows.map(function(o){
+   var st={new:'بندور على كابتن',assigned:'مستلم',picked:'في الطريق',done:'اتسلّم',cancelled:'ملغي'}[o.status]||o.status;
+   var why='';
+   if(o.last_reject_ts)why+='<div style="color:#b45309">رفض: '+e(o.last_reject_name||'كابتن')+' · '+e(o.last_reject_reason||'من غير سبب')+'</div>';
+   if(o.cancel_reason||o.cancelled_ts)why+='<div style="color:#b91c1c">ملغي: '+e(o.cancelled_by||'—')+' · '+e(o.cancel_reason||'من غير سبب')+'</div>';
+   var acts='';
+   if(o.status==='cancelled')acts='<button data-rp="'+o.id+'" style="margin:6px 4px 0 0;border:1px solid #FF5A1F;background:transparent;color:#FF5A1F;border-radius:10px;padding:6px 10px;font:inherit;font-weight:800">رجّع الطلب</button>';
+   else if(o.status==='picked')acts='<button data-ed="'+o.id+'" style="margin:6px 4px 0 0;border:1px solid var(--br);background:transparent;color:inherit;border-radius:10px;padding:6px 10px;font:inherit;font-weight:800">تعديل</button>';
+   else if(o.status!=='done')acts='<button data-x="'+o.id+'" style="margin:6px 4px 0 0;border:1px solid #c62828;background:transparent;color:#c62828;border-radius:10px;padding:6px 10px;font:inherit;font-weight:800">إلغاء</button><button data-ed="'+o.id+'" style="margin:6px 4px 0 0;border:1px solid var(--br);background:transparent;color:inherit;border-radius:10px;padding:6px 10px;font:inherit;font-weight:800">تعديل</button><button data-as="'+o.id+'" style="margin:6px 0 0;border:1px solid var(--br);background:transparent;color:inherit;border-radius:10px;padding:6px 10px;font:inherit;font-weight:800">تعيين كابتن</button>';
+   return '<div style="border:1px solid var(--br);border-radius:14px;padding:10px;margin-bottom:8px"><div style="display:flex;justify-content:space-between"><b>'+e(o.office_name||'')+'</b><span style="color:#888">'+e(st)+'</span></div><div>'+e(o.addr||'')+' · '+e(o.price)+' ج · '+e(o.cap_name||'—')+'</div>'+why+acts+'</div>';
+  }).join('');
+  [].forEach.call(box.querySelectorAll('[data-x]'),function(b){b.onclick=async function(){
+   var w=await q({icon:'🚫',title:'تلغي الطلب؟',input:{placeholder:'السبب (اختياري)'},ok:'ألغي',cancel:'رجوع'});if(w===null)return;
+   var x=await sb.rpc('tayar_rest_cancel',{p_id:+b.dataset.x,p_reason:String(w||'')});
+   if(x&&x.error){msg(x.error.message);return}msg('اتلغى');load();try{loadAll()}catch(e){}}});
+  [].forEach.call(box.querySelectorAll('[data-rp]'),function(b){b.onclick=async function(){
+   var w=await q({icon:'↩️',title:'ترجّع الطلب؟',input:{placeholder:'السبب (اختياري)'},ok:'رجّعه',cancel:'رجوع'});if(w===null)return;
+   var x=await sb.rpc('tayar_order_admin_reopen',{p_id:+b.dataset.rp,p_reason:String(w||'')});
+   if(x&&x.error){msg(x.error.message);return}msg('رجع');load();try{loadAll()}catch(e){}}});
+  [].forEach.call(box.querySelectorAll('[data-ed]'),function(b){b.onclick=async function(){
+   var o=rows.filter(function(y){return y.id===+b.dataset.ed})[0];if(!o)return;
+   var pr=await q({icon:'✏️',title:'سعر الطلب',text:'الحالي: '+o.price,input:{value:String(o.price||0)},ok:'التالي',cancel:'رجوع'});if(pr===null)return;
+   var fe=await q({icon:'🚚',title:'التوصيل',text:'الحالي: '+o.fee,input:{value:String(o.fee||0)},ok:'التالي',cancel:'رجوع'});if(fe===null)return;
+   var ad=await q({icon:'📍',title:'العنوان',text:o.addr||'',input:{value:o.addr||''},ok:'احفظ',cancel:'رجوع'});if(ad===null)return;
+   var x=await sb.rpc('tayar_order_admin_edit',{p_id:o.id,p_addr:String(ad),p_phone:o.phone||'',p_price:+pr||0,p_fee:+fe||0,p_note:o.note||''});
+   if(x&&x.error){msg(x.error.message);return}msg('اتعدل');load();try{loadAll()}catch(e){}}});
+  [].forEach.call(box.querySelectorAll('[data-as]'),function(b){b.onclick=async function(){
+   var o=rows.filter(function(y){return y.id===+b.dataset.as})[0];if(!o)return;
+   var free=RC.filter(function(c){return !c.busy&&c.id!==o.cap_id});
+   if(!free.length){msg('مفيش كابتن فاضي دلوقتي');return}
+   var pick=await q({icon:'🛵',title:'تعيين على مين؟',text:free.map(function(c,i){return (i+1)+') '+(c.name||c.phone)}).join('\n'),input:{placeholder:'رقم الكابتن من القائمة'},ok:'عيّن',cancel:'رجوع'});
+   if(pick===null)return;
+   var k=parseInt(pick,10)-1,c=free[k];if(!c){msg('رقم غلط');return}
+   var x=await sb.rpc('tayar_rest_assign',{p_id:o.id,p_cap:c.id});
+   if(x&&x.error){msg(x.error.message);return}msg('اتعيّن');load();try{loadAll()}catch(e){}}});
+ }
+ document.getElementById('ordBtn').onclick=function(){document.getElementById('ordSh').style.display='flex';load()};
+ document.getElementById('ordCl').onclick=function(){document.getElementById('ordSh').style.display='none'};
+ document.getElementById('ordSh').onclick=function(ev){if(ev.target===this)this.style.display='none'};
+ try{
+  sb.channel('admin-rest-live')
+   .on('postgres_changes',{event:'*',schema:'public',table:'rest_orders'},function(){clearTimeout(window._adT);window._adT=setTimeout(function(){try{if(window.office&&office.id){loadAll();var s=document.getElementById('ordSh');if(s&&s.style.display==='flex')load()}}catch(e){}},2500)})
+   .subscribe();
+ }catch(e){}
+})();
 </script>
 </body>
 </html>
