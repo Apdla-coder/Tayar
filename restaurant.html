@@ -433,7 +433,7 @@ async function createOrder(){
  if(price<=0){toast('اكتب سعر الأوردر','err');$('fPrice').focus();return}
  $('fGo').disabled=true;$('fGo').textContent='بنبعت الطلب...';
  if(window.TN)TN.local();
- var r=await sb.rpc('tayar_rest_create',{p_addr:addr,p_phone:phone,p_price:price,p_zone:zone,p_note:note});
+ var r=await sb.rpc('tayar_rest_create',{p_addr:addr,p_phone:phone,p_price:price,p_zone:zone,p_note:note,p_office:office&&office.id});
  $('fGo').disabled=false;$('fGo').innerHTML='اطلب كابتن<small>الطلب بيروح للتوزيع فورًا</small>';
  if(r.error){toast(r.error.message,'err');return}
  if(window.TN)TN.local();
