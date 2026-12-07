@@ -639,6 +639,7 @@ async function loadData(){
   prof=res[0].p;cfg=res[0].c;shifts=res[1];orders=res[2];loadErr=false;staleAt=0;mergeQueue();cacheSave();try{await loadStl()}catch(e){}return true
  }catch(e){loadErr=true;orders=[];shifts=[];prof={name:'',photo:'',logo:''};cfg=Object.assign({},DEF);cacheLoad();mergeQueue();return false}}
 async function reloadData(){
+ LASTLOAD=Date.now();
  if(!uid)return;
  await kick();if(pendingN()){paintSync();return}
  var ok=await loadData();await loadRestMap();applyProf();paintOffice();render();paintSync();
@@ -646,6 +647,8 @@ async function reloadData(){
 window.addEventListener('online',function(){reloadData()});
 window.addEventListener('offline',function(){paintSync()});
 setInterval(function(){if(uid&&navigator.onLine!==false&&(pendingN()||(loadErr&&!document.hidden)))reloadData()},30000);
+var LASTLOAD=Date.now();
+setInterval(function(){try{if(!uid||document.hidden||navigator.onLine===false||pendingN())return;if(Date.now()-LASTLOAD>60000)reloadData()}catch(e){}},60000);
 $('ubsb').onclick=function(){Q.forEach(function(x){delete x.bad});qsave();reloadData()};
 function csvCell(v){v=v==null?'':String(v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}
 $('expb').onclick=async function(){
@@ -808,10 +811,13 @@ async function rpick(oid){
 }
 function actBtn(o){
  var rj=RMAP[o.id];
- if(!o.done&&rj&&rj.status==='assigned')return '<button class="dn" onclick="rpick('+o.id+')">'+ico('check')+'استلام</button>';
+ if(!o.done&&rj&&rj.status==='assigned')return '<button class="dn" onclick="rpick('+o.id+')">'+ico('check')+'استلام</button><button class="un" onclick="rrej('+o.id+')">↩️ رفض</button>';
  return '<button class="'+(o.done?'un':'dn')+'" onclick="tg('+o.id+')">'+ico(o.done?'undo':'check')+(o.done?'تراجع':'تم التسليم')+'</button>';
 }
 function find(id){return orders.filter(function(x){return x.id===id})[0]}
+function rrej(id){
+ var rj=RMAP[id];if(!rj)return;
+ cancelOrder(id)}
 async function patch(o,f){var prev={};Object.keys(f).forEach(function(k){prev[k]=o[k]});Object.assign(o,f);render();qop('orders','update',o.id,f,prev);return true}
 var tipId=null,editId=null;
 async function tg(id){
@@ -823,11 +829,29 @@ function cErr(e){var m=String((e&&e.message)||e||'');
  return 'حصل خطأ في الحفظ على الداتا بيز: '+m}
 async function cancelOrder(id){
  var o=find(id);if(!o||o.cancelled)return;
- if(!(await TY.confirm({icon:'🚫',kind:'warn',danger:true,title:'إلغاء الأوردر؟',text:'هيتسجل «ملغي» ومش هيتحسب في الإحصائيات، ومش هيتمسح من السجل.\nتقدر ترجّعه في أي وقت.',ok:'إلغاء الأوردر',cancel:'رجوع'})))return;
+ var rj=RMAP[id],isR=String(o.notes||'').indexOf('توصيل مطعم')===0;
+ if(rj){
+  var w,r=null;
+  if(rj.status==='assigned'){
+   w=await TY.prompt({icon:'↩️',kind:'warn',danger:true,title:'ترفض الأوردر؟',text:'هيرجع للتوزيع ويتعرض على كابتن تاني، ومش هيرجعلك تاني.',input:{placeholder:'السبب (اختياري)'},ok:'ارفض',cancel:'رجوع'});
+   if(w===null)return;
+   try{r=await sb.rpc('tayar_rest_cap_reject',{p_id:rj.id,p_reason:String(w||'')})}catch(e){r={error:{message:'مفيش اتصال، جرّب تاني'}}}
+   if(!r||r.error){TY.toast((r&&r.error&&r.error.message)||'مش قادر أرفض دلوقتي','err');return}
+   delete RMAP[id];saved('اترفض ورجع للتوزيع');await reloadData();return}
+  if(rj.status==='picked'){
+   w=await TY.prompt({icon:'🚫',kind:'warn',danger:true,title:'تلغي الأوردر؟',text:'الأوردر اتستلم خلاص. الإلغاء بيقفل الجزء بتاعك وبيتبعت للإدارة تراجعه لو حصلت مشكلة.',input:{placeholder:'السبب (مطلوب)'},ok:'ألغي',cancel:'رجوع'});
+   if(w===null)return;
+   if(!String(w||'').trim()){TY.toast('اكتب سبب الإلغاء','err');return}
+   try{r=await sb.rpc('tayar_rest_cap_cancel',{p_id:rj.id,p_reason:String(w).trim()})}catch(e){r={error:{message:'مفيش اتصال، جرّب تاني'}}}
+   if(!r||r.error){TY.toast((r&&r.error&&r.error.message)||'مش قادر ألغي دلوقتي','err');return}
+   delete RMAP[id];saved('الأوردر اتلغى');await reloadData();return}
+  return}
+ if(!(await TY.confirm({icon:'🚫',kind:'warn',danger:true,title:'إلغاء الأوردر؟',text:'هيتسجل «ملغي» ومش هيتحسب في الإحصائيات، ومش هيتمسح من السجل.\nتقدر ترجّعه في أي وقت.',ok:'ألغي',cancel:'رجوع'})))return;
  o.cancelled=true;render();qop('orders','update',o.id,{cancelled:true},{cancelled:false});
  saved('الأوردر اتلغى ومش داخل في الحساب')}
 async function restoreOrder(id){
  var o=find(id);if(!o||!o.cancelled)return;
+ if(String(o.notes||'').indexOf('توصيل مطعم')===0){TY.toast('أوردر المطعم اللي اتلغى مينفعش يرجع','err');return}
  if(!(await TY.confirm({icon:'↩️',kind:'ok',title:'ترجيع الأوردر؟',text:'هيرجع يتحسب في الإحصائيات تاني.',ok:'رجّعه',cancel:'سيبه ملغي'})))return;
  o.cancelled=false;render();qop('orders','update',o.id,{cancelled:false},{cancelled:true});
  saved('رجّع الأوردر واتحسب تاني')}
@@ -1199,21 +1223,18 @@ setInterval(function(){try{
     return o.shift_id===s.id&&!o.done&&!o.cancelled&&Date.now()-o.ts>tayarNS().late*6e4&&!seen[o.id]});
   if(!due.length)return;
   var isRest=function(o){return String(o.notes||'').indexOf('توصيل مطعم')===0||!!RMAP[o.id]};
-  var restIds=due.filter(isRest).map(function(o){return o.id});
-  var fire=function(ok){
+  sb.from('rest_orders').select('order_id,status,cap_id').in('order_id',due.map(function(o){return o.id})).then(function(r){
+    if(!r||r.error)return;
+    var by={};(r.data||[]).forEach(function(x){if(x.order_id)by[x.order_id]=x});
     var st=JSON.parse(localStorage.getItem('nd')||'{}');
     due.forEach(function(o){
-      if(isRest(o)&&!ok[o.id]){st[o.id]=1;return}
-      st[o.id]=1;ntf('📦 أوردر لسه ماتسلمش',o.addr||o.phone,'o'+o.id)});
-    localStorage.setItem('nd',JSON.stringify(st))};
-  if(!restIds.length){fire({});return}
-  sb.from('rest_orders').select('order_id,status,cap_id').in('order_id',restIds).then(function(r){
-    var ok={};
-    if(r&&!r.error)(r.data||[]).forEach(function(x){
-      if(x.order_id&&x.cap_id===uid&&(x.status==='assigned'||x.status==='picked'))ok[x.order_id]=1});
-    if(r&&r.error)restIds.forEach(function(id){ok[id]=1});
-    fire(ok);
-  },function(){var ok={};restIds.forEach(function(id){ok[id]=1});fire(ok)})
+      var x=by[o.id];
+      st[o.id]=1;
+      if(x){if(x.cap_id===uid&&(x.status==='assigned'||x.status==='picked'))ntf('📦 أوردر لسه ماتسلمش',o.addr||o.phone,'o'+o.id);return}
+      if(isRest(o))return;
+      ntf('📦 أوردر لسه ماتسلمش',o.addr||o.phone,'o'+o.id)});
+    localStorage.setItem('nd',JSON.stringify(st))
+  },function(){})
 }catch(e){}},60000);
 
  
@@ -1519,9 +1540,10 @@ if(isNative())apkCheck();
   box.classList.add('on');
   var qk=(o.pool==='open')&&!(o.offer_tried&&o.offer_tried.length)&&!!o.zone&&String(o.addr||'')===String(o.zone);
   ring(qk?'quick':'rest');watchOffer();
+  try{TN.notify({key:'offer:'+o.id+':'+(o.offer_until||''),type:'offer_new',title:'طلب توصيل جديد',body:(o.rest_name||'مطعم')+' · '+(o.addr||''),audience:TN.audience('offer_new',o),route:'index.html#offer-'+o.id,tag:'offer'+o.id},{skip:['sound','toast','system']})}catch(e){}
   $('rNo').onclick=function(){
    seen[o.id]=Date.now();sv();
-   try{sb.rpc('tayar_rest_skip',{p_id:o.id}).then(function(){},function(){})}catch(e){}
+   try{sb.rpc('tayar_rest_skip',{p_id:o.id,p_reason:''}).then(function(){},function(){})}catch(e){}
    close();
   };
   $('rGo').onclick=async function(){
@@ -1563,14 +1585,19 @@ if(isNative())apkCheck();
   offered=o;show(o);
  }
 
+ var softT=0;
+ function soft(){clearTimeout(softT);softT=setTimeout(function(){try{if(!document.hidden&&!pendingN())reloadData()}catch(e){}},1500)}
  var watched=false;
  function watch(){
   if(watched||!window.uid)return;watched=true;
   try{
    sb.channel('rest-offers')
     .on('postgres_changes',{event:'UPDATE',schema:'public',table:'rest_orders',filter:'offer_cap=eq.'+uid},function(){check()})
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'rest_orders',filter:'cap_id=eq.'+uid},function(){try{capCheck()}catch(e){}})
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'rest_orders',filter:'pool=eq.open'},function(){check()})
     .on('postgres_changes',{event:'UPDATE',schema:'public',table:'rest_orders',filter:'pool=eq.open'},function(){check()})
+    .on('postgres_changes',{event:'*',schema:'public',table:'orders',filter:'user_id=eq.'+uid},function(){soft()})
+    .on('postgres_changes',{event:'*',schema:'public',table:'rest_orders',filter:'cap_id=eq.'+uid},function(){soft()})
     .subscribe();
   }catch(e){}
  }
@@ -1579,6 +1606,150 @@ if(isNative())apkCheck();
  document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(check,1200)});
  setTimeout(check,6000);
  setInterval(function(){var now=Date.now();for(var k in seen){if(now-seen[k]>36e5)delete seen[k]}sv()},600000);
+})();
+</script>
+<script>
+/* === إشعارات طيّار الموحّدة: حدث ثم رسالة ثم قنوات التوصيل === */
+var TN=(function(){
+ var KEY='tayar_ntf',SKEY='tayar_nseen',AC=null,touched=false,CH=[],LOC=0,MUTE={};
+ var PAT={
+  order_new:[[660,0],[880,.12],[660,.24],[880,.36]],
+  cap_accepted:[[523,0],[659,.1],[784,.2]],
+  delivered:[[523,0],[659,.1],[784,.2],[1047,.3]],
+  cancelled:[[330,0],[220,.12],[330,.24],[220,.36]],
+  released:[[392,0],[294,.12],[392,.24]],
+  attention:[[880,0],[1175,.15],[880,.3]],
+  error:[[220,0],[196,.16]],
+  test:[[660,0],[880,.1]]
+ };
+ var KIND={cancelled:'err',released:'err',order_cancelled:'err',order_reassigned:'err',order_taken_back:'err',order_changed:'err',error:'err'};
+ var TONE={order_cancelled:'cancelled',order_reassigned:'released',order_taken_back:'released',order_changed:'released',order_new:'order_new',offer_new:'order_new',office_new:'attention',captain_new:'attention'};
+ function S(){var d={on:true,snd:true};try{var s=JSON.parse(localStorage.getItem(KEY)||'{}');for(var k in s)d[k]=s[k]}catch(e){}return d}
+ function put(k,v){var s={};try{s=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}s[k]=v;try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+ function unlock(){touched=true;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+ ['touchstart','click','keydown'].forEach(function(e){document.addEventListener(e,unlock,{passive:true})});
+ function canPlay(){return touched&&!!AC&&AC.state==='running'}
+ function play(t){
+  var P=PAT[TONE[t]||t]||PAT.attention;
+  P.forEach(function(p){
+   var o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+p[1];
+   o.type='triangle';o.frequency.value=p[0];
+   g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.45,s+.015);g.gain.exponentialRampToValueAtTime(.0001,s+.18);
+   o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+.19)});
+  try{if(navigator.vibrate)navigator.vibrate([120,60,120])}catch(e){}
+ }
+ function seenMap(){try{return JSON.parse(localStorage.getItem(SKEY)||'{}')}catch(e){return{}}}
+ function claim(k){
+  var m=seenMap(),now=Date.now();
+  for(var x in m)if(now-m[x]>216e5)delete m[x];
+  if(m[k])return false;
+  m[k]=now;try{localStorage.setItem(SKEY,JSON.stringify(m))}catch(e){}
+  return true;
+ }
+ function hears(a){
+  var me=api.me?api.me():{};
+  if(!a)return true;
+  for(var k in a){if(a[k]!=null&&me[k]!==a[k])return false}
+  return true;
+ }
+ function line(p){return p.title+(p.body?' · '+p.body:'')}
+ function addChannel(name,fn){CH=CH.filter(function(c){return c.name!==name});CH.push({name:name,fn:fn})}
+ addChannel('sound',function(p){
+  var s=S();if(!s.snd||!canPlay())return;
+  play(p.type)});
+ addChannel('toast',function(p){
+  var k=KIND[p.type]||'ok',m=line(p);
+  if(window.TY&&TY.toast)TY.toast(m,k,5000);else if(typeof toast==='function')toast(m,k)});
+ addChannel('system',function(p){
+  if(!document.hidden||!S().on)return;
+  if(!('Notification' in window)||Notification.permission!=='granted')return;
+  try{new Notification(p.title,{body:p.body||'',tag:p.tag||p.key,lang:'ar',dir:'rtl'})}catch(e){}});
+ function notify(p,opt){
+  try{
+   opt=opt||{};
+   if(!p||!p.key)return false;
+   if(opt.live&&!opt.live())return false;
+   if(!hears(p.audience))return false;
+   if(!claim(p.key))return false;
+   var skip=opt.skip||[];
+   CH.forEach(function(c){if(skip.indexOf(c.name)>=0)return;try{c.fn(p)}catch(e){}});
+   return true;
+  }catch(e){return false}
+ }
+ function mute(k){MUTE[k]=Date.now()}
+ function muted(k){var t=MUTE[k];return !!t&&Date.now()-t<120000}
+ function local(){LOC=Date.now()}
+ function recentLocal(){return Date.now()-LOC<20000}
+ function bell(id){
+  var b=document.getElementById(id);if(!b)return;
+  function paint(){var on=S().snd;b.textContent=on?'🔔':'🔕';b.title=on?'الصوت شغال':'الصوت موقوف';b.setAttribute('aria-label',b.title)}
+  b.onclick=function(){var on=!S().snd;put('snd',on);unlock();paint();if(on&&canPlay())play('test')};
+  paint();
+ }
+ var api={notify:notify,addChannel:addChannel,mute:mute,muted:muted,local:local,recentLocal:recentLocal,bell:bell,settings:S,me:null,audience:null};
+ return api;
+})();
+
+TN.watchRows=function(getRows,say,opt){
+ var prev=null;
+ return function(){
+  var rows=getRows()||[],cur={};
+  rows.forEach(function(r){cur[r.id]=r.status});
+  if(prev===null){prev=cur;return}
+  rows.forEach(function(r){
+   var p=prev[r.id],s=r.status,t=null,who=r.cap_name||'الكابتن';
+   if(p===undefined){
+    if(s==='new'&&!TN.recentLocal())t='order_new';
+    else if(s==='assigned'||s==='picked')t='cap_accepted';
+   }else if(p!==s){
+    if(s==='assigned')t='cap_accepted';
+    else if(s==='done')t='delivered';
+    else if(s==='cancelled')t=TN.muted('cancelled:'+r.id)?null:'cancelled';
+    else if(s==='new'&&(p==='assigned'||p==='picked'))t='released';
+   }
+   if(!t)return;
+   var m=say(t,r,who);
+   TN.notify({key:t+':'+r.id+':'+s,type:t,title:m[0],body:m[1],audience:TN.audience(t,r),route:opt.route+'#order-'+r.id,tag:'o'+r.id},
+    {live:function(){return getRows().some(function(x){return x.id===r.id&&x.status===s})}});
+  });
+  prev=cur;
+ };
+};
+
+TN.me=function(){return {role:'captain',user_id:uid}};
+TN.audience=function(t,d){return {role:'captain',user_id:uid}};
+(function(){
+ var lrm=loadRestMap;
+ loadRestMap=async function(){
+  var old=RMAP;
+  await lrm.apply(this,arguments);
+  try{capDiff(old)}catch(e){}
+ };
+ function capDiff(old){
+  var gone=Object.keys(old||{}).filter(function(k){return !RMAP[k]});
+  if(!gone.length)return;
+  sb.from('rest_orders').select('order_id,status,cap_id').in('order_id',gone.map(Number)).then(function(r){
+   if(!r||r.error)return;
+   var by={};(r.data||[]).forEach(function(x){by[x.order_id]=x});
+   gone.forEach(function(k){
+    var x=by[k],t='order_changed',ad=((typeof find==='function'&&find(+k))||{}).addr||old[k].office_addr||'';
+    if(x&&x.status==='done'&&x.cap_id===uid)return;
+    if(x&&x.status==='cancelled')t='order_cancelled';
+    else if(x&&(x.status==='assigned'||x.status==='picked')&&x.cap_id&&x.cap_id!==uid)t='order_reassigned';
+    else if(x&&x.status==='new')t='order_taken_back';
+    var T={order_cancelled:'المطعم لغى الأوردر',order_reassigned:'الأوردر اتنقل لكابتن تاني',order_taken_back:'الأوردر اتسحب منك ورجع للتوزيع',order_changed:'الأوردر اتشال من عندك'}[t];
+    TN.notify({key:'cap:'+t+':'+k,type:t,title:T,body:ad,audience:TN.audience(t,x||{}),route:'index.html#orders',tag:'c'+k});
+   });
+  },function(){});
+ }
+ var busy=0;
+ window.capCheck=async function(){
+  if(!uid||busy)return;busy=1;
+  try{var had=Object.keys(RMAP).length;await loadRestMap();if(Object.keys(RMAP).length<had)await reloadData()}catch(e){}
+  finally{busy=0}
+ };
+ setInterval(function(){if(uid&&!document.hidden&&Object.keys(RMAP).length)capCheck()},45000);
+ document.addEventListener('visibilitychange',function(){if(!document.hidden&&uid&&Object.keys(RMAP).length)setTimeout(capCheck,800)});
 })();
 </script>
 </body>
