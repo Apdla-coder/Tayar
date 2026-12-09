@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-68 -->
+<!-- TYBU-2026-12-09-71 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -411,6 +411,18 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <button class="btn s" id="cn">إلغاء</button>
 </div></div>
 
+<div class="sh" id="edr"><div class="pn">
+<h3>بيانات أوردر المطعم</h3>
+<div class="row"><div><label>سعر الطلب</label><input id="r_pr" type="number" inputmode="decimal"></div><div><label>الشحن</label><input id="r_fe" type="number" inputmode="decimal"></div></div>
+<div class="note" id="r_tot" style="margin:2px 0 12px"></div>
+<label>العنوان</label><input id="r_ad">
+<label>رقم العميل</label><input id="r_ph" type="tel" inputmode="tel" dir="ltr">
+<label>رقم تاني</label><input id="r_ph2" type="tel" inputmode="tel" dir="ltr">
+<div class="row"><div><label>العمولة</label><input id="r_cm" type="number" inputmode="decimal" disabled title="العمولة دي محددة من إدارة طيّار"></div></div>
+<button class="btn" id="rsave">حفظ</button>
+<button class="btn s" id="rcn">إلغاء</button>
+</div></div>
+
 <div class="sh" id="ed"><div class="pn">
 <h3>ضيف باقي بيانات الأوردر</h3>
 <div class="row"><div><label>سعر الطلب</label><input id="e_pr" type="number" inputmode="decimal"></div><div><label>الشحن</label><input id="e_fe" type="number" inputmode="decimal"></div></div>
@@ -475,7 +487,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>صوت الطلبات الجديدة (مطعم / سريع)</label><select id="nt_snd"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
 <button class="btn" id="upd_now" type="button" style="margin-top:8px">تحديث النسخة</button>
-<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-68</div>
+<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-71</div>
 </div></div>
 <div class="grp"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
 <label>اسم الجهة (مطعم / مكتب)</label><input id="cname" placeholder="المطعم">
@@ -1625,19 +1637,25 @@ function fillEd(o){$('e_ph').value=o.phone||'';$('e_ph2').value=o.phone2||'';$('
 function editOwn(id){var o=find(id);if(!o)return;editId=id;fillEd(o);
  $('e_cm').value=o.comm||'';$('e_cm').disabled=false;$('e_cm').title='';
  paidLine();$('esave').onclick=saveOwnOrder;$('ed').classList.add('on')}
-function editRest(id){var o=find(id);if(!o)return;editId=id;fillEd(o);
- $('e_cm').value=o.comm||'';$('e_cm').disabled=true;$('e_cm').title='العمولة دي محددة من إدارة طيّار';
- paidLine();$('esave').onclick=saveRestOrder;$('ed').classList.add('on')}
+function restTotal(){var t=+$('r_pr').value||0,f=+$('r_fe').value||0;
+ $('r_tot').innerHTML='العميل هيدفع <b style="color:#e35a00">'+n(t+f)+' ج</b>'}
+function editRest(id){var o=find(id);if(!o)return;editId=id;
+ $('r_ph').value=o.phone||'';$('r_ph2').value=o.phone2||'';$('r_ad').value=o.addr||'';
+ $('r_pr').value=o.price||'';$('r_fe').value=o.fee||'';$('r_cm').value=o.comm||'';
+ restTotal();$('rsave').onclick=saveRestOrder;$('edr').classList.add('on')}
+function closeEdR(){$('edr').classList.remove('on');editId=null}
+$('rcn').onclick=closeEdR;$('r_pr').oninput=restTotal;$('r_fe').oninput=restTotal;
+$('edr').onclick=function(e){if(e.target===this)closeEdR()};
 function closeEd(){$('ed').classList.remove('on');editId=null}
 $('ecn').onclick=closeEd;$('e_pr').oninput=paidLine;$('e_fe').oninput=paidLine;$('ed').onclick=function(e){if(e.target===this)closeEd()};
 async function saveOwnOrder(){var o=find(editId);if(!o)return;var p=$('e_ph').value.trim();if(!p){TY.toast('اكتب رقم العميل الأول','err');$('e_ph').focus();return}
  if(badMoney([['e_pr','سعر الطلب'],['e_fe','الشحن'],['e_cm','العمولة']]))return;
  var f={phone:p,phone2:$('e_ph2').value.trim(),addr:$('e_ad').value.trim(),price:+$('e_pr').value||0,fee:+$('e_fe').value||0,comm:+$('e_cm').value||0,notes:$('e_nt').value.trim()};
  closeEd();if(await patch(o,f))saved('اتحفظ التعديل')}
-async function saveRestOrder(){var o=find(editId);if(!o)return;var p=$('e_ph').value.trim();if(!p){TY.toast('اكتب رقم العميل الأول','err');$('e_ph').focus();return}
- if(badMoney([['e_pr','سعر الطلب'],['e_fe','الشحن']]))return;
- var f={phone:p,phone2:$('e_ph2').value.trim(),addr:$('e_ad').value.trim(),price:+$('e_pr').value||0,fee:+$('e_fe').value||0,comm:+o.comm||0,notes:$('e_nt').value.trim()};
- closeEd();if(await patch(o,f))saved('اتحفظ التعديل')}
+async function saveRestOrder(){var o=find(editId);if(!o)return;var p=$('r_ph').value.trim();if(!p){TY.toast('اكتب رقم العميل الأول','err');$('r_ph').focus();return}
+ if(badMoney([['r_pr','سعر الطلب'],['r_fe','الشحن']]))return;
+ var f={phone:p,phone2:$('r_ph2').value.trim(),addr:$('r_ad').value.trim(),price:+$('r_pr').value||0,fee:+$('r_fe').value||0,comm:+o.comm||0};
+ closeEdR();if(await patch(o,f))saved('اتحفظ التعديل')}
 $('vt').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-v]');var v=bt&&bt.dataset.v;if(!v)return;view=v;render();try{window.scrollTo(0,0)}catch(e){}if(v==='orders'){try{window.fastCheck&&window.fastCheck()}catch(e){}}};
 $('sp').onclick=function(){var i=$('pw'),h=i.type==='password';i.type=h?'text':'password';this.textContent=h?'🙈 إخفاء كلمة السر':'إظهار كلمة السر'};
 applyProf();render();boot();
