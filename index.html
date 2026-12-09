@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-24 -->
+<!-- TYBU-2026-12-09-25 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -85,6 +85,15 @@ input,select{width:100%;padding:13px;border-radius:12px;border:1px solid var(--b
 .hr{display:flex;align-items:center;gap:8px}.av{width:42px;height:42px;border-radius:50%;background:var(--card) center/cover;border:2px solid var(--pr);display:flex;align-items:center;justify-content:center;font-size:20px}
 .vt{display:flex;gap:8px;padding:0 16px 10px}
 .vtw{display:flex;align-items:center;gap:8px;padding:0 16px 10px}
+.netc{display:flex;align-items:center;gap:12px;margin:4px 16px 10px;padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--br)}
+.netc>div{flex:1;min-width:0}
+.netc>div:first-child{padding-left:12px;border-left:1px solid var(--br)}
+.netcT{font-size:12px;color:var(--mu);margin-bottom:4px}
+.netcV{font-size:20px;font-weight:800;letter-spacing:2px;cursor:pointer;user-select:none}
+.netcV.open{letter-spacing:0;cursor:pointer}
+.netcD{font-size:16px;font-weight:800}
+.netcB{height:6px;border-radius:99px;background:rgba(140,140,140,.25);margin-top:8px;overflow:hidden}
+.netcB i{display:block;height:100%;width:0;background:linear-gradient(135deg,#FF8A3D,#FF5A1F);border-radius:99px}
 .flt{display:flex;gap:6px;align-items:center;padding:8px 16px 4px;overflow-x:auto}
 .flt[hidden]{display:none}
 .fch{flex:0 0 auto;border:1px solid var(--br);background:var(--card);color:var(--tx);border-radius:999px;padding:9px 13px;font:inherit;font-size:13px;font-weight:800}
@@ -306,7 +315,8 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <div class="flt" id="fltRow" hidden><button id="fltCal" aria-label="مدى تاريخي"><span>📅</span></button><button class="fch on" data-p="cur">الشفت</button><button class="fch" data-p="today">النهارده</button><button class="fch" data-p="7">٧ أيام</button><button class="fch" data-p="30">٣٠ يوم</button><button class="fch" data-p="all">الكل</button></div>
 <div class="fltsh" id="fltSheet" hidden><div class="fltbox"><div class="flth">مدى تاريخي</div><div class="dfc"><input type="date" id="dfFrom"><span>←</span><input type="date" id="dfTo"><button id="dfGo">اعرض</button></div><button class="fch" id="dfMonth">الشهر ده</button><button id="fltX">إلغاء</button></div></div>
 <div class="fb" id="fb" hidden><input type="date" id="fd"><select id="fs"></select></div>
-<div id="vo"><div class="tabs otabs" id="otabs"><button data-o="new" class="on"></button><button data-o="done"></button></div><div class="qs" id="qs"></div><div id="list"></div></div>
+<div id="vo"><div class="tabs otabs" id="otabs"><button data-o="new" class="on"></button><button data-o="done"></button></div><div class="netc" id="qs"><div><div class="netcT">صافي المكسب</div><div class="netcV" id="netV">••••</div></div><div><div class="netcT">تم التسليم</div><div class="netcD" id="netD">0 من 0</div><div class="netcB"><i id="netBar"></i></div></div></div>
+<div class="sh" id="netSh"><div class="pn"><h3>اكتب كلمة السر</h3><div class="note" style="margin:0 0 10px">كلمة سر حسابك، عشان تشوف صافي مكسبك</div><input id="netPw" type="password" autocomplete="current-password" placeholder="كلمة السر"><button class="btn" id="netGo" style="margin-top:12px">اعرض المكسب</button><button class="btn s" id="netX" style="margin-top:8px">إلغاء</button></div></div><div id="list"></div></div>
 <div id="vs" hidden><div class="stats" id="stats"></div>
 <div class="chart"><small style="color:var(--mu)">عدد الأوردرات في الأسبوع (من السبت للجمعة)</small><div class="bars" id="bars"></div></div>
 <div id="shl"></div></div>
@@ -400,7 +410,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>صوت الطلبات الجديدة (مطعم / سريع)</label><select id="nt_snd"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
 <button class="btn" id="upd_now" type="button" style="margin-top:8px">تحديث النسخة</button>
-<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-24</div>
+<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-25</div>
 </div></div>
 <div class="grp"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
 <label>اسم الجهة (مطعم / مكتب)</label><input id="cname" placeholder="المطعم">
@@ -958,7 +968,7 @@ function render(){
  T('أوردرات جابت تيبس',tn+' من '+dn,'gift','wide','k-t')+
  T('متوسط التيبس',(tn?n(tips/tn):0)+' ج','gift','','k-t')+
  T('أعلى تيبس',n(tmax)+' ج','gift','','k-t');
- $('qs').innerHTML='<div>أوردرات<b>'+cnt+'</b></div><div>تم التسليم<b>'+dn+' من '+cnt+'</b></div><div>صافي مكسبك (مسلّم)<b>'+net+' ج</b></div>';
+ try{$('netD').textContent=dn+' من '+cnt;$('netBar').style.width=(cnt?Math.round(dn/cnt*100):0)+'%';netVal=String(net);netShow()}catch(e){}
  $('vo').hidden=view!=='orders';$('vs').hidden=view!=='stats';
  [].forEach.call($('vt').children,function(b){b.classList.toggle('on',b.dataset.v===view)});
  var bars='',max=1,ds=[],now=new Date(),sat=new Date(now.getFullYear(),now.getMonth(),now.getDate()-((now.getDay()+1)%7));
@@ -1246,8 +1256,35 @@ async function auth(up){
  if(p.length<6){$('lm').textContent='كلمة السر ٦ حروف على الأقل';return}
  var r=up?await sb.auth.signUp({email:e,password:p}):await sb.auth.signInWithPassword({email:e,password:p});
  if(r.error){$('lm').textContent=authMsg(r.error.message);return}
+ if(!up&&r.data&&r.data.user&&p){try{var hh=await sha256(p);if(hh)localStorage.setItem('tayar_pw_hash_'+r.data.user.id,hh)}catch(e){}}
  if(up&&!r.data.session){$('lm').textContent='الحساب اتعمل لكن Supabase لسه طالب تأكيد: اقفل Confirm email من إعدادات Authentication وبعدين اضغط دخول';return}
  boot()}
+var netOpen=false,netHideT=null,netVal='';
+function pwKey(){return 'tayar_pw_hash_'+(uid||'')}
+function sha256(t){try{var b=new TextEncoder().encode(String(t));return crypto.subtle.digest('SHA-256',b).then(function(h){return Array.prototype.map.call(new Uint8Array(h),function(x){return ('0'+x.toString(16)).slice(-2)}).join('')})}catch(e){return Promise.resolve('')}}
+function netOk(v){var st='';try{st=localStorage.getItem(pwKey())||''}catch(e){}
+ if(!st)return Promise.resolve(false);
+ return sha256(v).then(function(h){return !!h&&h===st},function(){return false})}
+function netShow(){try{var el=$('netV');if(!el)return;
+ if(netOpen){el.textContent=netVal+' ج';el.classList.add('open')}
+ else{el.textContent='••••';el.classList.remove('open')}}catch(e){}}
+function netMask(){netOpen=false;clearTimeout(netHideT);netShow()}
+function netReveal(){netOpen=true;netShow();clearTimeout(netHideT);netHideT=setTimeout(netMask,60000)}
+try{$('netV').onclick=function(){
+ if(netOpen){netMask();return}
+ $('netPw').value='';$('netSh').classList.add('on');
+ setTimeout(function(){try{$('netPw').focus()}catch(e){}},90)};
+$('netX').onclick=function(){$('netSh').classList.remove('on');$('netPw').value=''};
+$('netGo').onclick=async function(){
+ var v=$('netPw').value||'';
+ var st='';try{st=localStorage.getItem(pwKey())||''}catch(e){}
+ if(!st){TY.toast('القفل مش مفعّل على الجهاز ده. اعمل خروج ودخول تاني بنفس الحساب','warn',6000);return}
+ var sp=(window.TYBU&&TYBU.spin)?TYBU.spin(this):function(){};
+ var ok=false;try{ok=await netOk(v)}catch(e){}
+ try{sp()}catch(e){}
+ if(ok){$('netSh').classList.remove('on');$('netPw').value='';netReveal()}
+ else{TY.toast('كلمة السر غلط','err',3000)}};
+}catch(e){}
 $('li').onclick=function(){auth(false)};
 $('su').onclick=function(){ if(window.Welcome){$('lg').classList.remove('on');Welcome.open(1)} else {auth(true)} };
 $('lo').onclick=function(){
