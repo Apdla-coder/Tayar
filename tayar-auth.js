@@ -190,16 +190,16 @@
   try{
    if(!document.body)return;
    if(homeMode()){
-    try{var ex=document.getElementById('tyExit');if(ex)ex.remove()}catch(e){}
+    try{var ex0=document.getElementById('tyExit');if(ex0)ex0.remove()}catch(e){}
     return;
    }
    if(!document.getElementById('tyExit')){
     var d=document.createElement('div');
     d.id='tyExit';
     d.setAttribute('dir','rtl');
-    d.style.cssText='position:fixed;bottom:72px;right:12px;z-index:9999;display:flex;gap:8px;align-items:center;direction:rtl';
-    var st='border:1px solid rgba(140,140,140,.4);background:var(--card,#fff);color:var(--tx,#111);border-radius:999px;padding:9px 14px;font:800 12.5px/1 Tajawal,"Segoe UI",Tahoma,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.22);cursor:pointer';
-    d.innerHTML='<button type="button" data-x="out" style="'+st+'">تسجيل الخروج</button><button type="button" data-x="home" style="'+st+'">⌂ رجوع للرئيسية</button>';
+    d.style.cssText='display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;padding:10px 12px 2px;direction:rtl';
+    var st='border:1px solid rgba(140,140,140,.4);background:var(--card,#fff);color:var(--tx,#111);border-radius:999px;padding:8px 13px;font:800 12.5px/1 Tajawal,"Segoe UI",Tahoma,sans-serif;cursor:pointer';
+    d.innerHTML='<button type="button" data-x="out" style="'+st+'">تسجيل الخروج</button><button type="button" data-x="home" style="'+st+'">رجوع للرئيسية</button>';
     d.addEventListener('click',function(ev){
      var b=ev.target&&ev.target.closest?ev.target.closest('button'):null;if(!b)return;
      var a=b.getAttribute('data-x');
@@ -210,7 +210,9 @@
      try{sessionStorage.clear()}catch(e){}
      setTimeout(function(){try{location.replace('index.html?home=1')}catch(e){}},300);
     });
-    (document.documentElement||document.body).appendChild(d);
+    var hd=document.querySelector('header');
+    if(hd&&hd.parentNode)hd.parentNode.insertBefore(d,hd);
+    else{document.body.insertBefore(d,document.body.firstChild)}
    }
    if(homeMode())openPicker();
   }catch(e){}
