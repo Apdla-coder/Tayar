@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-69 -->
+<!-- TYBU-2026-12-09-70 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -1247,7 +1247,7 @@ function renderRest(){
     '<div class="sub">'+restPill(o.status)+' · '+dtm(o.ts)+'</div>'+rstWhy(o)+
 
     '<div class="mini" style="gap:6px;flex-wrap:wrap">'+chips+'</div>'+
-    '<div class="mini"><button data-rpt="'+o.id+'">ابعت تقرير للمطعم</button><button data-x="'+o.id+'">إلغاء الطلب</button></div></div>'}).join('');
+    '<div class="mini"><button data-x="'+o.id+'">إلغاء الطلب</button></div></div>'}).join('');
  }
  if(ac.length){
   h+='<h2>شغال دلوقتي</h2>';
@@ -1257,7 +1257,7 @@ function renderRest(){
     '<div class="sub">'+esc(o.addr)+'</div>'+
     '<div class="sub">الكابتن: '+esc(o.cap_name||o.cap_phone||'—')+' · '+n(o.price)+' ج · '+dtm(o.ts)+'</div>'+rstWhy(o)+
     '<div class="mini" style="gap:6px;flex-wrap:wrap">'+chips+'</div>'+
-    '<div class="mini"><button data-rpt="'+o.id+'">ابعت تقرير للمطعم</button><button data-ed="'+o.id+'">تعديل</button><button data-x="'+o.id+'">إلغاء</button></div></div>'}).join('');
+    '<div class="mini"><button data-ed="'+o.id+'">تعديل</button><button data-x="'+o.id+'">إلغاء</button></div></div>'}).join('');
  }
  if(cn.length){
   h+='<h2>ملغي — تقدر ترجّعه</h2>';
