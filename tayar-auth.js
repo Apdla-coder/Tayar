@@ -16,7 +16,7 @@
  }});
  window.TAYAR_SB=client;
  window.TAYAR_ROLE=ROLE;
- window.TAYAR_BUILD='TYBU-2026-12-09-7';
+ window.TAYAR_BUILD='TYBU-2026-12-09-8';
 
  var refreshing=null,kicked=false,checking=false,lastCheck=0;
 

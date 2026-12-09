@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-7 -->
+<!-- TYBU-2026-12-09-8 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -385,7 +385,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>صوت الطلبات الجديدة (مطعم / سريع)</label><select id="nt_snd"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
 <button class="btn" id="upd_now" type="button" style="margin-top:8px">تحديث النسخة</button>
-<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-7</div>
+<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-8</div>
 </div></div>
 <div class="grp"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
 <label>اسم الجهة (مطعم / مكتب)</label><input id="cname" placeholder="المطعم">
@@ -1214,19 +1214,20 @@ async function finishTip(v){var o=find(tipId);closeTp();if(!o)return;
  if(await patch(o,{done:true,tip:v}))saved(v?'تم التسليم وسجلنا تيبس '+n(v)+' ج':'تم التسليم');
  try{snd('done')}catch(e){}}
 async function busyInfo(){
- var x=null;
- try{var r=await sb.from('rest_orders').select('id,order_id,status,office_name,addr').eq('cap_id',uid).in('status',['assigned','picked']).order('ts',{ascending:false}).limit(1);x=r&&r.data&&r.data[0]}catch(e){}
- if(!x)return;
- var nm=(x.office_name||'مطعم')+(x.addr?' · '+x.addr:'');
- var loc=x.order_id?find(x.order_id):null;
+ var L=[];
+ try{var r=await sb.from('rest_orders').select('id,order_id,status,office_name,addr').eq('cap_id',uid).in('status',['assigned','picked']).order('ts',{ascending:false}).limit(10);L=(r&&r.data)||[]}catch(e){}
+ if(!L.length)return;
+ var x=L[0];
+ var nm=L.slice(0,3).map(function(y){return (y.office_name||'مطعم')+(y.addr?' · '+y.addr:'')}).join('\n');
+ var loc=null;for(var k=0;k<L.length&&!loc;k++){loc=L[k].order_id?find(L[k].order_id):null;if(loc)x=L[k]}
  if(loc){
-  var go=await TY.confirm({icon:'📦',kind:'warn',title:'عندك أوردر شغال',text:'الأوردر اللي لسه مخلصش: '+nm+'\nاقفله الأول وبعدين استلم.',ok:'افتح الأوردر',cancel:'رجوع'});
+  var go=await TY.confirm({icon:'📦',kind:'warn',title:'عندك '+L.length+' أوردرات شغالة',text:nm+'\nسلّم واحد وبعدين استلم.',ok:'افتح الأوردر',cancel:'رجوع'});
   if(!go)return;
   otab='new';try{render()}catch(e){}
   setTimeout(function(){var el=document.querySelector('[data-oid="'+loc.id+'"]');if(el){el.scrollIntoView({block:'center'});el.style.outline='3px solid #f97316';setTimeout(function(){el.style.outline=''},2500)}},150);
   return}
  if(x.status==='assigned'){
-  var rl=await TY.confirm({icon:'↩️',kind:'warn',title:'عندك أوردر مش ظاهر',text:'الأوردر: '+nm+'\nمش ظاهر في قايمتك. تحرره عشان تقدر تستلم غيره؟',ok:'حرّر الأوردر',cancel:'رجوع'});
+  var rl=await TY.confirm({icon:'↩️',kind:'warn',title:'عندك أوردر مش ظاهر',text:(x.office_name||'مطعم')+(x.addr?' · '+x.addr:'')+'\nمش ظاهر في قايمتك. تحرره عشان تقدر تستلم غيره؟',ok:'حرّر الأوردر',cancel:'رجوع'});
   if(!rl)return;
   var rj2;try{rj2=await sb.rpc('tayar_rest_cap_reject',{p_id:x.id,p_reason:'تحرير من الكابتن'})}catch(e){rj2={error:{message:'مفيش اتصال، جرّب تاني'}}}
   if(!rj2||rj2.error){TY.toast((rj2&&rj2.error&&rj2.error.message)||'مش قادر أحرره دلوقتي','err');return}
@@ -1781,7 +1782,7 @@ if(isNative())apkCheck();
    busy=true;this.disabled=true;this.textContent='بنستلم...';
    var r=await sb.rpc('tayar_rest_accept',{p_id:o.id});
    if(r.error){this.disabled=false;this.textContent='استلم الطلب';
-    if(window.TY&&TY.toast)TY.toast(r.error.message,'err');close();if(/لسه مخلصش/.test(String(r.error.message||'')))setTimeout(function(){try{busyInfo()}catch(e){}},300);return}
+    if(window.TY&&TY.toast)TY.toast(r.error.message,'err');close();if(/أوردرات شغالة|لسه مخلصش/.test(String(r.error.message||'')))setTimeout(function(){try{busyInfo()}catch(e){}},300);return}
    if(window.TY&&TY.toast)TY.toast('الطلب جالك · استلمه من '+(o.rest_name||'المطعم'),'ok');
    seen[o.id]=Date.now();sv();close();
    try{await reloadData()}catch(e){}
