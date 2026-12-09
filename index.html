@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-26 -->
+<!-- TYBU-2026-12-09-27 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -449,7 +449,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>صوت الطلبات الجديدة (مطعم / سريع)</label><select id="nt_snd"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
 <button class="btn" id="upd_now" type="button" style="margin-top:8px">تحديث النسخة</button>
-<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-26</div>
+<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-27</div>
 </div></div>
 <div class="grp"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
 <label>اسم الجهة (مطعم / مكتب)</label><input id="cname" placeholder="المطعم">
@@ -1119,7 +1119,18 @@ async function patch(o,f){var prev={};Object.keys(f).forEach(function(k){prev[k]
 var tipId=null,editId=null;
 async function tg(id){
  var o=find(id);if(!o||o.cancelled)return;
- if(o.done){if(+o.tip&&!(await TY.confirm({icon:'↩️',kind:'warn',title:'ترجع الأوردر غير مسلّم؟',text:'التيبس اللي انت مسجله ('+n(o.tip)+' ج) هيتشال، والأوردر مش هيتحسب مسلّم.',ok:'تراجع',cancel:'سيبها مسلّمة'})))return;if(await patch(o,{done:false,tip:0}))saved('رجّعت الأوردر لغير مسلّم');return}
+ if(o.done){
+  var isR=String(o.notes||'').indexOf('توصيل مطعم')===0;
+  var okc=await TY.confirm({icon:'↩️',kind:'warn',title:'ترجع الأوردر غير مسلّم؟',text:(+o.tip?'التيبس اللي انت مسجله ('+n(o.tip)+' ج) هيتشال، و':'')+'الأوردر مش هيتحسب مسلّم، والشحن مش هيدخل في مكسبك.'+(isR?' وده أوردر مطعم، فالمطعم كمان لازم يشوف إنه رجع.':''),ok:'تراجع',cancel:'سيبها مسلّمة'});
+  if(!okc)return;
+  if(isR){
+   var rid=null;
+   try{var q=await sb.from('rest_orders').select('id,status').eq('order_id',o.id).eq('cap_id',uid).limit(1);if(q&&q.data&&q.data[0])rid=q.data[0].id}catch(e){}
+   if(!rid){TY.alert({icon:'⚠️',kind:'warn',title:'مش لاقي الأوردر على السيرفر',text:'الأوردر ده أوردر مطعم ومش لاقيه على السيرفر، فمش هغيّر حاجة عندك عشان رقمك ورقم المطعم ما يختلفوش.',ok:'تمام'});return}
+   var rr=null;try{rr=await sb.rpc('tayar_rest_undo',{p_id:rid})}catch(e){rr={error:{message:'مفيش اتصال'}}}
+   if(!rr||rr.error){TY.alert({icon:'⚠️',kind:'warn',title:'مش هينفع ترجّعه دلوقتي',text:'أوردر المطعم بيتحسب عند المطعم كمان، والسيرفر لسه مش بيعرف يرجّعه. مش هغيّر حاجة عندك عشان الرقمين ما يختلفوش. كلّم الإدارة.',ok:'تمام'});return}
+  }
+  if(await patch(o,{done:false,tip:0}))saved('رجّعت الأوردر لغير مسلّم');return}
  tipId=id;$('t_v').value='';$('tp').classList.add('on');$('t_v').focus()}
 function cErr(e){var m=String((e&&e.message)||e||'');
  if(/42703|PGRST204|schema cache|column[^.]{0,40}cancelled|cancelled[^.]{0,40}does not exist/i.test(m))return 'مش عارف يسجل الإلغاء: عمود cancelled مش موجود في الداتا بيز لسه.\nشغّل ملف cancel-orders.sql في Supabase مرة واحدة، وبعدها جرّب تاني.';
