@@ -214,9 +214,9 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
   <div style="margin:0 16px 10px;background:var(--card);border:1px solid var(--br);border-radius:16px;padding:12px">
    <b style="font-size:14px">إعدادات التوصيل</b>
    <div style="display:flex;justify-content:space-between;gap:10px;margin-top:10px;font-size:12.5px"><span style="color:var(--mu)">مهلة كباتن المطعم قبل ما الطلب يفتح للكل</span><b>90 ثانية</b></div>
-   <div style="display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:12.5px"><span style="color:var(--mu)">عمولة طيّار من قيمة التوصيل</span><b>20%</b></div>
-   <div style="display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:12.5px"><span style="color:var(--mu)">الكابتن بياخد من قيمة التوصيل</span><b>80%</b></div>
-   <div style="font-size:11px;color:var(--mu);margin-top:8px">التلاتة دول ثابتين في كود الداتا بيز حالياً، وبيتغيروا بملف SQL واحد لو حبيت.</div>
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-size:12.5px"><span style="color:var(--mu)">عمولة طيّار من قيمة التوصيل</span><span style="display:flex;align-items:center;gap:8px"><b id="commV">—</b><button id="commEdit" style="border:1px solid var(--pr);background:rgba(255,107,26,.1);color:var(--pr);border-radius:11px;padding:6px 10px;font:inherit;font-size:12px;font-weight:800">تعديل</button></span></div>
+   <div style="display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:12.5px"><span style="color:var(--mu)">الكابتن بياخد من قيمة التوصيل</span><b id="capShareV">—</b></div>
+   <div style="font-size:11px;color:var(--mu);margin-top:8px">النسبة دي بتتطبق على كل أوردر جديد. الأوردرات اللي اتاخدت قبل كده بتفضل بنسبتها زي ما هي.</div>
   </div>
   <div id="linkList"></div>
 </div>
@@ -969,6 +969,7 @@ async function loadRest(){
 }
 async function loadSet(){
  await loadZones();
+ await loadComm();
  try{var c=await sb.rpc('tayar_rest_captains');RCAP=(c&&!c.error&&c.data)?c.data:[]}catch(e){RCAP=[]}
  await capLim();
  try{var l=await sb.rpc('tayar_rest_links');RLINKS=(l&&!l.error&&l.data)?l.data:[]}catch(e){RLINKS=[]}
@@ -1169,6 +1170,26 @@ $('zAdd').onclick=async function(){
  toast('المنطقة اتضافت ✅');loadZones();
 };
 $('rReload').onclick=function(){loadRest()};
+var COMM=null;
+async function loadComm(){
+ var v=$('commV'),k=$('capShareV');if(!v)return;
+ var r=await sb.rpc('tayar_comm_pct');
+ if(r&&!r.error&&r.data!=null&&isFinite(+r.data)){COMM=+r.data;v.textContent=COMM+'%';k.textContent=(100-COMM)+'%';return}
+ COMM=null;v.textContent='مش متاح';k.textContent='—';
+}
+if($('commEdit'))$('commEdit').onclick=async function(){
+ if(COMM==null){toast('الإعداد ده محتاج تحديث السيرفر الأول. شغّل ملف العمولة في سوبابيز وبعدين اضغط تحديث.','err',4200);return}
+ var val=await askv({icon:'٪',title:'عمولة طيّار',text:'نسبة من قيمة التوصيل بتتخصم من الكابتن. الحالي: '+COMM+'%',input:{value:String(COMM)},ok:'احفظ',cancel:'رجوع'});
+ if(val===null)return;
+ var pct=+String(val).replace('%','').trim();
+ if(!isFinite(pct)||pct<0||pct>100){toast('النسبة من 0 لـ 100','err');return}
+ this.disabled=true;var sp=spinOn(this),r;
+ try{r=await sb.rpc('tayar_admin_set_comm',{p_pct:pct})}finally{sp();this.disabled=false}
+ if(r&&r.error){toast(r.error.message,'err');return}
+ var got=(r&&r.data!=null&&isFinite(+r.data))?+r.data:pct;
+ COMM=got;$('commV').textContent=got+'%';$('capShareV').textContent=(100-got)+'%';
+ toast('العمولة بقت '+got+'% ✅');
+};
 $('sReload').onclick=function(){loadSet()};
 var __saRT=null,__saDirty=false;
 function saRestVisible(){return !document.hidden&&!window.__bye&&!!me&&!$('app').hidden&&!$('vRest').hidden}
