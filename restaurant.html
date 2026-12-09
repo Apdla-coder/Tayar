@@ -332,9 +332,22 @@ async function boot(){
  applyOffice();
  await Promise.all([loadZones(),loadOrders(),loadCaps()]);
  renderAll();
+ loadNotes();
+ if(!window.__ntT){window.__ntT=setInterval(function(){try{loadNotes()}catch(e){}},60000)}
  clearInterval(tmr);tmr=null;chStart();
 }
 
+async function loadNotes(){
+ try{
+  var r=await sb.from('notifications').select('id,title,body,due_ts').is('seen_ts',null).lte('due_ts',new Date().toISOString()).order('due_ts',{ascending:false}).limit(4);
+  if(!r||r.error)return;
+  var L=r.data||[];
+  if(!L.length)return;
+  L.forEach(function(x,i){setTimeout(function(){try{toast((x.title||'')+(x.body?' · '+x.body:''),'warn')}catch(e){}},i*700)});
+  var ids=L.map(function(x){return x.id});
+  try{await sb.from('notifications').update({seen_ts:new Date().toISOString()}).in('id',ids)}catch(e){}
+ }catch(e){}
+}
 async function loadOffice(){
  var r=await sb.from('office_members').select('office_id,role,offices(id,name,kind,phone,addr,rest_code,rest_cut,rest_cut_type,rest_mode)').eq('user_id',uid).eq('status','active');
  if(r.error){showLogin('مش قادرين نجيب بيانات الحساب: '+r.error.message);return false}

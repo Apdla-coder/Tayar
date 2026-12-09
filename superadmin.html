@@ -982,6 +982,16 @@ function rstWhy(o){
  if(o.cancel_reason||o.cancelled_ts)h+='<div class="sub" style="color:var(--pr)">ملغي: '+esc(o.cancelled_by||'—')+(o.cancelled_ts?' · '+dtm(o.cancelled_ts):'')+' · '+esc(o.cancel_reason||'من غير سبب')+'</div>';
  if(o.problem_ts)h+='<div class="sub" style="color:#b45309;font-weight:700">⚠️ مشكلة: '+esc(o.problem_reason||'')+(o.problem_note?' · '+esc(o.problem_note):'')+(o.problem_by_name?' · '+esc(o.problem_by_name):'')+'</div>';
  if(+o.attempts>0)h+='<div class="sub">محاولات: '+o.attempts+' · كباتن رفضوا: '+((o.declined||[]).length)+'</div>';
+ if(o.return_state&&o.return_state!=='none'){
+  var rs={waiting_proof:'مرتجع — مستني صورة الريسيت',returned:'مرتجع مع إثبات',returned_no_proof:'مرتجع بدون إثبات'}[o.return_state]||o.return_state;
+  var cs=+o.return_case||0;
+  var csm={1:'العميل رفض أو مش موجود',2:'المطعم لغى',3:'الكابتن مش قادر',4:'خد الأوردر وما رجّعوش'}[cs]||'';
+  h+='<div class="sub" style="color:#b45309;font-weight:700">↩️ '+esc(rs)+(csm?' · '+esc(csm):'')+(o.return_reason?' · '+esc(o.return_reason):'')+'</div>';
+  h+='<div class="sub">أجر المشوار: '+n(o.trip_fee||0)+' ج'+((+o.return_debt||0)?' · عليه قيمة الأوردر '+n(o.return_debt)+' ج':'')+(o.return_ts?' · '+dtm(o.return_ts):'')+'</div>';
+  if(o.proof_url)h+='<div class="sub"><a href="'+esc(o.proof_url)+'" target="_blank" rel="noopener" style="color:var(--pr);font-weight:800">📷 صورة الريسيت'+(o.proof_ts?' · '+dtm(o.proof_ts):'')+'</a></div>';
+  else h+='<div class="sub" style="color:#b45309">📷 مفيش صورة ريسيت لسه</div>';
+  if(o.decided_ts)h+='<div class="sub">قرار: '+n(o.trip_fee||0)+' ج'+(o.decided_note?' · '+esc(o.decided_note):'')+' · '+dtm(o.decided_ts)+'</div>';
+ }
  return h}
 function askv(o){return (window.TY&&TY.prompt)?TY.prompt(o):Promise.resolve(window.prompt(o.title))}
 async function adminEdit(o,btn){
@@ -1037,7 +1047,7 @@ function renderRest(){
   h+=cn.slice(0,6).map(function(o){
    return '<div class="o"><div class="r1"><div class="ad">'+esc(o.office_name||'مطعم')+'</div>'+restPill(o.status)+'</div>'+
     '<div class="sub">'+esc(o.addr)+' · '+n(o.price)+' ج · '+dtm(o.ts)+'</div>'+rstWhy(o)+
-    '<div class="mini"><button data-rp="'+o.id+'">رجّع الطلب</button></div></div>'}).join('');
+    '<div class="mini">'+(o.return_state&&o.return_state!=='none'?'<button data-rd="'+o.id+'">حدد التعويض</button>':'')+'<button data-rp="'+o.id+'">رجّع الطلب</button></div></div>'}).join('');
  }
  if(dn.length){
   h+='<h2>اتسلّمت (آخر 40)</h2>';
@@ -1064,6 +1074,19 @@ function renderRest(){
    var r;try{r=await sb.rpc('tayar_order_admin_reopen',{p_id:+b.dataset.rp,p_reason:String(w||'')})}finally{sp();b.disabled=false};
    if(r&&r.error){toast(r.error.message,'err');return}
    toast('الطلب رجع');loadRest();
+  };
+ });
+ [].forEach.call($('restList').querySelectorAll('[data-rd]'),function(b){
+  b.onclick=async function(){
+   var o=REST.filter(function(x){return x.id===+b.dataset.rd})[0];if(!o)return;
+   var fv=await askv({icon:'💸',title:'أجر المشوار',text:'الحالي: '+n(o.trip_fee||0)+' ج — اكتب المبلغ النهائي اللي المطعم يدفعه للكابتن',input:{value:String(o.trip_fee||0)},ok:'التالي',cancel:'رجوع'});
+   if(fv===null)return;
+   var nt=await askv({icon:'📝',title:'سبب القرار',text:'هيتكتب على الطلب والطرفين يشوفوه',input:{placeholder:'مثال: العميل مش موجود، الشحن كامل على المطعم'},ok:'احفظ القرار',cancel:'رجوع'});
+   if(nt===null)return;
+   b.disabled=true;var sp=spinOn(b);
+   var r;try{r=await sb.rpc('tayar_return_decide',{p_id:+b.dataset.rd,p_fee:+fv||0,p_note:String(nt||'')})}finally{sp();b.disabled=false}
+   if(r&&r.error){toast(r.error.message,'err');return}
+   toast('القرار اتسجل');loadRest();
   };
  });
  [].forEach.call($('restList').querySelectorAll('[data-x]'),function(b){
