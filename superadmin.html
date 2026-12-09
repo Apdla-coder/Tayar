@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-52 -->
+<!-- TYBU-2026-12-09-55 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -600,6 +600,17 @@ async function openCap(uid){
   var r=await sb.rpc('tayar_admin_captain',{p_user:uid,p_days:cpDays});
   if(r.error)throw new Error(r.error.message);
   CPD=r.data||{};renderCapDet();
+  if(!((CPD.orders||[]).length)){try{
+    var nmC=((CPD.user||{}).name||'').trim();
+    var ro2=await api('orders',{days:cpDays});
+    var mine=((ro2&&ro2.orders)||[]).filter(function(o){return nmC&&(o.captain_name||'').trim()===nmC});
+    var e0=document.getElementById('capOrdEmpty');if(e0&&mine.length)e0.parentNode.removeChild(e0);
+    if(mine.length)$('capBody').innerHTML+='<h2 style="margin:12px 0 6px">آخر الأوردرات</h2>'+
+     '<div class="note" style="margin:0 0 8px">الليستة دي من نداء الأوردرات العام، لأن نداء الكابتن رجّع صفر أوردر.</div>'+
+     mine.slice(0,30).map(function(o){
+      return '<div class="o"><div class="r1"><div class="ad" dir="ltr">'+esc(o.phone||'—')+'</div><span class="badge '+(o.done?'ok':'')+'">'+(o.done?'اتسلّم':'مستني')+'</span></div>'+
+       '<div class="sub">'+esc(o.addr||'')+'</div><div class="sub">'+dtm(o.ts)+(o.office_name?' · 🏪 '+esc(o.office_name):' · <b style="color:#e35a00">كابتن مستقل</b>')+' · توصيل '+n(o.fee)+' · عمولة '+n(o.comm)+'</div></div>'}).join('');
+   }catch(e){}}
   try{var lg=await sb.rpc('tayar_admin_settle_log',{p_cap:uid,p_days:365});
    if(!lg.error){var SL=(lg.data&&lg.data.settles)||[];
     if(SL.length)$('capBody').innerHTML+='<h2 style="margin:12px 0 6px">آخر التصفيات</h2>'+SL.slice(0,5).map(function(s){
@@ -631,9 +642,10 @@ function renderCapDet(){
    '<button data-k="own"'+(ordKind==='own'?' class="on"':'')+'>كابتن مستقل ('+ownN+')</button>'+
    '<button data-k="rest"'+(ordKind==='rest'?' class="on"':'')+'>مطاعم ('+restN+')</button></div>';
  var OF=O.filter(function(o){return ordKind==='all'||(ordKind==='own'?!o.office_name:!!o.office_name)});
+ if(O.length&&!OF.length){h+=empty('🔎','مفيش أوردرات في الفلتر ده','دوس «الكل» تشوف الـ'+O.length+' كلهم')+'<div style="padding:0 0 12px"><button data-k="all" style="width:100%;border:1px solid var(--pr);background:rgba(255,107,26,.1);color:var(--pr);border-radius:12px;padding:11px;font:inherit;font-size:13px;font-weight:800">اعرض الكل ('+O.length+')</button></div>'}
  h+=(OF.length?OF.map(function(o){
   return '<div class="o"><div class="r1"><div class="ad" dir="ltr">'+esc(o.phone||'—')+'</div><span class="badge '+(o.done?'ok':'')+'">'+(o.done?'اتسلّم':'مستني')+'</span></div>'+
-   '<div class="sub">'+esc(o.addr||'')+'</div><div class="sub">'+dtm(o.ts)+(o.office_name?' · 🏪 '+esc(o.office_name):' · <b style="color:#e35a00">كابتن مستقل · أنشأه '+esc(u.name||phOf(u.email))+'</b>')+' · توصيل '+n(o.fee)+' · عمولة '+n(o.comm)+'</div></div>'}).join(''):empty('📦','مفيش أوردرات في الفترة دي',''));
+   '<div class="sub">'+esc(o.addr||'')+'</div><div class="sub">'+dtm(o.ts)+(o.office_name?' · 🏪 '+esc(o.office_name):' · <b style="color:#e35a00">كابتن مستقل · أنشأه '+esc(u.name||phOf(u.email))+'</b>')+' · توصيل '+n(o.fee)+' · عمولة '+n(o.comm)+'</div></div>'}).join(''):(O.length?'':'<div id="capOrdEmpty">'+empty('📦','مفيش أوردرات في الفترة دي','')+'</div>'));
  $('capBody').innerHTML=h;
 }
 $('capBody').addEventListener('click',function(e){var bt=e.target.closest&&e.target.closest('button[data-k]');if(!bt)return;ordKind=bt.dataset.k;renderCapDet()});
@@ -899,28 +911,52 @@ function askCopy(t){
 
 /* ---------------- التصفيات ---------------- */
 function msec(v){if(v===null||v===undefined||!isFinite(+v)||+v<=0)return '—';var m=Math.round(+v/60);return m+' د'}
+function stFail(se,fe){
+ $('stKpi').innerHTML='';
+ $('stList').innerHTML='<div class="empty"><div class="ei">⚠️</div><b>مش عارف أجيب التصفيات</b>'+
+  '<span style="font-size:12px;word-break:break-word">'+esc(se||fe||'خطأ غير معروف')+'</span></div>'+
+  '<div style="padding:0 16px 18px"><button data-stretry="1" style="width:100%;border:1px solid var(--pr);background:rgba(255,107,26,.1);color:var(--pr);border-radius:12px;padding:12px;font:inherit;font-size:14px;font-weight:800">جرّب تاني</button></div>';
+ $('stNote').textContent=(se&&fe&&fe!==se)?('ومحاولة الأرقام البديلة رجّعت: '+fe):'لو الخطأ «could not find the function» يبقى سكربت التصفيات محتاج يتشغّل من جديد (ملف 59). لو «مش مصرح» يبقى الحساب اللي داخل مش مالك منصة.';
+}
 async function refreshSt(){
  $('stList').innerHTML='<div class="empty"><div class="ei">⏳</div></div>';
- var r=null;
- try{r=await sb.rpc('tayar_admin_settle',{p_days:stDays})}catch(e){r={error:{message:String(e&&e.message||e)}}}
- if(r&&!r.error&&r.data){ST=r.data.captains||[];stNoTime=false}
- else{
-  try{var r2=await sb.rpc('tayar_admin_captains',{p_days:stDays});
-   if(r2.error)throw new Error(r2.error.message);
-   ST=((r2.data&&r2.data.captains)||[]).map(function(c){return {user_id:c.user_id,name:c.name,orders:c.orders,done:c.done,fee:null,comm:c.comm,paid:0,avg_sec:null,late:null}});
-   stNoTime=true}catch(e2){$('stList').innerHTML=empty('⚠️','مش عارف أجيب التصفيات دلوقتي','جرّب تحديث الصفحة');return}
- }
- renderSt();
+ $('stKpi').innerHTML='';$('stNote').textContent='';
+ var se='',r=null;
+ try{r=await sb.rpc('tayar_admin_settle',{p_days:stDays})}catch(e){se=String(e&&e.message||e)}
+ if(!se&&r&&r.error)se=String(r.error.message||r.error);
+ if(!se&&r&&r.data&&Array.isArray(r.data.captains)){ST=r.data.captains;stNoTime=false;renderSt();return}
+ var fe='';
+ try{
+  var r2=await sb.rpc('tayar_admin_captains',{p_days:stDays});
+  if(r2&&r2.error)fe=String(r2.error.message||r2.error);
+  else if(r2&&r2.data&&Array.isArray(r2.data.captains)){
+   var byN={};
+   try{var ro=await api('orders',{days:stDays});((ro&&ro.orders)||[]).forEach(function(o){
+     var k=(o.captain_name||'').trim();if(!k)return;
+     var b=byN[k]||(byN[k]={n:0,d:0,fee:0,gmv:0,comm:0});b.n++;
+     if(o.done){b.d++;b.fee+=nn(o.fee);b.gmv+=nn(o.price);b.comm+=nn(o.comm)}})}catch(e){}
+   ST=r2.data.captains.map(function(c){
+    var b=byN[(c.name||'').trim()];
+    return {user_id:c.user_id,name:c.name,orders:c.orders,done:c.done,
+     fee:b?b.fee:null,gmv:b?b.gmv:null,comm:b?b.comm:nn(c.comm),paid:0,avg_sec:null,late:null}});
+   stNoTime=true;
+   if(!ST.length){$('stKpi').innerHTML='';$('stList').innerHTML=empty('🧾','مفيش كباتن في الفترة دي','الفلتر بيرجع كباتن ليهم أوردرات في الفترة. جرّب ٣٠ يوم.');$('stNote').textContent='خطأ نداء التصفيات: '+(se||'غير معروف');return}
+   renderSt();
+   if(se)$('stNote').textContent='أرقام الوقت مش ظاهرة لأن نداء التصفيات رجّع خطأ: '+se+' · شغّل ملف 59 وبعدها اعمل تحديث.';
+   return
+  } else fe='الدالة رجعت شكل مش متوقع';
+ }catch(e2){fe=String(e2&&e2.message||e2)}
+ stFail(se,fe);
 }
 function renderSt(){
  var L=ST||[];
  var totFee=0,totComm=0,totOrd=0;
- L.forEach(function(c){totFee+=nn(c.fee);totComm+=nn(c.comm);totOrd+=nn(c.orders)});
+ L.forEach(function(c){totFee+=(nn(c.fee)||nn(c.gmv));totComm+=nn(c.comm);totOrd+=nn(c.orders)});
  var totDue=0;L.forEach(function(c){totDue+=Math.max(0,nn(c.comm)-nn(c.paid))});
- $('stKpi').innerHTML='<div class="st hl"><span>إجمالي المحصّل</span><b>'+(stNoTime?'—':n(totFee)+' ج')+'</b><em>'+totOrd+' أوردر</em></div>'+
+ $('stKpi').innerHTML='<div class="st hl"><span>إجمالي المحصّل</span><b>'+(totFee?n(totFee)+' ج':'—')+'</b><em>'+totOrd+' أوردر</em></div>'+
   '<div class="st"><span>عمولة مستحقة</span><b>'+n(totDue)+' ج</b><em>لسه ما اتصفّتش</em></div>'+
   '<div class="st"><span>كباتن في الفترة</span><b>'+L.length+'</b></div>';
- if(!L.length){$('stList').innerHTML=empty('🧾','مفيش كباتن في الفترة دي','');$('stNote').textContent='';return}
+ if(!L.length){$('stList').innerHTML=empty('🧾','مفيش كباتن في الفترة دي','جرّب فترة أطول (٣٠ يوم)');return}
  $('stList').innerHTML=L.map(function(c){
   var done=nn(c.done),late=(c.late===null||c.late===undefined)?null:nn(c.late);
   var lateTxt=late===null?'—':(done?Math.round(late*100/done)+'%':'—');
@@ -931,9 +967,9 @@ function renderSt(){
   var btn=(!stNoTime&&due>0)?('<button data-settle="'+esc(c.user_id||'')+'" data-nm="'+esc(c.name||'كابتن')+'" style="border:1px solid var(--pr);background:rgba(255,107,26,.1);color:var(--pr);border-radius:10px;padding:8px 12px;font:inherit;font-size:12px;font-weight:800;margin-top:8px">تم التصفية</button>'):'';
   return '<div class="o" data-cst="'+esc(c.user_id||'')+'" style="cursor:pointer">'+
    '<div class="r1"><div class="ad">'+esc(c.name||'كابتن')+'</div>'+chip+'</div>'+
-   '<div class="sub">أوردرات: '+nn(c.orders)+' · اتسلّم: '+done+' · محصّل: '+(stNoTime?'—':n(nn(c.fee))+' ج')+' · عمولة: '+n(comm)+' ج</div>'+
+   '<div class="sub">أوردرات: '+nn(c.orders)+' · اتسلّم: '+done+' · محصّل: '+((nn(c.fee)||nn(c.gmv))?n(nn(c.fee)||nn(c.gmv))+' ج':'—')+' · عمولة: '+n(comm)+' ج</div>'+
    '<div class="sub">متوسط التسليم: '+(stNoTime?'—':msec(c.avg_sec))+' · متأخر: '+lateTxt+'</div>'+setLine+btn+'</div>'}).join('');
- $('stNote').textContent=stNoTime?'أرقام الوقت مش ظاهرة لحد ما يتشغّل سكربت التصفيات (ملف 56). الأوردرات والعمولة والمحصّل شغالين من الداتا الحالية.':'المتأخر = أوردر خد فوق ٤٥ دقيقة من الاستلام للتسليم.';
+ $('stNote').textContent=stNoTime?'أرقام الوقت محتاجة سكربت التصفيات (ملف 59) يتشغّل. الأوردرات والعمولة والمحصّل شغالين من الداتا الحالية.':'المتأخر = أوردر خد فوق ٤٥ دقيقة من الاستلام للتسليم.';
 }
 if($('stSeg'))$('stSeg').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-d]');var d=bt&&bt.dataset.d;if(!d)return;stDays=+d;[].forEach.call(this.children,function(b){b.classList.toggle('on',b.dataset.d===d)});refreshSt()};
 async function doSettle(uid,name){
@@ -947,6 +983,8 @@ async function doSettle(uid,name){
  }catch(e){toast('مش عارف أسجل التصفية: '+(e&&e.message||''),'err')}
 }
 document.addEventListener('click',function(ev){
+ var rt=ev.target&&ev.target.closest?ev.target.closest('[data-stretry]'):null;
+ if(rt){refreshSt();return}
  var sb1=ev.target&&ev.target.closest?ev.target.closest('[data-settle]'):null;
  if(sb1){ev.stopPropagation();var su=sb1.getAttribute('data-settle');if(su)doSettle(su,sb1.getAttribute('data-nm')||'');return}
  var el=ev.target&&ev.target.closest?ev.target.closest('[data-cst]'):null;if(!el)return;var u=el.getAttribute('data-cst');if(!u)return;if(typeof openCap==='function')openCap(u)});
