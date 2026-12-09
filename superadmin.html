@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-51 -->
+<!-- TYBU-2026-12-09-52 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -600,6 +600,11 @@ async function openCap(uid){
   var r=await sb.rpc('tayar_admin_captain',{p_user:uid,p_days:cpDays});
   if(r.error)throw new Error(r.error.message);
   CPD=r.data||{};renderCapDet();
+  try{var lg=await sb.rpc('tayar_admin_settle_log',{p_cap:uid,p_days:365});
+   if(!lg.error){var SL=(lg.data&&lg.data.settles)||[];
+    if(SL.length)$('capBody').innerHTML+='<h2 style="margin:12px 0 6px">آخر التصفيات</h2>'+SL.slice(0,5).map(function(s){
+     return '<div class="o"><div class="r1"><div class="ad">'+n(nn(s.paid))+' ج</div><span class="badge ok">متصفّي</span></div>'+
+      '<div class="sub">'+dtm(new Date(s.created_at).getTime())+' · محصّل '+n(nn(s.collected))+' ج · عمولة '+n(nn(s.comm))+' ج · '+nn(s.orders)+' أوردر</div></div>'}).join('');}}catch(e){}
  }catch(e){fail(e);$('shCap').classList.remove('on')}
 }
 var ordKind='all';
@@ -902,7 +907,7 @@ async function refreshSt(){
  else{
   try{var r2=await sb.rpc('tayar_admin_captains',{p_days:stDays});
    if(r2.error)throw new Error(r2.error.message);
-   ST=((r2.data&&r2.data.captains)||[]).map(function(c){return {user_id:c.user_id,name:c.name,orders:c.orders,done:c.done,fee:null,comm:c.comm,avg_sec:null,late:null}});
+   ST=((r2.data&&r2.data.captains)||[]).map(function(c){return {user_id:c.user_id,name:c.name,orders:c.orders,done:c.done,fee:null,comm:c.comm,paid:0,avg_sec:null,late:null}});
    stNoTime=true}catch(e2){$('stList').innerHTML=empty('⚠️','مش عارف أجيب التصفيات دلوقتي','جرّب تحديث الصفحة');return}
  }
  renderSt();
@@ -911,22 +916,40 @@ function renderSt(){
  var L=ST||[];
  var totFee=0,totComm=0,totOrd=0;
  L.forEach(function(c){totFee+=nn(c.fee);totComm+=nn(c.comm);totOrd+=nn(c.orders)});
+ var totDue=0;L.forEach(function(c){totDue+=Math.max(0,nn(c.comm)-nn(c.paid))});
  $('stKpi').innerHTML='<div class="st hl"><span>إجمالي المحصّل</span><b>'+(stNoTime?'—':n(totFee)+' ج')+'</b><em>'+totOrd+' أوردر</em></div>'+
-  '<div class="st"><span>عمولة مستحقة</span><b>'+n(totComm)+' ج</b><em>لكل الكباتن</em></div>'+
+  '<div class="st"><span>عمولة مستحقة</span><b>'+n(totDue)+' ج</b><em>لسه ما اتصفّتش</em></div>'+
   '<div class="st"><span>كباتن في الفترة</span><b>'+L.length+'</b></div>';
  if(!L.length){$('stList').innerHTML=empty('🧾','مفيش كباتن في الفترة دي','');$('stNote').textContent='';return}
  $('stList').innerHTML=L.map(function(c){
   var done=nn(c.done),late=(c.late===null||c.late===undefined)?null:nn(c.late);
   var lateTxt=late===null?'—':(done?Math.round(late*100/done)+'%':'—');
+  var comm=nn(c.comm),paid=nn(c.paid),due=Math.max(0,comm-paid);
+  var isSet=!stNoTime&&comm>0&&due<=0;
+  var chip=isSet?'<span class="badge ok">متصفّي</span>':(due>0?'<span class="badge warn">مستحق</span>':'<span class="badge">مفيش عمولة</span>');
+  var setLine=isSet?('<div class="sub">اتصفّى: '+dtm(c.last_settle_ts)+(paid?' · اتدفع '+n(paid)+' ج':'')+'</div>'):'';
+  var btn=(!stNoTime&&due>0)?('<button data-settle="'+esc(c.user_id||'')+'" data-nm="'+esc(c.name||'كابتن')+'" style="border:1px solid var(--pr);background:rgba(255,107,26,.1);color:var(--pr);border-radius:10px;padding:8px 12px;font:inherit;font-size:12px;font-weight:800;margin-top:8px">تم التصفية</button>'):'';
   return '<div class="o" data-cst="'+esc(c.user_id||'')+'" style="cursor:pointer">'+
-   '<div class="r1"><div class="ad">'+esc(c.name||'كابتن')+'</div>'+
-    '<span class="badge '+(nn(c.comm)>0?'warn':'ok')+'">'+(nn(c.comm)>0?'مستحق':'مسدد')+'</span></div>'+
-   '<div class="sub">أوردرات: '+nn(c.orders)+' · اتسلّم: '+done+' · محصّل: '+(stNoTime?'—':n(nn(c.fee))+' ج')+' · عمولة: '+n(nn(c.comm))+' ج</div>'+
-   '<div class="sub">متوسط التسليم: '+(stNoTime?'—':msec(c.avg_sec))+' · متأخر: '+lateTxt+'</div></div>'}).join('');
+   '<div class="r1"><div class="ad">'+esc(c.name||'كابتن')+'</div>'+chip+'</div>'+
+   '<div class="sub">أوردرات: '+nn(c.orders)+' · اتسلّم: '+done+' · محصّل: '+(stNoTime?'—':n(nn(c.fee))+' ج')+' · عمولة: '+n(comm)+' ج</div>'+
+   '<div class="sub">متوسط التسليم: '+(stNoTime?'—':msec(c.avg_sec))+' · متأخر: '+lateTxt+'</div>'+setLine+btn+'</div>'}).join('');
  $('stNote').textContent=stNoTime?'أرقام الوقت مش ظاهرة لحد ما يتشغّل سكربت التصفيات (ملف 56). الأوردرات والعمولة والمحصّل شغالين من الداتا الحالية.':'المتأخر = أوردر خد فوق ٤٥ دقيقة من الاستلام للتسليم.';
 }
 if($('stSeg'))$('stSeg').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-d]');var d=bt&&bt.dataset.d;if(!d)return;stDays=+d;[].forEach.call(this.children,function(b){b.classList.toggle('on',b.dataset.d===d)});refreshSt()};
-document.addEventListener('click',function(ev){var el=ev.target&&ev.target.closest?ev.target.closest('[data-cst]'):null;if(!el)return;var u=el.getAttribute('data-cst');if(!u)return;if(typeof openCap==='function')openCap(u)});
+async function doSettle(uid,name){
+ var ok=false;
+ try{ok=await TY.confirm({icon:'🧾',kind:'warn',title:'تصفية '+(name||'الكابتن')+'؟',text:'هيتسجل في سجل التصفيات إن عمولة الفترة دي اتدفعت. السجل مش بيتمسح.',ok:'تم التصفية',cancel:'رجوع'})}catch(e){return}
+ if(!ok)return;
+ var from=(function(){var d=new Date();d.setHours(0,0,0,0);return d.getTime()-(stDays-1)*86400000})();
+ try{var r=await sb.rpc('tayar_admin_settle_do',{p_cap:uid,p_from:from,p_to:Date.now(),p_paid:null});
+  if(r.error)throw new Error(r.error.message);
+  toast('اتسجلت التصفية','ok');refreshSt();
+ }catch(e){toast('مش عارف أسجل التصفية: '+(e&&e.message||''),'err')}
+}
+document.addEventListener('click',function(ev){
+ var sb1=ev.target&&ev.target.closest?ev.target.closest('[data-settle]'):null;
+ if(sb1){ev.stopPropagation();var su=sb1.getAttribute('data-settle');if(su)doSettle(su,sb1.getAttribute('data-nm')||'');return}
+ var el=ev.target&&ev.target.closest?ev.target.closest('[data-cst]'):null;if(!el)return;var u=el.getAttribute('data-cst');if(!u)return;if(typeof openCap==='function')openCap(u)});
 
 /* ---------------- الأحداث ---------------- */
 if($('bnav'))$('bnav').onclick=function(e){
