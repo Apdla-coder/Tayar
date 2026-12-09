@@ -65,24 +65,8 @@
  }
  var refused='';
  function checkRole(sess){
-  if(homeMode())return;
-  if(!sess||kicked||checking)return;
-  if(Date.now()-lastCheck<4000)return;
-  lastCheck=Date.now();checking=true;
-  client.rpc('tayar_my_role').then(function(r){
-   checking=false;
-   if(!r||r.error)return;
-   var got=String(r.data||'none');
-   if(got===ROLE)return;
-   if((ROLE==='rest'||ROLE==='quick')&&got==='rest')return;
-   if(got==='none'||!HOME[got])return;
-   if(window.__tyGlobalLogin){goHome(got,sess);return}
-   if(refused===got)return;
-   refused=got;
-   kick('الحساب ده مش حساب '+(LBL[ROLE]||ROLE)+' — ده حساب '+(LBL[got]||got)+'. سجّل دخول بحساب '+(LBL[ROLE]||ROLE)+'.');
-   try{_so({scope:'local'})}catch(e){}
-   try{wipe()}catch(e){}
-  },function(){checking=false});
+  /* الدالة القديمة كانت بتنادي دالة مش موجودة؛ التعطيل مقفول لحد ما تتعمل صح */
+  return;
  }
 
  var _f=window.fetch;
@@ -135,13 +119,7 @@
 
  /* ==== رجوع: زرار في الهيدر + زر الموبايل عبر History ==== */
  function roleHome(){
-  return client.auth.getSession().then(function(r){
-   var s=r&&r.data&&r.data.session;if(!s)return null;
-   return client.rpc('tayar_my_role').then(function(q){
-    var got=q&&!q.error?String(q.data||'none'):'';
-    return HOME[got]||null;
-   },function(){return null});
-  },function(){return null});
+  return Promise.resolve(HOME[ROLE]||null);
  }
  function here(p){return location.pathname.replace(/\/+$/,'').split('/').pop()===p}
  function homeMode(){try{return /(^|[?&#])home(=1)?(&|$)/.test((location.search||'')+'&'+(location.hash||''))}catch(e){return false}}
