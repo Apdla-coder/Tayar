@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-14 -->
+<!-- TYBU-2026-12-09-18 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -385,7 +385,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>صوت الطلبات الجديدة (مطعم / سريع)</label><select id="nt_snd"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
 <button class="btn" id="upd_now" type="button" style="margin-top:8px">تحديث النسخة</button>
-<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-14</div>
+<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-18</div>
 </div></div>
 <div class="grp"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
 <label>اسم الجهة (مطعم / مكتب)</label><input id="cname" placeholder="المطعم">
@@ -691,7 +691,7 @@ window.addEventListener('online',function(){Q.forEach(function(x){x.tries=0});re
 window.addEventListener('offline',function(){paintSync()});
 setInterval(function(){if(uid&&!document.hidden&&navigator.onLine!==false&&(pendingN()||loadErr)){try{TYBU.mute(8000)}catch(e){}reloadData()}},30000);
 var LASTLOAD=Date.now();
-setInterval(function(){try{if(!uid||document.hidden||navigator.onLine===false||pendingN())return;if(Date.now()-LASTLOAD>60000){try{TYBU.mute(8000)}catch(e){}reloadData()}}catch(e){}},60000);
+setInterval(function(){try{if(!uid||document.hidden||navigator.onLine===false||pendingN())return;if(Date.now()-LASTLOAD>180000){try{TYBU.mute(8000)}catch(e){}reloadData()}}catch(e){}},60000);
 $('ubsb').onclick=function(){Q.forEach(function(x){delete x.bad;x.tries=0;delete x.lastErr});qsave();reloadData()};
 function csvCell(v){v=v==null?'':String(v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}
 $('expb').onclick=async function(){
@@ -1342,7 +1342,7 @@ $('locsh').onchange=function(){
  else{locStop(true);locPermHide();TY.toast('وقفنا مشاركة الموقع')}
  locSync()};
 (function(){try{$('locsh').value=locWant()?'1':'0'}catch(e){}})();
-setInterval(function(){try{$('locsh').value=locWant()?'1':'0';locSync()}catch(e){}},20000);
+setInterval(function(){try{$('locsh').value=locWant()?'1':'0';locSync()}catch(e){}},30000);
 
 setTimeout(function(){var b=document.getElementById('boot');if(b)b.classList.remove('on')},6000);
 
@@ -1462,7 +1462,7 @@ $('save').onclick=function(){
   return r};
 
 setInterval(function(){try{
-  var s=act();if(!uid||!s)return;
+  var s=act();if(!uid||!s||document.hidden)return;
   var h=Math.floor(dur(s)/144e5),k='nh'+s.id;
   if(tayarNS().long&&h>0&&(+localStorage.getItem(k)||0)<h){
     localStorage.setItem(k,h);
@@ -1841,7 +1841,7 @@ if(isNative())apkCheck();
 
  var softT=0;
  function soft(){clearTimeout(softT);softT=setTimeout(function(){try{if(document.hidden||pendingN())return;loadRestMap().then(function(){try{render()}catch(e){}}) }catch(e){}},1500)}
- var watched=false;
+ var watched=false,rsTry=0;
  function watch(){
   if(watched||!window.uid)return;watched=true;
   try{
@@ -1853,9 +1853,12 @@ if(isNative())apkCheck();
     .on('postgres_changes',{event:'*',schema:'public',table:'orders',filter:'user_id=eq.'+uid},function(p){try{var id=p&&p.new&&p.new.id;if(id)syncOne(id);else soft()}catch(e){soft()}})
     .on('postgres_changes',{event:'*',schema:'public',table:'rest_orders',filter:'cap_id=eq.'+uid},function(){soft()});
    ch.subscribe(function(st){
+    if(st==='SUBSCRIBED'){rsTry=0;return}
     if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){
      try{sb.removeChannel(ch)}catch(e){}
-     watched=false;setTimeout(function(){try{watch()}catch(e){}},6000)}});
+     watched=false;rsTry++;
+     var rsD=Math.min(60000,6000*Math.pow(2,rsTry-1));
+     setTimeout(function(){try{if(document.hidden)return;watch()}catch(e){}},rsD)}});
   }catch(e){watched=false}
  }
  window.tayarLive=function(){try{watch();check()}catch(e){}};
