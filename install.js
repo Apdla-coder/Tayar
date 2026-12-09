@@ -16,11 +16,11 @@
   }
 
   var CSS = '\
-.ti{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:10px;right:10px;z-index:100002;display:flex;align-items:center;gap:12px;\
+.ti{position:relative;z-index:auto;margin:8px 12px 0;display:flex;align-items:center;gap:12px;\
 padding:10px 12px;border-radius:16px;background:#1a1d24;color:#f1f3f6;direction:rtl;\
 font-family:Tajawal,system-ui,"Segoe UI",Tahoma,sans-serif;box-shadow:0 12px 34px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.14);\
 animation:tiIn .45s cubic-bezier(.2,.8,.2,1) both;max-width:520px;margin-inline:auto}\
-@keyframes tiIn{from{transform:translateY(-130%);opacity:0}to{transform:none;opacity:1}}\
+@keyframes tiIn{from{transform:translateY(-14px);opacity:0}to{transform:none;opacity:1}}\
 .ti img{flex:none;width:44px;height:44px;border-radius:12px}\
 .ti div{flex:1;min-width:0;line-height:1.4}\
 .ti b{display:block;font-size:15px}\
@@ -56,7 +56,9 @@ animation:tiIn .45s cubic-bezier(.2,.8,.2,1) both;max-width:520px;margin-inline:
       if (a === 'go') install();
       else if (a === 'x') hide(true);
     });
-    document.body.appendChild(bar);
+    var host=document.querySelector('#app header')||document.querySelector('header');
+    if(host&&host.parentNode)host.parentNode.insertBefore(bar,host.nextSibling);
+    else document.body.insertBefore(bar,document.body.firstChild);
   }
 
   async function install() {
