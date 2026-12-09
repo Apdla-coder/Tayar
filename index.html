@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-18 -->
+<!-- TYBU-2026-12-09-19 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -276,6 +276,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 .dfr button{flex:0 0 auto;border:1px solid #e6e8ec;background:#fff;color:#4a4f57;border-radius:999px;padding:7px 12px;font:inherit;font-size:12.5px;font-weight:800;white-space:nowrap}
 .dfr button.on{background:#E8480C;border-color:#E8480C;color:#fff}
 .dfc{display:flex;gap:8px;align-items:center;padding:8px 16px 0}
+.dfc[hidden]{display:none}
 .dfc input{flex:1 1 0;min-width:0;font:inherit;padding:8px;border:1px solid #e6e8ec;border-radius:10px;background:#fff}
 .dfc button{flex:0 0 auto;background:#E8480C;color:#fff;border:0;border-radius:10px;padding:9px 14px;font:inherit;font-weight:800}
 </style>
@@ -291,7 +292,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <div class="tabs" id="tabs">
 <button data-r="cur" class="on">الشفت</button><button data-r="day">اليوم</button><button data-r="week">الأسبوع</button><button data-r="all">الكل</button></div>
 <div class="fb" id="fb" hidden><input type="date" id="fd"><select id="fs"></select></div>
-<div id="vo"><div class="tabs otabs" id="otabs"><button data-o="new" class="on"></button><button data-o="done"></button></div><div class="dfr" id="dfr"><button data-df="all" class="on">الكل</button><button data-df="today">النهارده</button><button data-df="7">آخر 7 أيام</button><button data-df="30">آخر 30 يوم</button><button data-df="month">الشهر ده</button><button data-df="custom">من / إلى</button></div><div class="dfc" id="dfc" hidden><input type="date" id="dfFrom"><span>←</span><input type="date" id="dfTo"><button id="dfGo">اعرض</button></div><div class="qs" id="qs"></div><div id="list"></div></div>
+<div id="vo"><div class="tabs otabs" id="otabs"><button data-o="new" class="on"></button><button data-o="done"></button></div><div class="dfr" id="dfr"><button data-df="all" class="on">الكل</button><button data-df="today">النهارده</button><button data-df="7">آخر 7 أيام</button><button data-df="30">آخر 30 يوم</button><button data-df="month">الشهر ده</button><button data-df="custom">من / إلى</button></div><div class="dfc" id="dfc"><input type="date" id="dfFrom"><span>←</span><input type="date" id="dfTo"><button id="dfGo">اعرض</button></div><div class="qs" id="qs"></div><div id="list"></div></div>
 <div id="vs" hidden><div class="stats" id="stats"></div>
 <div class="chart"><small style="color:var(--mu)">عدد الأوردرات في الأسبوع (من السبت للجمعة)</small><div class="bars" id="bars"></div></div>
 <div id="shl"></div></div>
@@ -385,7 +386,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>صوت الطلبات الجديدة (مطعم / سريع)</label><select id="nt_snd"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
 <button class="btn" id="upd_now" type="button" style="margin-top:8px">تحديث النسخة</button>
-<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-18</div>
+<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-19</div>
 </div></div>
 <div class="grp"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
 <label>اسم الجهة (مطعم / مكتب)</label><input id="cname" placeholder="المطعم">
@@ -784,12 +785,12 @@ function dfApply(){
 }
 function dfSet(k){
  DF.k=k;
+ $('dfc').hidden=!(k==='all'||k==='custom');
  if(k==='custom'){
-  $('dfc').hidden=false;
   if(!$('dfFrom').value&&!$('dfTo').value){var d1=new Date(),d0=new Date(d1.getTime()-6*864e5);$('dfFrom').value=dk(d0);$('dfTo').value=dk(d1)}
   return;
  }
- $('dfc').hidden=true;dfApply();
+ dfApply();
 }
 function filt(){
  var w=wk(),s=curShift();
