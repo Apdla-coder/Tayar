@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-62 -->
+<!-- TYBU-2026-12-09-66 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -1190,6 +1190,7 @@ function rstWhy(o){
  if(o.last_reject_ts)h+='<div class="sub" style="color:var(--pr)">آخر رفض: '+esc(o.last_reject_name||(o.last_reject_by?'كابتن':'النظام'))+' · '+dtm(o.last_reject_ts)+' · '+esc(o.last_reject_reason||'من غير سبب')+'</div>';
  if(o.cancel_reason||o.cancelled_ts)h+='<div class="sub" style="color:var(--pr)">ملغي: '+esc(o.cancelled_by||'—')+(o.cancelled_ts?' · '+dtm(o.cancelled_ts):'')+' · '+esc(o.cancel_reason||'من غير سبب')+'</div>';
  if(o.problem_ts)h+='<div class="sub" style="color:#b45309;font-weight:700">⚠️ مشكلة: '+esc(o.problem_reason||'')+(o.problem_note?' · '+esc(o.problem_note):'')+(o.problem_by_name?' · '+esc(o.problem_by_name):'')+'</div>';
+ if(o.problem_proof_url)h+='<div class="sub"><a href="'+esc(o.problem_proof_url)+'" data-pf="1" target="_blank" rel="noopener" style="color:#b45309;font-weight:800">\ud83d\udcf7 صورة المشكلة</a></div>';
  if(+o.attempts>0)h+='<div class="sub">محاولات: '+o.attempts+' · كباتن رفضوا: '+((o.declined||[]).length)+'</div>';
  if(o.return_state&&o.return_state!=='none'){
   var rs={waiting_proof:'مرتجع — مستني صورة الريسيت',returned:'مرتجع مع إثبات',returned_no_proof:'مرتجع بدون إثبات'}[o.return_state]||o.return_state;
@@ -1268,7 +1269,8 @@ function renderRest(){
   h+='<h2>اتسلّمت (آخر 40)</h2>';
   h+=dn.slice(0,8).map(function(o){
    return '<div class="o done"><div class="r1"><div class="ad">'+esc(o.office_name||'مطعم')+'</div><div class="tot">'+n(o.price)+' ج</div></div>'+
-    '<div class="sub">'+esc(o.cap_name||'—')+' · '+dtm(o.done_ts||o.ts)+'</div></div>'}).join('');
+    '<div class="sub">'+esc(o.cap_name||'—')+' · '+dtm(o.done_ts||o.ts)+'</div>'+
+    (o.done_proof_url?'<div class="sub"><a href="'+esc(o.done_proof_url)+'" data-pf="1" target="_blank" rel="noopener" style="color:var(--pr);font-weight:800">\ud83d\udcf7 ريسيت التسليم</a></div>':'')+'</div>'}).join('');
  }
  $('restList').innerHTML=h;
  fixProofLinks($('restList'));
