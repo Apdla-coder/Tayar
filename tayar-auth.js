@@ -207,6 +207,20 @@
   });
   return d;
  }
+ function paintExit(){
+  try{
+   var d=exitBar();if(!d)return;
+   var o=d.querySelector('[data-x="out"]'),h=d.querySelector('[data-x="home"]');
+   client.auth.getSession().then(function(r){
+    var on=!!(r&&r.data&&r.data.session);
+    if(o)o.style.display=on?'':'none';
+    if(h)h.textContent=on?'رجوع للرئيسية':'رجوع';
+   },function(){
+    if(o)o.style.display='none';
+    if(h)h.textContent='رجوع';
+   });
+  }catch(e){}
+ }
  function mountExit(){
   try{
    if(!document.body)return;
@@ -223,6 +237,7 @@
     d.style.cssText='display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;padding:10px 12px 2px;direction:rtl;position:fixed;top:6px;right:6px;left:auto;z-index:9995;max-width:calc(100% - 60px)';
     if(d.parentNode!==document.body||document.body.firstChild!==d)document.body.insertBefore(d,document.body.firstChild);
    }
+   paintExit();
    if(homeMode())openPicker();
   }catch(e){}
  }
@@ -236,6 +251,7 @@
    setTimeout(armMo,800);
   }
  }catch(e){}
+ try{client.auth.onAuthStateChange(function(){setTimeout(function(){mountExitSoon()},30)})}catch(e){}
  document.addEventListener('DOMContentLoaded',mountExit);
  setTimeout(mountExit,300);
  setTimeout(mountExit,900);
