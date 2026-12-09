@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-39 -->
+<!-- TYBU-2026-12-09-40 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -822,7 +822,6 @@ async function toggleShift(){
  else{s={id:genId(),start_ts:Date.now(),end_ts:null};if(office)s.office_id=office.id;shifts.unshift(s);range='cur';setTab();render();try{locArm=true;locSync()}catch(e){}qop('shifts','insert',s.id,s);saved('بدأ الشفت')}}
 
 function stlOf(sid){return stl.filter(function(x){return x.shift_id===sid})[0]}
-function stlTag(s){var x=stlOf(s.id);return x?'<div class="sub">التصفية: '+(x.status==='approved'?'تمت ✓':x.status==='review'?'مطلوب مراجعة':'قيد المراجعة')+'</div>':''}
 async function loadStl(){try{var r=await sb.from('settlements').select('id,shift_id,status,note,decided_at').eq('captain_id',uid);if(!r.error)stl=r.data||[]}catch(e){}}
 function showShiftSummary(s){
  var so=orders.filter(function(o){return o.shift_id===s.id});
@@ -897,16 +896,6 @@ function dfApply(){
  var b=dfBounds();DF.from=b.from;DF.to=b.to;dfChips();
  listSig='';shownN=PAGE;try{TYBU.mute(8000)}catch(e){}
  reloadData();
-}
-function dfSet(k){
- DF.k=k;
- if(k!=='custom'){fltOpen=false}
- rngRows();
- if(k==='custom'){
-  if(!$('dfFrom').value&&!$('dfTo').value){var d1=new Date(),d0=new Date(d1.getTime()-6*864e5);$('dfFrom').value=dk(d0);$('dfTo').value=dk(d1)}
-  return;
- }
- dfApply();
 }
 function filt(){
  var w=wk(),s=curShift();
@@ -1847,7 +1836,6 @@ function swLater(){
 /* ---------- شريط APK ---------- */
 var APK_BASE='https://github.com/Apdla-coder/Tayar/releases/download/';
 var APK_NONE_MS=3e5,APK_FOUND_MS=216e5,APK_FAIL_MS=9e5;
-function apkMake(n){n=+n;return n>0?{code:n,name:'1.0.'+n,url:''}:null}
 /* بيرجع رقم آخر tag (apk-رقم). jsDelivr أولاً (من غير حد لكل IP تقريباً)، وبعدين GitHub API */
 async function apkFetchTag(){
  try{
