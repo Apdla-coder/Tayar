@@ -192,7 +192,10 @@
   try{sessionStorage.clear()}catch(e){}
   try{if(window.indexedDB&&indexedDB.databases){indexedDB.databases().then(function(dbs){(dbs||[]).forEach(function(d){try{if(d&&d.name&&/supabase/i.test(d.name))indexedDB.deleteDatabase(d.name)}catch(e){}})})}}catch(e){}
  }
- function homeURL(){try{return location.origin+location.pathname.replace(/[^\/]*$/,'')+'index.html?home=1'}catch(e){return 'index.html?home=1'}}
+ function tayarMenuHome(){return homeURL()}
+function tayarMenuOut(){try{wipeSession()}catch(e){};var u=homeURL();setTimeout(function(){try{location.replace(u)}catch(e){try{location.href=u}catch(e2){}}},120)}
+try{window.TayarMenu={home:tayarMenuHome,out:tayarMenuOut}}catch(e){}
+function homeURL(){try{return location.origin+location.pathname.replace(/[^\/]*$/,'')+'index.html?home=1'}catch(e){return 'index.html?home=1'}}
  function exitBar(){return document.getElementById('tyExit')}
  function buildExit(){
   var d=exitBar();if(d)return d;
@@ -249,7 +252,7 @@
    });
   }catch(e){}
  }
- function mountExit(){
+ function mountExit(){ /* menu stays inside each page */ return;
   try{
    if(!document.body)return;
    if(homeMode()){var ex0=exitBar();if(ex0)ex0.remove();var sh0=document.getElementById('tyMenuSheet');if(sh0)sh0.remove();showHome();return}

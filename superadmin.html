@@ -312,7 +312,8 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 </div>
 <a class="btn bl" href="about.html" style="display:block;text-align:center;text-decoration:none">ℹ️ صفحة التعريف بالتطبيق</a>
 <button class="btn bl" id="setRefresh">🔄 تحديث البيانات</button>
-<button class="btn r" id="setOut">تسجيل خروج</button>
+<button class="btn s" id="setHome">رجوع للرئيسية</button>
+  <button class="btn r" id="setOut">تسجيل خروج</button>
 <button class="btn s" id="setClose">إغلاق</button>
 <div class="dev">تم تطوير طيّار بنها بواسطة شركة العبد للبرمجيات</div>
 </div></div>
@@ -1402,5 +1403,6 @@ TN.audience=function(){return {role:'platform_admin'}};
  
 })();
 </script>
+<script>try{var _h=document.getElementById('loHome')||document.getElementById('sHome')||document.getElementById('setHome');if(_h)_h.onclick=function(){var u=(window.TayarMenu&&TayarMenu.home)?TayarMenu.home():'index.html?home=1';try{location.replace(u)}catch(e){location.href=u}};}catch(e){}</script>
 </body>
 </html>

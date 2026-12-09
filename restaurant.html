@@ -210,6 +210,8 @@ textarea{min-height:34px;height:34px}
    <b style="font-size:14.5px">سعر التوصيل</b>
    <div class="note" style="text-align:right;margin-top:5px">بيتحدد من إدارة طيّار بنها حسب المنطقة. لو محتاج تغييره كلّمنا.</div>
   </div>
+  <button class="btn s" id="loHome" style="color:var(--tx)">رجوع للرئيسية</button>
+  <button class="btn s" id="lo" style="color:#c62828">تسجيل خروج</button>
   <div class="note" style="text-align:center">المطعم مش بيدفع حاجة — التوصيل بيتحصل من العميل.</div>
  </main>
 
@@ -898,5 +900,6 @@ TN.audience=function(t,r){return (TN.EVENTS[t]&&TN.EVENTS[t].indexOf('restaurant
  
 })();
 </script>
+<script>try{var _h=document.getElementById('loHome')||document.getElementById('sHome')||document.getElementById('setHome');if(_h)_h.onclick=function(){var u=(window.TayarMenu&&TayarMenu.home)?TayarMenu.home():'index.html?home=1';try{location.replace(u)}catch(e){location.href=u}};}catch(e){}</script>
 </body>
 </html>

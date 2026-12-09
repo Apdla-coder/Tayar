@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-36 -->
+<!-- TYBU-2026-12-09-38 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -18,11 +18,11 @@
 <script src="tayar-auth.js" data-role="cap"></script>
 <script>(function(){try{var m=localStorage.getItem('tayar_theme')||'auto';var d=m==='auto'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):m;document.documentElement.setAttribute('data-theme',d)}catch(e){}})()</script>
 <style>
-:root{--bg:#fff;--card:#f4f4f4;--tx:#111;--mu:#6b6b6b;--br:#e3e3e3;--pr:#ff6b1a;--ok:#16a34a;--bad:#dc2626;--bl:#2563eb;
+:root{--bg:#f6f2ee;--card:#fff;--tx:#111;--mu:#6b6b6b;--br:#e7e0d8;--pr:#ff6b1a;--ok:#16a34a;--bad:#dc2626;--bl:#2563eb;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0b0b;--card:#1b1b1b;--tx:#fff;--mu:#a0a0a0;--br:#2e2e2e;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#0b0b0b;--card:#1b1b1b;--tx:#fff;--mu:#a0a0a0;--br:#2e2e2e;color-scheme:dark}
-:root[data-theme="light"]{--bg:#fff;--card:#f4f4f4;--tx:#111;--mu:#6b6b6b;--br:#e3e3e3;color-scheme:light}
+:root[data-theme="light"]{--bg:#f6f2ee;--card:#fff;--tx:#111;--mu:#6b6b6b;--br:#e7e0d8;color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;padding-bottom:96px}
 header{padding:18px 16px 8px;display:flex;justify-content:space-between;align-items:center}
@@ -385,7 +385,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <div class="fltsh" id="fltSheet" hidden><div class="fltbox"><div class="flth">مدى تاريخي</div><div class="dfc"><input type="date" id="dfFrom"><span>←</span><input type="date" id="dfTo"><button id="dfGo">اعرض</button></div><button class="fch" id="dfMonth">الشهر ده</button><button id="fltX">إلغاء</button></div></div>
 <div class="fb" id="fb" hidden><input type="date" id="fd"><select id="fs"></select></div>
 <div id="vo"><div class="netc" id="qs"><div><div class="netcT">صافي المكسب</div><div class="netcV" id="netV">••••</div></div><div><div class="netcT">تم التسليم</div><div class="netcD" id="netD">0 من 0</div><div class="netcB"><i id="netBar"></i></div></div></div>
-<div class="sh" id="netSh"><div class="pn"><h3>اكتب كلمة السر</h3><div class="note" style="margin:0 0 10px">كلمة سر حسابك، عشان تشوف صافي مكسبك</div><input id="netPw" type="password" autocomplete="current-password" placeholder="كلمة السر"><button class="btn" id="netGo" style="margin-top:12px">اعرض المكسب</button><button class="btn s" id="netX" style="margin-top:8px">إلغاء</button></div></div><div id="list"></div></div>
+<div class="sh" id="netSh"><div class="pn"><h3>اكتب كلمة السر</h3><div class="note" style="margin:0 0 10px">كلمة سر حسابك، عشان تشوف صافي مكسبك</div><input id="netPw" type="password" autocomplete="current-password" placeholder="كلمة السر"><label id="netLockWrap" style="display:none;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--mu)"><input type="checkbox" id="netLock" checked style="width:18px;height:18px;flex:none"><span>اعمل قفل سريع بكلمة السر دي عشان المرة الجاية تفتح على طول</span></label><button class="btn" id="netGo" style="margin-top:12px">اعرض المكسب</button><button class="btn s" id="netX" style="margin-top:8px">إلغاء</button></div></div><div id="list"></div></div>
 <div id="vs" hidden><div class="stats" id="stats"></div>
 <div class="skCard"><div class="skHd" style="margin:0 0 10px"><b>أوردرات الأسبوع</b><span class="sub">السبت ← الجمعة</span></div><div class="bars" id="bars"></div></div><div class="skBest" id="skBest"></div>
 <div id="shl"></div></div>
@@ -507,7 +507,8 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <div class="note" style="margin-top:10px">لو ظهر شريط "تغييرات لسه ما اتحفظتش"، سيب التطبيق مفتوح لحد ما يختفي. متسجلش خروج ومتمسحش بيانات التطبيق قبل كده.</div>
 </div></div>
 </div>
-<button class="btn r" id="lo" style="margin-top:14px">تسجيل خروج</button>
+<button class="btn s" id="homeGo" style="margin-top:14px">رجوع للرئيسية</button>
+ <button class="btn r" id="lo" style="margin-top:14px">تسجيل خروج</button>
 <button class="btn s" id="ccl">إغلاق</button>
 </div></div>
 
@@ -567,7 +568,7 @@ var TY=(function(){
   '.ty-b.gh{background:transparent;color:var(--mu,#6b7280);font-weight:700;padding:12px;font-size:15px}',
   '.ty-tst{position:fixed;inset-inline:12px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:9400;display:flex;justify-content:center;pointer-events:none}',
   '.ty-tst>div{max-width:430px;width:100%;background:#111827;color:#fff;border-radius:15px;padding:13px 16px;font-size:14px;font-weight:700;line-height:1.6;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.28);opacity:0;transform:translateY(14px);transition:.2s ease;display:flex;gap:8px;align-items:center;justify-content:center}',
-  '.ty-tst.on>div{opacity:1;transform:none}',
+  '.ty-tst.on>div{opacity:1;transform:none} body.sheet-open .ty-tst{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}',
   '.ty-tst .i{font-size:17px}',
   '.ty-tst.err>div{background:#b91c1c}',
   '.ty-tst.ok>div{background:#15803d}',
@@ -1447,18 +1448,37 @@ function netMask(){netOpen=false;clearTimeout(netHideT);netShow()}
 function netReveal(){netOpen=true;netShow();clearTimeout(netHideT);netHideT=setTimeout(netMask,60000)}
 try{$('netV').onclick=function(){
  if(netOpen){netMask();return}
- $('netPw').value='';$('netSh').classList.add('on');
+ $('netPw').value='';try{if($('netLockWrap'))$('netLockWrap').style.display=lockStored()?'none':'flex'}catch(e){}$('netSh').classList.add('on');
  setTimeout(function(){try{$('netPw').focus()}catch(e){}},90)};
 $('netX').onclick=function(){$('netSh').classList.remove('on');$('netPw').value=''};
-$('netGo').onclick=async function(){
- var v=$('netPw').value||'';
- var st='';try{st=localStorage.getItem(pwKey())||''}catch(e){}
- if(!st){TY.toast('القفل مش مفعّل على الجهاز ده. اعمل خروج ودخول تاني بنفس الحساب','warn',6000);return}
- var sp=(window.TYBU&&TYBU.spin)?TYBU.spin(this):function(){};
- var ok=false;try{ok=await netOk(v)}catch(e){}
- try{sp()}catch(e){}
- if(ok){$('netSh').classList.remove('on');$('netPw').value='';netReveal()}
- else{TY.toast('كلمة السر غلط','err',3000)}};
+function lockStored(){try{return localStorage.getItem(pwKey())||''}catch(e){return ''}}
+ async function accOk(v){
+  try{
+   var em='';
+   try{var g=await sb.auth.getSession();em=(g&&g.data&&g.data.session&&g.data.session.user&&g.data.session.user.email)||''}catch(e){}
+   if(!em){try{var u=await sb.auth.getUser();em=(u&&u.data&&u.data.user&&u.data.user.email)||''}catch(e){}}
+   if(!em){try{em=(prof&&prof.email)||''}catch(e){}}
+   if(!em)return false;
+   var r=await sb.auth.signInWithPassword({email:em,password:String(v)});
+   return !!(r&&!r.error&&r.data&&r.data.session);
+  }catch(e){return false}
+ }
+ $('netGo').onclick=async function(){
+  var v=$('netPw').value||'';
+  if(!v){TY.toast('اكتب كلمة السر','warn',3000);return}
+  var st=lockStored();
+  var sp=(window.TYBU&&TYBU.spin)?TYBU.spin(this):function(){};
+  var ok=false;
+  try{
+   if(st){ok=await netOk(v)}
+   else{
+    ok=await accOk(v);
+    if(ok){try{if($('netLock')&&$('netLock').checked){var h=await sha256(v);if(h)localStorage.setItem(pwKey(),h)}}catch(e){}}
+   }
+  }catch(e){}
+  try{sp()}catch(e){}
+  if(ok){$('netSh').classList.remove('on');$('netPw').value='';netReveal()}
+  else{TY.toast(st?'كلمة السر غلط':'كلمة سر الحساب غلط، جرّب تاني','err',3500)}};
 }catch(e){}
 $('li').onclick=function(){auth(false)};
 $('su').onclick=function(){ if(window.Welcome){$('lg').classList.remove('on');Welcome.open(1)} else {auth(true)} };
@@ -2344,5 +2364,9 @@ TN.audience=function(t,d){return {role:'captain',user_id:uid}};
  
 })();
 </script>
+<script>try{
+ if(document.getElementById('homeGo'))document.getElementById('homeGo').onclick=function(){var u=(window.TayarMenu&&TayarMenu.home)?TayarMenu.home():'index.html?home=1';try{location.replace(u)}catch(e){location.href=u}};
+ if(window.MutationObserver){var _so=new MutationObserver(function(){try{document.body.classList.toggle('sheet-open',!!document.querySelector('.sh.on'))}catch(e){}});_so.observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']})}
+}catch(e){}</script>
 </body>
 </html>
