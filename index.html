@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-49 -->
+<!-- TYBU-2026-12-09-50 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -475,7 +475,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>صوت الطلبات الجديدة (مطعم / سريع)</label><select id="nt_snd"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
 <button class="btn" id="upd_now" type="button" style="margin-top:8px">تحديث النسخة</button>
-<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-49</div>
+<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-50</div>
 </div></div>
 <div class="grp"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
 <label>اسم الجهة (مطعم / مكتب)</label><input id="cname" placeholder="المطعم">
@@ -969,7 +969,7 @@ function cardHTML(o,PI,head){
  }
  var sub='';
  var canRet=!!(rj&&(rj.status==='picked'||rj.status==='assigned')&&!o.done);
- if(!o.cancelled)sub='<div class="cSub">'+(canRet?'<button class="mini ret" onclick="returnOrder('+o.id+',this)">↩️ رجّع للمطعم</button>':'')+'<button class="mini" onclick="edit('+o.id+')">'+ico('edit')+'ضيف باقي بيانات الأوردر</button>'+missTag(o)+(o.phone2?'<a class="mini" href="tel:'+esc(o.phone2)+'">'+ico('phone')+'رقم ٢</a>':'')+tailAct(o)+reportBtn(o)+'</div>';
+ if(!o.cancelled)sub='<div class="cSub">'+(canRet?'<button class="mini ret" onclick="returnOrder('+o.id+',this)">↩️ رجّع للمطعم</button>':'')+'<button class="mini" onclick="'+(rj?'editRest(':'editOwn(')+o.id+')">'+ico('edit')+'ضيف باقي بيانات الأوردر</button>'+missTag(o)+(o.phone2?'<a class="mini" href="tel:'+esc(o.phone2)+'">'+ico('phone')+'رقم ٢</a>':'')+tailAct(o)+reportBtn(o)+'</div>';
  else if(reportBtn(o))sub='<div class="cSub">'+reportBtn(o)+'</div>';
  return (head||'')+'<div class="o'+(o.cancelled?' canc':(o.done?' done':''))+(o.__inf?' inf':'')+'" data-oid="'+o.id+'">'+
   '<div class="cTop"><div class="cId">'+badge+'<div class="cName">'+title+'</div></div><div class="tot">'+n(+o.price+ +o.fee)+' ج</div></div>'+
@@ -1578,15 +1578,23 @@ async function busyInfo(){
 $('sdOk').onclick=function(){$('sd').classList.remove('on')};$('sd').onclick=function(e){if(e.target===this)this.classList.remove('on')};
 function paidLine(){var t=+$('e_pr').value||0,f=+$('e_fe').value||0,p=Math.max(0,t-f);
  $('e_paid').innerHTML='اللي دفعته في المطعم قبل ما تستلم منه <b style="color:#e35a00">'+n(p)+' ج</b>'}
-function edit(id){var o=find(id);if(!o)return;editId=id;
- $('e_ph').value=o.phone||'';$('e_ph2').value=o.phone2||'';$('e_ad').value=o.addr||'';$('e_pr').value=o.price||'';$('e_fe').value=o.fee||'';
- $('e_cm').value=o.comm||'';$('e_cm').disabled=!!RMAP[id];$('e_cm').title=RMAP[id]?'العمولة دي محددة من إدارة طيّار':'';$('e_nt').value=o.notes||'';paidLine();$('ed').classList.add('on')}
+function fillEd(o){$('e_ph').value=o.phone||'';$('e_ph2').value=o.phone2||'';$('e_ad').value=o.addr||'';$('e_pr').value=o.price||'';$('e_fe').value=o.fee||'';$('e_nt').value=o.notes||''}
+function editOwn(id){var o=find(id);if(!o)return;editId=id;fillEd(o);
+ $('e_cm').value=o.comm||'';$('e_cm').disabled=false;$('e_cm').title='';
+ paidLine();$('esave').onclick=saveOwnOrder;$('ed').classList.add('on')}
+function editRest(id){var o=find(id);if(!o)return;editId=id;fillEd(o);
+ $('e_cm').value=o.comm||'';$('e_cm').disabled=true;$('e_cm').title='العمولة دي محددة من إدارة طيّار';
+ paidLine();$('esave').onclick=saveRestOrder;$('ed').classList.add('on')}
 function closeEd(){$('ed').classList.remove('on');editId=null}
 $('ecn').onclick=closeEd;$('e_pr').oninput=paidLine;$('e_fe').oninput=paidLine;$('ed').onclick=function(e){if(e.target===this)closeEd()};
-$('esave').onclick=async function(){var o=find(editId);if(!o)return;var p=$('e_ph').value.trim();if(!p){TY.toast('اكتب رقم العميل الأول','err');$('e_ph').focus();return}
+async function saveOwnOrder(){var o=find(editId);if(!o)return;var p=$('e_ph').value.trim();if(!p){TY.toast('اكتب رقم العميل الأول','err');$('e_ph').focus();return}
  if(badMoney([['e_pr','سعر الطلب'],['e_fe','الشحن'],['e_cm','العمولة']]))return;
- var f={phone:p,phone2:$('e_ph2').value.trim(),addr:$('e_ad').value.trim(),price:+$('e_pr').value||0,fee:+$('e_fe').value||0,comm:(RMAP[editId]?(+o.comm||0):(+$('e_cm').value||0)),notes:$('e_nt').value.trim()};
- closeEd();if(await patch(o,f))saved('اتحفظ التعديل')};
+ var f={phone:p,phone2:$('e_ph2').value.trim(),addr:$('e_ad').value.trim(),price:+$('e_pr').value||0,fee:+$('e_fe').value||0,comm:+$('e_cm').value||0,notes:$('e_nt').value.trim()};
+ closeEd();if(await patch(o,f))saved('اتحفظ التعديل')}
+async function saveRestOrder(){var o=find(editId);if(!o)return;var p=$('e_ph').value.trim();if(!p){TY.toast('اكتب رقم العميل الأول','err');$('e_ph').focus();return}
+ if(badMoney([['e_pr','سعر الطلب'],['e_fe','الشحن']]))return;
+ var f={phone:p,phone2:$('e_ph2').value.trim(),addr:$('e_ad').value.trim(),price:+$('e_pr').value||0,fee:+$('e_fe').value||0,comm:+o.comm||0,notes:$('e_nt').value.trim()};
+ closeEd();if(await patch(o,f))saved('اتحفظ التعديل')}
 $('vt').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-v]');var v=bt&&bt.dataset.v;if(!v)return;view=v;render();try{window.scrollTo(0,0)}catch(e){}if(v==='orders'){try{window.fastCheck&&window.fastCheck()}catch(e){}}};
 $('sp').onclick=function(){var i=$('pw'),h=i.type==='password';i.type=h?'text':'password';this.textContent=h?'🙈 إخفاء كلمة السر':'إظهار كلمة السر'};
 applyProf();render();boot();
