@@ -49,6 +49,7 @@
  }
  var HOME={sa:'superadmin.html',admin:'admin.html',rest:'restaurant.html',cap:'index.html'};
  function goHome(got,sess){
+  if(homeMode())return false;
   try{
    var h=HOME[got];if(!h)return false;
    var now=Date.now(),last=+(sessionStorage.getItem('tayar_rd')||0);
@@ -62,6 +63,7 @@
   }catch(e){return false}
  }
  function checkRole(sess){
+  if(homeMode())return;
   if(!sess||kicked||checking)return;
   if(Date.now()-lastCheck<4000)return;
   lastCheck=Date.now();checking=true;
@@ -136,6 +138,8 @@
   },function(){return null});
  }
  function here(p){return location.pathname.replace(/\/+$/,'').split('/').pop()===p}
+ function homeMode(){try{return /(^|[?&#])home(=1)?(&|$)/.test((location.search||'')+'&'+(location.hash||''))}catch(e){return false}}
+ function openPicker(){try{if(!document.getElementById('lg'))return;document.getElementById('lg').classList.add('on')}catch(e){}}
  function goBackHome(){
   roleHome().then(function(h){
    if(h&&!here(h)){location.href=h;return}
@@ -155,7 +159,7 @@
    }
    roleHome().then(function(h){
     var b=document.getElementById('tyBack');if(!b)return;
-    if(h&&!here(h))b.style.display='flex';
+    if(!homeMode()&&h&&!here(h))b.style.display='flex';
    });
   }catch(e){}
  }
@@ -182,9 +186,43 @@
    try{history.pushState({t:1},'')}catch(e){}
   });
  });
+ function mountExit(){
+  try{
+   if(!document.body)return;
+   if(homeMode()){
+    try{var ex=document.getElementById('tyExit');if(ex)ex.remove()}catch(e){}
+    return;
+   }
+   if(!document.getElementById('tyExit')){
+    var d=document.createElement('div');
+    d.id='tyExit';
+    d.setAttribute('dir','rtl');
+    d.style.cssText='position:fixed;bottom:14px;right:12px;z-index:9999;display:flex;gap:8px;align-items:center;direction:rtl';
+    var st='border:1px solid rgba(140,140,140,.4);background:var(--card,#fff);color:var(--tx,#111);border-radius:999px;padding:9px 14px;font:800 12.5px/1 Tajawal,"Segoe UI",Tahoma,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.22);cursor:pointer';
+    d.innerHTML='<button type="button" data-x="out" style="'+st+'">تسجيل الخروج</button><button type="button" data-x="home" style="'+st+'">⌂ رجوع للرئيسية</button>';
+    d.addEventListener('click',function(ev){
+     var b=ev.target&&ev.target.closest?ev.target.closest('button'):null;if(!b)return;
+     var a=b.getAttribute('data-x');
+     if(a==='home'){try{location.href='index.html?home=1'}catch(e){}return}
+     b.disabled=true;
+     try{client.auth.signOut({scope:'local'})}catch(e){}
+     try{localStorage.removeItem(SK)}catch(e){}
+     try{sessionStorage.clear()}catch(e){}
+     setTimeout(function(){try{location.replace('index.html?home=1')}catch(e){}},300);
+    });
+    document.body.appendChild(d);
+   }
+   if(homeMode())openPicker();
+  }catch(e){}
+ }
  document.addEventListener('DOMContentLoaded',mountBack);
  setTimeout(mountBack,1200);
  setTimeout(mountBack,3500);
+ document.addEventListener('DOMContentLoaded',mountExit);
+ setTimeout(mountExit,600);
+ setTimeout(mountExit,1500);
+ setTimeout(mountExit,3500);
+ if(homeMode()){setTimeout(openPicker,900);setTimeout(openPicker,2200);setTimeout(openPicker,4000)}
 
  var App=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
  if(App&&App.addListener){
