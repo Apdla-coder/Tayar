@@ -62,7 +62,6 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:Tajawal,"Segoe UI
  function idToEmail(v){v=String(v||'').trim();if(v.indexOf('@')>-1)return v.toLowerCase();var d=normPh(v);return d?d+'@phone.tayar.app':''}
  function wipeTemp(){try{sb.auth.signOut({scope:'local'})}catch(e){}try{localStorage.removeItem(TMP)}catch(e){}}
  async function roleOf(){
-  try{var q=await sb.rpc('tayar_my_role');var g=q&&!q.error?String(q.data||''):'';if(g&&g!=='none'&&LBL[g])return g}catch(e){}
   try{var pa=await sb.from('platform_admins').select('user_id').limit(1);if(pa&&!pa.error&&(pa.data||[]).length)return 'sa'}catch(e){}
   try{var om=await sb.from('office_members').select('office_id,role,status,offices(kind)').limit(5);if(om&&!om.error){
    var rows=om.data||[];
