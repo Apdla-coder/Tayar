@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-43 -->
+<!-- TYBU-2026-12-09-44 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -1589,7 +1589,7 @@ function paidLine(){var t=+$('e_pr').value||0,f=+$('e_fe').value||0,p=Math.max(0
  $('e_paid').innerHTML='اللي دفعته في المطعم قبل ما تستلم منه <b style="color:#e35a00">'+n(p)+' ج</b>'}
 function edit(id){var o=find(id);if(!o)return;editId=id;
  $('e_ph').value=o.phone||'';$('e_ph2').value=o.phone2||'';$('e_ad').value=o.addr||'';$('e_pr').value=o.price||'';$('e_fe').value=o.fee||'';
- $('e_cm').value=o.comm||'';$('e_cm').disabled=!!RMAP[id];$('e_cm').title=RMAP[id]?'العمولة دي محددة من المطعم':'';$('e_tp').value=o.done?(o.tip||''):'';$('e_tp').disabled=!o.done;$('e_tp').placeholder=o.done?'':'بعد التسليم';$('e_nt').value=o.notes||'';paidLine();$('ed').classList.add('on')}
+ $('e_cm').value=o.comm||'';$('e_cm').disabled=!!RMAP[id];$('e_cm').title=RMAP[id]?'العمولة دي محددة من إدارة طيّار':'';$('e_tp').value=o.done?(o.tip||''):'';$('e_tp').disabled=!o.done;$('e_tp').placeholder=o.done?'':'بعد التسليم';$('e_nt').value=o.notes||'';paidLine();$('ed').classList.add('on')}
 function closeEd(){$('ed').classList.remove('on');editId=null}
 $('ecn').onclick=closeEd;$('e_pr').oninput=paidLine;$('e_fe').oninput=paidLine;$('ed').onclick=function(e){if(e.target===this)closeEd()};
 $('esave').onclick=async function(){var o=find(editId);if(!o)return;var p=$('e_ph').value.trim();if(!p){TY.toast('اكتب رقم العميل الأول','err');$('e_ph').focus();return}
