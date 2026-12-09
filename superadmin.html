@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-50 -->
+<!-- TYBU-2026-12-09-51 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -172,6 +172,7 @@ body{padding-bottom:86px}
   <button data-t="sub">الاشتراكات</button>
   <button data-t="ord">الأوردرات</button>
   <button data-t="rest">التوزيع</button>
+  <button data-t="st">التصفيات</button>
   <button data-t="set">الإعدادات</button>
 </div>
 
@@ -228,6 +229,17 @@ body{padding-bottom:86px}
   </div>
   <div class="search"><input id="qOrd" placeholder="دوّر برقم العميل أو العنوان"></div>
   <div id="ordList"></div>
+</div>
+
+<div id="vSt" hidden>
+  <div class="seg" id="stSeg">
+    <button data-d="1">النهاردة</button>
+    <button data-d="7" class="on">٧ أيام</button>
+    <button data-d="30">٣٠ يوم</button>
+  </div>
+  <div class="stats" id="stKpi"></div>
+  <div id="stList"></div>
+  <div class="note" id="stNote" style="margin:0 16px 20px"></div>
 </div>
 
 <div id="vRest" hidden>
@@ -461,6 +473,7 @@ function capLim(){if(CAPGOT)return Promise.resolve(CAPLIM);CAPGOT=1;return sb.rp
 var PH_DOMAIN='phone.tayar.app';
 
 var uid=null,me=null,tab='ov';
+var ST=null,stDays=7,stNoTime=false;
 var OV=null,OF=[],ACC=[],ORD=[],DET=null,CAP=[],capDays=7,qCapV='',CPD=null,cpDays=30,cpUid='';
 var editId=null,pwUser=null,ordDays=1,qOf='',qAcc='',qOrd='',MODES={},COFF={};
 
@@ -645,6 +658,8 @@ function paint(){
  $('vCap').hidden=tab!=='cap';$('vSub').hidden=tab!=='sub';$('vOrd').hidden=tab!=='ord';
  $('vRest').hidden=tab!=='rest';
  $('vSet').hidden=tab!=='set';
+ $('vSt').hidden=tab!=='st';
+ if(tab==='st')refreshSt();
  if(tab==='rest')loadRest();
  if(tab==='set')loadSet();
  [].forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.dataset.t===tab)});
@@ -876,6 +891,42 @@ function copy(t){
 function askCopy(t){
  TY.prompt({icon:'📋',kind:'info',title:'انسخ الكود',code:t,text:'النسخ التلقائي مش شغال هنا، خد الكود بإيدك:',input:{value:t},ok:'تمام',cancel:false});
 }
+
+/* ---------------- التصفيات ---------------- */
+function msec(v){if(v===null||v===undefined||!isFinite(+v)||+v<=0)return '—';var m=Math.round(+v/60);return m+' د'}
+async function refreshSt(){
+ $('stList').innerHTML='<div class="empty"><div class="ei">⏳</div></div>';
+ var r=null;
+ try{r=await sb.rpc('tayar_admin_settle',{p_days:stDays})}catch(e){r={error:{message:String(e&&e.message||e)}}}
+ if(r&&!r.error&&r.data){ST=r.data.captains||[];stNoTime=false}
+ else{
+  try{var r2=await sb.rpc('tayar_admin_captains',{p_days:stDays});
+   if(r2.error)throw new Error(r2.error.message);
+   ST=((r2.data&&r2.data.captains)||[]).map(function(c){return {user_id:c.user_id,name:c.name,orders:c.orders,done:c.done,fee:null,comm:c.comm,avg_sec:null,late:null}});
+   stNoTime=true}catch(e2){$('stList').innerHTML=empty('⚠️','مش عارف أجيب التصفيات دلوقتي','جرّب تحديث الصفحة');return}
+ }
+ renderSt();
+}
+function renderSt(){
+ var L=ST||[];
+ var totFee=0,totComm=0,totOrd=0;
+ L.forEach(function(c){totFee+=nn(c.fee);totComm+=nn(c.comm);totOrd+=nn(c.orders)});
+ $('stKpi').innerHTML='<div class="st hl"><span>إجمالي المحصّل</span><b>'+(stNoTime?'—':n(totFee)+' ج')+'</b><em>'+totOrd+' أوردر</em></div>'+
+  '<div class="st"><span>عمولة مستحقة</span><b>'+n(totComm)+' ج</b><em>لكل الكباتن</em></div>'+
+  '<div class="st"><span>كباتن في الفترة</span><b>'+L.length+'</b></div>';
+ if(!L.length){$('stList').innerHTML=empty('🧾','مفيش كباتن في الفترة دي','');$('stNote').textContent='';return}
+ $('stList').innerHTML=L.map(function(c){
+  var done=nn(c.done),late=(c.late===null||c.late===undefined)?null:nn(c.late);
+  var lateTxt=late===null?'—':(done?Math.round(late*100/done)+'%':'—');
+  return '<div class="o" data-cst="'+esc(c.user_id||'')+'" style="cursor:pointer">'+
+   '<div class="r1"><div class="ad">'+esc(c.name||'كابتن')+'</div>'+
+    '<span class="badge '+(nn(c.comm)>0?'warn':'ok')+'">'+(nn(c.comm)>0?'مستحق':'مسدد')+'</span></div>'+
+   '<div class="sub">أوردرات: '+nn(c.orders)+' · اتسلّم: '+done+' · محصّل: '+(stNoTime?'—':n(nn(c.fee))+' ج')+' · عمولة: '+n(nn(c.comm))+' ج</div>'+
+   '<div class="sub">متوسط التسليم: '+(stNoTime?'—':msec(c.avg_sec))+' · متأخر: '+lateTxt+'</div></div>'}).join('');
+ $('stNote').textContent=stNoTime?'أرقام الوقت مش ظاهرة لحد ما يتشغّل سكربت التصفيات (ملف 56). الأوردرات والعمولة والمحصّل شغالين من الداتا الحالية.':'المتأخر = أوردر خد فوق ٤٥ دقيقة من الاستلام للتسليم.';
+}
+if($('stSeg'))$('stSeg').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-d]');var d=bt&&bt.dataset.d;if(!d)return;stDays=+d;[].forEach.call(this.children,function(b){b.classList.toggle('on',b.dataset.d===d)});refreshSt()};
+document.addEventListener('click',function(ev){var el=ev.target&&ev.target.closest?ev.target.closest('[data-cst]'):null;if(!el)return;var u=el.getAttribute('data-cst');if(!u)return;if(typeof openCap==='function')openCap(u)});
 
 /* ---------------- الأحداث ---------------- */
 if($('bnav'))$('bnav').onclick=function(e){
