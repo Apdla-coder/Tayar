@@ -521,8 +521,9 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <button class="btn s" id="su">إنشاء حساب جديد</button>
 <button class="btn s" type="button" id="adl" style="color:var(--bl)" onclick="location.href='admin.html'">🏪 دخول المكتب</button>
 <button class="btn s" type="button" style="color:var(--bl);margin-top:8px" onclick="location.href='restaurant.html'">🍽️ دخول المطعم</button>
-<button class="btn s" type="button" style="color:var(--bl);margin-top:8px" onclick="location.href='quick.html'">⚡ طلب سريع</button>
+
 <div class="note" id="lm"></div>
+ <button class="btn s" type="button" id="lgHome" style="margin-top:10px">رجوع للرئيسية</button>
 <div class="note" id="earlynote" style="margin-top:12px">نسخة تجريبية مبكرة. لو حصلت أي مشكلة <a href="https://wa.me/201220200747" target="_blank" rel="noopener" style="color:var(--pr);font-weight:700">تواصل معنا على واتساب</a></div>
 <div class="dev" style="margin-top:14px">تم تطوير طيّار بنها بواسطة شركة العبد للبرمجيات</div>
 </div></div>
@@ -2365,6 +2366,7 @@ TN.audience=function(t,d){return {role:'captain',user_id:uid}};
 })();
 </script>
 <script>try{
+ if(document.getElementById('lgHome'))document.getElementById('lgHome').onclick=function(){var u=(window.TayarMenu&&TayarMenu.home)?TayarMenu.home():'index.html?home=1';try{location.replace(u)}catch(e){location.href=u}};
  if(document.getElementById('homeGo'))document.getElementById('homeGo').onclick=function(){var u=(window.TayarMenu&&TayarMenu.home)?TayarMenu.home():'index.html?home=1';try{location.replace(u)}catch(e){location.href=u}};
  if(window.MutationObserver){var _so=new MutationObserver(function(){try{document.body.classList.toggle('sheet-open',!!document.querySelector('.sh.on'))}catch(e){}});_so.observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']})}
 }catch(e){}</script>
