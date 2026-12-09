@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-61 -->
+<!-- TYBU-2026-12-09-62 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -967,6 +967,8 @@ function renderSt(){
   var done=nn(c.done),late=(c.late===null||c.late===undefined)?null:nn(c.late);
   var timed=(c.timed===null||c.timed===undefined)?null:nn(c.timed);
   var lateTxt=late===null?'—':(timed!==null?(timed?Math.round(late*100/timed)+'%':'—'):(done?Math.round(late*100/done)+'%':'—'));
+  var un=nn(c.unlinked);
+  var unNote=un?('<div class="sub" style="color:#e35a00">محتاجة مراجعة: '+un+' أوردر عليهم عمولة ومش مربوطين بأوردر مطعم</div>'):'';
   var timeNote=(timed===0)?'<div class="sub" style="color:#8a8a8a">الوقت والتأخير بيتحسبوا لأوردرات المطاعم بس، ومفيش منهم في الفترة دي</div>':'';
   var comm=nn(c.comm),paid=nn(c.paid),due=Math.max(0,comm-paid);
   var isSet=!stNoTime&&comm>0&&due<=0;
@@ -976,7 +978,7 @@ function renderSt(){
   return '<div class="o" data-cst="'+esc(c.user_id||'')+'" style="cursor:pointer">'+
    '<div class="r1"><div class="ad">'+esc(c.name||'كابتن')+'</div>'+chip+'</div>'+
    '<div class="sub">أوردرات: '+nn(c.orders)+' · اتسلّم: '+done+' · محصّل: '+((nn(c.fee)||nn(c.gmv))?n(nn(c.fee)||nn(c.gmv))+' ج':'—')+' · عمولة: '+n(comm)+' ج</div>'+
-   '<div class="sub">متوسط التسليم: '+((timed!==null&&!timed)?'—':(stNoTime?'—':msec(c.avg_sec)))+' · متأخر: '+lateTxt+'</div>'+timeNote+setLine+btn+'</div>'}).join('');
+   '<div class="sub">متوسط التسليم: '+((timed!==null&&!timed)?'—':(stNoTime?'—':msec(c.avg_sec)))+' · متأخر: '+lateTxt+'</div>'+timeNote+unNote+setLine+btn+'</div>'}).join('');
  $('stNote').textContent=stNoTime?'أرقام الوقت محتاجة سكربت التصفيات (ملف 59) يتشغّل. الأوردرات والعمولة والمحصّل شغالين من الداتا الحالية.':'الوقت والتأخير بيتحسبوا لأوردرات المطاعم بس. المتأخر = أوردر مطعم خد فوق ٤٥ دقيقة من الاستلام للتسليم.';
 }
 if($('stSeg'))$('stSeg').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-d]');var d=bt&&bt.dataset.d;if(!d)return;stDays=+d;[].forEach.call(this.children,function(b){b.classList.toggle('on',b.dataset.d===d)});refreshSt()};
