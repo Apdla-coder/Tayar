@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-10 -->
+<!-- TYBU-2026-12-09-11 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -100,7 +100,7 @@ input,select{width:100%;padding:13px;border-radius:12px;border:1px solid var(--b
 .ub .ubt b{display:block;font-size:14px;margin-bottom:2px}
 .ub button,.ub a.ubb{border:0;border-radius:11px;padding:9px 12px;font:inherit;font-size:13px;font-weight:800;color:#fff;background:var(--pr);white-space:nowrap;text-decoration:none;text-align:center}
 .ub.web button,.ub.web a.ubb{background:var(--bl)}
-.ub .ubx{background:transparent!important;color:var(--mu)!important;padding:0!important;font-size:16px!important;font-weight:400!important;min-width:34px;min-height:34px;display:flex;align-items:center;justify-content:center}
+.ub .ubx{position:absolute;top:2px;left:2px;flex:0 0 auto;background:transparent!important;color:#fff!important;padding:0!important;font-size:15px!important;font-weight:400!important;min-width:30px;min-height:30px;display:flex;align-items:center;justify-content:center;opacity:.85;line-height:1}
 
 /* ==== تحسينات الشكل والتجربة (من غير تغيير أي سلوك) ==== */
 button,a,.tabs button,.acts a,.acts button{transition:transform .08s ease,opacity .15s ease,background .15s ease,border-color .15s ease}
@@ -385,7 +385,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>صوت الطلبات الجديدة (مطعم / سريع)</label><select id="nt_snd"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
 <button class="btn" id="upd_now" type="button" style="margin-top:8px">تحديث النسخة</button>
-<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-10</div>
+<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-11</div>
 </div></div>
 <div class="grp"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
 <label>اسم الجهة (مطعم / مكتب)</label><input id="cname" placeholder="المطعم">
@@ -1600,7 +1600,8 @@ async function apkCheck(force){
  if(!isNative()||!el('uba'))return null;
  var mine=await nativeVer();
  var L=await apkLatest(mine.code,force),v=L.v;
- if(v&&v.code>mine.code){
+ var skipped='';try{skipped=localStorage.getItem('tayar_apk_skip')||''}catch(e){}
+ if(v&&v.code>mine.code&&skipped!==String(v.code)){
   var t=el('ubat'),a=el('ubab'),b=el('uba');
   if(t)t.textContent='النسخة '+v.name+' جاهزة للتحميل. حمّلها وثبّتها فوق القديمة.';
   if(a)a.setAttribute('href',v.url);
