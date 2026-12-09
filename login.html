@@ -48,6 +48,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:Tajawal,"Segoe UI
 (function(){
  var SB_URL='https://kuzdbttvyoltjrwazfqh.supabase.co', SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt1emRidHR2eW9sdGpyd2F6ZnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTM3NTUsImV4cCI6MjExMTI4OTc1NX0.aeVgGuzN9Wv9kA30mW8c_khEmVGWkS-6nBJtBWnYxlI';
  var HOME={cap:'index.html',rest:'restaurant.html',admin:'admin.html',sa:'superadmin.html'};
+ var TOPROLE={sa:1,admin:1};
  var LBL={cap:'كابتن',rest:'مطعم',admin:'مكتب',sa:'إدارة'};
  var TMP='tayar_sess_login';
  var tab='cap';
@@ -60,6 +61,16 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:Tajawal,"Segoe UI
   if(d.length===10&&d.charAt(0)==='1')d='0'+d;return /^01[0125]\d{8}$/.test(d)?d:''}
  function idToEmail(v){v=String(v||'').trim();if(v.indexOf('@')>-1)return v.toLowerCase();var d=normPh(v);return d?d+'@phone.tayar.app':''}
  function wipeTemp(){try{sb.auth.signOut({scope:'local'})}catch(e){}try{localStorage.removeItem(TMP)}catch(e){}}
+ async function roleOf(){
+  try{var q=await sb.rpc('tayar_my_role');var g=q&&!q.error?String(q.data||''):'';if(g&&g!=='none'&&LBL[g])return g}catch(e){}
+  try{var pa=await sb.from('platform_admins').select('user_id').limit(1);if(pa&&!pa.error&&(pa.data||[]).length)return 'sa'}catch(e){}
+  try{var om=await sb.from('office_members').select('office_id,role,status,offices(kind)').limit(5);if(om&&!om.error){
+   var rows=om.data||[];
+   for(var i=0;i<rows.length;i++){var k=(rows[i].offices&&rows[i].offices.kind)||'';if(k==='restaurant')return 'rest'}
+   if(rows.length)return 'admin';
+  }}catch(e){}
+  return 'cap';
+ }
  function setTab(r){tab=r;[].forEach.call(document.querySelectorAll('.tab'),function(b){b.className='tab'+(b.getAttribute('data-r')===r?' on':'')});msg('')}
  [].forEach.call(document.querySelectorAll('.tab'),function(b){b.onclick=function(){setTab(b.getAttribute('data-r'))}});
  $('eye').onclick=function(){var i=$('pw'),h=i.type==='password';i.type=h?'text':'password';this.textContent=h?'إخفاء كلمة السر':'إظهار كلمة السر'};
@@ -79,8 +90,8 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:Tajawal,"Segoe UI
    else msg(t||'مش قادر أدخلك دلوقتي');
    return;
   }
-  var got='';try{var q2=await sb.rpc('tayar_my_role');got=q2&&!q2.error?String(q2.data||'none'):'none'}catch(e){got='none'}
-  var ok=(got===tab)||(tab==='admin'&&got==='sa');
+  var got=await roleOf();
+  var ok=(got===tab)||TOPROLE[got]===1;
   if(!ok){
    b.disabled=false;b.textContent='دخول';
    if(got==='none'||!LBL[got])msg('الحساب ده مش متسجل على دور معروف. كلّم الإدارة.');
