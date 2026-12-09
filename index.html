@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-48 -->
+<!-- TYBU-2026-12-09-49 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -418,17 +418,10 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>العنوان</label><input id="e_ad">
 <label>رقم العميل</label><input id="e_ph" type="tel" inputmode="tel" dir="ltr">
 <label>رقم تاني</label><input id="e_ph2" type="tel" inputmode="tel" dir="ltr">
-<div class="row"><div><label>العمولة</label><input id="e_cm" type="number" inputmode="decimal"></div><div><label>التيبس</label><input id="e_tp" type="number" inputmode="decimal"></div></div>
+<div class="row"><div><label>العمولة</label><input id="e_cm" type="number" inputmode="decimal"></div></div>
 <label>ملاحظات</label><input id="e_nt">
 <button class="btn" id="esave">حفظ</button>
 <button class="btn s" id="ecn">إلغاء</button>
-</div></div>
-<div class="sh" id="tp"><div class="pn">
-<h3>🎁 استلمت تيبس؟</h3>
-<label>قيمة التيبس</label><input id="t_v" type="number" inputmode="decimal" placeholder="0">
-<button class="btn" id="tyes">استلمت، سجّل التيبس</button>
-<button class="btn" id="tno" style="background:var(--mu)">لا، تم التسليم من غير تيبس</button>
-<button class="btn s" id="tcn">إلغاء</button>
 </div></div>
 <div class="sh" id="sd"><div class="pn">
 <h3>🏁 خلص الشفت</h3>
@@ -482,7 +475,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>صوت الطلبات الجديدة (مطعم / سريع)</label><select id="nt_snd"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
 <button class="btn" id="upd_now" type="button" style="margin-top:8px">تحديث النسخة</button>
-<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-48</div>
+<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-49</div>
 </div></div>
 <div class="grp"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
 <label>اسم الجهة (مطعم / مكتب)</label><input id="cname" placeholder="المطعم">
@@ -796,10 +789,10 @@ $('ubsb').onclick=function(){Q.forEach(function(x){delete x.bad;x.tries=0;delete
 function csvCell(v){v=v==null?'':String(v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}
 $('expb').onclick=async function(){
  if(loadErr&&!staleAt){TY.toast('مفيش بيانات محمّلة لسه','err');return}
- var H=['التاريخ','الوقت','رقم العميل','رقم تاني','العنوان','ملاحظات','سعر الطلب','الشحن','العمولة','التيبس','صافي مكسبك','الحالة'],rows=[H];
+ var H=['التاريخ','الوقت','رقم العميل','رقم تاني','العنوان','ملاحظات','سعر الطلب','الشحن','العمولة','صافي مكسبك','الحالة'],rows=[H];
  orders.slice().sort(function(a,b){return a.ts-b.ts}).forEach(function(o){
   var d=new Date(o.ts),st=o.cancelled?'ملغي':(o.done?'تم التسليم':'لسه');
-  rows.push([dk(d),tm(o.ts),o.phone,o.phone2,o.addr,o.notes,n(o.price),n(o.fee),n(o.comm),n(o.tip),(o.done&&!o.cancelled)?n(+o.fee-(+o.comm||0)+(+o.tip||0)):n(retF(o)),st])});
+  rows.push([dk(d),tm(o.ts),o.phone,o.phone2,o.addr,o.notes,n(o.price),n(o.fee),n(o.comm),(o.done&&!o.cancelled)?n(+o.fee-(+o.comm||0)):n(retF(o)),st])});
  var txt='\ufeff'+rows.map(function(r){return r.map(csvCell).join(',')}).join('\r\n');
  var name='tayar-orders-'+dk(new Date())+'.csv',file=null;
  try{file=new File([txt],name,{type:'text/csv'})}catch(e){}
@@ -828,14 +821,14 @@ function stlOf(sid){return stl.filter(function(x){return x.shift_id===sid})[0]}
 async function loadStl(){try{var r=await sb.from('settlements').select('id,shift_id,status,note,decided_at').eq('captain_id',uid);if(!r.error)stl=r.data||[]}catch(e){}}
 function showShiftSummary(s){
  var so=orders.filter(function(o){return o.shift_id===s.id});
- var dn=0,cc=0,ccr=0,f=0,c=0,t=0,cust=0,rf=0;
- so.forEach(function(o){if(o.cancelled){if(retF(o)){ccr++;rf+=retF(o)}else{cc++}return}if(o.done){dn++;f+=+o.fee||0;c+=+o.comm||0;t+=+o.tip||0;cust+=+o.price||0}});
+ var dn=0,cc=0,ccr=0,f=0,c=0,cust=0,rf=0;
+ so.forEach(function(o){if(o.cancelled){if(retF(o)){ccr++;rf+=retF(o)}else{cc++}return}if(o.done){dn++;f+=+o.fee||0;c+=+o.comm||0;cust+=+o.price||0}});
  var pd=so.length-dn-cc-ccr;
  var R=function(l,v){return '<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--br)"><span style="color:var(--mu)">'+l+'</span><b>'+v+'</b></div>'};
  var h='<div style="text-align:center;margin:2px 0 10px"><div style="font-size:13px;color:var(--mu)">من '+tm(s.start_ts)+' لـ '+tm(s.end_ts)+' · '+hm(dur(s))+'</div>'+
  '<div style="font-size:32px;font-weight:800;margin:6px 0 2px">'+n(f-c+t+rf)+' ج</div><div style="font-size:13px;color:var(--mu)">صافي مكسبك من الشفت ده</div></div>'+
  R('عدد الأوردرات',so.length)+R('تم التسليم ✅',dn)+(pd?R('لسه ماتسلّمتش ⏳',pd):'')+(cc?R('ملغية ❌',cc):'')+(ccr?R('مرتجع ↩️',ccr):'')+
- R('مجموع الشحن',n(f)+' ج')+(rf?R('أجر مشوار مرتجع ↩️',n(rf)+' ج'):'')+(c?R('عمولة '+esc(cfg.name),'− '+n(c)+' ج'):'')+(t?R('التيبس 🎁',n(t)+' ج'):'')+
+ R('مجموع الشحن',n(f)+' ج')+(rf?R('أجر مشوار مرتجع ↩️',n(rf)+' ج'):'')+(c?R('عمولة '+esc(cfg.name),'− '+n(c)+' ج'):'')+
  (pd?'<div class="note" style="margin-top:10px">في '+pd+' أوردر لسه ماتسلّمتش من الشفت ده، هتلاقيهم في قائمة الأوردرات.</div>':'');
  if(office){
   h+=R('العُهدة للمكتب (فلوس الطلبات المسلّمة)',n(cust)+' ج');
@@ -851,14 +844,14 @@ function showShiftSummary(s){
  $('sd').classList.add('on')}
 async function submitSettle(s){
  var so=orders.filter(function(o){return o.shift_id===s.id});
- var dn=0,cc=0,ccr=0,f=0,c=0,t=0,cust=0,rf=0;
- so.forEach(function(o){if(o.cancelled){if(retF(o)){ccr++;rf+=retF(o)}else{cc++}return}if(o.done){dn++;f+=+o.fee||0;c+=+o.comm||0;t+=+o.tip||0;cust+=+o.price||0}});
+ var dn=0,cc=0,ccr=0,f=0,c=0,cust=0,rf=0;
+ so.forEach(function(o){if(o.cancelled){if(retF(o)){ccr++;rf+=retF(o)}else{cc++}return}if(o.done){dn++;f+=+o.fee||0;c+=+o.comm||0;cust+=+o.price||0}});
  f+=rf;cc+=ccr;
  var pd=so.length-dn-cc;
  var b=$('sdSettle');if(b){b.disabled=true;b.textContent='بنقدّم...'}
  var x=stlOf(s.id),r;
- if(x)r=await sb.from('settlements').update({orders_count:so.length,delivered:dn,pending:pd,cancelled:cc,fees:n(f),commission:n(c),tips:n(t),net:n(f-c+t),custody:n(cust),status:'pending',note:''}).eq('id',x.id);
- else r=await sb.from('settlements').insert({id:genId(),office_id:office.id,captain_id:uid,shift_id:s.id,orders_count:so.length,delivered:dn,pending:pd,cancelled:cc,fees:n(f),commission:n(c),tips:n(t),net:n(f-c+t),custody:n(cust)});
+ if(x)r=await sb.from('settlements').update({orders_count:so.length,delivered:dn,pending:pd,cancelled:cc,fees:n(f),commission:n(c),net:n(f-c),custody:n(cust),status:'pending',note:''}).eq('id',x.id);
+ else r=await sb.from('settlements').insert({id:genId(),office_id:office.id,captain_id:uid,shift_id:s.id,orders_count:so.length,delivered:dn,pending:pd,cancelled:cc,fees:n(f),commission:n(c),net:n(f-c),custody:n(cust)});
  if(r&&r.error){if(b){b.disabled=false;b.textContent='قدّم تصفية الشفت للمكتب 💰'}TY.alert({icon:'⚠️',kind:'warn',title:'التصفية ماتقدّمتش',text:'حصل خطأ في الحفظ على السيرفر.\n'+(r.error.message||r.error),ok:'تمام'});return}
  await loadStl();showShiftSummary(s);render();TY.toast('اتقدّمت التصفية للمكتب','ok')}
 var selDay=dk(new Date()),selShift='all';
@@ -928,7 +921,7 @@ function shiftsIn(){
  if(range==='week')return shifts.filter(function(s){return s.start_ts>=w});
  if(range==='day')return dayShifts().filter(function(s){return selShift==='all'||s.id==selShift});
  return shifts}
-function netOf(L){var f=0,c=0,t=0,r=0;L.forEach(function(o){if(o.cancelled||!o.done){r+=retF(o);return}f+=+o.fee;c+=+o.comm||0;t+=+o.tip||0});return n(f-c+t+r)}
+function netOf(L){var f=0,c=0,r=0;L.forEach(function(o){if(o.cancelled||!o.done){r+=retF(o);return}f+=+o.fee;c+=+o.comm||0});return n(f-c+r)}
 
 var LIST=[],shownN=0,CCFIRST=null,CCN=0,DDN=0,listSig='',PAGE=30,NDL=[],DDL=[],dlOpen=false;
 function listEmpty(){
@@ -964,7 +957,7 @@ function cardHTML(o,PI,head){
  if(o.cancelled)fl.push('<span class="cb">ملغي</span>');
  if(PI[o.id])fl.push('<span class="usb'+(PI[o.id]===2?' bad':'')+'">'+(PI[o.id]===2?'ماتحفظش':'لسه ما اتحفظش')+'</span>');
  if(rj&&rj.problem_reason)fl.push('<span class="usb bad">⚠️ مشكلة</span>');
- var meta='شحن '+n(o.fee)+(+o.comm?' · عمولة '+n(o.comm):'')+(+o.tip?' · تيبس '+n(o.tip):'')+' · '+tm(o.ts);
+ var meta='شحن '+n(o.fee)+(+o.comm?' · عمولة '+n(o.comm):'')+' · '+tm(o.ts);
  var acts;
  if(o.cancelled){
   acts='<div class="cActs"><button class="dn" onclick="restoreOrder('+o.id+')">'+ico('undo')+'رجّع الأوردر</button></div>';
@@ -1065,11 +1058,11 @@ function render(){
   $('fs').innerHTML='<option value="all">كل شفتات اليوم ('+ds.length+')</option>'+ds.map(function(s,i){return '<option value="'+s.id+'">شفت '+(i+1)+' · '+tm(s.start_ts)+' ← '+(s.end_ts?tm(s.end_ts):'شغال')+'</option>'}).join('');
   if(ds.some(function(s){return s.id==selShift}))$('fs').value=selShift;else{selShift='all';$('fs').value='all'}}
  renderHead();
- var L=filt(),LC=L.filter(function(o){return !o.cancelled}),cnt=LC.length,cc=0,ccr=0,sales=0,fees=0,cm=0,dn=0,tips=0,tn=0,tmax=0,SH=shiftsIn(),ms=0,days={},rfw=0;
+ var L=filt(),LC=L.filter(function(o){return !o.cancelled}),cnt=LC.length,cc=0,ccr=0,sales=0,fees=0,cm=0,dn=0,SH=shiftsIn(),ms=0,days={},rfw=0;
  L.forEach(function(o){if(o.cancelled){if(retF(o))ccr++;else cc++}rfw+=retF(o)});
- LC.forEach(function(o){if(!o.done)return;dn++;sales+=+o.price;fees+=+o.fee;cm+=+o.comm||0;var t=+o.tip||0;tips+=t;if(t>0){tn++;if(t>tmax)tmax=t}});
+ LC.forEach(function(o){if(!o.done)return;dn++;sales+=+o.price;fees+=+o.fee;cm+=+o.comm||0});
  SH.forEach(function(s){ms+=dur(s);days[dk(new Date(s.start_ts))]=1});
- var nd=Object.keys(days).length,net=n(fees-cm+tips+rfw);
+ var nd=Object.keys(days).length,net=n(fees-cm+rfw);
  var T=function(l,v,i,c,k){return '<div class="st'+(c?' '+c:'')+(k?' '+k:'')+'">'+(i?ico(i):'')+'<span>'+l+'</span><b>'+v+'</b></div>'};
  $('stats').innerHTML=
  '<div class="skCard"><div class="skT">صافي المكسب في الفترة</div><div class="skNet"><button class="skLock" id="skEye" type="button" aria-label="اظهر المكسب">🔒</button><span class="skStars" id="skVal">★★★★</span></div><div class="skD">تم التسليم '+dn+' من '+cnt+' أوردر</div><div class="skBar"><i style="width:'+(cnt?Math.round(dn/cnt*100):0)+'%"></i></div></div>'+
@@ -1086,13 +1079,9 @@ function render(){
  '<h2 class="sg">الفلوس (الأوردرات المسلّمة بس)</h2>'+
  T('مجموع الطلبات',n(sales)+' ج','cash','','k-m')+
  T('مجموع الشحن',n(fees)+' ج','cash','','k-m')+
- T('إجمالي التيبس',n(tips)+' ج','gift','','k-t')+
  T('عمولة '+esc(cfg.name),'− '+n(cm)+' ج','pct','','k-x')+
  (rfw?T('أجر مشوار مرتجع','+ '+n(rfw)+' ج','cash','wide','k-m'):'')+
- '<h2 class="sg">التيبس</h2>'+
- T('أوردرات جابت تيبس',tn+' من '+dn,'gift','wide','k-t')+
- T('متوسط التيبس',(tn?n(tips/tn):0)+' ج','gift','','k-t')+
- T('أعلى تيبس',n(tmax)+' ج','gift','','k-t');
+'';
  try{skPaint()}catch(e){}
  try{$('skEye').onclick=function(){if(netOpen){netMask();return}$('netPw').value='';$('netSh').classList.add('on')}}catch(e){}
  try{$('netD').textContent=dn+' من '+cnt;$('netBar').style.width=(cnt?Math.round(dn/cnt*100):0)+'%';netVal=String(net);netShow()}catch(e){}
@@ -1174,24 +1163,24 @@ function rrej(id){
  if(rj.created_by&&rj.created_by===uid){TY.toast('ده طلبك انت، استخدم إلغاء','err');return}
  cancelOrder(id)}
 async function patch(o,f){var prev={};Object.keys(f).forEach(function(k){prev[k]=o[k]});Object.assign(o,f);render();qop('orders','update',o.id,f,prev);return true}
-var tipId=null,editId=null;
+var editId=null;
 async function tg(id){
  var o=find(id);if(!o||o.cancelled)return;
  if(o.done){
   var isR=String(o.notes||'').indexOf('توصيل مطعم')===0;
-  var okc=await TY.confirm({icon:'↩️',kind:'warn',title:'ترجع الأوردر غير مسلّم؟',text:(+o.tip?'التيبس اللي انت مسجله ('+n(o.tip)+' ج) هيتشال، و':'')+'الأوردر مش هيتحسب مسلّم، والشحن مش هيدخل في مكسبك.'+(isR?' وده أوردر مطعم، فالمطعم كمان لازم يشوف إنه رجع.':''),ok:'تراجع',cancel:'سيبها مسلّمة'});
+  var okc=await TY.confirm({icon:'↩️',kind:'warn',title:'ترجع الأوردر غير مسلّم؟',text:'الأوردر مش هيتحسب مسلّم، والشحن مش هيدخل في مكسبك.'+(isR?' وده أوردر مطعم، فالمطعم كمان لازم يشوف إنه رجع.':''),ok:'تراجع',cancel:'سيبها مسلّمة'});
   if(!okc)return;
-  var pv={done:o.done,tip:o.tip};o.done=false;o.tip=0;inf(o,true);
+  var pv={done:o.done};o.done=false;inf(o,true);
   if(isR){
    var rid=null;
    try{var q=await sb.from('rest_orders').select('id,status').eq('order_id',o.id).eq('cap_id',uid).limit(1);if(q&&q.data&&q.data[0])rid=q.data[0].id}catch(e){}
-   if(!rid){o.done=pv.done;o.tip=pv.tip;inf(o,false);TY.alert({icon:'⚠️',kind:'warn',title:'مش لاقي الأوردر على السيرفر',text:'الأوردر ده أوردر مطعم ومش لاقيه على السيرفر، فمش هغيّر حاجة عندك عشان رقمك ورقم المطعم ما يختلفوش.',ok:'تمام'});return}
+   if(!rid){o.done=pv.done;inf(o,false);TY.alert({icon:'⚠️',kind:'warn',title:'مش لاقي الأوردر على السيرفر',text:'الأوردر ده أوردر مطعم ومش لاقيه على السيرفر، فمش هغيّر حاجة عندك عشان رقمك ورقم المطعم ما يختلفوش.',ok:'تمام'});return}
    var rr=null;try{rr=await sb.rpc('tayar_rest_undo',{p_id:rid})}catch(e){rr={error:{message:'مفيش اتصال'}}}
-   if(!rr||rr.error){o.done=pv.done;o.tip=pv.tip;inf(o,false);TY.alert({icon:'⚠️',kind:'warn',title:'مش هينفع ترجّعه دلوقتي',text:'أوردر المطعم بيتحسب عند المطعم كمان، والسيرفر لسه مش بيعرف يرجّعه. مش هغيّر حاجة عندك عشان الرقمين ما يختلفوش. كلّم الإدارة.',ok:'تمام'});return}
+   if(!rr||rr.error){o.done=pv.done;inf(o,false);TY.alert({icon:'⚠️',kind:'warn',title:'مش هينفع ترجّعه دلوقتي',text:'أوردر المطعم بيتحسب عند المطعم كمان، والسيرفر لسه مش بيعرف يرجّعه. مش هغيّر حاجة عندك عشان الرقمين ما يختلفوش. كلّم الإدارة.',ok:'تمام'});return}
   }
   inf(o,false);
-  if(await patch(o,{done:false,tip:0}))saved('رجّعت الأوردر لغير مسلّم');return}
- tipId=id;$('t_v').value='';$('tp').classList.add('on');$('t_v').focus()}
+  if(await patch(o,{done:false}))saved('رجّعت الأوردر لغير مسلّم');return}
+ return markDone(id)}
 function cErr(e){var m=String((e&&e.message)||e||'');
  if(/42703|PGRST204|schema cache|column[^.]{0,40}cancelled|cancelled[^.]{0,40}does not exist/i.test(m))return 'مش عارف يسجل الإلغاء: عمود cancelled مش موجود في الداتا بيز لسه.\nشغّل ملف cancel-orders.sql في Supabase مرة واحدة، وبعدها جرّب تاني.';
  return 'حصل خطأ في الحفظ على الداتا بيز: '+m}
@@ -1337,7 +1326,7 @@ $('save').onclick=async function(){
  var tt=+$('pr').value||0,ff=+$('fe').value||0;if(tt<ff){TY.toast('الإجمالي لازم يكون أكبر من أو يساوي الشحن','err');$('pr').focus();return}
  var pp=tt-ff,cc=calc(pp,ff)||0;
  var s=act();if(!s){TY.toast('الشفت خلص، ابدأ شفت جديد','err');closeSh();return}
- var now=new Date(),o={id:genId(),ts:now.getTime(),day:sday(s),shift_id:s.id,phone:p,phone2:$('ph2').value.trim(),notes:$('nt').value.trim(),tip:0,addr:$('ad').value.trim(),price:pp,fee:ff,comm:cc,done:false};if(office)o.office_id=office.id;
+ var now=new Date(),o={id:genId(),ts:now.getTime(),day:sday(s),shift_id:s.id,phone:p,phone2:$('ph2').value.trim(),notes:$('nt').value.trim(),addr:$('ad').value.trim(),price:pp,fee:ff,comm:cc,done:false};if(office)o.office_id=office.id;
  orders.push(o);['ph','ph2','ad','nt','pr','fe','cm'].forEach(function(i){$(i).value=''});closeSh();view='orders';render();try{window.scrollTo(0,0)}catch(e){}
  qop('orders','insert',o.id,o);saved('تم حفظ الأوردر')};
 function setTab(){try{fltChips()}catch(e){}}
@@ -1370,10 +1359,10 @@ function pick(id,key){$(id).onchange=async function(){var f=this.files[0];this.v
 pick('fph','photo');pick('flg','logo');
 $('av').onclick=openProfile;
 function openProfile(){
- var d=orders.filter(function(o){return o.done&&!o.cancelled}),tips=0;d.forEach(function(o){tips+=+o.tip||0});
+ var d=orders.filter(function(o){return o.done&&!o.cancelled});
  var nm=(cfg.full_name||prof.name||'').trim();
  $('pfn').textContent=nm||'كابتن';$('pfc').textContent=cfg.city?('📍 '+cfg.city):'';
- $('pfs').innerHTML='<div><b>'+d.length+'</b><span>أوردر اتسلّم</span></div><div><b>'+n(netOf(orders))+' ج</b><span>صافي المكسب</span></div><div><b>'+n(tips)+' ج</b><span>إجمالي التيبس</span></div><div><b>'+shifts.length+'</b><span>شفت</span></div>';
+ $('pfs').innerHTML='<div><b>'+d.length+'</b><span>أوردر اتسلّم</span></div><div><b>'+n(netOf(orders))+' ج</b><span>صافي المكسب</span></div><div><b>'+shifts.length+'</b><span>شفت</span></div>';
  var ph='',since='';
  sb.auth.getSession().then(function(r){var u=r&&r.data&&r.data.session&&r.data.session.user;if(!u)return;
   ph=String(u.email||'').split('@')[0];since=u.created_at?new Date(u.created_at).toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'}):'';
@@ -1553,19 +1542,18 @@ $('pwb').onclick=async function(){var v=$('npw').value;if(v.length<6){TY.toast('
  if(r.error){TY.alert({icon:'⚠️',kind:'warn',title:'كلمة السر ماتغيرتش',text:r.error.message,ok:'تمام'});return}
  $('npw').value='';TY.toast('تم تغيير كلمة السر','ok')};
 
-function closeTp(){$('tp').classList.remove('on');tipId=null}
-async function finishTip(v){var o=find(tipId);closeTp();if(!o)return;
- var pv={done:o.done,tip:o.tip};o.done=true;o.tip=v;inf(o,true);
+async function markDone(id){var o=find(id);if(!o)return;
+ var pv={done:o.done};o.done=true;inf(o,true);
  var rj=RMAP[o.id],rid=rj?rj.id:null;
  if(!rid&&String(o.notes||'').indexOf('توصيل مطعم')===0){
   try{var q=await sb.from('rest_orders').select('id,status').eq('order_id',o.id).eq('cap_id',uid).in('status',['assigned','picked']).limit(1);
    if(q&&q.data&&q.data[0])rid=q.data[0].id}catch(e){}}
  if(rid){
   var rr;try{rr=await sb.rpc('tayar_rest_done',{p_id:rid})}catch(e){rr={error:{message:'مفيش اتصال، جرّب تاني'}}}
-  if(!rr||rr.error){o.done=pv.done;o.tip=pv.tip;inf(o,false);TY.toast('الأوردر لسه ما اتسلّمش: '+((rr&&rr.error&&rr.error.message)||'مفيش اتصال، جرّب تاني'),'err',6000);return}
+  if(!rr||rr.error){o.done=pv.done;inf(o,false);TY.toast('الأوردر لسه ما اتسلّمش: '+((rr&&rr.error&&rr.error.message)||'مفيش اتصال، جرّب تاني'),'err',6000);return}
   delete RMAP[o.id]}
  inf(o,false);
- if(await patch(o,{done:true,tip:v}))saved(v?'تم التسليم وسجلنا تيبس '+n(v)+' ج':'تم التسليم');
+ if(await patch(o,{done:true}))saved('تم التسليم');
  try{snd('done')}catch(e){}}
 async function busyInfo(){
  var L=[];
@@ -1587,20 +1575,17 @@ async function busyInfo(){
   if(!rj2||rj2.error){TY.toast((rj2&&rj2.error&&rj2.error.message)||'مش قادر أحرره دلوقتي','err');return}
   TY.toast('الأوردر اتحرر','ok');try{await reloadData()}catch(e){}return}
  TY.toast('عندك أوردر شغال: '+nm+' . كلّم الإدارة','err',6000)}
-$('tyes').onclick=function(){var v=+$('t_v').value||0;if(v<=0){TY.toast('اكتب قيمة التيبس','err');$('t_v').focus();return}finishTip(v)};
-$('tno').onclick=function(){finishTip(0)};
-$('tcn').onclick=closeTp;$('tp').onclick=function(e){if(e.target===this)closeTp()};
 $('sdOk').onclick=function(){$('sd').classList.remove('on')};$('sd').onclick=function(e){if(e.target===this)this.classList.remove('on')};
 function paidLine(){var t=+$('e_pr').value||0,f=+$('e_fe').value||0,p=Math.max(0,t-f);
  $('e_paid').innerHTML='اللي دفعته في المطعم قبل ما تستلم منه <b style="color:#e35a00">'+n(p)+' ج</b>'}
 function edit(id){var o=find(id);if(!o)return;editId=id;
  $('e_ph').value=o.phone||'';$('e_ph2').value=o.phone2||'';$('e_ad').value=o.addr||'';$('e_pr').value=o.price||'';$('e_fe').value=o.fee||'';
- $('e_cm').value=o.comm||'';$('e_cm').disabled=!!RMAP[id];$('e_cm').title=RMAP[id]?'العمولة دي محددة من إدارة طيّار':'';$('e_tp').value=o.done?(o.tip||''):'';$('e_tp').disabled=!o.done;$('e_tp').placeholder=o.done?'':'بعد التسليم';$('e_nt').value=o.notes||'';paidLine();$('ed').classList.add('on')}
+ $('e_cm').value=o.comm||'';$('e_cm').disabled=!!RMAP[id];$('e_cm').title=RMAP[id]?'العمولة دي محددة من إدارة طيّار':'';$('e_nt').value=o.notes||'';paidLine();$('ed').classList.add('on')}
 function closeEd(){$('ed').classList.remove('on');editId=null}
 $('ecn').onclick=closeEd;$('e_pr').oninput=paidLine;$('e_fe').oninput=paidLine;$('ed').onclick=function(e){if(e.target===this)closeEd()};
 $('esave').onclick=async function(){var o=find(editId);if(!o)return;var p=$('e_ph').value.trim();if(!p){TY.toast('اكتب رقم العميل الأول','err');$('e_ph').focus();return}
- if(badMoney([['e_pr','سعر الطلب'],['e_fe','الشحن'],['e_cm','العمولة'],['e_tp','التيبس']]))return;
- var f={phone:p,phone2:$('e_ph2').value.trim(),addr:$('e_ad').value.trim(),price:+$('e_pr').value||0,fee:+$('e_fe').value||0,comm:(RMAP[editId]?(+o.comm||0):(+$('e_cm').value||0)),tip:o.done?(+$('e_tp').value||0):0,notes:$('e_nt').value.trim()};
+ if(badMoney([['e_pr','سعر الطلب'],['e_fe','الشحن'],['e_cm','العمولة']]))return;
+ var f={phone:p,phone2:$('e_ph2').value.trim(),addr:$('e_ad').value.trim(),price:+$('e_pr').value||0,fee:+$('e_fe').value||0,comm:(RMAP[editId]?(+o.comm||0):(+$('e_cm').value||0)),notes:$('e_nt').value.trim()};
  closeEd();if(await patch(o,f))saved('اتحفظ التعديل')};
 $('vt').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-v]');var v=bt&&bt.dataset.v;if(!v)return;view=v;render();try{window.scrollTo(0,0)}catch(e){}if(v==='orders'){try{window.fastCheck&&window.fastCheck()}catch(e){}}};
 $('sp').onclick=function(){var i=$('pw'),h=i.type==='password';i.type=h?'text':'password';this.textContent=h?'🙈 إخفاء كلمة السر':'إظهار كلمة السر'};
