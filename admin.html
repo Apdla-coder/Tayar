@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-12 -->
+<!-- TYBU-2026-12-09-15 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -397,11 +397,13 @@ async function start(){
  paint();
 }
 
+function spinOn(el){try{return (window.TYBU&&TYBU.spin)?TYBU.spin(el):function(){}}catch(e){return function(){}}}
+
 /* ---------- إنشاء مكتب / ربط بكود ---------- */
 $('joinBtn').onclick=async function(){
  var c=$('joinCode').value.trim().toUpperCase();if(!c){$('ofMsg').textContent='اكتب الكود';return}
  $('ofMsg').textContent='بنتأكد من الكود...';
- var r=await sb.rpc('tayar_join_office',{p_code:c});
+ var sp=spinOn($('joinBtn')),r;try{r=await sb.rpc('tayar_join_office',{p_code:c})}finally{sp()}
  if(r.error){$('ofMsg').textContent='مش عارف أربط: '+(r.error.message||r.error);return}
  if(r.data&&r.data.ok===false){$('ofMsg').textContent=r.data.error;return}
  await start();
@@ -581,19 +583,19 @@ function stlCard(x){
  '<div class="sub">فلوس الطلبات المحصّلة (العُهدة): '+n(x.custody)+' ج · شحن '+n(x.fees)+' · عمولة '+n(x.commission)+' · تيبس '+n(x.tips)+' · صافي الكابتن '+n(x.net)+' ج</div>'+
  '<div class="sub">'+dt(x.created_at)+' '+tm(x.created_at)+(x.decided_at?' · اتقفلت '+dt(x.decided_at)+' '+tm(x.decided_at):'')+'</div>'+
  (x.note?'<div class="sub">ملاحظة: '+esc(x.note)+'</div>':'')+
- (done?'':'<div class="acts"><button class="btn" style="flex:1" onclick="settleOk('+x.id+')">تأكيد الاستلام والتصفية</button>'+(x.status==='pending'?'<button class="btn s" onclick="settleRev('+x.id+')">اطلب مراجعة</button>':'')+'</div>')+'</div>'}
-async function settleOk(id){
+ (done?'':'<div class="acts"><button class="btn" style="flex:1" onclick="settleOk('+x.id+',this)">تأكيد الاستلام والتصفية</button>'+(x.status==='pending'?'<button class="btn s" onclick="settleRev('+x.id+',this)">اطلب مراجعة</button>':'')+'</div>')+'</div>'}
+async function settleOk(id,btn){
  var x=stl.filter(function(y){return y.id===id})[0];if(!x)return;
  if(!(await TY.confirm({icon:'💰',kind:'info',title:'تأكيد استلام العُهدة؟',text:'لو أكدت، معناها إنك استلمت '+n(x.custody)+' ج من '+pname(x.captain_id)+'، والتصفية هتتقفل خلاص.',ok:'تأكيد الاستلام',cancel:'رجوع'})))return;
- var r=await sb.from('settlements').update({status:'approved',decided_by:uid,decided_at:new Date().toISOString()}).eq('id',id);
+ var sp=spinOn(btn),r;try{r=await sb.from('settlements').update({status:'approved',decided_by:uid,decided_at:new Date().toISOString()}).eq('id',id)}finally{sp()}
  if(r.error){TY.toast('حصل خطأ، جرّب تاني','err');return}
  try{var st=await sb.from('settlements').select('*').eq('office_id',office.id).order('created_at',{ascending:false});if(!st.error)stl=st.data||[]}catch(e){}
  paintSettle();TY.toast('تمت التصفية','ok')}
-async function settleRev(id){
+async function settleRev(id,btn){
  var x=stl.filter(function(y){return y.id===id})[0];if(!x)return;
  var v=await TY.prompt({icon:'📝',kind:'info',title:'اطلب مراجعة',text:'اكتب ملاحظة للكابتن توضح إيه اللي محتاج يتراجع.',ok:'ابعت',cancel:'رجوع',input:{placeholder:'مثال: في أوردر ناقص في العد'}});
  if(v==null)return;
- var r=await sb.from('settlements').update({status:'review',note:String(v||''),decided_by:uid,decided_at:new Date().toISOString()}).eq('id',id);
+ var sp=spinOn(btn),r;try{r=await sb.from('settlements').update({status:'review',note:String(v||''),decided_by:uid,decided_at:new Date().toISOString()}).eq('id',id)}finally{sp()}
  if(r.error){TY.toast('حصل خطأ، جرّب تاني','err');return}
  try{var st=await sb.from('settlements').select('*').eq('office_id',office.id).order('created_at',{ascending:false});if(!st.error)stl=st.data||[]}catch(e){}
  paintSettle();TY.toast('اتبعتت للكابتن للمراجعة','ok')}
@@ -657,16 +659,15 @@ async function createCode(role,maxUses,days){
 }
 $('cNew').onclick=async function(){
  $('cMsg').textContent='بنعمل الكود...';
- var res=await createCode($('cRole').value,$('cUses').value,$('cDays').value);
+ var sp=spinOn($('cNew')),res;try{res=await createCode($('cRole').value,$('cUses').value,$('cDays').value)}finally{sp()}
  if(res.error){$('cMsg').textContent='مش عارف أعمل الكود: '+res.error;return}
  $('cMsg').innerHTML='الكود: <b dir="ltr">'+esc(res.code)+'</b> — ابعته للكابتن يدخله من ⚙️ → "اربط حسابي بمكتب".';
  $('cUses').value='';$('cDays').value='';
  await paintCodes();
 };
 $('quickInvite').onclick=async function(){
- this.disabled=true;
- var res=await createCode('captain','','');
- this.disabled=false;
+ var sp=spinOn(this);this.disabled=true;
+ var res;try{res=await createCode('captain','','')}finally{sp();this.disabled=false}
  if(res.error){TY.toast('مش عارف أعمل الكود: '+res.error,'err',4000);return}
  tab='codes';paint();
  try{await navigator.clipboard.writeText(res.code)}catch(e){}
@@ -676,11 +677,11 @@ document.addEventListener('click',async function(e){
  var cp=e.target.getAttribute&&e.target.getAttribute('data-cp');
  if(cp){try{await navigator.clipboard.writeText(cp);TY.toast('اتنسخ','ok')}catch(err){TY.prompt({icon:'📋',kind:'info',title:'انسخ الكود',code:cp,text:'النسخ التلقائي مش شغال هنا، خد الكود بإيدك:',input:{value:cp},ok:'تمام',cancel:false})}return}
  var off=e.target.getAttribute&&e.target.getAttribute('data-off');
- if(off){var r=await sb.from('office_invites').update({active:false}).eq('code',off);if(r.error)TY.toast('مش عارف يقفل الكود: '+(r.error.message||r.error),'err',4000);else TY.toast('الكود اتقفل');await paintCodes();return}
+ if(off){var sp=spinOn(e.target.closest('button')),r;try{r=await sb.from('office_invites').update({active:false}).eq('code',off)}finally{sp()};if(r.error)TY.toast('مش عارف يقفل الكود: '+(r.error.message||r.error),'err',4000);else TY.toast('الكود اتقفل');await paintCodes();return}
  var rm=e.target.getAttribute&&e.target.getAttribute('data-rm');
  if(rm){
    if(!(await TY.confirm({icon:'🔓',kind:'warn',danger:true,title:'فك ربط الكابتن؟',text:'أوردراته القديمة هتفضل موجودة زي ما هي، وتقدر تعمله كود دعوة جديد بعدين.',ok:'فك الربط',cancel:'رجوع'})))return;
-   var r2=await sb.from('office_members').update({status:'removed'}).eq('office_id',office.id).eq('user_id',rm);
+   var sp=spinOn(e.target.closest('button')),r2;try{r2=await sb.from('office_members').update({status:'removed'}).eq('office_id',office.id).eq('user_id',rm)}finally{sp()}
    if(r2.error){TY.alert({icon:'⚠️',kind:'warn',title:'مش عارف يفك الربط',text:(r2.error.message||r2.error),ok:'تمام'});return}
    await loadAll();paint();return;
  }
@@ -750,18 +751,18 @@ setTimeout(function(){var b=document.getElementById('boot');if(b)b.classList.rem
   }).join('');
   [].forEach.call(box.querySelectorAll('[data-x]'),function(b){b.onclick=async function(){
    var w=await q({icon:'🚫',title:'تلغي الطلب؟',input:{placeholder:'السبب (اختياري)'},ok:'ألغي',cancel:'رجوع'});if(w===null)return;
-   var x=await sb.rpc('tayar_rest_cancel',{p_id:+b.dataset.x,p_reason:String(w||'')});
+   var sp=spinOn(b),x;try{x=await sb.rpc('tayar_rest_cancel',{p_id:+b.dataset.x,p_reason:String(w||'')})}finally{sp()}
    if(x&&x.error){msg(x.error.message);return}msg('اتلغى');load();try{loadAll()}catch(e){}}});
   [].forEach.call(box.querySelectorAll('[data-rp]'),function(b){b.onclick=async function(){
    var w=await q({icon:'↩️',title:'ترجّع الطلب؟',input:{placeholder:'السبب (اختياري)'},ok:'رجّعه',cancel:'رجوع'});if(w===null)return;
-   var x=await sb.rpc('tayar_order_admin_reopen',{p_id:+b.dataset.rp,p_reason:String(w||'')});
+   var sp=spinOn(b),x;try{x=await sb.rpc('tayar_order_admin_reopen',{p_id:+b.dataset.rp,p_reason:String(w||'')})}finally{sp()}
    if(x&&x.error){msg(x.error.message);return}msg('رجع');load();try{loadAll()}catch(e){}}});
   [].forEach.call(box.querySelectorAll('[data-ed]'),function(b){b.onclick=async function(){
    var o=rows.filter(function(y){return y.id===+b.dataset.ed})[0];if(!o)return;
    var pr=await q({icon:'✏️',title:'سعر الطلب',text:'الحالي: '+o.price,input:{value:String(o.price||0)},ok:'التالي',cancel:'رجوع'});if(pr===null)return;
    var fe=await q({icon:'🚚',title:'التوصيل',text:'الحالي: '+o.fee,input:{value:String(o.fee||0)},ok:'التالي',cancel:'رجوع'});if(fe===null)return;
    var ad=await q({icon:'📍',title:'العنوان',text:o.addr||'',input:{value:o.addr||''},ok:'احفظ',cancel:'رجوع'});if(ad===null)return;
-   var x=await sb.rpc('tayar_order_admin_edit',{p_id:o.id,p_addr:String(ad),p_phone:o.phone||'',p_price:+pr||0,p_fee:+fe||0,p_note:o.note||''});
+   var sp=spinOn(b),x;try{x=await sb.rpc('tayar_order_admin_edit',{p_id:o.id,p_addr:String(ad),p_phone:o.phone||'',p_price:+pr||0,p_fee:+fe||0,p_note:o.note||''})}finally{sp()}
    if(x&&x.error){msg(x.error.message);return}msg('اتعدل');load();try{loadAll()}catch(e){}}});
   [].forEach.call(box.querySelectorAll('[data-as]'),function(b){b.onclick=async function(){
    var o=rows.filter(function(y){return y.id===+b.dataset.as})[0];if(!o)return;
@@ -770,7 +771,7 @@ setTimeout(function(){var b=document.getElementById('boot');if(b)b.classList.rem
    var pick=await q({icon:'🛵',title:'تعيين على مين؟',text:free.map(function(c,i){return (i+1)+') '+(c.name||c.phone)}).join('\n'),input:{placeholder:'رقم الكابتن من القائمة'},ok:'عيّن',cancel:'رجوع'});
    if(pick===null)return;
    var k=parseInt(pick,10)-1,c=free[k];if(!c){msg('رقم غلط');return}
-   var x=await sb.rpc('tayar_rest_assign',{p_id:o.id,p_cap:c.id});
+   var sp=spinOn(b),x;try{x=await sb.rpc('tayar_rest_assign',{p_id:o.id,p_cap:c.id})}finally{sp()}
    if(x&&x.error){msg(x.error.message);return}msg('اتعيّن');load();try{loadAll()}catch(e){}}});
  }
  document.getElementById('ordBtn').onclick=function(){document.getElementById('ordSh').style.display='flex';load()};
