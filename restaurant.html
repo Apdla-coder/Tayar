@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-33 -->
+<!-- TYBU-2026-12-09-34 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -339,7 +339,8 @@ async function boot(){
 
 async function loadNotes(){
  try{
-  var r=await sb.from('notifications').select('id,title,body,due_ts').is('seen_ts',null).lte('due_ts',new Date().toISOString()).order('due_ts',{ascending:false}).limit(4);
+  if(!office||!office.id)return;
+  var r=await sb.from('notifications').select('id,title,body,due_ts').eq('office_id',office.id).is('seen_ts',null).lte('due_ts',new Date().toISOString()).order('due_ts',{ascending:false}).limit(4);
   if(!r||r.error)return;
   var L=r.data||[];
   if(!L.length)return;

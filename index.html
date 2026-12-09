@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-32 -->
+<!-- TYBU-2026-12-09-34 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -643,6 +643,7 @@ var office=null;
 function $(i){return document.getElementById(i)}
 function dk(d){return d.toLocaleDateString('en-CA')}
 function n(v){return Math.round((+v||0)*100)/100}
+function retF(o){return o?(+o.ret_fee||0):0}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function fail(e){if(e)TY.alert({icon:'⚠️',kind:'warn',title:'البيانات مامتشحتش',text:'حصل خطأ في الحفظ على السيرفر.\n'+(e.message||e),ok:'تمام'})}
 function hm(ms){var m=Math.round(ms/6e4);return Math.floor(m/60)+'س '+m%60+'د'}
@@ -793,7 +794,7 @@ $('expb').onclick=async function(){
  var H=['التاريخ','الوقت','رقم العميل','رقم تاني','العنوان','ملاحظات','سعر الطلب','الشحن','العمولة','التيبس','صافي مكسبك','الحالة'],rows=[H];
  orders.slice().sort(function(a,b){return a.ts-b.ts}).forEach(function(o){
   var d=new Date(o.ts),st=o.cancelled?'ملغي':(o.done?'تم التسليم':'لسه');
-  rows.push([dk(d),tm(o.ts),o.phone,o.phone2,o.addr,o.notes,n(o.price),n(o.fee),n(o.comm),n(o.tip),(o.done&&!o.cancelled)?n(+o.fee-(+o.comm||0)+(+o.tip||0)):0,st])});
+  rows.push([dk(d),tm(o.ts),o.phone,o.phone2,o.addr,o.notes,n(o.price),n(o.fee),n(o.comm),n(o.tip),(o.done&&!o.cancelled)?n(+o.fee-(+o.comm||0)+(+o.tip||0)):n(retF(o)),st])});
  var txt='\ufeff'+rows.map(function(r){return r.map(csvCell).join(',')}).join('\r\n');
  var name='tayar-orders-'+dk(new Date())+'.csv',file=null;
  try{file=new File([txt],name,{type:'text/csv'})}catch(e){}
@@ -823,14 +824,14 @@ function stlTag(s){var x=stlOf(s.id);return x?'<div class="sub">التصفية: 
 async function loadStl(){try{var r=await sb.from('settlements').select('id,shift_id,status,note,decided_at').eq('captain_id',uid);if(!r.error)stl=r.data||[]}catch(e){}}
 function showShiftSummary(s){
  var so=orders.filter(function(o){return o.shift_id===s.id});
- var dn=0,cc=0,f=0,c=0,t=0,cust=0;
- so.forEach(function(o){if(o.cancelled){cc++;return}if(o.done){dn++;f+=+o.fee||0;c+=+o.comm||0;t+=+o.tip||0;cust+=+o.price||0}});
- var pd=so.length-dn-cc;
+ var dn=0,cc=0,ccr=0,f=0,c=0,t=0,cust=0,rf=0;
+ so.forEach(function(o){if(o.cancelled){if(retF(o)){ccr++;rf+=retF(o)}else{cc++}return}if(o.done){dn++;f+=+o.fee||0;c+=+o.comm||0;t+=+o.tip||0;cust+=+o.price||0}});
+ var pd=so.length-dn-cc-ccr;
  var R=function(l,v){return '<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--br)"><span style="color:var(--mu)">'+l+'</span><b>'+v+'</b></div>'};
  var h='<div style="text-align:center;margin:2px 0 10px"><div style="font-size:13px;color:var(--mu)">من '+tm(s.start_ts)+' لـ '+tm(s.end_ts)+' · '+hm(dur(s))+'</div>'+
- '<div style="font-size:32px;font-weight:800;margin:6px 0 2px">'+n(f-c+t)+' ج</div><div style="font-size:13px;color:var(--mu)">صافي مكسبك من الشفت ده</div></div>'+
- R('عدد الأوردرات',so.length)+R('تم التسليم ✅',dn)+(pd?R('لسه ماتسلّمتش ⏳',pd):'')+(cc?R('ملغية ❌',cc):'')+
- R('مجموع الشحن',n(f)+' ج')+(c?R('عمولة '+esc(cfg.name),'− '+n(c)+' ج'):'')+(t?R('التيبس 🎁',n(t)+' ج'):'')+
+ '<div style="font-size:32px;font-weight:800;margin:6px 0 2px">'+n(f-c+t+rf)+' ج</div><div style="font-size:13px;color:var(--mu)">صافي مكسبك من الشفت ده</div></div>'+
+ R('عدد الأوردرات',so.length)+R('تم التسليم ✅',dn)+(pd?R('لسه ماتسلّمتش ⏳',pd):'')+(cc?R('ملغية ❌',cc):'')+(ccr?R('مرتجع ↩️',ccr):'')+
+ R('مجموع الشحن',n(f)+' ج')+(rf?R('أجر مشوار مرتجع ↩️',n(rf)+' ج'):'')+(c?R('عمولة '+esc(cfg.name),'− '+n(c)+' ج'):'')+(t?R('التيبس 🎁',n(t)+' ج'):'')+
  (pd?'<div class="note" style="margin-top:10px">في '+pd+' أوردر لسه ماتسلّمتش من الشفت ده، هتلاقيهم في قائمة الأوردرات.</div>':'');
  if(office){
   h+=R('العُهدة للمكتب (فلوس الطلبات المسلّمة)',n(cust)+' ج');
@@ -846,8 +847,9 @@ function showShiftSummary(s){
  $('sd').classList.add('on')}
 async function submitSettle(s){
  var so=orders.filter(function(o){return o.shift_id===s.id});
- var dn=0,cc=0,f=0,c=0,t=0,cust=0;
- so.forEach(function(o){if(o.cancelled){cc++;return}if(o.done){dn++;f+=+o.fee||0;c+=+o.comm||0;t+=+o.tip||0;cust+=+o.price||0}});
+ var dn=0,cc=0,ccr=0,f=0,c=0,t=0,cust=0,rf=0;
+ so.forEach(function(o){if(o.cancelled){if(retF(o)){ccr++;rf+=retF(o)}else{cc++}return}if(o.done){dn++;f+=+o.fee||0;c+=+o.comm||0;t+=+o.tip||0;cust+=+o.price||0}});
+ f+=rf;cc+=ccr;
  var pd=so.length-dn-cc;
  var b=$('sdSettle');if(b){b.disabled=true;b.textContent='بنقدّم...'}
  var x=stlOf(s.id),r;
@@ -932,7 +934,7 @@ function shiftsIn(){
  if(range==='week')return shifts.filter(function(s){return s.start_ts>=w});
  if(range==='day')return dayShifts().filter(function(s){return selShift==='all'||s.id==selShift});
  return shifts}
-function netOf(L){var f=0,c=0,t=0;L.forEach(function(o){if(o.cancelled||!o.done)return;f+=+o.fee;c+=+o.comm||0;t+=+o.tip||0});return n(f-c+t)}
+function netOf(L){var f=0,c=0,t=0,r=0;L.forEach(function(o){if(o.cancelled||!o.done){r+=retF(o);return}f+=+o.fee;c+=+o.comm||0;t+=+o.tip||0});return n(f-c+t+r)}
 
 var LIST=[],shownN=0,CCFIRST=null,CCN=0,DDN=0,listSig='',PAGE=30,NDL=[],DDL=[],dlOpen=false;
 function listEmpty(){
@@ -1047,10 +1049,11 @@ function render(){
   $('fs').innerHTML='<option value="all">كل شفتات اليوم ('+ds.length+')</option>'+ds.map(function(s,i){return '<option value="'+s.id+'">شفت '+(i+1)+' · '+tm(s.start_ts)+' ← '+(s.end_ts?tm(s.end_ts):'شغال')+'</option>'}).join('');
   if(ds.some(function(s){return s.id==selShift}))$('fs').value=selShift;else{selShift='all';$('fs').value='all'}}
  renderHead();
- var L=filt(),LC=L.filter(function(o){return !o.cancelled}),cnt=LC.length,cc=L.length-LC.length,sales=0,fees=0,cm=0,dn=0,tips=0,tn=0,tmax=0,SH=shiftsIn(),ms=0,days={};
+ var L=filt(),LC=L.filter(function(o){return !o.cancelled}),cnt=LC.length,cc=0,ccr=0,sales=0,fees=0,cm=0,dn=0,tips=0,tn=0,tmax=0,SH=shiftsIn(),ms=0,days={},rfw=0;
+ L.forEach(function(o){if(o.cancelled){if(retF(o))ccr++;else cc++}rfw+=retF(o)});
  LC.forEach(function(o){if(!o.done)return;dn++;sales+=+o.price;fees+=+o.fee;cm+=+o.comm||0;var t=+o.tip||0;tips+=t;if(t>0){tn++;if(t>tmax)tmax=t}});
  SH.forEach(function(s){ms+=dur(s);days[dk(new Date(s.start_ts))]=1});
- var nd=Object.keys(days).length,net=n(fees-cm+tips);
+ var nd=Object.keys(days).length,net=n(fees-cm+tips+rfw);
  var T=function(l,v,i,c,k){return '<div class="st'+(c?' '+c:'')+(k?' '+k:'')+'">'+(i?ico(i):'')+'<span>'+l+'</span><b>'+v+'</b></div>'};
  $('stats').innerHTML=
  '<div class="skCard"><div class="skT">صافي المكسب في الفترة</div><div class="skNet"><button class="skLock" id="skEye" type="button" aria-label="اظهر المكسب">🔒</button><span class="skStars" id="skVal">★★★★</span></div><div class="skD">تم التسليم '+dn+' من '+cnt+' أوردر</div><div class="skBar"><i style="width:'+(cnt?Math.round(dn/cnt*100):0)+'%"></i></div></div>'+
@@ -1059,6 +1062,7 @@ function render(){
  T('عدد الأوردرات',cnt,'box','','k-o')+
  T('تم التسليم',dn+' من '+cnt,'box','','k-m')+
  (cc?T('أوردرات ملغية (مش داخلة في الحساب)',cc,'x','wide','k-x'):'')+
+ (ccr?T('أوردرات مرتجعة (أجر المشوار محسوب)',ccr,'x','wide','k-x'):'')+
  '<h2 class="sg">الوقت</h2>'+
  T('ساعات الشغل',hm(ms),'clock','','k-c')+
  T('أيام الشغل',nd,'clock','','k-c')+
@@ -1068,6 +1072,7 @@ function render(){
  T('مجموع الشحن',n(fees)+' ج','cash','','k-m')+
  T('إجمالي التيبس',n(tips)+' ج','gift','','k-t')+
  T('عمولة '+esc(cfg.name),'− '+n(cm)+' ج','pct','','k-x')+
+ (rfw?T('أجر مشوار مرتجع','+ '+n(rfw)+' ج','cash','wide','k-m'):'')+
  '<h2 class="sg">التيبس</h2>'+
  T('أوردرات جابت تيبس',tn+' من '+dn,'gift','wide','k-t')+
  T('متوسط التيبس',(tn?n(tips/tn):0)+' ج','gift','','k-t')+
