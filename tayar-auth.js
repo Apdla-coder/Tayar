@@ -181,10 +181,11 @@
   if(location.hash){try{history.replaceState({t:1},'',location.pathname+location.search)}catch(e){}return}
   roleHome().then(function(h){
    if(h&&!here(h)){location.href=h;return}
+   if(!homeMode()){try{location.href='index.html?home=1';return}catch(e){}}
    var A2=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
    if(A2&&A2.minimizeApp){try{A2.minimizeApp();return}catch(e){}}
    try{history.pushState({t:1},'')}catch(e){}
-  });
+  },function(){try{location.href='index.html?home=1'}catch(e){}});
  });
  function exitBar(){return document.getElementById('tyExit')}
  function buildExit(){
