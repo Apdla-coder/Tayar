@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-45 -->
+<!-- TYBU-2026-12-09-46 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -480,7 +480,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>صوت الطلبات الجديدة (مطعم / سريع)</label><select id="nt_snd"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
 <button class="btn" id="upd_now" type="button" style="margin-top:8px">تحديث النسخة</button>
-<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-32</div>
+<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-46</div>
 </div></div>
 <div class="grp"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
 <label>اسم الجهة (مطعم / مكتب)</label><input id="cname" placeholder="المطعم">
@@ -1673,7 +1673,7 @@ $('locsh').onchange=function(){
  else{locStop(true);locPermHide();TY.toast('وقفنا مشاركة الموقع')}
  locSync()};
 (function(){try{$('locsh').value=locWant()?'1':'0'}catch(e){}})();
-setInterval(function(){try{$('locsh').value=locWant()?'1':'0';locSync()}catch(e){}},30000);
+setInterval(function(){try{if(!locWant())return;$('locsh').value='1';locSync()}catch(e){}},30000);
 
 setTimeout(function(){var b=document.getElementById('boot');if(b)b.classList.remove('on')},6000);
 
@@ -2378,22 +2378,13 @@ TN.audience=function(t,d){return {role:'captain',user_id:uid}};
     spin:function(b){
    if(!b||b.__sp)return function(){};
    try{b.__sp={h:b.innerHTML,d:Date.now()};b.innerHTML='<span class="tysp"></span>'}catch(e){return function(){}}
+   setTimeout(function(){try{if(b.__sp&&Date.now()-b.__sp.d>=7900){b.innerHTML=b.__sp.h;delete b.__sp}}catch(e){}},8000);
    var done=function(){try{if(b.__sp){b.innerHTML=b.__sp.h;delete b.__sp}}catch(e){}};
    return done;
   },
   off:off,
   mute:function(ms){bgUntil=Date.now()+(ms||6000)}
  };
- setInterval(function(){
-  try{
-   var bs=document.querySelectorAll('button,[role="button"]'),t=Date.now();
-   for(var i=0;i<bs.length;i++){var b=bs[i];
-    if(!b.__sp)continue;
-    if(t-b.__sp.d<8000)continue;
-    try{b.innerHTML=b.__sp.h;delete b.__sp}catch(e){}
-   }
-  }catch(e){}
- },2000);
 
  if(window.sb&&sb.from&&sb.rpc){
   var F=sb.from.bind(sb),R=sb.rpc.bind(sb);
