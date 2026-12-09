@@ -520,7 +520,8 @@ function showLogin(){var b=$('boot');if(b)b.classList.remove('on');$('lg').class
 function showNoAuth(w){
  $('lg').classList.remove('on');$('app').hidden=true;$('fab').hidden=true;$('noauth').hidden=false;
  $('naEmail').textContent=w.email||'';
- $('naSql').textContent="insert into public.platform_admins (user_id, note)\nvalues ('"+w.uid+"', 'owner')\non conflict (user_id) do nothing;";
+ var _u=(w&&w.uid)?String(w.uid):'';
+ $('naSql').textContent=_u?("insert into public.platform_admins (user_id, note)\nvalues ('"+_u+"', 'owner')\non conflict (user_id) do nothing;"):'مش قادرين نقرا رقم الحساب. اعمل تحديث للصفحة وجرّب تاني.';
 }
 function showApp(){$('lg').classList.remove('on');$('noauth').hidden=true;$('app').hidden=false}
 
@@ -645,23 +646,25 @@ function paint(){
 }
 
 /* ---------------- نظرة عامة ---------------- */
+function nn(v){return (v===null||v===undefined||v===''||!isFinite(+v))?0:+v}
+function nv(v,d){return (v===null||v===undefined||v==='')?(d===undefined?'—':d):v}
 function renderOv(){
  var o=OV||{};
- try{if($('nsOrd'))$('nsOrd').textContent=(o.orders_today==null?'—':o.orders_today);
-     if($('nsGmv'))$('nsGmv').textContent=n(o.gmv_today);
-     if($('nsNet'))$('nsNet').textContent=n(o.net_today)}catch(e){}
+ try{if($('nsOrd'))$('nsOrd').textContent=nn(o.orders_today);
+     if($('nsGmv'))$('nsGmv').textContent=n(nn(o.gmv_today));
+     if($('nsNet'))$('nsNet').textContent=n(nn(o.net_today))}catch(e){}
  $('kpi').innerHTML=
-  '<div class="st"><span>المكاتب</span><b>'+o.offices_total+'</b><em>مشترك '+o.offices_active+' · تجريبي '+o.offices_trial+' · موقوف '+o.offices_paused+'</em></div>'+
-  '<div class="st"><span>الكباتن</span><b>'+o.captains+'</b><em>أصحاب مكاتب '+o.owners+'</em></div>'+
-  '<div class="st"><span>أوردرات ٧ أيام</span><b>'+o.orders_7d+'</b><em>كل الحسابات '+o.users_total+'</em></div>';
+  '<div class="st"><span>المكاتب</span><b>'+nn(o.offices_total)+'</b><em>مشترك '+nn(o.offices_active)+' · تجريبي '+nn(o.offices_trial)+' · موقوف '+nn(o.offices_paused)+'</em></div>'+
+  '<div class="st"><span>الكباتن</span><b>'+nn(o.captains)+'</b><em>أصحاب مكاتب '+nn(o.owners)+'</em></div>'+
+  '<div class="st"><span>أوردرات ٧ أيام</span><b>'+nn(o.orders_7d)+'</b><em>كل الحسابات '+nn(o.users_total)+'</em></div>';
  var s=o.series||[],max=1;
  s.forEach(function(x){if(+x.cnt>max)max=+x.cnt});
  $('bars').innerHTML=s.length?s.map(function(x){
-   return '<div class="bar">'+(+x.cnt||'')+'<i style="height:'+((+x.cnt||0)/max*68)+'%"></i>'+esc(x.day)+'</div>'}).join(''):empty('📊','مفيش بيانات لسه','');
+   return '<div class="bar">'+(+x.cnt||0)+'<i style="height:'+((+x.cnt||0)/max*68)+'%"></i>'+esc(nv(x.day,''))+'</div>'}).join(''):empty('📊','مفيش بيانات لسه','');
  var top=o.top||[];
  $('topList').innerHTML=top.length?top.map(function(t,i){
    return '<div class="o"><div class="r1"><div class="hd"><div class="av">'+(i+1)+'</div><div><div class="ad">'+esc(t.name)+'</div>'+
-     '<div class="sub">'+t.orders+' أوردر في آخر ٧ أيام</div></div></div><div class="tot">'+n(t.net)+' ج</div></div></div>'}).join('')
+     '<div class="sub">'+nn(t.orders)+' أوردر في آخر ٧ أيام</div></div></div><div class="tot">'+n(nn(t.net))+' ج</div></div></div>'}).join('')
   :empty('🏆','لسه مفيش أوردرات على المكاتب','أول ما الكباتن يسجلوا أوردرات هتلاقي الترتيب هنا');
 }
 
@@ -678,7 +681,7 @@ function renderOf(){
    '<div class="ad">'+esc(o.name)+'</div><div class="sub">'+(o.kind==='restaurant'?('مطعم · '+(MODES[o.id]==='quick'?'طلب سريع بس':'كامل')):'مكتب شحن')+(o.phone?' · '+esc(o.phone):'')+'</div></div></div>'+
    planBadge(o.plan,o.days_left)+'</div>'+
    '<div class="sub">👤 صاحب المكتب: '+esc(o.owner_name||'بدون اسم')+' · <span dir="ltr">'+esc(phOf(o.owner_email))+'</span></div>'+
-   '<div class="sub">🧑‍🔧 كباتن '+o.captains+' من '+o.max_captains+' · 📦 النهاردة '+o.orders_today+' · 💰 صافي '+n(o.net_today)+' ج · ٧ أيام '+o.orders_7d+' أوردر</div>'+
+   '<div class="sub">🧑‍🔧 كباتن '+nn(o.captains)+' من '+nn(o.max_captains)+' · 📦 النهاردة '+nn(o.orders_today)+' · 💰 صافي '+n(nn(o.net_today))+' ج · ٧ أيام '+nn(o.orders_7d)+' أوردر</div>'+
    '<div class="mini"><button class="b" data-det="'+esc(o.id)+'">إدارة</button><button data-edit="'+esc(o.id)+'">تعديل</button></div></div>'}).join('')
   :empty('🏪',qOf?'مفيش نتايج للبحث':'لسه مفيش مكاتب',qOf?'جرّب كلمة تانية':'اضغط ＋ وابدأ أول مكتب');
 }
@@ -692,7 +695,7 @@ function renderAcc(){
    '<div class="ad">'+esc(a.name||'بدون اسم')+'</div><div class="sub" dir="ltr" style="text-align:right">'+esc(phOf(a.email))+'</div></div></div>'+
    (a.banned?'<span class="badge warn">موقوف</span>':'')+'</div>'+
    '<div class="sub">'+(offs?'🏪 '+esc(offs):'<span class="muted">مش تابع لمكتب</span>')+'</div>'+
-   '<div class="sub">📦 '+a.orders_7d+' أوردر في ٧ أيام · اتسجل '+dt(a.created_at)+'</div>'+
+   '<div class="sub">📦 '+nn(a.orders_7d)+' أوردر في ٧ أيام · اتسجل '+dt(a.created_at)+'</div>'+
    '<div class="mini"><button class="p" data-cap="'+esc(a.user_id)+'">👤 بروفايل</button><button data-pw="'+esc(a.user_id)+'" data-who="'+esc(a.name||phOf(a.email))+'">🔑 كلمة سر</button>'+
    '<button data-ban="'+esc(a.user_id)+'" data-b="'+(a.banned?0:1)+'">'+(a.banned?'تشغيل':'إيقاف')+'</button>'+
    '<button class="r" data-del="'+esc(a.user_id)+'" data-who2="'+esc(phOf(a.email))+'">حذف</button></div></div>'}).join('')
@@ -703,10 +706,10 @@ function renderAcc(){
 function renderSub(){
  var o=OV||{};
  $('subKpi').innerHTML=
-  '<div class="st"><span>مشترك</span><b>'+o.offices_active+'</b></div>'+
-  '<div class="st"><span>تجريبي</span><b>'+o.offices_trial+'</b></div>'+
-  '<div class="st"><span>موقوف</span><b>'+o.offices_paused+'</b></div>'+
-  '<div class="st"><span>إجمالي المكاتب</span><b>'+o.offices_total+'</b></div>';
+  '<div class="st"><span>مشترك</span><b>'+nn(o.offices_active)+'</b></div>'+
+  '<div class="st"><span>تجريبي</span><b>'+nn(o.offices_trial)+'</b></div>'+
+  '<div class="st"><span>موقوف</span><b>'+nn(o.offices_paused)+'</b></div>'+
+  '<div class="st"><span>إجمالي المكاتب</span><b>'+nn(o.offices_total)+'</b></div>';
  $('subList').innerHTML=OF.length?OF.map(function(x){
   var end=x.trial_ends_at?dt(x.trial_ends_at):'—';
   return '<div class="o"><div class="r1"><div><div class="ad">'+esc(x.name)+'</div>'+
@@ -834,7 +837,7 @@ function renderDet(){
    return '<div class="o" style="margin:0 0 8px"><div class="r1"><div><div class="ad">'+esc(m.name||'بدون اسم')+'</div>'+
     '<div class="sub" dir="ltr" style="text-align:right">'+esc(phOf(m.email))+'</div></div>'+
     '<span class="badge '+(m.role==='admin'?'pr':'')+'">'+(m.role==='admin'?'مالك':'كابتن')+'</span></div>'+
-    '<div class="sub">📦 '+m.orders_7d+' أوردر · 💰 '+n(m.net_7d)+' ج في ٧ أيام</div>'+
+    '<div class="sub">📦 '+nn(m.orders_7d)+' أوردر · 💰 '+n(nn(m.net_7d))+' ج في ٧ أيام</div>'+
     '<div class="mini"><button data-mpw="'+esc(m.user_id)+'" data-mwho="'+esc(m.name||phOf(m.email))+'">🔑 كلمة سر</button>'+
     '<button data-mrole="'+esc(m.user_id)+'" data-r="'+(m.role==='admin'?'captain':'admin')+'">'+(m.role==='admin'?'خليه كابتن':'خليه مالك')+'</button>'+
     '<button class="r" data-mrm="'+esc(m.user_id)+'">فك الربط</button></div></div>'}).join(''):empty('👥','مفيش أعضاء في المكتب','');
