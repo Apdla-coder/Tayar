@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-31 -->
+<!-- TYBU-2026-12-09-32 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -479,7 +479,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>صوت الطلبات الجديدة (مطعم / سريع)</label><select id="nt_snd"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
 <button class="btn" id="upd_now" type="button" style="margin-top:8px">تحديث النسخة</button>
-<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-31</div>
+<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-32</div>
 </div></div>
 <div class="grp"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
 <label>اسم الجهة (مطعم / مكتب)</label><input id="cname" placeholder="المطعم">
@@ -1233,7 +1233,7 @@ async function returnOrder(id,btn){
  if(!res||res.error){
   var em=String((res&&res.error&&res.error.message)||'');
   if(/does not exist|schema cache|PGRST202|404/i.test(em)){
-   TY.alert({icon:'⚠️',kind:'warn',title:'الرجوع مش متفعّل لسه',text:'السيرفر لسه مش بيعرف يسجل الرجوع، فمش هغيّر حاجة عندك. كلّم الإدارة.',ok:'تمام'});return}
+   TY.alert({icon:'⚠️',kind:'warn',title:'شغّل ملف الرجوع الأول',text:'الرجوع لسه مش متفعّل في الداتا بيز، فمش هغيّر حاجة عندك. شغّل ملف الرجوع وبعدها الزرار هيشتغل عادي.',ok:'تمام'});return}
   TY.toast(em||'مش قادر أرجّع الأوردر','err',6000);return}
  var tf=+((res.data&&res.data.trip_fee)||0),db=+((res.data&&res.data.debt)||0);
  var f=await pickPhoto();

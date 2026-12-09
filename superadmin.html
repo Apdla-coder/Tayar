@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-16 -->
+<!-- TYBU-2026-12-09-32 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -1085,7 +1085,7 @@ function renderRest(){
    if(nt===null)return;
    b.disabled=true;var sp=spinOn(b);
    var r;try{r=await sb.rpc('tayar_return_decide',{p_id:+b.dataset.rd,p_fee:+fv||0,p_note:String(nt||'')})}finally{sp();b.disabled=false}
-   if(r&&r.error){toast(r.error.message,'err');return}
+   if(r&&r.error){var em=String(r.error.message||'');if(/does not exist|schema cache|PGRST202|404/i.test(em)){toast('شغّل ملف الرجوع الأول','warn')}else{toast(em,'err')}return}
    toast('القرار اتسجل');loadRest();
   };
  });
