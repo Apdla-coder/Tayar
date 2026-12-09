@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-34 -->
+<!-- TYBU-2026-12-09-35 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -1409,7 +1409,7 @@ async function boot(){
  await loadData();
  await loadRestMap();
  await loadOffice();
- if(office&&office.role==='admin'&&office.kind==='restaurant'){location.replace('restaurant.html');return}
+ if(!/(^|[?&#])home(=1)?(&|$)/.test((location.search||'')+'&'+(location.hash||''))){if(office&&office.role==='admin'&&office.kind==='restaurant'){location.replace('restaurant.html');return}}
  paintOffice();applyProf();render();paintSync();kick();try{window.tayarLive&&window.tayarLive()}catch(e){}var b=$('boot');if(b)b.classList.remove('on');
  setTimeout(function(){window.AppTour&&AppTour.maybeStart()},600)}
 var PH_DOMAIN='phone.tayar.app';

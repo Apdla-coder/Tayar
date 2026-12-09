@@ -58,6 +58,7 @@
    var raw=localStorage.getItem(SK);
    if(raw)localStorage.setItem('tayar_sess_'+got,raw);
    kicked=true;
+   if(homeMode())return;
    location.replace(h);
    return true;
   }catch(e){return false}
@@ -140,8 +141,23 @@
  function here(p){return location.pathname.replace(/\/+$/,'').split('/').pop()===p}
  function homeMode(){try{return /(^|[?&#])home(=1)?(&|$)/.test((location.search||'')+'&'+(location.hash||''))}catch(e){return false}}
  function openPicker(){try{if(!document.getElementById('lg'))return;document.getElementById('lg').classList.add('on')}catch(e){}}
+ function addHomeLogout(){
+  try{
+   var lg=document.getElementById('lg');if(!lg||lg.querySelector('#tyHomeOut'))return;
+   client.auth.getSession().then(function(r){
+    var on=!!(r&&r.data&&r.data.session);if(!on)return;
+    var pn=lg.querySelector('.pn')||lg;
+    var b=document.createElement('button');
+    b.id='tyHomeOut';b.type='button';
+    b.textContent='تسجيل الخروج من الحساب الحالي';
+    b.style.cssText='display:block;width:100%;margin:0 0 10px;border:1px solid rgba(200,60,60,.5);background:transparent;color:#c62828;border-radius:14px;padding:11px 12px;font:800 13px/1 Tajawal,"Segoe UI",Tahoma,sans-serif;cursor:pointer';
+    b.onclick=function(){try{wipeSession()}catch(e){};try{location.replace(homeURL())}catch(e){}};
+    pn.insertBefore(b,pn.firstChild);
+   },function(){});
+  }catch(e){}
+ }
  function showPicker(){
-  var fire=function(){openPicker();try{if(window.Welcome&&Welcome.close)Welcome.close()}catch(e){}try{if(window.AppTour&&AppTour.close)AppTour.close()}catch(e){}};
+  var fire=function(){openPicker();addHomeLogout();try{if(window.Welcome&&Welcome.close)Welcome.close()}catch(e){}try{if(window.AppTour&&AppTour.close)AppTour.close()}catch(e){}};
   fire();setTimeout(fire,150);setTimeout(fire,500);setTimeout(fire,1200);setTimeout(fire,2400);setTimeout(fire,4000);
  }
  function goBackHome(){
@@ -191,6 +207,12 @@
    try{history.pushState({t:1},'')}catch(e){}
   },function(){try{location.replace(homeURL())}catch(e){}});
  });
+ function wipeSession(){
+  try{client.auth.signOut({scope:'local'})}catch(e){}
+  try{Object.keys(localStorage).forEach(function(k){if(/^sb-/.test(k)||k===SK||/^tayar_sess_/.test(k)||k==='tayar_active_uid'){try{localStorage.removeItem(k)}catch(e){}}})}catch(e){}
+  try{sessionStorage.clear()}catch(e){}
+  try{if(window.indexedDB&&indexedDB.databases){indexedDB.databases().then(function(dbs){(dbs||[]).forEach(function(d){try{if(d&&d.name&&/supabase/i.test(d.name))indexedDB.deleteDatabase(d.name)}catch(e){}})})}}catch(e){}
+ }
  function homeURL(){try{return location.origin+location.pathname.replace(/[^\/]*$/,'')+'index.html?home=1'}catch(e){return 'index.html?home=1'}}
  function exitBar(){return document.getElementById('tyExit')}
  function buildExit(){
@@ -204,12 +226,16 @@
   d.addEventListener('click',function(ev){
    var b=ev.target&&ev.target.closest?ev.target.closest('button'):null;if(!b)return;
    var a=b.getAttribute('data-x');
-   if(a==='home'){return}
+   if(a==='home'){
+    if(!window.__tyHasSess){try{ev.preventDefault()}catch(e){}
+     try{wipeSession()}catch(e){}
+     var go=homeURL();
+     try{location.replace(go)}catch(e){try{location.href=go}catch(e2){}}
+    }
+    return}
    b.disabled=true;
-   try{client.auth.signOut({scope:'local'})}catch(e){}
-   try{localStorage.removeItem(SK)}catch(e){}
-   try{sessionStorage.clear()}catch(e){}
-   setTimeout(function(){try{location.replace('index.html?home=1')}catch(e){}},300);
+   try{wipeSession()}catch(e){}
+   setTimeout(function(){try{location.replace(homeURL())}catch(e){}},300);
   });
   return d;
  }
@@ -218,10 +244,11 @@
    var d=exitBar();if(!d)return;
    var o=d.querySelector('[data-x="out"]'),h=d.querySelector('[data-x="home"]');
    client.auth.getSession().then(function(r){
-    var on=!!(r&&r.data&&r.data.session);
+    var on=!!(r&&r.data&&r.data.session);window.__tyHasSess=on;
     if(o)o.style.display=on?'':'none';
     if(h)h.textContent=on?'رجوع للرئيسية':'رجوع';
    },function(){
+    window.__tyHasSess=false;
     if(o)o.style.display='none';
     if(h)h.textContent='رجوع';
    });
