@@ -99,6 +99,32 @@ button:disabled{opacity:.55;transform:none}
 button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 .vt button *,.tabs button *,.otabs button *{pointer-events:none}
 </style>
+<style id="capskin">
+.tlg{width:40px;height:40px;flex:none;display:block}
+.tlg img{width:40px;height:40px;border-radius:12px;display:block}
+.tlg .td{display:none}
+[data-t="dark"] .tlg .to{display:none}
+[data-t="dark"] .tlg .td{display:block}
+header{flex:none}
+header .gear{width:auto;padding:8px 14px;font-size:12px;font-weight:800;border-radius:999px;background:var(--card);color:var(--tx)}
+header h1{font-size:17px;font-weight:800;line-height:1.25;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header small{font-size:11.5px;color:var(--mu);display:block;margin-top:1px}
+header .gear{width:38px;height:38px;border-radius:12px;border:1px solid var(--br);background:var(--card);color:var(--tx);display:flex;align-items:center;justify-content:center}
+.netc{display:flex;align-items:center;gap:12px;margin:10px 16px 4px;padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--br)}
+.netc>div{flex:1;min-width:0}
+.netc .ncT{font-size:10.5px;color:var(--mu);font-weight:700}
+.netc .ncV{font-size:19px;font-weight:900;margin-top:2px;white-space:nowrap}
+.netc .ncd{flex:none;width:1px;height:34px;background:var(--br)}
+.tabs{display:flex;flex:none;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px 16px 8px;min-height:44px;align-items:center}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:1px solid var(--br);background:var(--card);color:var(--mu);font:inherit;font-size:12px;font-weight:800;padding:8px 14px;border-radius:999px;cursor:pointer}
+.tabs button.on{background:rgba(255,107,26,.12);border-color:var(--pr);color:var(--pr)}
+.bnav{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--br);display:flex;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:30}
+.bnav button{flex:1;border:0;background:none;color:var(--mu);font:inherit;font-size:11.5px;font-weight:800;padding:8px 2px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.bnav button.on{color:var(--pr);background:rgba(255,107,26,.1)}
+.bnav b{font-size:15px;line-height:1}
+body{padding-bottom:86px}
+</style>
 </head>
 <body>
 <div class="boot" id="boot"><span class="bsp"></span><b>بنجهز لوحة المالك...</b></div>
@@ -133,9 +159,11 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <!-- ==================== التطبيق ==================== -->
 <div id="app" hidden>
 <header>
-  <div><h1 id="ofTitle">طيّار بنها · لوحة المالك</h1><small id="ofSub"></small></div>
-  <div style="display:flex;align-items:center;gap:8px"><span class="own">👑 مالك</span><button class="gear" id="nt">🔔</button><button class="gear" id="gb">⚙️</button></div>
+  <span class="tlg"><img class="to" src="logo-orange.png" alt="" width="40" height="40"><img class="td" src="logo-dark.png" alt="" width="40" height="40"></span>
+  <div style="min-width:0"><h1 id="ofTitle">طيّار بنها</h1><small id="ofSub">لوحة المالك</small></div>
+  <div style="display:flex;align-items:center;gap:8px;margin-inline-start:auto"><span class="own">مالك</span><button class="gear" id="gb">الإعدادات</button></div>
 </header>
+<nav class="bnav" id="bnav"><button data-go="ov" class="on"><b>&#9636;</b>نظرة عامة</button><button data-go="ord"><b>&#9776;</b>الطلبات</button><button data-go="cap"><b>&#9673;</b>الكباتن</button><button data-go="set"><b>&#9881;</b>الإعدادات</button></nav>
 <div class="tabs" id="tabs">
   <button data-t="ov" class="on">نظرة عامة</button>
   <button data-t="of">المكاتب</button>
@@ -148,6 +176,13 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 </div>
 
 <div id="vOv">
+<div class="netc" id="netStrip">
+ <div><div class="ncT">أوردرات النهاردة</div><div class="ncV" id="nsOrd">0</div></div>
+ <div class="ncd"></div>
+ <div><div class="ncT">إجمالي على العملاء</div><div class="ncV" id="nsGmv">0</div></div>
+ <div class="ncd"></div>
+ <div><div class="ncT">صافي الكباتن</div><div class="ncV" id="nsNet">0</div></div>
+</div>
   <div class="stats" id="kpi"></div>
   <div class="chart"><small class="muted">أوردرات آخر ٧ أيام (كل المنصة)</small><div class="bars" id="bars"></div></div>
   <h2>أعلى المكاتب (٧ أيام)</h2>
@@ -603,6 +638,7 @@ function paint(){
  if(tab==='rest')loadRest();
  if(tab==='set')loadSet();
  [].forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.dataset.t===tab)});
+ try{var BN=$('bnav');if(BN)[].forEach.call(BN.children,function(b){b.classList.toggle('on',b.dataset.go===tab)})}catch(e){}
  $('fab').hidden=tab!=='of';
  if(tab==='ord'&&!ORD.length)refreshOrders();
  if(tab==='cap')refreshCap();
@@ -611,11 +647,12 @@ function paint(){
 /* ---------------- نظرة عامة ---------------- */
 function renderOv(){
  var o=OV||{};
+ try{if($('nsOrd'))$('nsOrd').textContent=(o.orders_today==null?'—':o.orders_today);
+     if($('nsGmv'))$('nsGmv').textContent=n(o.gmv_today);
+     if($('nsNet'))$('nsNet').textContent=n(o.net_today)}catch(e){}
  $('kpi').innerHTML=
-  '<div class="st hl"><span>صافي مكسب الكباتن النهاردة</span><b>'+n(o.net_today)+' ج</b><em>'+o.orders_today+' أوردر · إجمالي على العملاء '+n(o.gmv_today)+' ج</em></div>'+
   '<div class="st"><span>المكاتب</span><b>'+o.offices_total+'</b><em>مشترك '+o.offices_active+' · تجريبي '+o.offices_trial+' · موقوف '+o.offices_paused+'</em></div>'+
   '<div class="st"><span>الكباتن</span><b>'+o.captains+'</b><em>أصحاب مكاتب '+o.owners+'</em></div>'+
-  '<div class="st"><span>أوردرات النهاردة</span><b>'+o.orders_today+'</b><em>على كل المكاتب</em></div>'+
   '<div class="st"><span>أوردرات ٧ أيام</span><b>'+o.orders_7d+'</b><em>كل الحسابات '+o.users_total+'</em></div>';
  var s=o.series||[],max=1;
  s.forEach(function(x){if(+x.cnt>max)max=+x.cnt});
@@ -829,6 +866,27 @@ function askCopy(t){
 }
 
 /* ---------------- الأحداث ---------------- */
+if($('bnav'))$('bnav').onclick=function(e){
+ var b=e.target.closest?e.target.closest('button[data-go]'):null;if(!b)return;
+ var t=b.dataset.go;
+ var tb=[].filter.call($('tabs').children,function(x){return x.dataset.t===t})[0];
+ if(tb){tb.click();return}
+ [].forEach.call($('bnav').children,function(x){x.classList.toggle('on',x===b)});
+};
+document.addEventListener('click',async function(ev){
+ var b=ev.target&&ev.target.closest?ev.target.closest('button[data-rpt]'):null;
+ if(!b)return;
+ if(b.disabled)return;
+ var id=+b.getAttribute('data-rpt');if(!id)return;
+ b.disabled=true;var sp=spinOn(b),res=null;
+ try{res=await sb.rpc('tayar_admin_order_report',{p_id:id})}catch(e){res={error:{message:'مفيش اتصال، جرّب تاني'}}}
+ try{sp()}catch(e){}
+ b.disabled=false;
+ if(res&&!res.error&&res.data&&res.data.ok===true){toast('تم · التقرير اتبعت للمطعم ✅');return}
+ var em=String((res&&res.error&&res.error.message)||(res&&res.data&&res.data.error)||'مش قادر أبعت التقرير');
+ if(/does not exist|schema cache|PGRST202|404/i.test(em)){toast('الإرسال لسه مش متفعّل على السيرفر. شغّل ملف تقرير الأدمن وبعدها هيشتغل.','err',6000);return}
+ toast(em,'err',6000);
+});
 $('tabs').onclick=function(e){
  var bt=e.target.closest&&e.target.closest('button[data-t]');var t=bt&&bt.dataset.t;if(!t)return;tab=t;paint();
  try{window.scrollTo(0,0)}catch(x){}
@@ -1053,7 +1111,7 @@ function renderRest(){
     '<div class="sub">'+restPill(o.status)+' · '+dtm(o.ts)+'</div>'+rstWhy(o)+
 
     '<div class="mini" style="gap:6px;flex-wrap:wrap">'+chips+'</div>'+
-    '<div class="mini"><button data-x="'+o.id+'">إلغاء الطلب</button></div></div>'}).join('');
+    '<div class="mini"><button data-rpt="'+o.id+'">ابعت تقرير للمطعم</button><button data-x="'+o.id+'">إلغاء الطلب</button></div></div>'}).join('');
  }
  if(ac.length){
   h+='<h2>شغال دلوقتي</h2>';
@@ -1063,7 +1121,7 @@ function renderRest(){
     '<div class="sub">'+esc(o.addr)+'</div>'+
     '<div class="sub">الكابتن: '+esc(o.cap_name||o.cap_phone||'—')+' · '+n(o.price)+' ج · '+dtm(o.ts)+'</div>'+rstWhy(o)+
     '<div class="mini" style="gap:6px;flex-wrap:wrap">'+chips+'</div>'+
-    '<div class="mini"><button data-ed="'+o.id+'">تعديل</button><button data-x="'+o.id+'">إلغاء</button></div></div>'}).join('');
+    '<div class="mini"><button data-rpt="'+o.id+'">ابعت تقرير للمطعم</button><button data-ed="'+o.id+'">تعديل</button><button data-x="'+o.id+'">إلغاء</button></div></div>'}).join('');
  }
  if(cn.length){
   h+='<h2>ملغي — تقدر ترجّعه</h2>';
