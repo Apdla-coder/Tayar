@@ -149,7 +149,7 @@ border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#f
     d.className = 'wl'; d.id = 'wl'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
     d.style.background = '#0B0F16'; d.style.color = '#FFF4E6';
     d.innerHTML =
-      '<div class="wl-top"><button class="wl-back" data-a="back" aria-label="رجوع">→</button>' +
+      '<div class="wl-top"><button class="wl-back" data-a="back" aria-label="رجوع"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto"><path d="M9 6l6 6-6 6"/></svg></button>' +
       '<div class="wl-rail"><div class="wl-line"></div><div class="wl-fill" id="wlFill"></div>' +
       '<i class="wl-dot" style="right:0"></i><i class="wl-dot" style="right:33.33%"></i><i class="wl-dot" style="right:66.66%"></i><i class="wl-dot" style="right:100%"></i>' +
       '<span class="wl-ride" id="wlRide">🛵</span></div></div>' +
@@ -182,7 +182,7 @@ border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#f
       '<ul class="wl-ul">' +
       '<li><b>💼</b>العمولة بتحددها الجهة اللي بتشتغل معاها: نسبة من الشحن أو من سعر الطلب، أو مبلغ ثابت لكل أوردر</li>' +
       '<li><b>🔒</b>بتتسجل على كل أوردر وقت إضافته، فتغيير الإعدادات مش بيغيّر الأوردرات القديمة</li>' +
-      '<li><b>⏱</b>ساعات الشغل ومكسب الساعة بيتحسبوا من الشفتات لوحدهم</li>' +
+      '<li><b>⏱️</b>ساعات الشغل ومكسب الساعة بيتحسبوا من الشفتات لوحدهم</li>' +
       '<li><b>🎁</b>التيبس بيتسجل مع كل أوردر، وبيظهر إجماليه ومتوسطه وأعلى تيبس</li>' +
       '</ul>' +
       '<p class="wl-p" style="margin-top:14px">كل ده بيتحفظ على حسابك، فبتلاقيه على أي موبايل.</p></div>' +
@@ -220,7 +220,7 @@ border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#f
       '<section class="wl-s" data-s="5"><div class="wl-body">' +
       '<div class="wl-h1" id="wlWelcome" style="font-size:clamp(30px,9vw,40px)"></div>' +
       '<div class="wl-id"><div class="wl-card"><div class="wl-ch"><span><img src="logo-dark.png" alt="" width="20" height="20" style="border-radius:6px;vertical-align:-4px"> طيّار بنها</span><small>كارنيه كابتن</small></div>' +
-      '<div class="wl-cb"><div class="wl-pic" id="wlPic" data-a="photo" style="cursor:pointer;background-size:cover;background-position:center"><span id="wlPicI">🧑‍🔧</span></div><div><div class="wl-cn" id="wlCardName"></div>' +
+      '<div class="wl-cb"><div class="wl-pic" id="wlPic" data-a="photo" style="cursor:pointer;background-size:cover;background-position:center"><span id="wlPicI"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 20c.6-3.6 3.7-6 7.5-6s6.9 2.4 7.5 6"/></svg></span></div><div><div class="wl-cn" id="wlCardName"></div>' +
       '<div class="wl-cs" id="wlCardCity"></div><div class="wl-cs" id="wlCardPhone" dir="ltr" style="text-align:right"></div></div></div>' +
       '<div class="wl-bar"></div><div class="wl-cs" style="padding:0 16px 14px" id="wlCardDate"></div></div></div>' +
       '<input type="file" id="wlFile" accept="image/*" hidden><button class="wl-link" data-a="photo" id="wlPhotoBtn" type="button" style="display:block;margin:12px auto 0;color:#ff6b1a;font-weight:800;font-size:16px">📷 ضيف صورتك (اختياري)</button><div class="wl-hint" id="wlPhotoH" style="text-align:center"></div>' +
@@ -303,7 +303,7 @@ return; }
     var T = {
       1: 'أهلاً يا كابتن 👋 خلينا نتعرف. اسمك إيه؟',
       2: 'تشرفنا يا ' + f + '! 🤝 رقم موبايلك إيه؟',
-      3: f + '، بتلف في أنهي مدينة؟ 🗺',
+      3: f + '، بتلف في أنهي مدينة؟',
       4: 'آخر محطة! 🔐 اختار كلمة سر تقفل بيها حسابك.'
     };
     typeText(el.querySelector('.wl-s.on .wl-bub'), T[n]);
@@ -332,7 +332,7 @@ return; }
     $('wlCity').innerHTML = list.map(function (c) {
       return '<button type="button" data-c="' + c + '" class="' + (data.city 
 === c && !cityOther ? 's' : '') + '">' + c + '</button>';
-    }).join('') + '<button type="button" data-c="__other" class="' + (cityOther ? 's' : '') + '">مدينة تانية ✍️</button>';
+    }).join('') + '<button type="button" data-c="__other" class="' + (cityOther ? 's' : '') + '">مدينة تانية</button>';
   }
 
   function onInput(e) {
