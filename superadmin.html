@@ -432,9 +432,9 @@ var editId=null,pwUser=null,ordDays=1,qOf='',qAcc='',qOrd='',MODES={},COFF={};
 function $(i){return document.getElementById(i)}
 function n(v){return Math.round((+v||0)*100)/100}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function tm(t){return new Date(+t).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}
-function dt(t){return new Date(t).toLocaleDateString('ar-EG',{day:'numeric',month:'short'})}
-function dtm(t){return new Date(t).toLocaleDateString('ar-EG',{day:'numeric',month:'short'})+' '+tm(t)}
+function tm(t){return (isNaN(+t)?new Date(Date.parse(t)):new Date(+t)).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}
+function dt(t){return (isNaN(+t)?new Date(Date.parse(t)):new Date(+t)).toLocaleDateString('ar-EG',{day:'numeric',month:'short'})}
+function dtm(t){return dt(t)+' '+tm(t)}
 function phOf(e){return String(e||'').split('@')[0]}
 function empty(ic,t,s){return '<div class="empty"><div class="ei">'+ic+'</div><b>'+t+'</b>'+(s?'<span>'+s+'</span>':'')+'</div>'}
 function initial(name){
