@@ -16,7 +16,7 @@
  }});
  window.TAYAR_SB=client;
  window.TAYAR_ROLE=ROLE;
- window.TAYAR_BUILD='TYBU-2026-12-09-21';
+ window.TAYAR_BUILD='TYBU-2026-12-09-23';
 
  var refreshing=null,kicked=false,checking=false,lastCheck=0;
 
@@ -125,10 +125,72 @@
   if(s)setTimeout(function(){checkRole(s)},0);
  },function(){});
 
+ /* ==== رجوع: زرار في الهيدر + زر الموبايل عبر History ==== */
+ function roleHome(){
+  return client.auth.getSession().then(function(r){
+   var s=r&&r.data&&r.data.session;if(!s)return null;
+   return client.rpc('tayar_my_role').then(function(q){
+    var got=q&&!q.error?String(q.data||'none'):'';
+    return HOME[got]||null;
+   },function(){return null});
+  },function(){return null});
+ }
+ function here(p){return location.pathname.replace(/\/+$/,'').split('/').pop()===p}
+ function goBackHome(){
+  roleHome().then(function(h){
+   if(h&&!here(h)){location.href=h;return}
+   try{history.back()}catch(e){}
+  });
+ }
+ function mountBack(){
+  try{
+   if(!document.body)return;
+   if(!document.getElementById('tyBack')){
+    var b=document.createElement('button');
+    b.id='tyBack';b.type='button';b.setAttribute('aria-label','رجوع');
+    b.innerHTML='<span style="font-size:22px;line-height:1;font-weight:800">›</span>';
+    b.style.cssText='position:fixed;top:10px;left:10px;z-index:9997;width:40px;height:40px;border-radius:50%;border:1px solid rgba(140,140,140,.35);background:var(--card,#fff);color:var(--tx,#111);display:none;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.18);font:inherit;direction:rtl;padding:0';
+    b.onclick=function(){goBackHome()};
+    document.body.appendChild(b);
+   }
+   roleHome().then(function(h){
+    var b=document.getElementById('tyBack');if(!b)return;
+    if(h&&!here(h))b.style.display='flex';
+   });
+  }catch(e){}
+ }
+ function topOverlay(){try{var o=[].slice.call(document.querySelectorAll('.sh.on,.ov.on,.rOv.on'));return o.length?o[o.length-1]:null}catch(e){return null}}
+ function closeOverlay(t){
+  try{
+   var x=t.querySelector('.x,.cl,.close,[data-close]');
+   if(x&&x.click){x.click();return true}
+   t.classList.remove('on');return true;
+  }catch(e){return false}
+ }
+ try{history.replaceState({t:1},'')}catch(e){}
+ try{history.pushState({t:1},'')}catch(e){}
+ window.addEventListener('popstate',function(){
+  var t=topOverlay();
+  if(t&&closeOverlay(t)){try{history.pushState({t:1},'')}catch(e){}return}
+  if(typeof window.tayarBack==='function'){var r=false;try{r=window.tayarBack()===true}catch(e){}
+   if(r){try{history.pushState({t:1},'')}catch(e){}return}}
+  if(location.hash){try{history.replaceState({t:1},'',location.pathname+location.search)}catch(e){}return}
+  roleHome().then(function(h){
+   if(h&&!here(h)){location.href=h;return}
+   var A2=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
+   if(A2&&A2.minimizeApp){try{A2.minimizeApp();return}catch(e){}}
+   try{history.pushState({t:1},'')}catch(e){}
+  });
+ });
+ document.addEventListener('DOMContentLoaded',mountBack);
+ setTimeout(mountBack,1200);
+ setTimeout(mountBack,3500);
+
  var App=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
  if(App&&App.addListener){
   try{
    App.addListener('backButton',function(){
+    try{history.back();return}catch(e){}
     try{
      var ovs=[].slice.call(document.querySelectorAll('.sh.on,.ov.on,.rOv.on'));
      if(ovs.length){
@@ -152,6 +214,8 @@
   client:client,
   session:function(){return client.auth.getSession()},
   guard:checkRole,
+  home:roleHome,
+  back:goBackHome,
   refresh:refreshOnce,
   logout:function(o){return client.auth.signOut(o||{scope:'local'})},
   clear:wipe,
