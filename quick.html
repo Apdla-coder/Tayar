@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-12 -->
+<!-- TYBU-2026-12-09-17 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -437,12 +437,14 @@ function openOrder(id){
   var w=await askv({icon:'🚫',title:'تلغي الطلب ده؟',text:'لو لغيت الطلب، هيتشال من عند الكابتن اللي ماسكه ومش هيتحسب له تسليم ولا فلوس، ومش هيرجع للتوزيع تاني.',input:{placeholder:'السبب (اختياري)'},ok:'ألغي',cancel:'رجوع'});
   if(w===null)return;
   if(window.TN)TN.mute('cancelled:'+r.id);
-  var x=await sb.rpc('tayar_rest_cancel',{p_id:r.id,p_reason:String(w||'')});
+  var sp=spinOn(this),x;try{x=await sb.rpc('tayar_rest_cancel',{p_id:r.id,p_reason:String(w||'')})}finally{sp()}
   if(x.error){toast(x.error.message,'err');return}
   toast('الطلب اتلغى','ok');$('sh').classList.remove('on');await poll();
  };
 }
 $('sh').onclick=function(e){if(e.target===this)this.classList.remove('on')};
+
+function spinOn(el){try{return (window.TYBU&&TYBU.spin)?TYBU.spin(el):function(){}}catch(e){return function(){}}}
 
 async function sendQuick(){
  var p=+$('fPrice').value||0,phone=normPh($('fPhone').value)||$('fPhone').value.trim();
@@ -469,7 +471,7 @@ $('cM').onclick=function(){if(count>1)count--;calc()};
 $('cP').onclick=function(){if(count<10)count++;calc()};
 [].forEach.call(document.querySelectorAll('.chip'),function(c){c.onclick=function(){
  [].forEach.call(document.querySelectorAll('.chip'),function(x){x.classList.remove('on')});c.classList.add('on');flt=c.dataset.f;paintHist()}});
-$('rf').onclick=async function(){this.style.opacity=.5;await poll();this.style.opacity=1;toast('اتحدّث','ok')};
+$('rf').onclick=async function(){this.style.opacity=.5;var sp=spinOn(this);try{await poll()}finally{sp();this.style.opacity=1};toast('اتحدّث','ok')};
 $('th').onclick=flipTheme;
 $('li').onclick=async function(){
  var e=idToEmail($('em').value),p=$('pw').value;
