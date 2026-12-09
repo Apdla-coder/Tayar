@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-49 -->
+<!-- TYBU-2026-12-09-50 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -589,6 +589,7 @@ async function openCap(uid){
   CPD=r.data||{};renderCapDet();
  }catch(e){fail(e);$('shCap').classList.remove('on')}
 }
+var ordKind='all';
 function renderCapDet(){
  var d=CPD,u=d.user||{},st=d.stats||{},sh=d.shifts||{},offs=(d.offices||[]).map(function(x){return x.name}).join(' · ');
  var h='<div class="hd" style="margin-bottom:10px">'+avatar(u)+'<div><div class="ad">'+esc(u.name||'بدون اسم')+(u.banned?' <span class="badge warn">موقوف</span>':'')+'</div>'+
@@ -605,11 +606,19 @@ function renderCapDet(){
  h+='<div class="mini" style="margin-bottom:10px"><button data-pw="'+esc(u.user_id)+'" data-who="'+esc(u.name||phOf(u.email))+'">🔑 كلمة سر</button><button data-ban="'+esc(u.user_id)+'" data-b="'+(u.banned?0:1)+'">'+(u.banned?'تشغيل':'إيقاف')+'</button><button data-coff="'+esc(u.user_id)+'" data-co="'+(COFF[u.user_id]?0:1)+'">'+(COFF[u.user_id]?'تشغيل الطلبات':'إيقاف الطلبات')+'</button></div>';
  h+=(COFF[u.user_id]?'<div class="note" style="margin-bottom:10px">الطلبات موقوفة عنه: مش هيجيله أي طلب من أي مطعم لحد ما تشغّله. حسابه شغال عادي، بيدخل ويشوف أوردراته ويقفل الشيفت.</div>':'');
  var O=d.orders||[];
- h+='<h2 style="margin:6px 0">آخر الأوردرات</h2>'+(O.length?O.map(function(o){
+ var ownN=0,restN=0;O.forEach(function(o){if(o.office_name)restN++;else ownN++});
+ h+='<h2 style="margin:6px 0">آخر الأوردرات</h2>'+
+  '<div class="seg" id="capOrdSeg" style="padding:0 0 10px">'+
+   '<button data-k="all"'+(ordKind==='all'?' class="on"':'')+'>الكل ('+O.length+')</button>'+
+   '<button data-k="own"'+(ordKind==='own'?' class="on"':'')+'>كابتن مستقل ('+ownN+')</button>'+
+   '<button data-k="rest"'+(ordKind==='rest'?' class="on"':'')+'>مطاعم ('+restN+')</button></div>';
+ var OF=O.filter(function(o){return ordKind==='all'||(ordKind==='own'?!o.office_name:!!o.office_name)});
+ h+=(OF.length?OF.map(function(o){
   return '<div class="o"><div class="r1"><div class="ad" dir="ltr">'+esc(o.phone||'—')+'</div><span class="badge '+(o.done?'ok':'')+'">'+(o.done?'اتسلّم':'مستني')+'</span></div>'+
-   '<div class="sub">'+esc(o.addr||'')+'</div><div class="sub">'+dtm(o.ts)+(o.office_name?' · 🏪 '+esc(o.office_name):'')+' · توصيل '+n(o.fee)+' · عمولة '+n(o.comm)+'</div></div>'}).join(''):empty('📦','مفيش أوردرات في الفترة دي',''));
+   '<div class="sub">'+esc(o.addr||'')+'</div><div class="sub">'+dtm(o.ts)+(o.office_name?' · 🏪 '+esc(o.office_name):' · <b style="color:#e35a00">كابتن مستقل · أنشأه '+esc(u.name||phOf(u.email))+'</b>')+' · توصيل '+n(o.fee)+' · عمولة '+n(o.comm)+'</div></div>'}).join(''):empty('📦','مفيش أوردرات في الفترة دي',''));
  $('capBody').innerHTML=h;
 }
+$('capBody').addEventListener('click',function(e){var bt=e.target.closest&&e.target.closest('button[data-k]');if(!bt)return;ordKind=bt.dataset.k;renderCapDet()});
 $('capSeg').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-d]');var d=bt&&bt.dataset.d;if(!d)return;capDays=+d;[].forEach.call(this.children,function(b){b.classList.toggle('on',b.dataset.d===d)});refreshCap()};
 var qCapT=null;$('qCap').oninput=function(){var v=this.value;clearTimeout(qCapT);qCapT=setTimeout(function(){qCapV=v;CAPN=40;renderCap()},180)};
 $('capClose').onclick=function(){$('shCap').classList.remove('on')};
