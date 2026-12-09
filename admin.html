@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-9 -->
+<!-- TYBU-2026-12-09-10 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -322,6 +322,8 @@ var TY=(function(){
 var SB_URL='https://kuzdbttvyoltjrwazfqh.supabase.co';
 var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt1emRidHR2eW9sdGpyd2F6ZnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTM3NTUsImV4cCI6MjExMTI4OTc1NX0.aeVgGuzN9Wv9kA30mW8c_khEmVGWkS-6nBJtBWnYxlI';
 var sb=window.TAYAR_SB;
+var CAPLIM=3,CAPGOT=0;
+function capLim(){if(CAPGOT)return Promise.resolve(CAPLIM);CAPGOT=1;return sb.rpc('tayar_cap_limit').then(function(r){if(r&&!r.error&&+r.data>0)CAPLIM=+r.data;return CAPLIM},function(){return CAPLIM})}
 var PH_DOMAIN='phone.tayar.app';
 var uid=null,office=null,members=[],profs={},orders=[],shifts=[],tab='today',q='',rng=1,ofl='all',ocp='',stl=[];
 
@@ -730,6 +732,7 @@ setTimeout(function(){var b=document.getElementById('boot');if(b)b.classList.rem
   if(!window.office||!office.id){box.innerHTML='<div style="color:#888">الحساب ده مش مربوط بمكتب</div>';return}
   var r=await sb.from('rest_orders').select('*').eq('office_id',office.id).in('status',['new','assigned','picked','cancelled']).order('ts',{ascending:false}).limit(30);
   var c=await sb.rpc('tayar_rest_captains');RC=(c&&!c.error&&c.data)?c.data:[];
+  await capLim();
   if(r.error){box.innerHTML='<div style="color:#c62828">'+e(r.error.message)+'</div>';return}
   var rows=r.data||[];
   if(!rows.length){box.innerHTML='<div style="color:#888">مفيش طلبات</div>';return}
@@ -762,8 +765,8 @@ setTimeout(function(){var b=document.getElementById('boot');if(b)b.classList.rem
    if(x&&x.error){msg(x.error.message);return}msg('اتعدل');load();try{loadAll()}catch(e){}}});
   [].forEach.call(box.querySelectorAll('[data-as]'),function(b){b.onclick=async function(){
    var o=rows.filter(function(y){return y.id===+b.dataset.as})[0];if(!o)return;
-   var free=RC.filter(function(c){return !c.busy&&c.id!==o.cap_id});
-   if(!free.length){msg('مفيش كابتن فاضي دلوقتي');return}
+   var free=RC.filter(function(c){return (c.busy||0)<CAPLIM&&c.id!==o.cap_id});
+   if(!free.length){msg('مفيش كابتن متاح دلوقتي');return}
    var pick=await q({icon:'🛵',title:'تعيين على مين؟',text:free.map(function(c,i){return (i+1)+') '+(c.name||c.phone)}).join('\n'),input:{placeholder:'رقم الكابتن من القائمة'},ok:'عيّن',cancel:'رجوع'});
    if(pick===null)return;
    var k=parseInt(pick,10)-1,c=free[k];if(!c){msg('رقم غلط');return}

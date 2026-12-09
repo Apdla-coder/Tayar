@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-9 -->
+<!-- TYBU-2026-12-09-10 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -417,6 +417,8 @@ var TY=(function(){
 var SB_URL='https://kuzdbttvyoltjrwazfqh.supabase.co';
 var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt1emRidHR2eW9sdGpyd2F6ZnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTM3NTUsImV4cCI6MjExMTI4OTc1NX0.aeVgGuzN9Wv9kA30mW8c_khEmVGWkS-6nBJtBWnYxlI';
 var sb=window.TAYAR_SB;
+var CAPLIM=3,CAPGOT=0;
+function capLim(){if(CAPGOT)return Promise.resolve(CAPLIM);CAPGOT=1;return sb.rpc('tayar_cap_limit').then(function(r){if(r&&!r.error&&+r.data>0)CAPLIM=+r.data;return CAPLIM},function(){return CAPLIM})}
 var PH_DOMAIN='phone.tayar.app';
 
 var uid=null,me=null,tab='ov';
@@ -959,11 +961,13 @@ async function loadRest(){
  REST=r.data||[];
  var c=await sb.rpc('tayar_rest_captains');
  RCAP=(c&&!c.error&&c.data)?c.data:[];
+ await capLim();
  renderRest();
 }
 async function loadSet(){
  await loadZones();
  try{var c=await sb.rpc('tayar_rest_captains');RCAP=(c&&!c.error&&c.data)?c.data:[]}catch(e){RCAP=[]}
+ await capLim();
  try{var l=await sb.rpc('tayar_rest_links');RLINKS=(l&&!l.error&&l.data)?l.data:[]}catch(e){RLINKS=[]}
  renderLinks();
 }
@@ -1000,7 +1004,7 @@ function renderRest(){
  if(nw.length){
   h+='<h2>طلبات جديدة</h2>';
   h+=nw.map(function(o){
-   var caps=RCAP.filter(function(c){return !c.busy}).slice(0,3);
+   var caps=RCAP.filter(function(c){return (c.busy||0)<CAPLIM}).slice(0,3);
    var chips=caps.length?caps.map(function(c){
      return '<button data-a="'+o.id+'" data-c="'+c.id+'" style="flex:1 1 30%;border:1px solid var(--br);background:var(--card);color:var(--tx);border-radius:11px;padding:9px 8px;font:inherit;font-size:12px;font-weight:800">'+esc(c.name||c.phone)+'</button>'}).join(''):
     '<div style="font-size:12px;color:var(--mu);padding:6px 2px">مفيش كابتن على شفت دلوقتي — الطلب مستني أول كابتن يفتح شفت</div>';
@@ -1016,10 +1020,10 @@ function renderRest(){
  if(ac.length){
   h+='<h2>شغال دلوقتي</h2>';
   h+=ac.map(function(o){
-   var free=RCAP.filter(function(c){return !c.busy&&c.id!==o.cap_id}).slice(0,3);
+   var free=RCAP.filter(function(c){return (c.busy||0)<CAPLIM&&c.id!==o.cap_id}).slice(0,3);
    var chips=free.length?free.map(function(c){
      return '<button data-a="'+o.id+'" data-c="'+c.id+'" style="flex:1 1 30%;border:1px solid var(--br);background:var(--card);color:var(--tx);border-radius:11px;padding:8px;font:inherit;font-size:12px;font-weight:800">'+esc(c.name||c.phone)+'</button>'}).join(''):
-     '<div style="font-size:12px;color:var(--mu);padding:6px 2px">مفيش كابتن فاضي دلوقتي</div>';
+     '<div style="font-size:12px;color:var(--mu);padding:6px 2px">مفيش كابتن متاح دلوقتي</div>';
    return '<div class="o"><div class="r1"><div class="ad">'+esc(o.office_name||'مطعم')+'</div>'+restPill(o.status)+'</div>'+
     '<div class="sub">'+esc(o.addr)+'</div>'+
     '<div class="sub">الكابتن: '+esc(o.cap_name||o.cap_phone||'—')+' · '+n(o.price)+' ج · '+dtm(o.ts)+'</div>'+rstWhy(o)+
