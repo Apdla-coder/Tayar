@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-12 -->
+<!-- TYBU-2026-12-09-13 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -483,7 +483,7 @@ function openOrder(id){
   '<button class="btn s" id="cls">إغلاق</button>';
  $('sh').classList.add('on');
  $('cls').onclick=function(){$('sh').classList.remove('on')};
- if($('cn'))$('cn').onclick=async function(){
+ if($('cn'))$('cn').onclick=async function(){TYBU.spin(this);
   var w=await askv({icon:'🚫',title:'تلغي الطلب ده؟',text:'لو لغيت الطلب، هيتشال من عند الكابتن اللي ماسكه ومش هيتحسب له تسليم ولا فلوس، ومش هيرجع للتوزيع تاني.',input:{placeholder:'السبب (اختياري)'},ok:'ألغي',cancel:'رجوع'});
   if(w===null)return;
   if(window.TN)TN.mute('cancelled:'+r.id);
@@ -542,7 +542,7 @@ function openAdd(){
   '<button class="btn" id="nGo">ضيف الكابتن</button><button class="btn s" id="nNo">إلغاء</button>';
  $('sh').classList.add('on');
  $('nNo').onclick=function(){$('sh').classList.remove('on')};
- $('nGo').onclick=async function(){
+ $('nGo').onclick=async function(){TYBU.spin(this);
   var raw=$('nPh').value.trim();
   var p=raw.indexOf('@')>-1?raw.toLowerCase():normPh(raw);
   if(!p){toast('اكتب رقم موبايل صحيح أو إيميل','err');return}
@@ -569,7 +569,7 @@ function openCap(id){
   '<button class="btn s" id="cNo">إغلاق</button>';
  $('sh').classList.add('on');
  $('cNo').onclick=function(){$('sh').classList.remove('on')};
- $('cRm').onclick=async function(){
+ $('cRm').onclick=async function(){TYBU.spin(this);
   if(!(await ask('تشيل '+c.name+' من كباتن المطعم؟')))return;
   var r=await sb.rpc('tayar_rest_cap_remove',{p_cap:c.id});
   if(r.error){toast(r.error.message,'err');return}
@@ -592,7 +592,7 @@ function openCut(){
  $('cV').oninput=pv;pv();
  $('sh').classList.add('on');
  $('cNo').onclick=function(){$('sh').classList.remove('on')};
- $('cGo').onclick=async function(){
+ $('cGo').onclick=async function(){TYBU.spin(this);
   var val=+$('cV').value||0;
   if(ct==='pct'&&(val<0||val>100)){toast('النسبة من 0 لـ 100','err');return}
   if(ct==='fix'&&val<0){toast('اكتب مبلغ صحيح','err');return}
@@ -616,9 +616,9 @@ $('fPrice').oninput=calc;
 [].forEach.call(document.querySelectorAll('nav button'),function(b){b.onclick=function(){go(b.dataset.t);if(b.dataset.t==='orders')poll();if(b.dataset.t==='caps')loadCaps()}});
 [].forEach.call(document.querySelectorAll('#vOrders .chip'),function(c){c.onclick=function(){
  [].forEach.call(document.querySelectorAll('#vOrders .chip'),function(x){x.classList.remove('on')});c.classList.add('on');flt=c.dataset.f;paintHist()}});
-$('rf').onclick=async function(){this.style.opacity=.5;await poll();this.style.opacity=1;toast('اتحدّث','ok')};
+$('rf').onclick=async function(){TYBU.spin(this);this.style.opacity=.5;await poll();this.style.opacity=1;toast('اتحدّث','ok')};
 $('th').onclick=flipTheme;$('th2').onclick=flipTheme;
-$('oSave').onclick=async function(){
+$('oSave').onclick=async function(){TYBU.spin(this);
  var a=$('oAddr').value.trim(),p=$('oPhone').value.trim();
  if(a.length<5){toast('اكتب عنوان المطعم','err');$('oAddr').focus();return}
  this.disabled=true;
@@ -817,8 +817,9 @@ TN.audience=function(t,r){return (TN.EVENTS[t]&&TN.EVENTS[t].indexOf('restaurant
  var bar=document.createElement('div');bar.className='tybb';bar.innerHTML='<i></i>';
  var bgUntil=0;
  var veil=null,spins=[],depth=0,showT=null,veilT=null,lastStart=0,wdT=null;
+ function clearSpinMarks(){try{var bs=document.querySelectorAll('button,[role="button"]');for(var i=0;i<bs.length;i++){var b=bs[i];if(b.__sp){try{b.innerHTML=b.__sp.h;delete b.__sp}catch(e){}}}}catch(e){}}
  function clearSpins(){spins.forEach(function(b){try{b.disabled=false;if(b.__h!=null){b.innerHTML=b.__h;delete b.__h}}catch(e){}});spins=[]}
- function off(){clearTimeout(showT);clearTimeout(veilT);clearTimeout(wdT);bar.classList.remove('on');if(veil){veil.remove();veil=null}clearSpins()}
+ function off(){clearTimeout(showT);clearTimeout(veilT);clearTimeout(wdT);bar.classList.remove('on');if(veil){veil.remove();veil=null}clearSpins();clearSpinMarks()}
  function show(msg){
   if(!bar.isConnected)document.body.appendChild(bar);
   bar.classList.add('on');
@@ -843,7 +844,7 @@ TN.audience=function(t,r){return (TN.EVENTS[t]&&TN.EVENTS[t].indexOf('restaurant
    var bs=document.querySelectorAll('button,[role="button"]'),t=Date.now();
    for(var i=0;i<bs.length;i++){var b=bs[i];
     if(!b.__sp)continue;
-    if(t-b.__sp.d<8000)continue;
+    if(t-b.__sp.d<3000)continue;
     try{b.innerHTML=b.__sp.h;delete b.__sp}catch(e){}
    }
   }catch(e){}
