@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-55 -->
+<!-- TYBU-2026-12-09-56 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -605,7 +605,7 @@ async function openCap(uid){
     var ro2=await api('orders',{days:cpDays});
     var mine=((ro2&&ro2.orders)||[]).filter(function(o){return nmC&&(o.captain_name||'').trim()===nmC});
     var e0=document.getElementById('capOrdEmpty');if(e0&&mine.length)e0.parentNode.removeChild(e0);
-    if(mine.length)$('capBody').innerHTML+='<h2 style="margin:12px 0 6px">آخر الأوردرات</h2>'+
+    if(mine.length)$('capBody').innerHTML+=
      '<div class="note" style="margin:0 0 8px">الليستة دي من نداء الأوردرات العام، لأن نداء الكابتن رجّع صفر أوردر.</div>'+
      mine.slice(0,30).map(function(o){
       return '<div class="o"><div class="r1"><div class="ad" dir="ltr">'+esc(o.phone||'—')+'</div><span class="badge '+(o.done?'ok':'')+'">'+(o.done?'اتسلّم':'مستني')+'</span></div>'+
@@ -637,10 +637,10 @@ function renderCapDet(){
  var O=d.orders||[];
  var ownN=0,restN=0;O.forEach(function(o){if(o.office_name)restN++;else ownN++});
  h+='<h2 style="margin:6px 0">آخر الأوردرات</h2>'+
-  '<div class="seg" id="capOrdSeg" style="padding:0 0 10px">'+
+  (O.length?'<div class="seg" id="capOrdSeg" style="padding:0 0 10px">'+
    '<button data-k="all"'+(ordKind==='all'?' class="on"':'')+'>الكل ('+O.length+')</button>'+
    '<button data-k="own"'+(ordKind==='own'?' class="on"':'')+'>كابتن مستقل ('+ownN+')</button>'+
-   '<button data-k="rest"'+(ordKind==='rest'?' class="on"':'')+'>مطاعم ('+restN+')</button></div>';
+   '<button data-k="rest"'+(ordKind==='rest'?' class="on"':'')+'>مطاعم ('+restN+')</button></div>':'');
  var OF=O.filter(function(o){return ordKind==='all'||(ordKind==='own'?!o.office_name:!!o.office_name)});
  if(O.length&&!OF.length){h+=empty('🔎','مفيش أوردرات في الفلتر ده','دوس «الكل» تشوف الـ'+O.length+' كلهم')+'<div style="padding:0 0 12px"><button data-k="all" style="width:100%;border:1px solid var(--pr);background:rgba(255,107,26,.1);color:var(--pr);border-radius:12px;padding:11px;font:inherit;font-size:13px;font-weight:800">اعرض الكل ('+O.length+')</button></div>'}
  h+=(OF.length?OF.map(function(o){
