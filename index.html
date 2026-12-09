@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-55 -->
+<!-- TYBU-2026-12-09-64 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -475,7 +475,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>صوت الطلبات الجديدة (مطعم / سريع)</label><select id="nt_snd"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
 <button class="btn" id="upd_now" type="button" style="margin-top:8px">تحديث النسخة</button>
-<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-55</div>
+<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-64</div>
 </div></div>
 <div class="grp"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
 <label>اسم الجهة (مطعم / مكتب)</label><input id="cname" placeholder="المطعم">
@@ -983,9 +983,10 @@ function cardHTML(o,PI,head){
  return (head||'')+'<div class="o'+(o.cancelled?' canc':(o.done?' done':''))+(o.__inf?' inf':'')+'" data-oid="'+o.id+'">'+
   '<div class="cTop"><div class="cId">'+badge+'<div class="cName">'+title+'</div></div><div class="tot">'+n(+o.price+ +o.fee)+' ج</div></div>'+
   '<div class="cAddr">'+ico('pin')+(nm?esc(ad||'بدون عنوان'):'<span class="cPh" dir="ltr">'+esc(o.phone)+(o.phone2?' · '+esc(o.phone2):'')+'</span>')+'</div>'+
+  ((rj&&rj.phone)?'<div class="cAddr"><a href="tel:'+esc(rj.phone)+'" style="color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:6px">'+ico('phone')+'<span dir="ltr">'+esc(rj.phone)+'</span><span style="font-size:11px;opacity:.7">المطعم</span></a></div>':'')+
   (fl.length?'<div class="cFl">'+fl.join('')+'</div>':'')+
   '<div class="cMeta">'+meta+'</div>'+
-  (o.notes?'<div class="cNote">ملاحظة: '+esc(o.notes)+'</div>':'')+
+  (o.notes&&String(o.notes).indexOf('توصيل مطعم')!==0?'<div class="cNote">ملاحظة: '+esc(o.notes)+'</div>':'')+
   acts+sub+
  '</div>';
 }
@@ -1117,8 +1118,20 @@ function render(){
 var RMAP={},RMAP_OK=false,ENDED={};
 async function loadRestMap(){
  RMAP={};RMAP_OK=false;if(!uid){RMAP_OK=true;return}
- try{var r=await sb.from('rest_orders').select('id,order_id,status,office_addr,created_by,problem_reason,problem_note,problem_ts').eq('cap_id',uid).in('status',['assigned','picked']);
-  if(r&&!r.error){(r.data||[]).forEach(function(x){if(x.order_id)RMAP[x.order_id]={id:x.id,status:x.status,office_addr:x.office_addr||'',created_by:x.created_by||null,problem_reason:x.problem_reason||'',problem_note:x.problem_note||'',problem_ts:x.problem_ts||0};delete ENDED[x.order_id]});RMAP_OK=true}}catch(e){}
+ try{
+  var r=await sb.from('rest_orders').select('id,order_id,status,office_name,office_addr,created_by,problem_reason,problem_note,problem_ts').eq('cap_id',uid).in('status',['assigned','picked']);
+  if(r&&!r.error){
+   (r.data||[]).forEach(function(x){if(x.order_id)RMAP[x.order_id]={id:x.id,status:x.status,name:x.office_name||'',office_addr:x.office_addr||'',created_by:x.created_by||null,problem_reason:x.problem_reason||'',problem_note:x.problem_note||'',problem_ts:x.problem_ts||0};delete ENDED[x.order_id]});
+   RMAP_OK=true;
+   try{
+    var ids=Object.keys(RMAP).map(Number);
+    if(ids.length){
+     var q=await sb.rpc('tayar_rest_offices',{p_orders:ids});
+     if(q&&!q.error&&q.data&&Array.isArray(q.data.offices))q.data.offices.forEach(function(x){var m=RMAP[x.order_id];if(m){if(x.name&&!m.name)m.name=x.name;m.phone=x.phone||''}});
+    }
+   }catch(e){}
+  }
+ }catch(e){}
 }
 async function rpick(oid,btn){
  var rj=RMAP[oid];if(!rj)return;
