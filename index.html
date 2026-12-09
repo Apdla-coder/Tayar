@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-8 -->
+<!-- TYBU-2026-12-09-9 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -284,8 +284,8 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <div class="boot on" id="boot"><span class="bsp"></span><b>بنجهز حسابك...</b></div>
 <header><div class="hd"><span class="tlg"><img class="to" src="logo-orange.png" alt="" width="40" height="40"><img class="td" src="logo-dark.png" alt="" width="40" height="40"></span><img id="logo" class="logo" alt="" hidden><div><h1 id="h1">طيّار بنها</h1><small id="dt"></small></div></div><div class="hr"><div class="av" id="av">👤</div><button class="thb gear" id="thb" aria-label="نهاري / ليلي" onclick="toggleTheme()"></button><button class="gear" id="gb" aria-label="الإعدادات"></button></div></header>
 <div class="shb" id="shb"></div>
-<div class="ub web" id="ubw"><div class="ubt"><b>فيه تحديث جديد جاهز</b><span id="ubwt">تحديث خفيف، بياخد ثواني ومش هيمسح حاجة.</span></div><button id="ubwb">حدّث دلوقتي</button></div>
-<div class="ub apk" id="uba"><div class="ubt"><b>فيه نسخة جديدة من طيّار</b><span id="ubat"></span></div><a class="ubb" id="ubab" href="#" target="_blank" rel="noopener">حمّل التحديث</a></div>
+<div class="ub web" id="ubw"><div class="ubt"><b>فيه تحديث جديد جاهز</b><span id="ubwt">تحديث خفيف، بياخد ثواني ومش هيمسح حاجة.</span></div><button id="ubwb">حدّث دلوقتي</button><button class="ubx" id="ubwx" type="button" aria-label="بعدين">✕</button></div>
+<div class="ub apk" id="uba"><div class="ubt"><b>فيه نسخة جديدة من طيّار</b><span id="ubat"></span></div><a class="ubb" id="ubab" href="#" target="_blank" rel="noopener">حمّل التحديث</a><button class="ubx" id="ubax" type="button" aria-label="بعدين">✕</button></div>
 <div class="ub sync" id="ubs"><div class="ubt"><b id="ubst"></b><span id="ubss"></span></div><button id="ubsb">إعادة المحاولة</button></div>
 <div class="vt" id="vt"><button data-v="orders" class="on" id="vt_o"></button><button data-v="stats" id="vt_s"></button></div>
 <div class="tabs" id="tabs">
@@ -385,7 +385,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>صوت الطلبات الجديدة (مطعم / سريع)</label><select id="nt_snd"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
 <button class="btn" id="upd_now" type="button" style="margin-top:8px">تحديث النسخة</button>
-<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-8</div>
+<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-9</div>
 </div></div>
 <div class="grp"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
 <label>اسم الجهة (مطعم / مكتب)</label><input id="cname" placeholder="المطعم">
@@ -404,7 +404,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label style="margin-top:2px">نسخة احتياطية</label><div class="note">بينزّل كل أوردراتك في ملف CSV يفتح في Excel أو Google Sheets.</div><button class="btn" id="expb" style="background:var(--bl)">تصدير الأوردرات (CSV)</button>
 <label style="margin-top:14px">تغيير كلمة السر</label><input id="npw" type="password" dir="ltr" autocomplete="new-password" placeholder="٦ حروف على الأقل"><button class="btn" id="pwb" style="background:var(--bl)">تغيير كلمة السر</button>
 <button class="btn" id="instBtn" style="background:var(--bl);display:none;margin-top:14px" onclick="TayarInstall.install()">ثبّت التطبيق على موبايلك</button>
-<button class="btn" id="updBtn" style="background:transparent;color:var(--tx);border:2px solid var(--tx);margin-top:10px">🔄 تحقق من التحديثات</button>
+<button class="btn" id="updBtn" data-nospin style="background:transparent;color:var(--tx);border:2px solid var(--tx);margin-top:10px">🔄 تحقق من التحديثات</button>
 <button class="btn" style="background:var(--bl);margin-top:10px" onclick="$('cf').classList.remove('on');AppTour.start()">شرح التطبيق</button>
 </div></div>
 <div class="grp"><button type="button" class="gr" onclick="grpTog(this)">الدعم الفني<span>‹</span></button><div class="grb" hidden>
@@ -1630,11 +1630,12 @@ function apkTap(e){
  if(!w){try{location.href=u}catch(x){}}}
 
 /* زرار «تحقق من التحديثات» في الإعدادات: بيفحص نسخة الموقع ونسخة الـAPK، ولو مفيش جديد بيحدّث الصفحة بآخر ملفات */
+var updBusy=false;
 function updFresh(){
  var fs=['./','index.html','welcome.js','app-tour.js','autofill.js','native-notify.js'];
  return Promise.all(fs.map(function(f){return fetch(f,{cache:'reload'}).catch(function(){})}))}
 async function updRun(){
- var b=el('updBtn');if(!b||b.disabled)return;
+ var b=el('updBtn');if(!b||updBusy)return;updBusy=true;
  var old=b.textContent;b.disabled=true;b.textContent='بنفحص...';
  var msg='',kind='info',reload=false,stop=false;
  try{
@@ -1647,7 +1648,7 @@ async function updRun(){
   if(r&&r.shown){el('cf').classList.remove('on');msg='فيه نسخة جديدة من التطبيق. اضغط «تحميل» في الشريط فوق.';kind='ok'}
   else{msg='أنت على آخر نسخة'+(r&&r.mine?' ('+r.mine.name+')':'')+'. بنحدّث الصفحة...';reload=true}
  }catch(e){msg='تعذر الفحص. اتأكد من النت وجرّب تاني.';kind='err'}
- b.disabled=false;b.textContent=old;
+ b.disabled=false;b.textContent=old;updBusy=false;
  TY.toast(msg,kind,5000);
  if(reload)updFresh().then(function(){setTimeout(function(){try{location.reload()}catch(e){}},900)})}
 
