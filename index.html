@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-4 -->
+<!-- TYBU-2026-12-09-5 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -384,7 +384,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 </div>
 <label>صوت الطلبات الجديدة (مطعم / سريع)</label><select id="nt_snd"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
-<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-4</div>
+<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-5</div>
 </div></div>
 <div class="grp"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
 <label>اسم الجهة (مطعم / مكتب)</label><input id="cname" placeholder="المطعم">
@@ -1301,7 +1301,7 @@ setInterval(function(){try{$('locsh').value=locWant()?'1':'0';locSync()}catch(e)
 
 setTimeout(function(){var b=document.getElementById('boot');if(b)b.classList.remove('on')},6000);
 
- if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(r){window.swReg=r;try{window.dispatchEvent(new Event('tayar-sw'))}catch(e){}}).catch(function(){})})}
+ if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){window.swReg=r;try{r.update().catch(function(){})}catch(e){}try{window.dispatchEvent(new Event('tayar-sw'))}catch(e){}}).catch(function(){})})}
 
 /* === صوت + إشعارات (إضافة فقط) === */
 var AC;
@@ -1629,8 +1629,9 @@ try{
 
 if('serviceWorker' in navigator){
  try{
+  window.__hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',function(){
-   if(!swWant||swReloading)return;swReloading=true;try{location.reload()}catch(e){}});
+   if(swReloading||!(swWant||window.__hadCtl))return;swReloading=true;try{location.reload()}catch(e){}});
   window.addEventListener('tayar-sw',function(){swWatch(window.swReg)});
   if(window.swReg)swWatch(window.swReg);
   setInterval(function(){if(swReg&&!document.hidden)try{swReg.update().catch(function(){})}catch(e){}},20*6e4);

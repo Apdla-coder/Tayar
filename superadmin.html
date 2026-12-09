@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-4 -->
+<!-- TYBU-2026-12-09-5 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -1118,7 +1118,16 @@ $('zAdd').onclick=async function(){
 };
 $('rReload').onclick=function(){loadRest()};
 $('sReload').onclick=function(){loadSet()};
-setInterval(function(){if(!document.hidden&&!window.__bye&&!$('vRest').hidden)loadRest()},20000);
+var __saRT=null,__saDirty=false;
+function saRestVisible(){return !document.hidden&&!window.__bye&&!!me&&!$('app').hidden&&!$('vRest').hidden}
+function saRestPoll(){if(!saRestVisible()){__saDirty=true;return}try{loadRest()}catch(e){}}
+function saRestLoop(){clearTimeout(__saRT);__saRT=setTimeout(function(){saRestPoll();saRestLoop()},20000)}
+document.addEventListener('visibilitychange',function(){
+ if(document.hidden){clearTimeout(__saRT);__saRT=null;return}
+ saRestLoop();
+ if(__saDirty){__saDirty=false;saRestPoll()}
+});
+saRestLoop();
 </script>
 
 <script>
@@ -1271,7 +1280,7 @@ TN.watchRows=function(a,b,c){return TN.watchOrders(a,b,c)};
 (function(){
  var w=TN.watchRows(function(){return REST},function(){return null},{route:'superadmin.html'});
  var lr=loadRest;loadRest=async function(){var x=await lr.apply(this,arguments);try{w()}catch(e){}return x};
- try{sb.channel('sa-rest-live').on('postgres_changes',{event:'*',schema:'public',table:'rest_orders'},function(){clearTimeout(window._saT);window._saT=setTimeout(function(){try{loadRest()}catch(e){}},2500)}).subscribe()}catch(e){}
+ try{sb.channel('sa-rest-live').on('postgres_changes',{event:'*',schema:'public',table:'rest_orders'},function(){if(document.hidden||window.__bye){__saDirty=true;return}clearTimeout(window._saT);window._saT=setTimeout(function(){try{saRestPoll()}catch(e){}},2500)}).subscribe()}catch(e){}
 })();
 
 TN.me=function(){return {role:'platform_admin',user_id:uid}};
