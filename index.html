@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-19 -->
+<!-- TYBU-2026-12-09-20 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -272,6 +272,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 .ub.web.on .ubt span,.ub.apk.on .ubt span{font-size:13px}
 .ub.web.on button,.ub.web.on a.ubb,.ub.apk.on button,.ub.apk.on a.ubb{flex:1 1 100%;display:block;background:#fff;color:#E8480C;font-size:16px;font-weight:900;padding:12px;border-radius:13px;box-shadow:none}
 .dfr{display:flex;gap:6px;overflow-x:auto;padding:8px 16px 2px}
+.dfr[hidden]{display:none}
 .dfr::-webkit-scrollbar{display:none}
 .dfr button{flex:0 0 auto;border:1px solid #e6e8ec;background:#fff;color:#4a4f57;border-radius:999px;padding:7px 12px;font:inherit;font-size:12.5px;font-weight:800;white-space:nowrap}
 .dfr button.on{background:#E8480C;border-color:#E8480C;color:#fff}
@@ -386,7 +387,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>صوت الطلبات الجديدة (مطعم / سريع)</label><select id="nt_snd"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
 <button class="btn" id="upd_now" type="button" style="margin-top:8px">تحديث النسخة</button>
-<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-19</div>
+<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-20</div>
 </div></div>
 <div class="grp"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
 <label>اسم الجهة (مطعم / مكتب)</label><input id="cname" placeholder="المطعم">
@@ -785,7 +786,7 @@ function dfApply(){
 }
 function dfSet(k){
  DF.k=k;
- $('dfc').hidden=!(k==='all'||k==='custom');
+ rngRows();
  if(k==='custom'){
   if(!$('dfFrom').value&&!$('dfTo').value){var d1=new Date(),d0=new Date(d1.getTime()-6*864e5);$('dfFrom').value=dk(d0);$('dfTo').value=dk(d1)}
   return;
@@ -1062,7 +1063,14 @@ $('save').onclick=async function(){
  var now=new Date(),o={id:genId(),ts:now.getTime(),day:sday(s),shift_id:s.id,phone:p,phone2:$('ph2').value.trim(),notes:$('nt').value.trim(),tip:0,addr:$('ad').value.trim(),price:pp,fee:ff,comm:cc,done:false};if(office)o.office_id=office.id;
  orders.push(o);['ph','ph2','ad','nt','pr','fe','cm'].forEach(function(i){$(i).value=''});closeSh();view='orders';render();try{window.scrollTo(0,0)}catch(e){}
  qop('orders','insert',o.id,o);saved('تم حفظ الأوردر')};
-function setTab(){[].forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.dataset.r===range)})}
+function setTab(){[].forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.dataset.r===range)});rngRows()}
+function rngRows(){
+ try{
+  var on=range==='all';
+  $('dfr').hidden=!on;
+  $('dfc').hidden=!(on&&(DF.k==='all'||DF.k==='custom'));
+ }catch(e){}
+}
 $('fd').onchange=function(){selDay=this.value||selDay;selShift='all';render()};
 $('fs').onchange=function(){selShift=this.value;render()};
 $('tabs').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-r]');var r=bt&&bt.dataset.r;if(!r)return;range=r;setTab();render()};
