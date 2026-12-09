@@ -384,6 +384,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 </div>
 <label>صوت الطلبات الجديدة (مطعم / سريع)</label><select id="nt_snd"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
+<button class="btn" id="upd_now" type="button" style="margin-top:8px">تحديث النسخة</button>
 <div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-5</div>
 </div></div>
 <div class="grp"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
@@ -1324,6 +1325,14 @@ function ntfInit(){var S=tayarNS();$('nt_on').value=S.on?'1':'0';$('nt_late').va
 function ntfSave(){try{localStorage.setItem('tayar_ntf',JSON.stringify({on:$('nt_on').value==='1',late:+$('nt_late').value,long:$('nt_long').value==='1',again:$('nt_again').value==='1',snd:$('nt_snd').value==='1'}))}catch(e){}}
 ['nt_on','nt_late','nt_long','nt_again','nt_snd'].forEach(function(i){$(i).onchange=ntfSave});
 function b64u8(s){var b=atob(String(s).replace(/-/g,'+').replace(/_/g,'/'));var a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+async function tayarForceUpdate(){
+ var b=$('upd_now');if(b){b.disabled=true;b.textContent='بنحدّث...'}
+ try{if(navigator.serviceWorker){var rs=await navigator.serviceWorker.getRegistrations();for(var i=0;i<rs.length;i++){try{await rs[i].unregister()}catch(e){}}}}catch(e){}
+ try{if(window.caches){var ks=await caches.keys();for(var k=0;k<ks.length;k++){try{await caches.delete(ks[k])}catch(e){}}}}catch(e){}
+ var u=location.origin+location.pathname+'?v='+Date.now();
+ try{location.replace(u)}catch(e){location.href=u}
+}
+document.addEventListener('click',function(e){var t=e.target;if(t&&t.id==='upd_now')tayarForceUpdate()});
 function ntPst(t){var e=$('nt_pstate');if(!e)return;if(t){e.hidden=false;e.textContent=t}else{e.hidden=true;e.textContent=''}}
 async function pushOn(){
  var b=$('nt_push'),LBL='شغّل الإشعارات',NP=window.TayarPush;
