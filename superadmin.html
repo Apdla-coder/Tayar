@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-56 -->
+<!-- TYBU-2026-12-09-57 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -599,18 +599,14 @@ async function openCap(uid){
  try{
   var r=await sb.rpc('tayar_admin_captain',{p_user:uid,p_days:cpDays});
   if(r.error)throw new Error(r.error.message);
-  CPD=r.data||{};renderCapDet();
-  if(!((CPD.orders||[]).length)){try{
-    var nmC=((CPD.user||{}).name||'').trim();
+  CPD=r.data||{};
+  if(!((CPD.orders||[]).length)){
+   try{var nmC=((CPD.user||{}).name||'').trim();
     var ro2=await api('orders',{days:cpDays});
     var mine=((ro2&&ro2.orders)||[]).filter(function(o){return nmC&&(o.captain_name||'').trim()===nmC});
-    var e0=document.getElementById('capOrdEmpty');if(e0&&mine.length)e0.parentNode.removeChild(e0);
-    if(mine.length)$('capBody').innerHTML+=
-     '<div class="note" style="margin:0 0 8px">الليستة دي من نداء الأوردرات العام، لأن نداء الكابتن رجّع صفر أوردر.</div>'+
-     mine.slice(0,30).map(function(o){
-      return '<div class="o"><div class="r1"><div class="ad" dir="ltr">'+esc(o.phone||'—')+'</div><span class="badge '+(o.done?'ok':'')+'">'+(o.done?'اتسلّم':'مستني')+'</span></div>'+
-       '<div class="sub">'+esc(o.addr||'')+'</div><div class="sub">'+dtm(o.ts)+(o.office_name?' · 🏪 '+esc(o.office_name):' · <b style="color:#e35a00">كابتن مستقل</b>')+' · توصيل '+n(o.fee)+' · عمولة '+n(o.comm)+'</div></div>'}).join('');
-   }catch(e){}}
+    if(mine.length){CPD.orders=mine;CPD.__fb=true}}catch(e){}
+  }
+  renderCapDet();
   try{var lg=await sb.rpc('tayar_admin_settle_log',{p_cap:uid,p_days:365});
    if(!lg.error){var SL=(lg.data&&lg.data.settles)||[];
     if(SL.length)$('capBody').innerHTML+='<h2 style="margin:12px 0 6px">آخر التصفيات</h2>'+SL.slice(0,5).map(function(s){
@@ -626,17 +622,22 @@ function renderCapDet(){
   '<div class="sub">'+(offs?'🏪 '+esc(offs):'كابتن مستقل')+' · اتسجل '+(u.created_at?dt(u.created_at):'—')+'</div></div>'+
   (COFF[u.user_id]?'<span class="badge warn">الطلبات موقوفة</span>':'')+'</div>';
  h+='<div class="seg" id="cpSeg" style="padding:0 0 10px"><button data-d="1"'+(cpDays===1?' class="on"':'')+'>النهاردة</button><button data-d="7"'+(cpDays===7?' class="on"':'')+'>٧ أيام</button><button data-d="30"'+(cpDays===30?' class="on"':'')+'>٣٠ يوم</button></div>';
- var net=(+st.comm||0);
+ var O=d.orders||[];
+ var feeS=0,commS=0,dnS=0;
+ O.forEach(function(o){if(o.done){dnS++;feeS+=+o.fee||0;commS+=+o.comm||0}});
+ var haveO=!!O.length;
+ var commV=haveO?commS:(+st.comm||0);
+ var net=haveO?(feeS-commS):(+st.comm||0);
  h+='<div class="stats" style="padding:0 0 10px">'+
-  '<div class="st hl"><span>صافي</span><b>'+n(net)+' ج</b><em>عمولة '+n(st.comm)+'</em></div>'+
+  '<div class="st hl"><span>صافي</span><b>'+n(net)+' ج</b><em>'+(haveO?('محصّل '+n(feeS)+' · عمولة '+n(commV)):('عمولة '+n(commV)))+'</em></div>'+
   '<div class="st"><span>الأوردرات</span><b>'+(st.orders||0)+'</b><em>اتسلّم '+(st.done||0)+'</em></div>'+
   '<div class="st"><span>الشيفتات</span><b>'+(sh.count||0)+'</b><em>'+n(sh.hours)+' ساعة'+(sh.open?' · شيفت مفتوح':'')+'</em></div>'+
   '<div class="st"><span>آخر أوردر</span><b style="font-size:14px">'+hrs(st.last_ts)+'</b></div></div>';
  h+='<div class="mini" style="margin-bottom:10px"><button data-pw="'+esc(u.user_id)+'" data-who="'+esc(u.name||phOf(u.email))+'">🔑 كلمة سر</button><button data-ban="'+esc(u.user_id)+'" data-b="'+(u.banned?0:1)+'">'+(u.banned?'تشغيل':'إيقاف')+'</button><button data-coff="'+esc(u.user_id)+'" data-co="'+(COFF[u.user_id]?0:1)+'">'+(COFF[u.user_id]?'تشغيل الطلبات':'إيقاف الطلبات')+'</button></div>';
  h+=(COFF[u.user_id]?'<div class="note" style="margin-bottom:10px">الطلبات موقوفة عنه: مش هيجيله أي طلب من أي مطعم لحد ما تشغّله. حسابه شغال عادي، بيدخل ويشوف أوردراته ويقفل الشيفت.</div>':'');
- var O=d.orders||[];
  var ownN=0,restN=0;O.forEach(function(o){if(o.office_name)restN++;else ownN++});
  h+='<h2 style="margin:6px 0">آخر الأوردرات</h2>'+
+  (d.__fb?'<div class="note" style="margin:0 0 8px">الليستة دي من نداء الأوردرات العام، لأن نداء الكابتن رجّع صفر أوردر.</div>':'')+
   (O.length?'<div class="seg" id="capOrdSeg" style="padding:0 0 10px">'+
    '<button data-k="all"'+(ordKind==='all'?' class="on"':'')+'>الكل ('+O.length+')</button>'+
    '<button data-k="own"'+(ordKind==='own'?' class="on"':'')+'>كابتن مستقل ('+ownN+')</button>'+
