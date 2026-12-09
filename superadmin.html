@@ -1,3 +1,4 @@
+<!-- TYBU-2026-12-09-4 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -7,6 +8,7 @@
 <meta name="theme-color" content="#111827">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="tayar-auth.js" data-role="sa"></script>
 <style>
 :root{--bg:#f4f5f7;--card:#fff;--tx:#1b1f27;--mu:#6b7280;--br:#e5e7eb;--pr:#ff6b1a;--ok:#16a34a;--bad:#dc2626;--bl:#2563eb;--ink:#111827;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#1a1d24;--tx:#f1f3f6;--mu:#9aa3b2;--br:#2a2f3a;color-scheme:dark}}
@@ -414,7 +416,7 @@ var TY=(function(){
 <script>
 var SB_URL='https://kuzdbttvyoltjrwazfqh.supabase.co';
 var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt1emRidHR2eW9sdGpyd2F6ZnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTM3NTUsImV4cCI6MjExMTI4OTc1NX0.aeVgGuzN9Wv9kA30mW8c_khEmVGWkS-6nBJtBWnYxlI';
-var sb=supabase.createClient(SB_URL,SB_KEY,{auth:{storageKey:'tayar-sa-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+var sb=window.TAYAR_SB;
 var PH_DOMAIN='phone.tayar.app';
 
 var uid=null,me=null,tab='ov';
@@ -1310,16 +1312,17 @@ TN.audience=function(){return {role:'platform_admin'}};
  var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
  var bar=document.createElement('div');bar.className='tybb';bar.innerHTML='<i></i>';
  var bgUntil=0;
- var veil=null,spins=[],depth=0,showT=null,veilT=null;
+ var veil=null,spins=[],depth=0,showT=null,veilT=null,lastStart=0,wdT=null;
  function clearSpins(){spins.forEach(function(b){try{b.disabled=false;if(b.__h!=null){b.innerHTML=b.__h;delete b.__h}}catch(e){}});spins=[]}
- function off(){clearTimeout(showT);clearTimeout(veilT);bar.classList.remove('on');if(veil){veil.remove();veil=null}clearSpins()}
+ function off(){clearTimeout(showT);clearTimeout(veilT);clearTimeout(wdT);bar.classList.remove('on');if(veil){veil.remove();veil=null}clearSpins()}
  function show(msg){
   if(!bar.isConnected)document.body.appendChild(bar);
   bar.classList.add('on');
-  if(msg){clearTimeout(veilT);veilT=setTimeout(function(){if(veil)veil.remove();veil=document.createElement('div');veil.className='tybw on';veil.innerHTML='<div><span class="tysp"></span>'+msg+'</div>';document.body.appendChild(veil)},450)}
+  if(msg){clearTimeout(veilT);veilT=setTimeout(function(){if(veil)veil.remove();veil=document.createElement('div');veil.className='tybw on';veil.innerHTML='<div><span class="tysp"></span>'+msg+'</div>';document.body.appendChild(veil)},450);
+   clearTimeout(wdT);wdT=setTimeout(function(){if(depth>0){depth=0;off()}},12000)}
  }
  window.TYBU={
-  start:function(m){depth++;if(depth===1&&Date.now()>=bgUntil){clearTimeout(showT);showT=setTimeout(function(){show(m||'لحظة واحدة...')},250)}},
+  start:function(m){if(depth>0&&Date.now()-lastStart>20000){depth=0;off()}lastStart=Date.now();depth++;if(depth===1&&Date.now()>=bgUntil){clearTimeout(showT);showT=setTimeout(function(){show(m||'لحظة واحدة...')},250)}},
   end:function(){depth--;if(depth<=0){depth=0;off()}},
   page:function(m){show(m);return function(){off()}},
   spin:function(b){
@@ -1329,8 +1332,9 @@ TN.audience=function(){return {role:'platform_admin'}};
    var t0=Date.now();
    (function wait(){
     if(spins.indexOf(b)<0)return;
-    if(depth>0&&Date.now()-t0<30000)return setTimeout(wait,200);
-    if(Date.now()-t0<1500)return setTimeout(wait,200);
+    var el=Date.now()-t0;
+    if(el<700)return setTimeout(wait,100);
+    if(depth>0&&el<4000)return setTimeout(wait,150);
     try{b.disabled=false;if(b.__h!=null){b.innerHTML=b.__h;delete b.__h}}catch(e2){}
     spins=spins.filter(function(x){return x!==b});
    })();
