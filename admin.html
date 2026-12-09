@@ -372,7 +372,7 @@ async function start(){
  var bh=$('boot');if(bh)bh.classList.remove('on');
  if(!s.data.session){$('lg').classList.add('on');$('app').hidden=true;return}
  var lastId='';try{lastId=localStorage.getItem('tayar_active_uid_admin')||''}catch(e){}
- if(lastId&&s.data.session.user.id!==lastId){try{await sb.auth.signOut()}catch(e){}clearAuthStore();$('lg').classList.add('on');$('app').hidden=true;return}
+ if(lastId&&s.data.session.user.id!==lastId){try{localStorage.setItem('tayar_active_uid_admin',s.data.session.user.id)}catch(e){}}
  uid=s.data.session.user.id;
  try{localStorage.setItem('tayar_active_uid_admin',uid)}catch(e){}
  $('lg').classList.remove('on');

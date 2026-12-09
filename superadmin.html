@@ -493,7 +493,7 @@ async function boot(){
  var s=await sb.auth.getSession();
  if(!s.data.session){showLogin();return}
  var lastId='';try{lastId=localStorage.getItem('tayar_active_uid_sa')||''}catch(e){}
- if(lastId&&s.data.session.user.id!==lastId){try{await sb.auth.signOut()}catch(e){}clearAuthStore();showLogin();return}
+ if(lastId&&s.data.session.user.id!==lastId){try{localStorage.setItem('tayar_active_uid_sa',s.data.session.user.id)}catch(e){}}
  uid=s.data.session.user.id;
  try{localStorage.setItem('tayar_active_uid_sa',uid)}catch(e){}
  var w;
