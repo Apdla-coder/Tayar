@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-12 -->
+<!-- TYBU-2026-12-09-16 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -418,6 +418,9 @@ var SB_URL='https://kuzdbttvyoltjrwazfqh.supabase.co';
 var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt1emRidHR2eW9sdGpyd2F6ZnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTM3NTUsImV4cCI6MjExMTI4OTc1NX0.aeVgGuzN9Wv9kA30mW8c_khEmVGWkS-6nBJtBWnYxlI';
 var sb=window.TAYAR_SB;
 var CAPLIM=3,CAPGOT=0;
+function spinOn(el){try{return (window.TYBU&&TYBU.spin)?TYBU.spin(el):function(){}}catch(e){return function(){}}}
+function btnOf(el){try{return el&&(el.tagName==='BUTTON'?el:(el.closest?el.closest('button'):null))}catch(e){return null}}
+async function apiB(el,action,payload){var sp=spinOn(btnOf(el));try{return await api(action,payload)}finally{sp()}}
 function capLim(){if(CAPGOT)return Promise.resolve(CAPLIM);CAPGOT=1;return sb.rpc('tayar_cap_limit').then(function(r){if(r&&!r.error&&+r.data>0)CAPLIM=+r.data;return CAPLIM},function(){return CAPLIM})}
 var PH_DOMAIN='phone.tayar.app';
 
@@ -575,8 +578,9 @@ var qCapT=null;$('qCap').oninput=function(){var v=this.value;clearTimeout(qCapT)
 $('capClose').onclick=function(){$('shCap').classList.remove('on')};
 function capOff(id,off){
  var b=document.querySelector('[data-coff="'+id+'"]');if(b)b.disabled=true;
+ var sp=spinOn(b);
  sb.rpc('tayar_cap_orders_off_set',{p_cap:id,p_off:off}).then(function(r){
-  if(b)b.disabled=false;
+  sp();if(b)b.disabled=false;
   if(r.error){toast('ما اتحفظش: '+r.error.message);return}
   if(off)COFF[id]=true;else delete COFF[id];
   toast(off?'الطلبات اتوقفت عنه':'الطلبات رجعتله');
@@ -714,7 +718,7 @@ $('ofSave').onclick=async function(){
         plan:$('fPlan').value,max_captains:+$('fMax').value||10,rest_mode:$('fMode').value};
  var dd=+$('fDays').value||0;
  if(dd>0)p.trial_days=dd; else if(!editId)p.trial_days=14;
- this.disabled=true;
+ this.disabled=true;var sp=spinOn(this);
  try{
   if(editId){p.id=editId;await api('update_office',p);await saveMode(editId);toast('اتحفظ ✅')}
   else{
@@ -731,7 +735,7 @@ $('ofSave').onclick=async function(){
   $('shOf').classList.remove('on');
   await refresh();
  }catch(e){fail(e)}
- this.disabled=false;
+ sp();this.disabled=false;
 };
 $('ofClose').onclick=function(){$('shOf').classList.remove('on')};
 
@@ -746,14 +750,14 @@ $('uSave').onclick=async function(){
  var ph=$('uPh').value.trim(),pw=$('uPw').value;
  if(!normPh(ph)&&ph.indexOf('@')<0){toast('اكتب رقم موبايل صحيح');return}
  if(pw.length<6){toast('كلمة السر ٦ حروف على الأقل');return}
- this.disabled=true;
+ this.disabled=true;var sp=spinOn(this);
  try{
   var r=await api('create_user',{phone:ph,name:$('uName').value.trim(),password:pw,role:$('uRole').value,office_id:$('uOffice').value});
   toast('اتعمل الحساب ✅ · '+phOf(r.email));
   $('shUsr').classList.remove('on');
   await refresh();
  }catch(e){fail(e)}
- this.disabled=false;
+ sp();this.disabled=false;
 };
 $('uClose').onclick=function(){$('shUsr').classList.remove('on')};
 
@@ -765,10 +769,10 @@ function openPw(id,who){
 $('pwSave').onclick=async function(){
  var v=$('pwNew').value;
  if(v.length<6){toast('كلمة السر ٦ حروف على الأقل');return}
- this.disabled=true;
+ this.disabled=true;var sp=spinOn(this);
  try{await api('set_password',{user_id:pwUser,password:v});toast('اتغيرت كلمة السر ✅');$('shPw').classList.remove('on')}
  catch(e){fail(e)}
- this.disabled=false;
+ sp();this.disabled=false;
 };
 $('pwClose').onclick=function(){$('shPw').classList.remove('on')};
 
@@ -830,7 +834,7 @@ $('tabs').onclick=function(e){
 };
 $('gb').onclick=function(){$('shSet').classList.add('on')};
 $('setClose').onclick=function(){$('shSet').classList.remove('on')};
-$('setRefresh').onclick=async function(){this.disabled=true;await refresh();await refreshOrders();this.disabled=false;toast('اتحدث ✅')};
+$('setRefresh').onclick=async function(){this.disabled=true;var sp=spinOn(this);try{await refresh();await refreshOrders()}finally{sp();this.disabled=false};toast('اتحدث ✅')};
 $('setOut').onclick=function(){window.__bye=true;try{var so=sb.auth.signOut({scope:'local'});if(so&&so.catch)so.catch(function(){})}catch(e){}clearAuthStore();try{var so2=sb.auth.signOut();if(so2&&so2.catch)so2.catch(function(){})}catch(e){}$('shSet').classList.remove('on');showLogin()};
 $('setCopy').onclick=function(){copy($('setSql').textContent)};
 $('fab').onclick=function(){openOf(null)};
@@ -860,12 +864,12 @@ document.addEventListener('click',async function(e){
   if(g('data-ban')){
    var b=g('data-b')==='1';
    if(b&&!(await TY.confirm({icon:'⏸',kind:'warn',danger:true,title:'توقف الحساب؟',text:'مش هيقدر يدخل التطبيق لحد ما تشغله تاني، وأوردراته وبياناته هتفضل زي ما هي.',ok:'إيقاف الحساب',cancel:'رجوع'})))return;
-   await api('set_banned',{user_id:g('data-ban'),banned:b});toast(b?'اتوقف':'اتشغل',b?'':'ok');await refresh();return}
+   await apiB(el,'set_banned',{user_id:g('data-ban'),banned:b});toast(b?'اتوقف':'اتشغل',b?'':'ok');await refresh();return}
   if(g('data-del')){
    var t=await TY.prompt({icon:'🗑️',kind:'warn',danger:true,title:'حذف الحساب نهائي؟',text:'الحساب '+(g('data-who2')||'')+' هيتحذف نهائي ومش هيرجع. الأوردر اللي لسه ماستلمهوش هيرجع للطلبات السريعة، واللي استلمه هيتلغي.\nاكتب DELETE في الخانة عشان تأكد.',input:{placeholder:'DELETE'},ok:'احذف نهائي',cancel:'رجوع'});
    if(t===null)return;
    if(String(t).trim().toUpperCase()!=='DELETE'){toast('التأكيد غلط، ماتحذفش','err');return}
-   var rr=await sb.rpc('tayar_cap_delete',{p_user:g('data-del')});
+   var sp=spinOn(btnOf(el)),rr;try{rr=await sb.rpc('tayar_cap_delete',{p_user:g('data-del')})}finally{sp()}
    if(rr.error)throw new Error(rr.error.message);
    var dd=rr.data||{},m='اتحذف';
    if(dd.released)m+=' · '+dd.released+' رجع للطلبات';
@@ -873,23 +877,23 @@ document.addEventListener('click',async function(e){
    toast(m);await refresh();return}
   if(g('data-delof')){
    if(!(await TY.confirm({icon:'🗑️',kind:'warn',danger:true,title:'حذف المكتب؟',text:'«'+(g('data-name')||'')+'» هيتشال مع الأعضاء وأكواد الدعوة، وأوردرات الكباتن بتفضل موجودة في حسابهم.',ok:'احذف المكتب',cancel:'رجوع'})))return;
-   await api('delete_office',{id:g('data-delof')});toast('اتحذف المكتب');$('shDet').classList.remove('on');await refresh();return}
-  if(g('data-act')){await api('update_office',{id:g('data-act'),plan:'active'});toast('اتفعّل ✅');await refresh();return}
-  if(g('data-pause')){await api('update_office',{id:g('data-pause'),plan:'paused'});toast('اتوقف');await refresh();return}
-  if(g('data-add30')){await api('update_office',{id:g('data-add30'),trial_days:30});toast('اتضاف ٣٠ يوم ✅');await refresh();return}
+   await apiB(el,'delete_office',{id:g('data-delof')});toast('اتحذف المكتب');$('shDet').classList.remove('on');await refresh();return}
+  if(g('data-act')){await apiB(el,'update_office',{id:g('data-act'),plan:'active'});toast('اتفعّل ✅');await refresh();return}
+  if(g('data-pause')){await apiB(el,'update_office',{id:g('data-pause'),plan:'paused'});toast('اتوقف');await refresh();return}
+  if(g('data-add30')){await apiB(el,'update_office',{id:g('data-add30'),trial_days:30});toast('اتضاف ٣٠ يوم ✅');await refresh();return}
   if(g('data-mrole')){
-   await api('set_member',{office_id:DET.office.id,user_id:g('data-mrole'),role:g('data-r'),status:'active'});
-   toast('اتغير الدور ✅');DET=await api('office',{id:DET.office.id});renderDet();await refresh();return}
+   await apiB(el,'set_member',{office_id:DET.office.id,user_id:g('data-mrole'),role:g('data-r'),status:'active'});
+   toast('اتغير الدور ✅');DET=await apiB(el,'office',{id:DET.office.id});renderDet();await refresh();return}
   if(g('data-mrm')){
    if(!(await TY.confirm({icon:'🔓',kind:'warn',danger:true,title:'فك ربط العضو؟',text:'أوردراته القديمة هتفضل موجودة زي ما هي، وتقدر ترجّعه بكود دعوة جديد.',ok:'فك الربط',cancel:'رجوع'})))return;
-   await api('set_member',{office_id:DET.office.id,user_id:g('data-mrm'),status:'removed'});
-   DET=await api('office',{id:DET.office.id});renderDet();await refresh();return}
+   await apiB(el,'set_member',{office_id:DET.office.id,user_id:g('data-mrm'),status:'removed'});
+   DET=await apiB(el,'office',{id:DET.office.id});renderDet();await refresh();return}
   if(g('data-newinv')){
-   var r=await api('create_invite',{office_id:g('data-newinv'),role:'captain'});
+   var r=await apiB(el,'create_invite',{office_id:g('data-newinv'),role:'captain'});
    toast('كود جديد: '+r.code);copy(r.code);
-   DET=await api('office',{id:g('data-newinv')});renderDet();return}
+   DET=await apiB(el,'office',{id:g('data-newinv')});renderDet();return}
   if(g('data-cp')){copy(g('data-cp'));return}
-  if(g('data-offinv')){await api('set_invite',{code:g('data-offinv'),active:false});toast('اتقفل');DET=await api('office',{id:DET.office.id});renderDet();return}
+  if(g('data-offinv')){await apiB(el,'set_invite',{code:g('data-offinv'),active:false});toast('اتقفل');DET=await apiB(el,'office',{id:DET.office.id});renderDet();return}
  }catch(err){fail(err)}
 });
 
@@ -936,9 +940,8 @@ function renderZones(){
   btn.onclick=async function(){
    var inp=box.querySelector('[data-zf="'+btn.dataset.zs+'"]');var f=+((inp&&inp.value)||0);
    if(!(f>0)){toast('اكتب سعر صح','err');return}
-   btn.disabled=true;
-   var r=await sb.rpc('tayar_rest_set_zone',{p_name:btn.dataset.zn,p_fee:f});
-   btn.disabled=false;
+   btn.disabled=true;var sp=spinOn(btn);
+   var r;try{r=await sb.rpc('tayar_rest_set_zone',{p_name:btn.dataset.zn,p_fee:f})}finally{sp();btn.disabled=false};
    if(r&&r.error){toast(r.error.message,'err');return}
    toast('السعر اتحفظ ✅');loadZones();
   };
@@ -947,9 +950,8 @@ function renderZones(){
   btn.onclick=async function(){
    var y=await ask2('تحذف منطقة «'+btn.dataset.zn+'»؟ سعر التوصيل بتاعها مش هيبقى متاح في الطلبات الجديدة.');
    if(!y)return;
-   btn.disabled=true;
-   var r=await sb.rpc('tayar_rest_zone_del',{p_name:btn.dataset.zn});
-   btn.disabled=false;
+   btn.disabled=true;var sp=spinOn(btn);
+   var r;try{r=await sb.rpc('tayar_rest_zone_del',{p_name:btn.dataset.zn})}finally{sp();btn.disabled=false};
    if(r&&r.error){toast(r.error.message,'err');return}
    toast('المنطقة اتحذفت');loadZones();
   };
@@ -982,14 +984,14 @@ function rstWhy(o){
  if(+o.attempts>0)h+='<div class="sub">محاولات: '+o.attempts+' · كباتن رفضوا: '+((o.declined||[]).length)+'</div>';
  return h}
 function askv(o){return (window.TY&&TY.prompt)?TY.prompt(o):Promise.resolve(window.prompt(o.title))}
-async function adminEdit(o){
+async function adminEdit(o,btn){
  var pr=await askv({icon:'✏️',title:'سعر الطلب',text:'الحالي: '+n(o.price)+' ج (من غير التوصيل)',input:{value:String(o.price||0)},ok:'التالي',cancel:'رجوع'});
  if(pr===null)return;
  var fe=await askv({icon:'🚚',title:'التوصيل',text:'الحالي: '+n(o.fee)+' ج',input:{value:String(o.fee||0)},ok:'التالي',cancel:'رجوع'});
  if(fe===null)return;
  var ad=await askv({icon:'📍',title:'العنوان',text:o.addr||'',input:{value:o.addr||''},ok:'احفظ',cancel:'رجوع'});
  if(ad===null)return;
- var r=await sb.rpc('tayar_order_admin_edit',{p_id:o.id,p_addr:String(ad),p_phone:o.phone||'',p_price:+pr||0,p_fee:+fe||0,p_note:o.note||''});
+ var sp=spinOn(btn),r;try{r=await sb.rpc('tayar_order_admin_edit',{p_id:o.id,p_addr:String(ad),p_phone:o.phone||'',p_price:+pr||0,p_fee:+fe||0,p_note:o.note||''})}finally{sp()}
  if(r&&r.error){toast(r.error.message,'err');return}
  toast('اتعدل');loadRest();
 }
@@ -1052,15 +1054,14 @@ function renderRest(){
    toast('اتعيّن');loadRest();
   }});
  [].forEach.call($('restList').querySelectorAll('[data-ed]'),function(b){
-  b.onclick=function(){var o=REST.filter(function(x){return x.id===+b.dataset.ed})[0];if(o)adminEdit(o)};
+  b.onclick=function(){var o=REST.filter(function(x){return x.id===+b.dataset.ed})[0];if(o)adminEdit(o,b)};
  });
  [].forEach.call($('restList').querySelectorAll('[data-rp]'),function(b){
   b.onclick=async function(){
    var w=await askv({icon:'↩️',title:'ترجّع الطلب؟',text:'هيرجع جديد ويتعرض على الكباتن من أول وجديد.',input:{placeholder:'السبب (اختياري)'},ok:'رجّعه',cancel:'رجوع'});
    if(w===null)return;
-   b.disabled=true;
-   var r=await sb.rpc('tayar_order_admin_reopen',{p_id:+b.dataset.rp,p_reason:String(w||'')});
-   b.disabled=false;
+   b.disabled=true;var sp=spinOn(b);
+   var r;try{r=await sb.rpc('tayar_order_admin_reopen',{p_id:+b.dataset.rp,p_reason:String(w||'')})}finally{sp();b.disabled=false};
    if(r&&r.error){toast(r.error.message,'err');return}
    toast('الطلب رجع');loadRest();
   };
@@ -1069,7 +1070,7 @@ function renderRest(){
   b.onclick=async function(){
    var w=await askv({icon:'🚫',kind:'warn',danger:true,title:'تلغي الطلب ده؟',text:'الكابتن بيتقفل من غير ما ياخد حاجة، والطلب بيقفل نهائي إلا لو رجّعته.',input:{placeholder:'السبب (اختياري)'},ok:'ألغي',cancel:'رجوع'});
    if(w===null)return;
-   var r=await sb.rpc('tayar_rest_cancel',{p_id:+b.dataset.x,p_reason:String(w||'')});
+   var sp=spinOn(b),r;try{r=await sb.rpc('tayar_rest_cancel',{p_id:+b.dataset.x,p_reason:String(w||'')})}finally{sp()}
    if(r&&r.error){toast(r.error.message,'err');return}
    toast('الطلب اتلغى');loadRest();
   }});
@@ -1097,15 +1098,15 @@ function renderLinks(){
  $('linkList').innerHTML=h;
  [].forEach.call($('linkList').querySelectorAll('[data-add]'),function(b){b.onclick=function(){linkFor=(linkFor===b.dataset.add?'':b.dataset.add);renderLinks()}});
  [].forEach.call($('linkList').querySelectorAll('[data-lk]'),function(b){b.onclick=async function(){
-  var r=await sb.rpc('tayar_rest_link',{p_office:b.dataset.lk,p_cap:b.dataset.lc});
+  var sp=spinOn(b),r;try{r=await sb.rpc('tayar_rest_link',{p_office:b.dataset.lk,p_cap:b.dataset.lc})}finally{sp()}
   if(r.error){toast(r.error.message);return}linkFor='';loadSet();
  }});
  [].forEach.call($('linkList').querySelectorAll('[data-un]'),function(b){b.onclick=async function(){
-  var r=await sb.rpc('tayar_rest_unlink',{p_office:b.dataset.un,p_cap:b.dataset.uc});
+  var sp=spinOn(b),r;try{r=await sb.rpc('tayar_rest_unlink',{p_office:b.dataset.un,p_cap:b.dataset.uc})}finally{sp()}
   if(r.error){toast(r.error.message);return}loadSet();
  }});
  [].forEach.call($('linkList').querySelectorAll('[data-gen]'),function(b){b.onclick=async function(){
-  var r=await sb.rpc('tayar_rest_code',{p_office:b.dataset.gen});
+  var sp=spinOn(b),r;try{r=await sb.rpc('tayar_rest_code',{p_office:b.dataset.gen})}finally{sp()}
   if(r.error){toast(r.error.message);return}loadSet();
  }});
 }
@@ -1113,9 +1114,8 @@ $('zAdd').onclick=async function(){
  var nm=($('zNewName').value||'').trim(), f=+($('zNewFee').value||0);
  if(nm.length<2){toast('اكتب اسم المنطقة','err');return}
  if(!(f>0)){toast('اكتب سعر صح','err');return}
- this.disabled=true;
- var r=await sb.rpc('tayar_rest_set_zone',{p_name:nm,p_fee:f});
- this.disabled=false;
+ this.disabled=true;var sp=spinOn(this);
+ var r;try{r=await sb.rpc('tayar_rest_set_zone',{p_name:nm,p_fee:f})}finally{sp();this.disabled=false};
  if(r&&r.error){toast(r.error.message,'err');return}
  $('zNewName').value='';$('zNewFee').value='';
  toast('المنطقة اتضافت ✅');loadZones();
