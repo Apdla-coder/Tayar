@@ -1006,6 +1006,17 @@ async function adminEdit(o,btn){
  if(r&&r.error){toast(r.error.message,'err');return}
  toast('اتعدل');loadRest();
 }
+function capOn(c){return c.on_shift==null?true:!!c.on_shift}
+function capChips(o,exclude,pad){
+ var list=RCAP.filter(function(c){return (c.busy||0)<CAPLIM&&c.id!==exclude}).sort(function(a,b){
+  var x=capOn(a)?0:1,y=capOn(b)?0:1;
+  if(x!==y)return x-y;
+  return (a.busy||0)-(b.busy||0)}).slice(0,3);
+ if(!list.length)return '<div style="font-size:12px;color:var(--mu);padding:6px 2px">'+(RCAP.length?'مفيش كابتن متاح دلوقتي':'مفيش كباتن لسه')+'</div>';
+ return list.map(function(c){
+  var on=capOn(c);
+  return '<button data-a="'+o.id+'" data-c="'+c.id+'"'+(on?'':' data-off="1"')+' style="flex:1 1 30%;border:1px solid var(--br);background:var(--card);color:var(--tx);border-radius:11px;padding:'+pad+';font:inherit;font-size:12px;font-weight:800'+(on?'':';opacity:.5;border-style:dashed')+'">'+esc(c.name||c.phone)+(on?'':'<br><span style="font-size:10px;font-weight:700;color:var(--mu)">مش في شيفت</span>')+'</button>'}).join('');
+}
 function renderRest(){
  var nw=REST.filter(function(x){return x.status==='new'});
  var ac=REST.filter(function(x){return x.status==='assigned'||x.status==='picked'});
@@ -1017,10 +1028,7 @@ function renderRest(){
  if(nw.length){
   h+='<h2>طلبات جديدة</h2>';
   h+=nw.map(function(o){
-   var caps=RCAP.filter(function(c){return (c.busy||0)<CAPLIM}).slice(0,3);
-   var chips=caps.length?caps.map(function(c){
-     return '<button data-a="'+o.id+'" data-c="'+c.id+'" style="flex:1 1 30%;border:1px solid var(--br);background:var(--card);color:var(--tx);border-radius:11px;padding:9px 8px;font:inherit;font-size:12px;font-weight:800">'+esc(c.name||c.phone)+'</button>'}).join(''):
-    '<div style="font-size:12px;color:var(--mu);padding:6px 2px">مفيش كابتن على شفت دلوقتي — الطلب مستني أول كابتن يفتح شفت</div>';
+   var chips=capChips(o,null,'9px 8px');
    return '<div class="o"><div class="r1"><div class="ad">'+esc(o.office_name||'مطعم')+'</div><div class="tot">'+n(o.price)+' ج</div></div>'+
     '<div class="sub">'+esc(o.addr)+'</div>'+
     '<div class="sub">أوردر '+n(o.price)+' + توصيل '+n(o.fee)+' = '+n(o.price+o.fee)+' ج من العميل · عمولة طيّار '+n(o.tcut)+' ج</div>'+
@@ -1033,10 +1041,7 @@ function renderRest(){
  if(ac.length){
   h+='<h2>شغال دلوقتي</h2>';
   h+=ac.map(function(o){
-   var free=RCAP.filter(function(c){return (c.busy||0)<CAPLIM&&c.id!==o.cap_id}).slice(0,3);
-   var chips=free.length?free.map(function(c){
-     return '<button data-a="'+o.id+'" data-c="'+c.id+'" style="flex:1 1 30%;border:1px solid var(--br);background:var(--card);color:var(--tx);border-radius:11px;padding:8px;font:inherit;font-size:12px;font-weight:800">'+esc(c.name||c.phone)+'</button>'}).join(''):
-     '<div style="font-size:12px;color:var(--mu);padding:6px 2px">مفيش كابتن متاح دلوقتي</div>';
+   var chips=capChips(o,o.cap_id,'8px');
    return '<div class="o"><div class="r1"><div class="ad">'+esc(o.office_name||'مطعم')+'</div>'+restPill(o.status)+'</div>'+
     '<div class="sub">'+esc(o.addr)+'</div>'+
     '<div class="sub">الكابتن: '+esc(o.cap_name||o.cap_phone||'—')+' · '+n(o.price)+' ج · '+dtm(o.ts)+'</div>'+rstWhy(o)+
@@ -1059,9 +1064,11 @@ function renderRest(){
  $('restList').innerHTML=h;
  [].forEach.call($('restList').querySelectorAll('[data-a]'),function(b){
   b.onclick=async function(){
+   if(b.getAttribute('data-off')){toast('الكابتن ده مش فاتح شيفت. يفتح شيفت من التطبيق الأول وبعدها تعيّنه.','err');return}
+   var old=b.innerHTML;
    b.disabled=true;b.textContent='بنتعيّن...';
    var r=await sb.rpc('tayar_rest_assign',{p_id:+b.dataset.a,p_cap:b.dataset.c});
-   if(r.error){toast(r.error.message);b.disabled=false;b.textContent='تعيين';return}
+   if(r&&r.error){toast(r.error.message,'err');b.disabled=false;b.innerHTML=old;return}
    toast('اتعيّن');loadRest();
   }});
  [].forEach.call($('restList').querySelectorAll('[data-ed]'),function(b){
