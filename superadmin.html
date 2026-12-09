@@ -577,7 +577,7 @@ function renderCap(){
   return '<div class="o" data-cap="'+esc(c.user_id)+'" style="cursor:pointer"><div class="r1"><div class="hd">'+avatar(c)+'<div>'+
    '<div class="ad">'+(i+1)+'. '+esc(c.name||'بدون اسم')+'</div><div class="sub" dir="ltr" style="text-align:right">'+esc(phOf(c.email))+'</div></div></div>'+
    (COFF[c.user_id]?'<span class="badge warn">الطلبات موقوفة</span>':(c.banned?'<span class="badge warn">موقوف</span>':'<span class="badge ok">'+n(c.net)+' ج</span>'))+'</div>'+
-   '<div class="sub">📦 '+c.orders+' أوردر ('+c.done+' اتسلّم) · 💰 تيبس '+n(c.tips)+' ج</div>'+
+   '<div class="sub">📦 '+c.orders+' أوردر ('+c.done+' اتسلّم)</div>'+
    '<div class="sub">'+(c.offices?'🏪 '+esc(c.offices):'<span class="muted">كابتن مستقل</span>')+' · آخر أوردر '+hrs(c.last_ts)+'</div></div>'}).join('')+(L.length>CAPN?'<button class="btn" style="margin:6px 0" onclick="moreCap()">عرض '+Math.min(40,L.length-CAPN)+' كابتن كمان ('+(L.length-CAPN)+' فاضل)</button>':'')
   :empty('🛵',q?'مفيش نتايج':'مفيش كباتن','');
 }
@@ -596,9 +596,9 @@ function renderCapDet(){
   '<div class="sub">'+(offs?'🏪 '+esc(offs):'كابتن مستقل')+' · اتسجل '+(u.created_at?dt(u.created_at):'—')+'</div></div>'+
   (COFF[u.user_id]?'<span class="badge warn">الطلبات موقوفة</span>':'')+'</div>';
  h+='<div class="seg" id="cpSeg" style="padding:0 0 10px"><button data-d="1"'+(cpDays===1?' class="on"':'')+'>النهاردة</button><button data-d="7"'+(cpDays===7?' class="on"':'')+'>٧ أيام</button><button data-d="30"'+(cpDays===30?' class="on"':'')+'>٣٠ يوم</button></div>';
- var net=(+st.comm||0)+(+st.tips||0);
+ var net=(+st.comm||0);
  h+='<div class="stats" style="padding:0 0 10px">'+
-  '<div class="st hl"><span>صافي</span><b>'+n(net)+' ج</b><em>عمولة '+n(st.comm)+' + تيبس '+n(st.tips)+'</em></div>'+
+  '<div class="st hl"><span>صافي</span><b>'+n(net)+' ج</b><em>عمولة '+n(st.comm)+'</em></div>'+
   '<div class="st"><span>الأوردرات</span><b>'+(st.orders||0)+'</b><em>اتسلّم '+(st.done||0)+'</em></div>'+
   '<div class="st"><span>الشيفتات</span><b>'+(sh.count||0)+'</b><em>'+n(sh.hours)+' ساعة'+(sh.open?' · شيفت مفتوح':'')+'</em></div>'+
   '<div class="st"><span>آخر أوردر</span><b style="font-size:14px">'+hrs(st.last_ts)+'</b></div></div>';
@@ -607,7 +607,7 @@ function renderCapDet(){
  var O=d.orders||[];
  h+='<h2 style="margin:6px 0">آخر الأوردرات</h2>'+(O.length?O.map(function(o){
   return '<div class="o"><div class="r1"><div class="ad" dir="ltr">'+esc(o.phone||'—')+'</div><span class="badge '+(o.done?'ok':'')+'">'+(o.done?'اتسلّم':'مستني')+'</span></div>'+
-   '<div class="sub">'+esc(o.addr||'')+'</div><div class="sub">'+dtm(o.ts)+(o.office_name?' · 🏪 '+esc(o.office_name):'')+' · توصيل '+n(o.fee)+' · عمولة '+n(o.comm)+(+o.tip?' · تيبس '+n(o.tip):'')+'</div></div>'}).join(''):empty('📦','مفيش أوردرات في الفترة دي',''));
+   '<div class="sub">'+esc(o.addr||'')+'</div><div class="sub">'+dtm(o.ts)+(o.office_name?' · 🏪 '+esc(o.office_name):'')+' · توصيل '+n(o.fee)+' · عمولة '+n(o.comm)+'</div></div>'}).join(''):empty('📦','مفيش أوردرات في الفترة دي',''));
  $('capBody').innerHTML=h;
 }
 $('capSeg').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-d]');var d=bt&&bt.dataset.d;if(!d)return;capDays=+d;[].forEach.call(this.children,function(b){b.classList.toggle('on',b.dataset.d===d)});refreshCap()};
