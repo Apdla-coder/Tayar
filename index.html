@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-64 -->
+<!-- TYBU-2026-12-09-65 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -475,7 +475,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>صوت الطلبات الجديدة (مطعم / سريع)</label><select id="nt_snd"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
 <button class="btn" id="upd_now" type="button" style="margin-top:8px">تحديث النسخة</button>
-<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-64</div>
+<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-65</div>
 </div></div>
 <div class="grp"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
 <label>اسم الجهة (مطعم / مكتب)</label><input id="cname" placeholder="المطعم">
@@ -977,8 +977,7 @@ function cardHTML(o,PI,head){
   '</div>';
  }
  var sub='';
- var canRet=!!(rj&&(rj.status==='picked'||rj.status==='assigned')&&!o.done);
- if(!o.cancelled)sub='<div class="cSub">'+(canRet?'<button class="mini ret" onclick="returnOrder('+o.id+',this)">↩️ رجّع للمطعم</button>':'')+'<button class="mini" onclick="'+(rj?'editRest(':'editOwn(')+o.id+')">'+ico('edit')+'ضيف باقي بيانات الأوردر</button>'+missTag(o)+(o.phone2?'<a class="mini" href="tel:'+esc(o.phone2)+'">'+ico('phone')+'رقم ٢</a>':'')+tailAct(o)+reportBtn(o)+'</div>';
+ if(!o.cancelled)sub='<div class="cSub">'+'<button class="mini" onclick="'+(rj?'editRest(':'editOwn(')+o.id+')">'+ico('edit')+'ضيف باقي بيانات الأوردر</button>'+missTag(o)+(o.phone2?'<a class="mini" href="tel:'+esc(o.phone2)+'">'+ico('phone')+'رقم ٢</a>':'')+tailAct(o)+reportBtn(o)+'</div>';
  else if(reportBtn(o))sub='<div class="cSub">'+reportBtn(o)+'</div>';
  return (head||'')+'<div class="o'+(o.cancelled?' canc':(o.done?' done':''))+(o.__inf?' inf':'')+'" data-oid="'+o.id+'">'+
   '<div class="cTop"><div class="cId">'+badge+'<div class="cName">'+title+'</div></div><div class="tot">'+n(+o.price+ +o.fee)+' ج</div></div>'+
@@ -1151,12 +1150,15 @@ async function rpick(oid,btn){
 }
 function actBtn(o){
  var rj=RMAP[o.id],own=!!(rj&&rj.created_by&&rj.created_by===uid);
- if(!o.done&&rj&&rj.status==='assigned'&&!own)return '<button class="dn" onclick="rpick('+o.id+',this)">'+ico('check')+'استلام</button><button class="un" onclick="rrej('+o.id+',this)">↩️ رفض</button>';
+ if(!o.done&&rj&&rj.status==='assigned'&&!own)return '<button class="dn" onclick="rpick('+o.id+',this)">'+ico('check')+'استلام</button>';
  return '<button class="'+(o.done?'un':'dn')+'" onclick="tg('+o.id+')">'+ico(o.done?'undo':'check')+(o.done?'تراجع':'تم التسليم')+'</button>';
 }
 function tailAct(o){
  var rj=RMAP[o.id];
- if(rj&&rj.status==='picked')return '<button class="un" onclick="problem('+o.id+',this)">⚠️ في مشكلة</button>';
+ if(rj){
+  if(rj.status==='assigned'||rj.status==='picked')return '<button class="un" onclick="problem('+o.id+',this)">⚠️ في مشكلة</button>';
+  return '';
+ }
  return '<button class="x" onclick="cancelOrder('+o.id+')">'+ico('x')+'إلغاء</button>';
 }
 async function problem(id,btn){
@@ -1176,6 +1178,7 @@ async function problem(id,btn){
    TY.toast('الأوردر ده خلص خلاص، شيلناه من قايمتك','warn',6000);
    try{await reloadData()}catch(e){}
    return}
+  if(/لسه ما استلمتوش/.test(em2)){TY.alert({icon:'⚠️',kind:'warn',title:'الإبلاغ قبل الاستلام لسه مش متفعّل',text:'شغّل ملف 65 في Supabase مرة واحدة، وبعدها تقدر تبعت مشكلة قبل ما تستلم من المطعم.',ok:'تمام'});return}
   TY.toast(em2||'مش قادر أبعت المشكلة','err');return}
  rj.problem_reason=ans.pick;rj.problem_ts=Date.now();render();
  TY.toast('المشكلة وصلت للإدارة','ok');
