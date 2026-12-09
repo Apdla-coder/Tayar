@@ -107,6 +107,34 @@ textarea{min-height:34px;height:34px}
 .btn small{font-size:10.5px;margin-top:1px}
 .sec{margin:12px 0 0;font-size:12.5px}
 </style>
+<style id="capskin">
+.tlg{width:40px;height:40px;flex:none;display:block}
+.tlg img{width:40px;height:40px;border-radius:12px;display:block}
+.tlg .td{display:none}
+[data-t="dark"] .tlg .to{display:none}
+[data-t="dark"] .tlg .td{display:block}
+header .nm{font-size:17px;font-weight:800;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .st{font-size:11.5px;color:var(--mu);margin-top:1px}
+.bell{position:relative}
+.bell .bico{display:block;opacity:.85}
+.bell i{position:absolute;top:-4px;left:-4px;background:#e35a00;color:#fff;border-radius:10px;font-size:9.5px;font-weight:900;padding:1px 5px;font-style:normal;line-height:1.6}
+.netc{display:flex;align-items:center;gap:12px;margin-top:10px;padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--br)}
+.netc>div{flex:1;min-width:0}
+.netc .ncT{font-size:10.5px;color:var(--mu);font-weight:700}
+.netc .ncV{font-size:19px;font-weight:900;margin-top:2px;white-space:nowrap}
+.netc .ncd{flex:none;width:1px;height:34px;background:var(--br)}
+.skHd{display:flex;align-items:center;justify-content:space-between;margin:16px 0 2px}
+.skHd b{font-size:13.5px;font-weight:800}
+.skHd .sub{font-size:11px;color:var(--mu)}
+.noti{display:flex;gap:10px;padding:12px 2px;border-bottom:1px solid var(--br)}
+.noti:last-of-type{border-bottom:0}
+.noti .dot{width:8px;height:8px;border-radius:50%;background:#e35a00;margin-top:6px;flex:none}
+.noti .nb{font-size:13.5px;font-weight:800}
+.noti .ns{font-size:11.5px;color:var(--mu);margin-top:3px;line-height:1.5}
+.noti .nt2{font-size:10.5px;color:var(--mu);white-space:nowrap;margin-inline-start:auto}
+.noti.done{opacity:.62}
+.noti.done .dot{background:transparent}
+</style>
 </head>
 <body>
 <div class="boot" id="boot"><span class="sp"></span><span id="bootT">بنجهز لوحة المطعم...</span></div>
@@ -128,12 +156,19 @@ textarea{min-height:34px;height:34px}
 
 <div id="app" hidden>
  <header>
-  <div class="lg2">T</div>
-  <div><div class="nm" id="ofName">المطعم</div><div class="st" id="ofSub">لوحة المطعم</div></div>
-  <div class="rb"><button class="ico" id="nt" title="الصوت">🔔</button><button class="ico" id="rf" title="تحديث">⟳</button><button class="ico" id="th" title="الوضع">◐</button></div>
+  <span class="tlg"><img class="to" src="logo-orange.png" alt="" width="40" height="40"><img class="td" src="logo-dark.png" alt="" width="40" height="40"></span>
+  <div style="min-width:0"><div class="nm" id="ofName">المطعم</div><div class="st" id="ofSub">لوحة المطعم</div></div>
+  <div class="rb"><button class="ico bell" id="bell" title="الإشعارات" aria-label="الإشعارات"><svg class="bico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><i id="bellN" hidden>0</i></button><button class="ico" id="th" title="الوضع">◐</button><button class="ico" id="rf" title="تحديث">⟳</button></div>
  </header>
 
  <main id="vHome">
+  <div class="netc">
+   <div><div class="ncT">أوردر النهاردة</div><div class="ncV" id="stO">0</div></div>
+   <div class="ncd"></div>
+   <div><div class="ncT">هيتحصل من العملاء</div><div class="ncV" id="stC">0</div></div>
+   <div class="ncd"></div>
+   <div><div class="ncT">مرتجع</div><div class="ncV" id="stR" style="color:#b45309">0</div></div>
+  </div>
   <div class="card">
    <div style="display:flex;justify-content:space-between;align-items:center">
     <b style="font-size:15px">اطلب كابتن</b><span class="pill pw">توصيل أوردر</span>
@@ -217,6 +252,11 @@ textarea{min-height:34px;height:34px}
 </div>
 
 <div class="sh" id="sh"><div class="pn" id="shBody"></div></div>
+<div class="sh" id="shNoti"><div class="pn" style="max-height:80vh;overflow:auto">
+ <h3>الإشعارات</h3>
+ <div id="notiBody"></div>
+ <button class="btn s" id="notiX" style="margin-top:12px">إغلاق</button>
+</div></div>
 <div class="ty" id="ty"></div>
 
 <script>
@@ -337,19 +377,65 @@ async function openNote(ref){
  if(rows.some(function(r){return +r.id===id}))openOrder(id);
  else toast('الأوردر مش في اللستة، حدّث وجرّب','warn');
 }
+var NOTES=[],UNSEEN=0;
 async function loadNotes(){
  try{
   if(!office||!office.id)return;
-  var r=await sb.from('notifications').select('id,title,body,due_ts,kind,order_ref').eq('office_id',office.id).is('seen_ts',null).lte('due_ts',new Date().toISOString()).order('due_ts',{ascending:false}).limit(4);
+  var r=await sb.from('notifications').select('id,title,body,due_ts,kind,order_ref').eq('office_id',office.id).lte('due_ts',new Date().toISOString()).order('due_ts',{ascending:false}).limit(30);
   if(!r||r.error)return;
-  var L=r.data||[];
-  if(!L.length)return;
-  L.forEach(function(x,i){setTimeout(function(){try{
-   var t=(x.kind==='cap_report'?'📣 ':'')+(x.title||'');
-   var tap=(x.kind==='cap_report'&&x.order_ref)?function(){openNote(x.order_ref)}:null;
-   toast(t+(x.body?' · '+x.body:''),'warn',tap)}catch(e){}},i*700)});
-  var ids=L.map(function(x){return x.id});
-  try{await sb.from('notifications').update({seen_ts:new Date().toISOString()}).in('id',ids)}catch(e){}
+  NOTES=r.data||[];
+  var rs=await sb.from('notifications').select('id').eq('office_id',office.id).is('seen_ts',null).lte('due_ts',new Date().toISOString());
+  var fresh=(rs&&!rs.error)?(rs.data||[]).length:0;
+  if(fresh>UNSEEN&&UNSEEN>0){
+   var top=NOTES[0];
+   if(top)toast((top.title||'إشعار جديد')+(top.body?' · '+top.body:''),'warn',(top.order_ref?function(){openNote(top.order_ref)}:null));
+  }
+  UNSEEN=fresh;paintBell();
+ }catch(e){}
+}
+function paintBell(){
+ var b=$('bellN');if(!b)return;
+ if(UNSEEN>0){b.hidden=false;b.textContent=UNSEEN>9?'9+':String(UNSEEN)}else{b.hidden=true;b.textContent='0'}
+}
+function nt2(ts){try{var d=new Date(+ts||ts);var t=d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});var day=new Date();var same=d.toDateString()===day.toDateString();return same?t:d.toLocaleDateString('ar-EG',{day:'2-digit',month:'2-digit'})+' '+t}catch(e){return ''}}
+async function openNoti(){
+ var box=$('notiBody');
+ box.innerHTML='<div class="empty">بنجيب الإشعارات…</div>';
+ $('shNoti').classList.add('on');
+ await loadNotes();
+ var L=NOTES||[];
+ if(!L.length){box.innerHTML='<div class="empty">مفيش إشعارات لسه</div>';return}
+ var seenSet={};
+ var rs=null;
+ try{rs=await sb.from('notifications').select('id').eq('office_id',office.id).is('seen_ts',null)}catch(e){}
+ (rs&&!rs.error?rs.data||[]:[]).forEach(function(x){seenSet[x.id]=1});
+ box.innerHTML=L.map(function(x){
+  var un=!!seenSet[x.id];
+  var t=x.title||'إشعار';
+  return '<div class="noti'+(un?'':' done')+'" data-id="'+x.id+'" data-ord="'+(x.order_ref||'')+'">'+
+   (un?'<span class="dot"></span>':'<span class="dot"></span>')+
+   '<div style="min-width:0"><div class="nb">'+esc(t)+'</div>'+(x.body?'<div class="ns">'+esc(x.body)+'</div>':'')+'</div>'+
+   '<time class="nt2">'+nt2(x.due_ts)+'</time></div>';
+ }).join('');
+ [].forEach.call(box.querySelectorAll('.noti'),function(el){
+  el.onclick=function(){
+   var ord=el.getAttribute('data-ord');
+   $('shNoti').classList.remove('on');
+   if(ord)openNote(ord);
+  };
+ });
+ try{await sb.from('notifications').update({seen_ts:new Date().toISOString()}).eq('office_id',office.id).is('seen_ts',null)}catch(e){}
+ UNSEEN=0;paintBell();
+}
+function paintStrip(){
+ try{
+  var t0=new Date();t0.setHours(0,0,0,0);
+  var day=(rows||[]).filter(function(r){return (+r.ts||0)>=+t0});
+  var cash=day.filter(function(r){return r.status!=='cancelled'}).reduce(function(a,r){return a+(+r.price||0)+(+r.fee||0)},0);
+  var ret=day.filter(function(r){return r.return_state&&r.return_state!=='none'}).length;
+  if($('stO'))$('stO').textContent=day.length;
+  if($('stC'))$('stC').textContent=n(cash);
+  if($('stR'))$('stR').textContent=ret;
  }catch(e){}
 }
 async function loadOffice(){
@@ -404,7 +490,7 @@ async function poll(){
  renderAll();
 }
 
-function renderAll(){paintLive();paintHist();calc();lastActive=rows.filter(active).length;lastSig=rowSig()}
+function renderAll(){paintLive();paintHist();calc();paintStrip();lastActive=rows.filter(active).length;lastSig=rowSig()}
 
 function capName(id){for(var i=0;i<caps.length;i++)if(caps[i].id===id)return caps[i].name;return ''}
 function newPill(r){if(r.offer_cap)return '<span class="pill pw">مستني رد</span>';if((r.offer_tried||[]).length)return '<span class="pill pg">مفتوح للكل</span>';return stPill('new')}
@@ -513,7 +599,8 @@ function openOrder(id){
  }
  var cap=r.cap_name?'<div class="card"><div style="display:flex;align-items:center;gap:10px"><div style="width:42px;height:42px;border-radius:50%;font-size:19px;background:linear-gradient(135deg,#FF8A3D,#FF5A1F);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900">'+esc(r.cap_name.charAt(0))+'</div><div><b>'+esc(r.cap_name)+'</b><div class="sub" style="text-align:right">كابتن طيّار</div></div></div>'+
   '<div class="mini"><a class="bl" href="tel:'+esc(r.cap_phone)+'">اتصال</a><a class="wa" href="https://wa.me/2'+esc(r.cap_phone)+'" target="_blank" rel="noopener">واتساب</a></div></div>':'';
- var cancel=(r.status==='new'||r.status==='assigned')?'<button class="btn s" id="cn" style="color:#c62828;margin-top:14px">إلغاء الطلب</button>':'';
+ var rep='<button class="btn s" id="rp" style="margin-top:14px">بلّغ عن مشكلة في الطلب</button>';
+ var cancel=(r.status==='new'||r.status==='assigned')?'<button class="btn s" id="cn" style="color:#c62828;margin-top:8px">إلغاء الطلب</button>':'';
  $('shBody').innerHTML='<h3>طلب '+r.id+' · '+esc(r.zone||'')+'</h3>'+
   '<div class="hero"><h2>'+head+'</h2><p>'+sub+'</p></div>'+
   '<div class="card">'+steps(r)+'</div>'+rotBox(r)+why+cap+
@@ -525,11 +612,22 @@ function openOrder(id){
    '<div class="dash"></div>'+
    '<div class="kv"><span>هيتحصل من العميل</span><b style="color:#e35a00;font-size:16px">'+n(r.price+r.fee)+' ج</b></div>'+
    (r.note?'<div class="dash"></div><div class="kv"><span>ملاحظة</span><b>'+esc(r.note)+'</b></div>':'')+
-  '</div>'+cancel+
+  '</div>'+rep+cancel+
   '<button class="btn s" id="cls">إغلاق</button>';
  $('sh').classList.add('on');
  fixProofLinks($('shBody'));
  $('cls').onclick=function(){$('sh').classList.remove('on')};
+ if($('rp'))$('rp').onclick=async function(){
+  if(this.disabled)return;
+  this.disabled=true;var sp=TYBU.spin(this),res=null;
+  try{res=await sb.rpc('tayar_rest_report_order',{p_id:r.id})}catch(e){res={error:{message:'مفيش اتصال، جرّب تاني'}}}
+  try{sp()}catch(e){}
+  this.disabled=false;
+  if(res&&!res.error&&res.data&&res.data.ok===true){toast('تم · البلاغ اتبعت','ok');return}
+  var em=String((res&&res.error&&res.error.message)||(res&&res.data&&res.data.error)||'مش قادر أبعت البلاغ');
+  if(/does not exist|schema cache|PGRST202|404/i.test(em)){toast('البلاغ لسه مش متفعّل على السيرفر، شغّل ملف البلاغ وبعدها هيشتغل','err',6000);return}
+  toast(em,'err',6000);
+ };
  if($('cn'))$('cn').onclick=async function(){TYBU.spin(this);
   var w=await askv({icon:'🚫',title:'تلغي الطلب ده؟',text:'لو لغيت الطلب، هيتشال من عند الكابتن اللي ماسكه ومش هيتحسب له تسليم ولا فلوس، ومش هيرجع للتوزيع تاني.',input:{placeholder:'السبب (اختياري)'},ok:'ألغي',cancel:'رجوع'});
   if(w===null)return;
@@ -622,6 +720,8 @@ function openCap(id){
  };
 }
 $('capAdd').onclick=openAdd;
+$('bell').onclick=openNoti;
+$('notiX').onclick=function(){$('shNoti').classList.remove('on')};
 $('aCaps').onclick=function(){go('caps')};
 
 function go(t){tab=t;[].forEach.call(document.querySelectorAll('nav button'),function(b){b.classList.toggle('on',b.dataset.t===t)});
