@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-34 -->
+<!-- TYBU-2026-12-09-68 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -641,6 +641,7 @@ function openOrder(id){
   '<div class="mini"><a class="bl" href="tel:'+esc(r.cap_phone)+'">اتصال</a><a class="wa" href="https://wa.me/2'+esc(r.cap_phone)+'" target="_blank" rel="noopener">واتساب</a></div></div>':'';
  var rep='<button class="btn s" id="rp" style="margin-top:14px">بلّغ عن مشكلة في الطلب</button>';
  var cancel=(r.status==='new'||r.status==='assigned')?'<button class="btn s" id="cn" style="color:#c62828;margin-top:8px">إلغاء الطلب</button>':'';
+ var edit=(r.status==='new'||r.status==='assigned')?'<button class="btn s" id="ed" style="margin-top:8px">تعديل بيانات الأوردر</button>':'';
  $('shBody').innerHTML='<h3>طلب '+r.id+' · '+esc(r.zone||'')+'</h3>'+
   '<div class="hero"><h2>'+head+'</h2><p>'+sub+'</p></div>'+
   '<div class="card">'+steps(r)+'</div>'+rotBox(r)+why+cap+
@@ -652,7 +653,7 @@ function openOrder(id){
    '<div class="dash"></div>'+
    '<div class="kv"><span>هيتحصل من العميل</span><b style="color:#e35a00;font-size:16px">'+n(r.price+r.fee)+' ج</b></div>'+
    (r.note?'<div class="dash"></div><div class="kv"><span>ملاحظة</span><b>'+esc(r.note)+'</b></div>':'')+
-  '</div>'+rep+cancel+
+  '</div>'+rep+edit+cancel+
   '<button class="btn s" id="cls">إغلاق</button>';
  $('sh').classList.add('on');
  fixProofLinks($('shBody'));
@@ -668,13 +669,31 @@ function openOrder(id){
   if(/does not exist|schema cache|PGRST202|404/i.test(em)){toast('البلاغ لسه مش متفعّل على السيرفر، شغّل ملف البلاغ وبعدها هيشتغل','err',6000);return}
   toast(em,'err',6000);
  };
+ if($('ed'))$('ed').onclick=async function(){
+  if(this.disabled)return;
+  var ph=await askv({icon:'\ud83d\udcde',title:'تليفون العميل',text:'الحالي: '+(r.phone||'—'),input:{value:r.phone||''},ok:'التالي',cancel:'رجوع'});
+  if(ph===null)return;
+  var ad=await askv({icon:'\ud83d\udccd',title:'عنوان العميل',text:'الحالي: '+(r.addr||'—'),input:{value:r.addr||''},ok:'التالي',cancel:'رجوع'});
+  if(ad===null)return;
+  var nt=await askv({icon:'\ud83d\udcdd',title:'ملاحظة على الأوردر',text:'الحالي: '+(r.note||'—'),input:{value:r.note||''},ok:'احفظ',cancel:'رجوع'});
+  if(nt===null)return;
+  var nad=String(ad||'').trim();
+  if(nad.length<5){toast('اكتب عنوان العميل','err');return}
+  this.disabled=true;var sp=TYBU.spin(this),res=null;
+  try{res=await sb.rpc('tayar_office_order_edit',{p_id:r.id,p_phone:normPh(ph),p_addr:nad,p_note:String(nt||'').trim()})}catch(e){res={error:{message:'مفيش اتصال، جرّب تاني'}}}
+  try{sp()}catch(e){};this.disabled=false;
+  if(res&&!res.error&&res.data&&res.data.ok===true){toast('البيانات اتعدلت والكابتن هيشوفها','ok');$('sh').classList.remove('on');await poll();return}
+  var em=String((res&&res.error&&res.error.message)||(res&&res.data&&res.data.error)||'مش قادر أعدّل دلوقتي');
+  if(/does not exist|schema cache|PGRST202|404/i.test(em)){toast('التعديل لسه مش متفعّل على السيرفر، شغّل ملف 67','err',6000);return}
+  toast(em,'err',6000);
+ };
  if($('cn'))$('cn').onclick=async function(){TYBU.spin(this);
   var w=await askv({icon:'🚫',title:'تلغي الطلب ده؟',text:'لو لغيت الطلب، هيتشال من عند الكابتن اللي ماسكه ومش هيتحسب له تسليم ولا فلوس، ومش هيرجع للتوزيع تاني.',input:{placeholder:'السبب (اختياري)'},ok:'ألغي',cancel:'رجوع'});
   if(w===null)return;
   if(window.TN)TN.mute('cancelled:'+r.id);
   var x=await sb.rpc('tayar_rest_cancel',{p_id:r.id,p_reason:String(w||'')});
   if(x.error){toast(x.error.message,'err');return}
-  toast('الطلب اتلغى','ok');$('sh').classList.remove('on');await poll();
+  toast('الطلب اتلغى والكابتن اتحرر','ok');$('sh').classList.remove('on');await poll();
  };
 }
 $('sh').onclick=function(e){if(e.target===this)this.classList.remove('on')};
