@@ -16,7 +16,7 @@
  }});
  window.TAYAR_SB=client;
  window.TAYAR_ROLE=ROLE;
- window.TAYAR_BUILD='TYBU-2026-12-09-5';
+ window.TAYAR_BUILD='TYBU-2026-12-09-6';
 
  var refreshing=null,kicked=false,checking=false,lastCheck=0;
 
@@ -49,6 +49,20 @@
   wipe();
   setTimeout(function(){try{location.reload()}catch(e){}},2400);
  }
+ var HOME={sa:'superadmin.html',admin:'admin.html',rest:'restaurant.html',cap:'index.html'};
+ function goHome(got,sess){
+  try{
+   var h=HOME[got];if(!h)return false;
+   var now=Date.now(),last=+(sessionStorage.getItem('tayar_rd')||0);
+   if(now-last<6000)return false;
+   sessionStorage.setItem('tayar_rd',String(now));
+   var raw=localStorage.getItem(SK);
+   if(raw)localStorage.setItem('tayar_sess_'+got,raw);
+   kicked=true;
+   location.replace(h);
+   return true;
+  }catch(e){return false}
+ }
  function checkRole(sess){
   if(!sess||kicked||checking)return;
   if(Date.now()-lastCheck<4000)return;
@@ -59,6 +73,7 @@
    var got=String(r.data||'none');
    if(got===ROLE)return;
    if((ROLE==='rest'||ROLE==='quick')&&got==='rest')return;
+   if(goHome(got,sess))return;
    kick('الحساب اللي فاتح دلوقتي حساب '+(LBL[got]||got)+'، ودي صفحة '+(LBL[ROLE]||ROLE)+'. اتعمل خروج من الصفحة دي عشان مايحصلش خلط — افتح الصفحة الصح أو سجّل دخول بحساب تاني.');
   },function(){checking=false});
  }
