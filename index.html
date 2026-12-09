@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-46 -->
+<!-- TYBU-2026-12-09-47 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -482,7 +482,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>صوت الطلبات الجديدة (مطعم / سريع)</label><select id="nt_snd"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
 <button class="btn" id="upd_now" type="button" style="margin-top:8px">تحديث النسخة</button>
-<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-46</div>
+<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-47</div>
 </div></div>
 <div class="grp"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
 <label>اسم الجهة (مطعم / مكتب)</label><input id="cname" placeholder="المطعم">
@@ -978,7 +978,7 @@ function cardHTML(o,PI,head){
  var canRet=!!(rj&&(rj.status==='picked'||rj.status==='assigned')&&!o.done);
  if(!o.cancelled)sub='<div class="cSub">'+(canRet?'<button class="mini ret" onclick="returnOrder('+o.id+',this)">↩️ رجّع للمطعم</button>':'')+'<button class="mini" onclick="edit('+o.id+')">'+ico('edit')+'ضيف باقي بيانات الأوردر</button>'+missTag(o)+(o.phone2?'<a class="mini" href="tel:'+esc(o.phone2)+'">'+ico('phone')+'رقم ٢</a>':'')+tailAct(o)+reportBtn(o)+'</div>';
  else if(reportBtn(o))sub='<div class="cSub">'+reportBtn(o)+'</div>';
- return (head||'')+'<div class="o'+(o.cancelled?' canc':(o.done?' done':''))+'" data-oid="'+o.id+'">'+
+ return (head||'')+'<div class="o'+(o.cancelled?' canc':(o.done?' done':''))+(o.__inf?' inf':'')+'" data-oid="'+o.id+'">'+
   '<div class="cTop"><div class="cId">'+badge+'<div class="cName">'+title+'</div></div><div class="tot">'+n(+o.price+ +o.fee)+' ج</div></div>'+
   '<div class="cAddr">'+ico('pin')+(nm?esc(ad||'بدون عنوان'):'<span class="cPh" dir="ltr">'+esc(o.phone)+(o.phone2?' · '+esc(o.phone2):'')+'</span>')+'</div>'+
   (fl.length?'<div class="cFl">'+fl.join('')+'</div>':'')+
