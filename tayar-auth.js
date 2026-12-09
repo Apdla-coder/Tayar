@@ -146,21 +146,7 @@
  function here(p){return location.pathname.replace(/\/+$/,'').split('/').pop()===p}
  function homeMode(){try{return /(^|[?&#])home(=1)?(&|$)/.test((location.search||'')+'&'+(location.hash||''))}catch(e){return false}}
  function openPicker(){try{if(!document.getElementById('lg'))return;document.getElementById('lg').classList.add('on')}catch(e){}}
- function addHomeLogout(){
-  try{
-   var lg=document.getElementById('lg');if(!lg||lg.querySelector('#tyHomeOut'))return;
-   client.auth.getSession().then(function(r){
-    var on=!!(r&&r.data&&r.data.session);if(!on)return;
-    var pn=lg.querySelector('.pn')||lg;
-    var b=document.createElement('button');
-    b.id='tyHomeOut';b.type='button';
-    b.textContent='تسجيل الخروج من الحساب الحالي';
-    b.style.cssText='display:block;width:100%;margin:0 0 10px;border:1px solid rgba(200,60,60,.5);background:transparent;color:#c62828;border-radius:14px;padding:11px 12px;font:800 13px/1 Tajawal,"Segoe UI",Tahoma,sans-serif;cursor:pointer';
-    b.onclick=function(){try{wipeSession()}catch(e){};try{location.replace(homeURL())}catch(e){}};
-    pn.insertBefore(b,pn.firstChild);
-   },function(){});
-  }catch(e){}
- }
+ function addHomeLogout(){ /* removed: the menu owns sign out and home */ }
  function showHome(){
   var fire=function(){try{if(window.Welcome&&Welcome.open)Welcome.open(0)}catch(e){}};
   fire();setTimeout(fire,400);setTimeout(fire,1200);setTimeout(fire,2600);
@@ -175,23 +161,7 @@
    try{history.back()}catch(e){}
   });
  }
- function mountBack(){
-  try{
-   if(!document.body)return;
-   if(!document.getElementById('tyBack')){
-    var b=document.createElement('button');
-    b.id='tyBack';b.type='button';b.setAttribute('aria-label','رجوع');
-    b.innerHTML='<span style="font-size:22px;line-height:1;font-weight:800">›</span>';
-    b.style.cssText='position:fixed;top:10px;left:10px;z-index:9997;width:40px;height:40px;border-radius:50%;border:1px solid rgba(140,140,140,.35);background:var(--card,#fff);color:var(--tx,#111);display:none;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.18);font:inherit;direction:rtl;padding:0';
-    b.onclick=function(){goBackHome()};
-    document.body.appendChild(b);
-   }
-   roleHome().then(function(h){
-    var b=document.getElementById('tyBack');if(!b)return;
-    if(!homeMode()&&h&&!here(h))b.style.display='flex';
-   });
-  }catch(e){}
- }
+ function mountBack(){ /* removed: the menu owns sign out and home */ }
  function topOverlay(){try{var o=[].slice.call(document.querySelectorAll('.sh.on,.ov.on,.rOv.on'));return o.length?o[o.length-1]:null}catch(e){return null}}
  function closeOverlay(t){
   try{

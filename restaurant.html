@@ -210,7 +210,6 @@ textarea{min-height:34px;height:34px}
    <b style="font-size:14.5px">سعر التوصيل</b>
    <div class="note" style="text-align:right;margin-top:5px">بيتحدد من إدارة طيّار بنها حسب المنطقة. لو محتاج تغييره كلّمنا.</div>
   </div>
-  <button class="btn s" id="lo" style="color:#c62828">تسجيل خروج</button>
   <div class="note" style="text-align:center">المطعم مش بيدفع حاجة — التوصيل بيتحصل من العميل.</div>
  </main>
 
@@ -665,7 +664,7 @@ $('li').onclick=async function(){
  if(r.error){$('lm').textContent=/invalid login/i.test(r.error.message)?'رقم الموبايل أو كلمة السر غلط':r.error.message;return}
  $('lm').textContent='';$('pw').value='';boot();
 };
-$('lo').onclick=function(){window.__bye=true;clearInterval(tmr);try{chStop()}catch(e){}try{var so=sb.auth.signOut({scope:'local'});if(so&&so.catch)so.catch(function(){})}catch(e){}try{var so2=sb.auth.signOut();if(so2&&so2.catch)so2.catch(function(){})}catch(e){}try{localStorage.removeItem('tayar-rest-auth')}catch(e){}uid=null;office=null;rows=[];if($('pw'))$('pw').value='';showLogin('')};
+if($('lo'))$('lo').onclick=function(){window.__bye=true;clearInterval(tmr);try{chStop()}catch(e){}try{var so=sb.auth.signOut({scope:'local'});if(so&&so.catch)so.catch(function(){})}catch(e){}try{var so2=sb.auth.signOut();if(so2&&so2.catch)so2.catch(function(){})}catch(e){}try{localStorage.removeItem('tayar-rest-auth')}catch(e){}uid=null;office=null;rows=[];if($('pw'))$('pw').value='';showLogin('')};
 window.addEventListener('visibilitychange',function(){if(!document.hidden&&uid){if(ch)resync();else chStart()}});
 
 boot();
