@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-11 -->
+<!-- TYBU-2026-12-09-12 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -385,7 +385,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>صوت الطلبات الجديدة (مطعم / سريع)</label><select id="nt_snd"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
 <button class="btn" id="upd_now" type="button" style="margin-top:8px">تحديث النسخة</button>
-<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-11</div>
+<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-12</div>
 </div></div>
 <div class="grp"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
 <label>اسم الجهة (مطعم / مكتب)</label><input id="cname" placeholder="المطعم">
@@ -945,31 +945,35 @@ async function loadRestMap(){
  try{var r=await sb.from('rest_orders').select('id,order_id,status,office_addr,created_by,problem_reason,problem_note,problem_ts').eq('cap_id',uid).in('status',['assigned','picked']);
   (r&&r.data||[]).forEach(function(x){if(x.order_id)RMAP[x.order_id]={id:x.id,status:x.status,office_addr:x.office_addr||'',created_by:x.created_by||null,problem_reason:x.problem_reason||'',problem_note:x.problem_note||'',problem_ts:x.problem_ts||0}})}catch(e){}
 }
-async function rpick(oid){
+async function rpick(oid,btn){
  var rj=RMAP[oid];if(!rj)return;
- var res=await sb.rpc('tayar_rest_pick',{p_id:rj.id});
- if(res&&res.error){TY.toast(res.error.message||'مش قادر أسجل الاستلام','err');return}
- rj.status='picked';render();TY.toast('تمام، الطلب في إيدك · المطعم شاف إنك استلمت','ok');
+ var sp=TYBU.spin(btn);
+ try{
+  var res=await sb.rpc('tayar_rest_pick',{p_id:rj.id});
+  if(res&&res.error){TY.toast(res.error.message||'مش قادر أسجل الاستلام','err');return}
+  rj.status='picked';render();TY.toast('تمام، الطلب في إيدك · المطعم شاف إنك استلمت','ok');
+ }finally{sp()}
 }
 function actBtn(o){
  var rj=RMAP[o.id],own=!!(rj&&rj.created_by&&rj.created_by===uid);
- if(!o.done&&rj&&rj.status==='assigned'&&!own)return '<button class="dn" onclick="rpick('+o.id+')">'+ico('check')+'استلام</button><button class="un" onclick="rrej('+o.id+')">↩️ رفض</button>';
+ if(!o.done&&rj&&rj.status==='assigned'&&!own)return '<button class="dn" onclick="rpick('+o.id+',this)">'+ico('check')+'استلام</button><button class="un" onclick="rrej('+o.id+',this)">↩️ رفض</button>';
  return '<button class="'+(o.done?'un':'dn')+'" onclick="tg('+o.id+')">'+ico(o.done?'undo':'check')+(o.done?'تراجع':'تم التسليم')+'</button>';
 }
 function tailAct(o){
  var rj=RMAP[o.id];
- if(rj&&rj.status==='picked')return '<button class="un" onclick="problem('+o.id+')">⚠️ في مشكلة</button>';
+ if(rj&&rj.status==='picked')return '<button class="un" onclick="problem('+o.id+',this)">⚠️ في مشكلة</button>';
  return '<button class="x" onclick="cancelOrder('+o.id+')">'+ico('x')+'إلغاء</button>';
 }
-async function problem(id){
+async function problem(id,btn){
  var rj=RMAP[id];if(!rj)return;
  var ans=await TY.prompt({icon:'⚠️',kind:'warn',title:'في مشكلة في الأوردر؟',
   text:'الأوردر هيفضل معاك ومش هيتحسب تسليم، والإدارة هتشوف المشكلة وتقرر ترجّعه أو تحوّله.',
   pick:['العميل مش بيرد','العنوان غلط','العميل رفض يستلم','مشكلة في الأوردر','حاجة تانية'],
   input:{placeholder:'ملاحظة (اختياري)'},ok:'ابعت المشكلة',cancel:'رجوع'});
  if(!ans||!ans.pick)return;
- var res=null;
+ var res=null,sp=TYBU.spin(btn);
  try{res=await sb.rpc('tayar_rest_problem',{p_id:rj.id,p_reason:ans.pick,p_note:String(ans.note||'')})}catch(e){res={error:{message:'مفيش اتصال، جرّب تاني'}}}
+ sp();
  if(!res||res.error){TY.toast((res&&res.error&&res.error.message)||'مش قادر أبعت المشكلة','err');return}
  rj.problem_reason=ans.pick;rj.problem_ts=Date.now();render();
  TY.toast('المشكلة وصلت للإدارة','ok');
@@ -2002,7 +2006,7 @@ TN.audience=function(t,d){return {role:'captain',user_id:uid}};
   '@keyframes tybbm{0%{left:-40%}100%{left:100%}}'+
   '.tysp{display:inline-block;width:13px;height:13px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:tyspin .7s linear infinite;vertical-align:-2px}'+
   '@keyframes tyspin{to{transform:rotate(360deg)}}'+
-  '.tybw{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;background:rgba(9,11,15,.18);opacity:0;transition:opacity .15s;pointer-events:none}'+
+  '.tybw{position:fixed;inset:0;pointer-events:none;z-index:9998;display:flex;align-items:center;justify-content:center;background:rgba(9,11,15,.18);opacity:0;transition:opacity .15s;pointer-events:none}'+
   '.tybw.on{opacity:1;pointer-events:auto}'+
   '.tybw div{background:#fff;color:#1b1f27;border-radius:14px;padding:14px 18px;font:inherit;font-weight:800;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;direction:rtl}';
  var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
@@ -2021,24 +2025,26 @@ TN.audience=function(t,d){return {role:'captain',user_id:uid}};
   start:function(m){if(depth>0&&Date.now()-lastStart>20000){depth=0;off()}lastStart=Date.now();depth++;if(depth===1&&Date.now()>=bgUntil){clearTimeout(showT);showT=setTimeout(function(){show(m||'لحظة واحدة...')},250)}},
   end:function(){depth--;if(depth<=0){depth=0;off()}},
   page:function(m){show(m);return function(){off()}},
-  spin:function(b){
-   if(!b||b.__h!=null)return;
-   try{b.__h=b.innerHTML;b.disabled=true;b.innerHTML='<span class="tysp"></span>'}catch(e){}
-   spins.push(b);
-   setTimeout(function(){try{if(b.__h!=null){b.disabled=false;b.innerHTML=b.__h;delete b.__h}}catch(e){}spins=spins.filter(function(x){return x!==b})},5000);
-   var t0=Date.now();
-   (function wait(){
-    if(spins.indexOf(b)<0)return;
-    var el=Date.now()-t0;
-    if(el<700)return setTimeout(wait,100);
-    if(depth>0&&el<4000)return setTimeout(wait,150);
-    try{b.disabled=false;if(b.__h!=null){b.innerHTML=b.__h;delete b.__h}}catch(e2){}
-    spins=spins.filter(function(x){return x!==b});
-   })();
+    spin:function(b){
+   if(!b||b.__sp)return function(){};
+   try{b.__sp={h:b.innerHTML,d:Date.now()};b.innerHTML='<span class="tysp"></span>'}catch(e){return function(){}}
+   var done=function(){try{if(b.__sp){b.innerHTML=b.__sp.h;delete b.__sp}}catch(e){}};
+   return done;
   },
   off:off,
   mute:function(ms){bgUntil=Date.now()+(ms||6000)}
  };
+ setInterval(function(){
+  try{
+   var bs=document.querySelectorAll('button,[role="button"]'),t=Date.now();
+   for(var i=0;i<bs.length;i++){var b=bs[i];
+    if(!b.__sp)continue;
+    if(t-b.__sp.d<8000)continue;
+    try{b.innerHTML=b.__sp.h;delete b.__sp}catch(e){}
+   }
+  }catch(e){}
+ },2000);
+
  if(window.sb&&sb.from&&sb.rpc){
   var F=sb.from.bind(sb),R=sb.rpc.bind(sb);
   sb.from=function(t){
@@ -2057,11 +2063,7 @@ TN.audience=function(t,d){return {role:'captain',user_id:uid}};
    window.TYBU.start();
    return th(function(r){window.TYBU.end();return r},function(e){window.TYBU.end();return Promise.reject(e)})};
  }
- document.addEventListener('click',function(e){
-  var b=e.target&&e.target.closest?e.target.closest('button'):null;
-  if(!b||b.disabled||b.hasAttribute('data-nospin')||b.classList.contains('gr'))return;
-  window.TYBU.spin(b);
- },true);
+ 
 })();
 </script>
 </body>
