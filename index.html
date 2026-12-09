@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-12 -->
+<!-- TYBU-2026-12-09-14 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -385,7 +385,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>صوت الطلبات الجديدة (مطعم / سريع)</label><select id="nt_snd"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
 <button class="btn" id="upd_now" type="button" style="margin-top:8px">تحديث النسخة</button>
-<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-12</div>
+<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-14</div>
 </div></div>
 <div class="grp"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
 <label>اسم الجهة (مطعم / مكتب)</label><input id="cname" placeholder="المطعم">
@@ -930,7 +930,7 @@ function render(){
  $('shl').innerHTML=range==='cur'?'':'<h2>الورديات</h2>'+(SH.length?SH.map(function(s){
   var so=orders.filter(function(o){return o.shift_id===s.id&&!o.cancelled});
   return '<div class="o"><div class="r1"><div class="ad">'+new Date(s.start_ts).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})+'</div><div class="tot">'+netOf(so)+' ج</div></div><div class="sub">'+tm(s.start_ts)+' → '+(s.end_ts?tm(s.end_ts):'شغال دلوقتي')+' · '+hm(dur(s))+' · '+so.length+' أوردر</div>'+stlTag(s)+'</div>'}).join(''):empty('🗓️','لا توجد ورديات في الفترة دي','اختار فترة تانية من فوق'));
- var PI=pendIds(),ND=L.filter(function(o){return !o.done&&!o.cancelled}),DD=L.filter(function(o){return o.done&&!o.cancelled}),CC=L.filter(function(o){return o.cancelled}),LL=otab==='new'?ND:DD.concat(CC);
+ var PI=pendIds(),ND=L.filter(function(o){return !o.done&&!o.cancelled&&!ENDED[o.id]}),DD=L.filter(function(o){return o.done&&!o.cancelled}),CC=L.filter(function(o){return o.cancelled}),LL=otab==='new'?ND:DD.concat(CC);
  LIST=LL;CCFIRST=CC[0];CCN=CC.length;DDN=DD.length;
  $('otabs').children[0].innerHTML='لسه ما اتسلّمتش <span class="cnt">'+ND.length+'</span>';$('otabs').children[1].innerHTML='تم التسليم <span class="cnt">'+DD.length+'</span>';
  [].forEach.call($('otabs').children,function(b){b.classList.toggle('on',b.dataset.o===otab)});
@@ -939,18 +939,25 @@ function render(){
   $('shb').className='shb';$('shb').innerHTML='';$('list').innerHTML=rp;$('stats').innerHTML=rp;$('qs').innerHTML='';$('shl').innerHTML='';$('bars').innerHTML='';
   $('otabs').children[0].innerHTML='لسه ما اتسلّمتش';$('otabs').children[1].innerHTML='تم التسليم'}
 }
-var RMAP={};
+var RMAP={},RMAP_OK=false,ENDED={};
 async function loadRestMap(){
- RMAP={};if(!uid)return;
+ RMAP={};RMAP_OK=false;if(!uid){RMAP_OK=true;return}
  try{var r=await sb.from('rest_orders').select('id,order_id,status,office_addr,created_by,problem_reason,problem_note,problem_ts').eq('cap_id',uid).in('status',['assigned','picked']);
-  (r&&r.data||[]).forEach(function(x){if(x.order_id)RMAP[x.order_id]={id:x.id,status:x.status,office_addr:x.office_addr||'',created_by:x.created_by||null,problem_reason:x.problem_reason||'',problem_note:x.problem_note||'',problem_ts:x.problem_ts||0}})}catch(e){}
+  if(r&&!r.error){(r.data||[]).forEach(function(x){if(x.order_id)RMAP[x.order_id]={id:x.id,status:x.status,office_addr:x.office_addr||'',created_by:x.created_by||null,problem_reason:x.problem_reason||'',problem_note:x.problem_note||'',problem_ts:x.problem_ts||0};delete ENDED[x.order_id]});RMAP_OK=true}}catch(e){}
 }
 async function rpick(oid,btn){
  var rj=RMAP[oid];if(!rj)return;
  var sp=TYBU.spin(btn);
  try{
   var res=await sb.rpc('tayar_rest_pick',{p_id:rj.id});
-  if(res&&res.error){TY.toast(res.error.message||'مش قادر أسجل الاستلام','err');return}
+  if(res&&res.error){
+   var em=String(res.error.message||'');
+   if(/انتهى|اتسلّم|اتلغى|مش موجود/.test(em)){
+    delete RMAP[oid];ENDED[oid]=1;try{render()}catch(e){}
+    TY.toast('الأوردر ده خلص خلاص (اتسلّم أو اتلغى) وشيلناه من قايمتك','warn',6000);
+    try{await reloadData()}catch(e){}
+    return}
+   TY.toast(em||'مش قادر أسجل الاستلام','err');return}
   rj.status='picked';render();TY.toast('تمام، الطلب في إيدك · المطعم شاف إنك استلمت','ok');
  }finally{sp()}
 }
@@ -974,7 +981,14 @@ async function problem(id,btn){
  var res=null,sp=TYBU.spin(btn);
  try{res=await sb.rpc('tayar_rest_problem',{p_id:rj.id,p_reason:ans.pick,p_note:String(ans.note||'')})}catch(e){res={error:{message:'مفيش اتصال، جرّب تاني'}}}
  sp();
- if(!res||res.error){TY.toast((res&&res.error&&res.error.message)||'مش قادر أبعت المشكلة','err');return}
+ if(!res||res.error){
+  var em2=String((res&&res.error&&res.error.message)||'');
+  if(/انتهى|اتسلّم|اتلغى|مش موجود/.test(em2)){
+   delete RMAP[id];ENDED[id]=1;try{render()}catch(e){}
+   TY.toast('الأوردر ده خلص خلاص، شيلناه من قايمتك','warn',6000);
+   try{await reloadData()}catch(e){}
+   return}
+  TY.toast(em2||'مش قادر أبعت المشكلة','err');return}
  rj.problem_reason=ans.pick;rj.problem_ts=Date.now();render();
  TY.toast('المشكلة وصلت للإدارة','ok');
 }
@@ -1968,11 +1982,14 @@ TN.audience=function(t,d){return {role:'captain',user_id:uid}};
  loadRestMap=async function(){
   var old=RMAP;
   await lrm.apply(this,arguments);
+  if(!RMAP_OK){RMAP=old;return}
   try{capDiff(old)}catch(e){}
  };
  function capDiff(old){
   var gone=Object.keys(old||{}).filter(function(k){return !RMAP[k]});
   if(!gone.length)return;
+  gone.forEach(function(k){ENDED[k]=1});
+  try{render()}catch(e){}
   sb.from('rest_orders').select('order_id,status,cap_id').in('order_id',gone.map(Number)).then(function(r){
    if(!r||r.error)return;
    var by={};(r.data||[]).forEach(function(x){by[x.order_id]=x});
