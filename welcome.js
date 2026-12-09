@@ -477,8 +477,8 @@ if (!b) return;
     if (a === 'start') go(1);
     else if (a === 'back') go(Math.max(0, step - 1));
     else if (a === 'next') { if (!valid()) return; step === 4 ? submit() : go(step + 1); }
-    else if (a === 'have') { try{window.__tyGlobalLogin=true}catch(e2){} seen(); showLogin(); close(); }
-    else if (a === 'roles') { try{window.__tyGlobalLogin=true}catch(e2){} seen(); showLogin(); close(); }
+    else if (a === 'have') { seen(); close(); location.href='login.html'; }
+    else if (a === 'roles') { seen(); close(); location.href='login.html?tab=rest'; }
     else if (a === 'have2') {
       var em = $('em'); if (em) em.value = phoneNorm(data.phone);
       seen(); showLogin(); close();
