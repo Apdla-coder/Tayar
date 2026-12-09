@@ -63,6 +63,7 @@
    return true;
   }catch(e){return false}
  }
+ var refused='';
  function checkRole(sess){
   if(homeMode())return;
   if(!sess||kicked||checking)return;
@@ -74,9 +75,13 @@
    var got=String(r.data||'none');
    if(got===ROLE)return;
    if((ROLE==='rest'||ROLE==='quick')&&got==='rest')return;
-   if(goHome(got,sess))return;
-   if(HOME[got]){setTimeout(function(){kicked=false;try{goHome(got,sess)}catch(e){}},6500);return}
-   kick('الحساب اللي فاتح دلوقتي حساب '+(LBL[got]||got)+'، ودي صفحة '+(LBL[ROLE]||ROLE)+'. اتعمل خروج من الصفحة دي عشان مايحصلش خلط — افتح الصفحة الصح أو سجّل دخول بحساب تاني.');
+   if(got==='none'||!HOME[got])return;
+   if(window.__tyGlobalLogin){goHome(got,sess);return}
+   if(refused===got)return;
+   refused=got;
+   kick('الحساب ده مش حساب '+(LBL[ROLE]||ROLE)+' — ده حساب '+(LBL[got]||got)+'. سجّل دخول بحساب '+(LBL[ROLE]||ROLE)+'.');
+   try{_so({scope:'local'})}catch(e){}
+   try{wipe()}catch(e){}
   },function(){checking=false});
  }
 
@@ -155,6 +160,10 @@
     pn.insertBefore(b,pn.firstChild);
    },function(){});
   }catch(e){}
+ }
+ function showHome(){
+  var fire=function(){try{if(window.Welcome&&Welcome.open)Welcome.open(0)}catch(e){}};
+  fire();setTimeout(fire,400);setTimeout(fire,1200);setTimeout(fire,2600);
  }
  function showPicker(){
   var fire=function(){openPicker();addHomeLogout();try{if(window.Welcome&&Welcome.close)Welcome.close()}catch(e){}try{if(window.AppTour&&AppTour.close)AppTour.close()}catch(e){}};
@@ -257,7 +266,7 @@
  function mountExit(){
   try{
    if(!document.body)return;
-   if(homeMode()){var ex0=exitBar();if(ex0)ex0.remove();showPicker();return}
+   if(homeMode()){var ex0=exitBar();if(ex0)ex0.remove();showHome();return}
    var d=buildExit();
    var hd=document.querySelector('header');
    var headerLive=!!(hd&&hd.parentNode&&hd.offsetParent!==null);
@@ -293,7 +302,7 @@
  setTimeout(mountExit,3500);
  window.addEventListener('hashchange',mountExitSoon);
  window.addEventListener('pageshow',mountExitSoon);
- if(homeMode()){showPicker()}
+ if(homeMode()){showHome()}
 
  var App=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
  if(App&&App.addListener){
