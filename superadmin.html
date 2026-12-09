@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-59 -->
+<!-- TYBU-2026-12-09-60 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -624,7 +624,7 @@ function renderCapDet(){
  h+='<div class="seg" id="cpSeg" style="padding:0 0 10px"><button data-d="1"'+(cpDays===1?' class="on"':'')+'>النهاردة</button><button data-d="7"'+(cpDays===7?' class="on"':'')+'>٧ أيام</button><button data-d="30"'+(cpDays===30?' class="on"':'')+'>٣٠ يوم</button></div>';
  var O=d.orders||[];
  var feeS=0,commS=0,dnS=0;
- O.forEach(function(o){if(o.done){dnS++;feeS+=+o.fee||0;if(o.office_name)commS+=+o.comm||0}});
+ O.forEach(function(o){if(o.done){dnS++;feeS+=+o.fee||0;commS+=+o.comm||0}});
  var haveO=!!O.length;
  var commV=haveO?commS:(+st.comm||0);
  var net=haveO?(feeS-commS):(+st.comm||0);
@@ -935,7 +935,7 @@ async function refreshSt(){
    try{var ro=await api('orders',{days:stDays});((ro&&ro.orders)||[]).forEach(function(o){
      var k=(o.captain_name||'').trim();if(!k)return;
      var b=byN[k]||(byN[k]={n:0,d:0,fee:0,gmv:0,comm:0});b.n++;
-     if(o.done){b.d++;b.fee+=nn(o.fee);b.gmv+=nn(o.price);if(o.office_name)b.comm+=nn(o.comm)}})}catch(e){}
+     if(o.done){b.d++;b.fee+=nn(o.fee);b.gmv+=nn(o.price);b.comm+=nn(o.comm)}})}catch(e){}
    ST=r2.data.captains.map(function(c){
     var b=byN[(c.name||'').trim()];
     return {user_id:c.user_id,name:c.name,orders:c.orders,done:c.done,
@@ -943,7 +943,7 @@ async function refreshSt(){
    stNoTime=true;
    if(!ST.length){$('stKpi').innerHTML='';$('stList').innerHTML=empty('🧾','مفيش كباتن في الفترة دي','الفلتر بيرجع كباتن ليهم أوردرات في الفترة. جرّب ٣٠ يوم.');$('stNote').textContent='خطأ نداء التصفيات: '+(se||'غير معروف');return}
    renderSt();
-   if(se)$('stNote').textContent='أرقام الوقت مش ظاهرة لأن نداء التصفيات رجّع خطأ: '+se+' · شغّل ملف 59 وبعدها اعمل تحديث.';
+   if(se)$('stNote').textContent='أرقام الوقت والعمولة (مطاعم بس) محتاجة ملف 60 يتشغّل. اللي ظاهر دلوقتي عمولة كل الأوردرات مع بعض. سبب الخطأ: '+se;
    return
   } else fe='الدالة رجعت شكل مش متوقع';
  }catch(e2){fe=String(e2&&e2.message||e2)}
