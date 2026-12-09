@@ -77,9 +77,9 @@ var fo=null;try{for(var k=0;k<orders.length;k++){if(orders[k].id===oid){fo=order
 if(fo&&(fo.done||fo.cancelled))continue;
 var rm=null;try{rm=(typeof RMAP!=='undefined'&&RMAP)?RMAP[oid]:null}catch(e){}
 var two=!!(rm&&rm.office_addr);
-var g=document.createElement('button');g.type='button';g.className='ed';
-g.textContent=two?'خرائط: المطعم ← العميل 🧭':'افتح في خرائط جوجل 🧭';
-g.setAttribute('style','flex:1 1 100%;background:#1a73e8!important;color:#fff!important;font-weight:800;border:0!important');
+var g=document.createElement('button');g.type='button';g.className='ic2 mapb';
+g.setAttribute('aria-label',two?'خريطة: المطعم ← العميل':'افتح في خرائط جوجل');
+g.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L4 6v14l5-2 6 2 5-2V4l-5 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>';
 g._o=fo;g._two=two;
 g.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();
 var o2=ev.currentTarget._o;
@@ -89,7 +89,7 @@ if(ev.currentTarget._two){
  var s1=rr&&rr.office_addr?stopFor({addr:rr.office_addr}):null;
  if(s1){openMaps(gurl([s1,st]),null);return}}
 openMaps(gurl([st]),null)});
-var pn=b.parentNode;pn.insertBefore(g,pn.firstChild)}
+var pn=b.parentNode;pn.appendChild(g)}
 }catch(e){}}
 var _mo=null;
 function watch(){if(_mo||!document.body)return;try{_mo=new MutationObserver(function(){inj()});_mo.observe(document.body,{childList:true,subtree:true})}catch(e){}inj()}
