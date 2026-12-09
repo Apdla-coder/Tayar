@@ -977,6 +977,21 @@ async function loadSet(){
 function restPill(s){
  var m={new:['جديد','pr'],assigned:['مستلم','tr'],picked:['في الطريق','tr'],done:['اتسلّم','ok'],cancelled:['ملغي','warn']};
  var x=m[s]||m.new;return '<span class="badge '+x[1]+'">'+x[0]+'</span>'}
+function fixProofLinks(root){
+ try{
+  var L=(root||document).querySelectorAll('a[data-pf]');
+  [].forEach.call(L,function(a){
+   try{
+    var m=String(a.getAttribute('href')||'').match(/\/storage\/v1\/object\/(?:sign|public)\/returns\/([^?]+)/);
+    if(!m)return;
+    var pp=decodeURIComponent(m[1]);
+    sb.storage.from('returns').createSignedUrl(pp,60*60*24*120).then(function(sg){
+     if(sg&&!sg.error&&sg.data&&sg.data.signedUrl)a.setAttribute('href',sg.data.signedUrl);
+    },function(){});
+   }catch(e){}
+  });
+ }catch(e){}
+}
 function rstWhy(o){
  var h='';
  if(o.last_reject_ts)h+='<div class="sub" style="color:var(--pr)">آخر رفض: '+esc(o.last_reject_name||(o.last_reject_by?'كابتن':'النظام'))+' · '+dtm(o.last_reject_ts)+' · '+esc(o.last_reject_reason||'من غير سبب')+'</div>';
@@ -989,7 +1004,7 @@ function rstWhy(o){
   var csm={1:'العميل رفض أو مش موجود',2:'المطعم لغى',3:'الكابتن مش قادر',4:'خد الأوردر وما رجّعوش'}[cs]||'';
   h+='<div class="sub" style="color:#b45309;font-weight:700">↩️ '+esc(rs)+(csm?' · '+esc(csm):'')+(o.return_reason?' · '+esc(o.return_reason):'')+'</div>';
   h+='<div class="sub">أجر المشوار: '+n(o.trip_fee||0)+' ج'+((+o.return_debt||0)?' · عليه قيمة الأوردر '+n(o.return_debt)+' ج':'')+(o.return_ts?' · '+dtm(o.return_ts):'')+'</div>';
-  if(o.proof_url)h+='<div class="sub"><a href="'+esc(o.proof_url)+'" target="_blank" rel="noopener" style="color:var(--pr);font-weight:800">📷 صورة الريسيت'+(o.proof_ts?' · '+dtm(o.proof_ts):'')+'</a></div>';
+  if(o.proof_url)h+='<div class="sub"><a href="'+esc(o.proof_url)+'" data-pf="1" target="_blank" rel="noopener" style="color:var(--pr);font-weight:800">📷 صورة الريسيت'+(o.proof_ts?' · '+dtm(o.proof_ts):'')+'</a></div>';
   else h+='<div class="sub" style="color:#b45309">📷 مفيش صورة ريسيت لسه</div>';
   if(o.decided_ts)h+='<div class="sub">قرار: '+n(o.trip_fee||0)+' ج'+(o.decided_note?' · '+esc(o.decided_note):'')+' · '+dtm(o.decided_ts)+'</div>';
  }
@@ -1063,6 +1078,7 @@ function renderRest(){
     '<div class="sub">'+esc(o.cap_name||'—')+' · '+dtm(o.done_ts||o.ts)+'</div></div>'}).join('');
  }
  $('restList').innerHTML=h;
+ fixProofLinks($('restList'));
  [].forEach.call($('restList').querySelectorAll('[data-a]'),function(b){
   b.onclick=async function(){
    if(b.getAttribute('data-busy')){toast('الكابتن ده وصل لأقصى عدد أوردرات مسموح. سلّم أوردر وبعدها تعيّنه.','err');return}
