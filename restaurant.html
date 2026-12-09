@@ -164,13 +164,6 @@ textarea{min-height:34px;height:34px}
  </main>
 
  <main id="vCaps" hidden>
-  <div class="card">
-   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-    <div><b style="font-size:15px">عمولة المطعم من الشحن</b><div class="sub" style="text-align:right;font-size:11px;margin-top:3px">بتتخصم من كل أوردر من مطعمك، والباقي للكابتن</div></div>
-    <b id="cutV" style="font-size:21px;color:#e35a00;white-space:nowrap">—</b>
-   </div>
-   <button class="btn s" id="cutEdit" style="margin-top:10px">تعديل العمولة</button>
-  </div>
   <div class="card" id="turnCard" hidden>
    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
     <div><b id="turnNext" style="font-size:14.5px;color:#e35a00">—</b><div class="sub" style="text-align:right;font-size:11px;margin-top:2px">الدور الجاي عليه</div></div>
@@ -564,7 +557,6 @@ async function createOrder(){
  await poll();go('home');
 }
 
-function cutTxt(){var t=office.rest_cut_type||'pct',v=n(office.rest_cut==null?20:office.rest_cut);return t==='fix'?v+' ج':v+'%'}
 function nextCap(){var e=caps.filter(function(c){return c.on_shift&&(c.busy||0)<CAPLIM&&!c.off}).sort(function(a,b){return (a.last_offered||0)-(b.last_offered||0)});return e[0]||null}
 async function loadCaps(){
  await capLim();
@@ -573,7 +565,6 @@ async function loadCaps(){
  caps=r.data||[];paintCaps();
 }
 function paintCaps(){
- $('cutV').textContent=cutTxt();
  var nxt=nextCap();
  $('turnCard').hidden=!caps.length;
  if(caps.length){
@@ -592,7 +583,7 @@ function paintCaps(){
 function openAdd(){
  $('shBody').innerHTML='<h3>ضيف كابتن</h3>'+
   '<label class="lbl">رقم موبايل الكابتن أو إيميله</label><input id="nPh" type="text" dir="ltr" placeholder="01xxxxxxxxx أو name@mail.com" autocomplete="off">'+
-  '<div class="note">الكابتن يكون عامل حساب في تطبيق طيّار بنفس الرقم أو الإيميل ده. العمولة واحدة لكل كباتنك وبتتظبط من كارت العمولة فوق.</div>'+
+  '<div class="note">الكابتن يكون عامل حساب في تطبيق طيّار بنفس الرقم أو الإيميل ده.</div>'+
   '<button class="btn" id="nGo">ضيف الكابتن</button><button class="btn s" id="nNo">إلغاء</button>';
  $('sh').classList.add('on');
  $('nNo').onclick=function(){$('sh').classList.remove('on')};
@@ -630,36 +621,7 @@ function openCap(id){
   toast('اتشال من كباتن المطعم','ok');$('sh').classList.remove('on');await loadCaps();
  };
 }
-function openCut(){
- var t=office.rest_cut_type||'pct',v=office.rest_cut==null?20:n(office.rest_cut),ct=t;
- $('shBody').innerHTML='<h3>عمولة المطعم من الشحن</h3>'+
-  '<div class="chips" style="margin-top:4px"><div class="chip'+(t==='pct'?' on':'')+'" data-t="pct">نسبة مئوية %</div><div class="chip'+(t==='fix'?' on':'')+'" data-t="fix">مبلغ ثابت لكل أوردر</div></div>'+
-  '<label class="lbl">القيمة</label><input id="cV" type="number" inputmode="decimal" min="0" dir="ltr" value="'+v+'">'+
-  '<div class="sum" id="cPv"></div>'+
-  '<button class="btn" id="cGo">حفظ</button>'+
-  '<div class="note">العمولة دي بتتطبق على كل كباتنك، وبتتحسب وقت ما الكابتن يستلم الطلب. تغييرها مش بيأثر على أوردرات اتاخدت خلاص.</div>'+
-  '<button class="btn s" id="cNo">إلغاء</button>';
- function pv(){var f=feeOf(zone),val=+$('cV').value||0;var cut=ct==='fix'?Math.min(val,f):Math.round(f*val)/100;
-  $('cPv').innerHTML='<div><b>'+n(cut)+' ج</b><div class="sub" style="text-align:right;font-size:11px;margin-top:2px">من شحن '+n(f)+' ج</div></div><span>الكابتن بياخد '+n(f-cut)+' ج</span>'}
- [].forEach.call($('shBody').querySelectorAll('.chip'),function(ch){ch.onclick=function(){ct=ch.dataset.t;
-  [].forEach.call($('shBody').querySelectorAll('.chip'),function(x){x.classList.remove('on')});ch.classList.add('on');pv()}});
- $('cV').oninput=pv;pv();
- $('sh').classList.add('on');
- $('cNo').onclick=function(){$('sh').classList.remove('on')};
- $('cGo').onclick=async function(){TYBU.spin(this);
-  var val=+$('cV').value||0;
-  if(ct==='pct'&&(val<0||val>100)){toast('النسبة من 0 لـ 100','err');return}
-  if(ct==='fix'&&val<0){toast('اكتب مبلغ صحيح','err');return}
-  this.disabled=true;
-  var r=await sb.rpc('tayar_rest_set_cut',{p_type:ct,p_value:val});
-  this.disabled=false;
-  if(r.error){toast(r.error.message,'err');return}
-  office.rest_cut_type=ct;office.rest_cut=val;
-  toast('العمولة اتحفظت','ok');$('sh').classList.remove('on');paintCaps();
- };
-}
 $('capAdd').onclick=openAdd;
-$('cutEdit').onclick=openCut;
 $('aCaps').onclick=function(){go('caps')};
 
 function go(t){tab=t;[].forEach.call(document.querySelectorAll('nav button'),function(b){b.classList.toggle('on',b.dataset.t===t)});
