@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-67 -->
+<!-- TYBU-2026-12-09-68 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -475,7 +475,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>صوت الطلبات الجديدة (مطعم / سريع)</label><select id="nt_snd"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
 <button class="btn" id="upd_now" type="button" style="margin-top:8px">تحديث النسخة</button>
-<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-67</div>
+<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-68</div>
 </div></div>
 <div class="grp"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
 <label>اسم الجهة (مطعم / مكتب)</label><input id="cname" placeholder="المطعم">
@@ -1042,6 +1042,7 @@ function renderHead(){
 }
 function renderLight(){renderHead()}
 var syncT={};
+function hiCard(id,on){if(!on)return;setTimeout(function(){try{var el=$('list').querySelector('[data-oid="'+id+'"]');if(!el)return;el.style.outline='3px solid #f97316';setTimeout(function(){el.style.outline=''},2600)}catch(e){}},220)}
 function syncOne(id){
  if(!uid)return;
  clearTimeout(syncT[id]);
@@ -1052,11 +1053,13 @@ function syncOne(id){
    var row=r&&r.data;
    if(!row){orders=orders.filter(function(o){return o.id!==id});cacheSave();render();return}
    var o=find(id),was=o?((o.done?'d':'')+(o.cancelled?'c':'')):'';
+   var chg=!!(o&&(String(o.addr||'')!==String(row.addr||'')||String(o.phone||'')!==String(row.phone||'')));
    if(o)Object.assign(o,row);else orders.push(row);
    cacheSave();
    var now=(row.done?'d':'')+(row.cancelled?'c':'');
-   if(o&&was===now&&$('list').querySelector('[data-oid="'+id+'"]')){paintCard(id);return}
-   render();
+   if(chg){try{TY.toast('المطعم عدّل بيانات الأوردر · راجع العنوان والرقم','warn',8000)}catch(e){}}
+   if(o&&was===now&&$('list').querySelector('[data-oid="'+id+'"]')){paintCard(id);hiCard(id,chg);return}
+   render();hiCard(id,chg);
   }catch(e){soft()}
  },500);
 }
