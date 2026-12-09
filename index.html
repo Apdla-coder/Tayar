@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-27 -->
+<!-- TYBU-2026-12-09-28 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -341,6 +341,35 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 .dlRow .cv{display:inline-block;width:9px;height:9px;border-right:2px solid var(--mu);border-bottom:2px solid var(--mu);transform:rotate(45deg);transition:transform .2s;margin-inline-end:2px}
 .dlRow.op .cv{transform:rotate(-135deg)}
 .fab{left:16px;right:auto;width:auto;padding:15px 20px;border-radius:18px;display:inline-flex}
+.skCard{background:var(--card);border:1px solid var(--br);border-radius:20px;margin:0 16px 12px;padding:16px}
+.stats>.skCard,.stats>.sk2{grid-column:1/-1;margin:0}
+.skCard .bars{height:110px}
+#shl{padding-bottom:96px}
+.stats>.skCard{padding:16px}
+.skT{color:var(--mu);font-size:13px;font-weight:700}
+.skNet{display:flex;align-items:center;gap:10px;margin-top:8px}
+.skNet .skStars{font-size:24px;letter-spacing:4px;color:var(--mu);font-weight:800}
+.skNet .skStars.open{font-size:26px;letter-spacing:0;color:var(--tx)}
+.skLock{background:transparent;border:0;font-size:17px;padding:0;line-height:1;color:var(--mu)}
+.skD{margin-top:14px;color:var(--tx);font-size:14px;font-weight:700}
+.skBar{height:6px;border-radius:99px;background:var(--br);margin-top:9px;overflow:hidden}
+.skBar i{display:block;height:100%;background:linear-gradient(90deg,#FF8A3D,#FF5A1F);border-radius:99px}
+.sk2{display:flex;gap:10px;margin:0 16px 12px}
+.sk2>div{flex:1;background:var(--card);border:1px solid var(--br);border-radius:18px;padding:14px;text-align:center}
+.sk2 .v{font-size:20px;font-weight:800;color:var(--tx);margin-top:6px}
+.sk2 .l{color:var(--mu);font-size:12.5px;font-weight:700}
+.skHd{display:flex;align-items:center;justify-content:space-between;margin:0 16px 10px}
+.skHd b{font-size:15px;font-weight:800;color:var(--tx)}
+.skHd .sub{color:var(--mu);font-size:12px}
+.skBest{display:flex;align-items:center;justify-content:space-between;margin:0 16px 16px;color:var(--mu);font-size:13px}
+.skBest b{color:var(--tx)}
+.skAll{background:transparent;border:0;color:var(--pr);font:inherit;font-size:13px;font-weight:700;padding:0}
+.skSh{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--br);border-radius:16px;margin:0 16px 10px;padding:14px 16px}
+.skSh .r{min-width:0}
+.skSh .r b{display:block;font-size:14.5px;font-weight:800;color:var(--tx)}
+.skSh .r span{color:var(--mu);font-size:12.5px}
+.skSh .l{color:var(--mu);font-size:14px;white-space:nowrap;letter-spacing:2px}
+.skSh .l.open{letter-spacing:0;color:var(--tx);font-weight:800}
 </style>
 </head>
 <body>
@@ -357,7 +386,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <div id="vo"><div class="netc" id="qs"><div><div class="netcT">صافي المكسب</div><div class="netcV" id="netV">••••</div></div><div><div class="netcT">تم التسليم</div><div class="netcD" id="netD">0 من 0</div><div class="netcB"><i id="netBar"></i></div></div></div>
 <div class="sh" id="netSh"><div class="pn"><h3>اكتب كلمة السر</h3><div class="note" style="margin:0 0 10px">كلمة سر حسابك، عشان تشوف صافي مكسبك</div><input id="netPw" type="password" autocomplete="current-password" placeholder="كلمة السر"><button class="btn" id="netGo" style="margin-top:12px">اعرض المكسب</button><button class="btn s" id="netX" style="margin-top:8px">إلغاء</button></div></div><div id="list"></div></div>
 <div id="vs" hidden><div class="stats" id="stats"></div>
-<div class="chart"><small style="color:var(--mu)">عدد الأوردرات في الأسبوع (من السبت للجمعة)</small><div class="bars" id="bars"></div></div>
+<div class="skCard"><div class="skHd" style="margin:0 0 10px"><b>أوردرات الأسبوع</b><span class="sub">السبت ← الجمعة</span></div><div class="bars" id="bars"></div></div><div class="skBest" id="skBest"></div>
 <div id="shl"></div></div>
 <div class="dev" style="padding:18px 16px 0">تم تطوير طيّار بنها بواسطة شركة العبد للبرمجيات</div>
 <button class="fab" id="add"></button>
@@ -449,7 +478,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>صوت الطلبات الجديدة (مطعم / سريع)</label><select id="nt_snd"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
 <button class="btn" id="upd_now" type="button" style="margin-top:8px">تحديث النسخة</button>
-<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-27</div>
+<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-28</div>
 </div></div>
 <div class="grp"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
 <label>اسم الجهة (مطعم / مكتب)</label><input id="cname" placeholder="المطعم">
@@ -1022,7 +1051,8 @@ function render(){
  var nd=Object.keys(days).length,net=n(fees-cm+tips);
  var T=function(l,v,i,c,k){return '<div class="st'+(c?' '+c:'')+(k?' '+k:'')+'">'+(i?ico(i):'')+'<span>'+l+'</span><b>'+v+'</b></div>'};
  $('stats').innerHTML=
- '<div class="st hl"><span>صافي مكسبي من المسلّمة (الشحن + التيبس − العمولة)</span><b>'+net+' ج</b></div>'+
+ '<div class="skCard"><div class="skT">صافي المكسب في الفترة</div><div class="skNet"><button class="skLock" id="skEye" type="button" aria-label="اظهر المكسب">🔒</button><span class="skStars" id="skVal">★★★★</span></div><div class="skD">تم التسليم '+dn+' من '+cnt+' أوردر</div><div class="skBar"><i style="width:'+(cnt?Math.round(dn/cnt*100):0)+'%"></i></div></div>'+
+ '<div class="sk2"><div><div class="l">وقت الشفت</div><div class="v">'+hm(ms)+'</div></div><div><div class="l">متوسط وقت الأوردر</div><div class="v">'+(dn?Math.round(ms/60000/dn):0)+' دقيقة</div></div></div>'+
  '<h2 class="sg">الأوردرات</h2>'+
  T('عدد الأوردرات',cnt,'box','','k-o')+
  T('تم التسليم',dn+' من '+cnt,'box','','k-m')+
@@ -1040,6 +1070,8 @@ function render(){
  T('أوردرات جابت تيبس',tn+' من '+dn,'gift','wide','k-t')+
  T('متوسط التيبس',(tn?n(tips/tn):0)+' ج','gift','','k-t')+
  T('أعلى تيبس',n(tmax)+' ج','gift','','k-t');
+ try{skPaint()}catch(e){}
+ try{$('skEye').onclick=function(){if(netOpen){netMask();return}$('netPw').value='';$('netSh').classList.add('on')}}catch(e){}
  try{$('netD').textContent=dn+' من '+cnt;$('netBar').style.width=(cnt?Math.round(dn/cnt*100):0)+'%';netVal=String(net);netShow()}catch(e){}
  $('vo').hidden=view!=='orders';$('vs').hidden=view!=='stats';
  [].forEach.call($('vt').children,function(b){b.classList.toggle('on',b.dataset.v===view)});
@@ -1047,9 +1079,12 @@ function render(){
  for(var i=0;i<7;i++){var d=new Date(sat.getFullYear(),sat.getMonth(),sat.getDate()+i),k=dk(d),fut=d>now,c=fut?0:orders.filter(function(o){return odDay(o)===k&&!o.cancelled}).length;ds.push([d,c]);if(c>max)max=c}
  ds.forEach(function(x){bars+='<div class="bar'+(x[1]===max&&x[1]>0?' top':'')+'">'+x[1]+'<i style="height:'+(x[1]/max*70)+'%"></i><small>'+x[0].toLocaleDateString('ar-EG',{weekday:'long'})+'</small></div>'});
  $('bars').innerHTML=bars;
- $('shl').innerHTML=range==='cur'?'':'<h2>الورديات</h2>'+(SH.length?SH.map(function(s){
+ try{var bi=0;ds.forEach(function(x,i){if(x[1]>ds[bi][1])bi=i});
+  $('skBest').innerHTML=ds[bi][1]?'<span>✓ أحسن يوم: <b>'+ds[bi][0].toLocaleDateString('ar-EG',{weekday:'long'})+'</b></span><span><b>'+ds[bi][1]+'</b> أوردرات</span>':''}catch(e){}
+ var SR=(range==='cur'?shifts.slice().sort(function(a,b){return b.start_ts-a.start_ts}).slice(0,3):SH.slice(0,3));
+ $('shl').innerHTML='<div class="skHd"><b>آخر الشفتات</b>'+(range==='cur'?'<button class="skAll" type="button" onclick="setPeriod(\'all\')">اعرض الكل</button>':'')+'</div>'+(SR.length?SR.map(function(s){
   var so=orders.filter(function(o){return o.shift_id===s.id&&!o.cancelled});
-  return '<div class="o"><div class="r1"><div class="ad">'+new Date(s.start_ts).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})+'</div><div class="tot">'+netOf(so)+' ج</div></div><div class="sub">'+tm(s.start_ts)+' → '+(s.end_ts?tm(s.end_ts):'شغال دلوقتي')+' · '+hm(dur(s))+' · '+so.length+' أوردر</div>'+stlTag(s)+'</div>'}).join(''):empty('🗓️','لا توجد ورديات في الفترة دي','اختار فترة تانية من فوق'));
+  return '<div class="skSh"><div class="r"><b>'+new Date(s.start_ts).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})+'</b><span>'+hm(dur(s))+' · '+so.length+' أوردر'+(s.end_ts?'':' · شغال دلوقتي')+'</span></div><div class="l'+(netOpen?' open':'')+'">'+(netOpen?netOf(so)+' ج':'★★★★')+'</div></div>'}).join(''):empty('🗓️','لا توجد ورديات في الفترة دي','اختار فترة تانية من فوق'));
  var PI=pendIds(),ND=L.filter(function(o){return !o.done&&!o.cancelled&&!ENDED[o.id]}),DD=L.filter(function(o){return o.done&&!o.cancelled}),CC=L.filter(function(o){return o.cancelled}),LL=otab==='new'?ND:DD.concat(CC);
  LIST=ND;NDL=ND;DDL=DD.concat(CC);CCFIRST=CC[0];CCN=CC.length;DDN=DD.length;
  paintList();
@@ -1348,7 +1383,8 @@ function netOk(v){var st='';try{st=localStorage.getItem(pwKey())||''}catch(e){}
  return sha256(v).then(function(h){return !!h&&h===st},function(){return false})}
 function netShow(){try{var el=$('netV');if(!el)return;
  if(netOpen){el.textContent=netVal+' ج';el.classList.add('open')}
- else{el.textContent='••••';el.classList.remove('open')}}catch(e){}}
+ else{el.textContent='••••';el.classList.remove('open')}}catch(e){}try{skPaint()}catch(e){}}
+function skPaint(){try{var v=$('skVal'),e=$('skEye');if(!v)return;if(netOpen){v.textContent=netVal+' ج';v.classList.add('open');if(e)e.textContent='🔓'}else{v.textContent='★★★★';v.classList.remove('open');if(e)e.textContent='🔒'}}catch(x){}}
 function netMask(){netOpen=false;clearTimeout(netHideT);netShow()}
 function netReveal(){netOpen=true;netShow();clearTimeout(netHideT);netHideT=setTimeout(netMask,60000)}
 try{$('netV').onclick=function(){
