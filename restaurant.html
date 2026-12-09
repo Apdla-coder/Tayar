@@ -259,7 +259,7 @@ function ask(msg){
   d.querySelector('#aN').onclick=function(){d.remove();res(false)};
  });
 }
-function toast(m,k){var d=document.createElement('div');d.className='tst '+(k||'');d.textContent=m;$('ty').appendChild(d);setTimeout(function(){d.classList.add('on')},10);setTimeout(function(){d.classList.remove('on');setTimeout(function(){d.remove()},300)},3600)}
+function toast(m,k,onTap){var d=document.createElement('div');d.className='tst '+(k||'');d.textContent=m;if(onTap){d.style.cursor='pointer';d.onclick=function(){try{onTap()}catch(e){};try{d.remove()}catch(e){}}}$('ty').appendChild(d);setTimeout(function(){d.classList.add('on')},10);setTimeout(function(){d.classList.remove('on');setTimeout(function(){d.remove()},300)},onTap?6000:3600)}
 function theme(){var m=localStorage.getItem('tayar_rest_theme')||'auto';
  if(m==='auto')document.documentElement.removeAttribute('data-t');else document.documentElement.setAttribute('data-t',m)}
 function flipTheme(){var cur=localStorage.getItem('tayar_rest_theme')||'auto';var nxt=cur==='dark'?'light':'dark';localStorage.setItem('tayar_rest_theme',nxt);theme();toast(nxt==='dark'?'الوضع الليلي':'الوضع النهاري','ok')}
@@ -338,14 +338,23 @@ async function boot(){
  clearInterval(tmr);tmr=null;chStart();
 }
 
+async function openNote(ref){
+ var id=+ref||0;if(!id)return;
+ try{if(!rows.some(function(r){return +r.id===id}))await poll()}catch(e){}
+ if(rows.some(function(r){return +r.id===id}))openOrder(id);
+ else toast('الأوردر مش في اللستة، حدّث وجرّب','warn');
+}
 async function loadNotes(){
  try{
   if(!office||!office.id)return;
-  var r=await sb.from('notifications').select('id,title,body,due_ts').eq('office_id',office.id).is('seen_ts',null).lte('due_ts',new Date().toISOString()).order('due_ts',{ascending:false}).limit(4);
+  var r=await sb.from('notifications').select('id,title,body,due_ts,kind,order_ref').eq('office_id',office.id).is('seen_ts',null).lte('due_ts',new Date().toISOString()).order('due_ts',{ascending:false}).limit(4);
   if(!r||r.error)return;
   var L=r.data||[];
   if(!L.length)return;
-  L.forEach(function(x,i){setTimeout(function(){try{toast((x.title||'')+(x.body?' · '+x.body:''),'warn')}catch(e){}},i*700)});
+  L.forEach(function(x,i){setTimeout(function(){try{
+   var t=(x.kind==='cap_report'?'📣 ':'')+(x.title||'');
+   var tap=(x.kind==='cap_report'&&x.order_ref)?function(){openNote(x.order_ref)}:null;
+   toast(t+(x.body?' · '+x.body:''),'warn',tap)}catch(e){}},i*700)});
   var ids=L.map(function(x){return x.id});
   try{await sb.from('notifications').update({seen_ts:new Date().toISOString()}).in('id',ids)}catch(e){}
  }catch(e){}
@@ -473,6 +482,21 @@ function steps(r){
   return '<div class="stp '+cls+'"><div class="dot '+cls+'">'+mark+'</div><div><div class="t">'+s[0]+'</div><div class="s">'+sub+'</div></div></div>'}).join('');
 }
 
+function fixProofLinks(root){
+ try{
+  var L=(root||document).querySelectorAll('a[data-pf]');
+  [].forEach.call(L,function(a){
+   try{
+    var m=String(a.getAttribute('href')||'').match(/\/storage\/v1\/object\/(?:sign|public)\/returns\/([^?]+)/);
+    if(!m)return;
+    var pp=decodeURIComponent(m[1]);
+    sb.storage.from('returns').createSignedUrl(pp,60*60*24*120).then(function(sg){
+     if(sg&&!sg.error&&sg.data&&sg.data.signedUrl)a.setAttribute('href',sg.data.signedUrl);
+    },function(){});
+   }catch(e){}
+  });
+ }catch(e){}
+}
 function openOrder(id){
  var r=null;for(var i=0;i<rows.length;i++)if(rows[i].id===id)r=rows[i];
  if(!r)return;cur=r;
@@ -488,7 +512,7 @@ function openOrder(id){
   if(r.return_case)rh+='<div class="kv"><span>نوع الحالة</span><b>'+esc(RCS[r.return_case]||r.return_case)+'</b></div>';
   if(r.return_reason)rh+='<div class="kv"><span>سبب الكابتن</span><b>'+esc(r.return_reason)+'</b></div>';
   if(r.return_note)rh+='<div class="kv"><span>ملاحظة</span><b>'+esc(r.return_note)+'</b></div>';
-  if(r.proof_url)rh+='<div class="kv"><span>صورة الإيصال</span><b><a href="'+esc(r.proof_url)+'" target="_blank" rel="noopener">افتح الصورة</a></b></div>';
+  if(r.proof_url)rh+='<div class="kv"><span>صورة الإيصال</span><b><a href="'+esc(r.proof_url)+'" data-pf="1" target="_blank" rel="noopener">افتح الصورة</a></b></div>';
   if(+r.trip_fee)rh+='<div class="kv"><span>أجر المشوار</span><b>'+n(r.trip_fee)+' ج</b></div>';
   if(+r.return_debt)rh+='<div class="kv"><span>على المطعم</span><b>'+n(r.return_debt)+' ج</b></div>';
   if(r.decided_note)rh+='<div class="sub" style="text-align:right;margin-top:6px">قرار الإدارة: '+esc(r.decided_note)+'</div>';
@@ -511,6 +535,7 @@ function openOrder(id){
   '</div>'+cancel+
   '<button class="btn s" id="cls">إغلاق</button>';
  $('sh').classList.add('on');
+ fixProofLinks($('shBody'));
  $('cls').onclick=function(){$('sh').classList.remove('on')};
  if($('cn'))$('cn').onclick=async function(){TYBU.spin(this);
   var w=await askv({icon:'🚫',title:'تلغي الطلب ده؟',text:'لو لغيت الطلب، هيتشال من عند الكابتن اللي ماسكه ومش هيتحسب له تسليم ولا فلوس، ومش هيرجع للتوزيع تاني.',input:{placeholder:'السبب (اختياري)'},ok:'ألغي',cancel:'رجوع'});
