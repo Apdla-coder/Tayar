@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-30 -->
+<!-- TYBU-2026-12-09-31 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -336,6 +336,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 .mini .ic{width:14px;height:14px}
 .cSub .x,.cSub .un{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;background:transparent;border:1px solid var(--br);border-radius:10px;font:inherit;font-size:12.5px;font-weight:700;padding:7px 10px}
 .cSub .x{color:#EF4444}
+.cSub .mini.ret{color:#F59E0B;border-color:rgba(245,158,11,.5)}
 .cSub .un{color:#F59E0B}
 .dlRow{display:flex;align-items:center;justify-content:space-between;gap:8px;width:calc(100% - 32px);margin:2px 16px 14px;background:var(--card);border:1px solid var(--br);border-radius:16px;padding:14px 16px;font:inherit;font-size:14px;font-weight:700;color:var(--mu)}
 .dlRow .cv{display:inline-block;width:9px;height:9px;border-right:2px solid var(--mu);border-bottom:2px solid var(--mu);transform:rotate(45deg);transition:transform .2s;margin-inline-end:2px}
@@ -478,7 +479,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>صوت الطلبات الجديدة (مطعم / سريع)</label><select id="nt_snd"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
 <button class="btn" id="upd_now" type="button" style="margin-top:8px">تحديث النسخة</button>
-<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-30</div>
+<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-31</div>
 </div></div>
 <div class="grp"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
 <label>اسم الجهة (مطعم / مكتب)</label><input id="cname" placeholder="المطعم">
@@ -957,7 +958,8 @@ function cardHTML(o,PI,head){
   '</div>';
  }
  var sub='';
- if(!o.cancelled)sub='<div class="cSub"><button class="mini" onclick="edit('+o.id+')">'+ico('edit')+'تعديل</button>'+(o.phone2?'<a class="mini" href="tel:'+esc(o.phone2)+'">'+ico('phone')+'رقم ٢</a>':'')+tailAct(o)+'</div>';
+ var canRet=!!(rj&&(rj.status==='picked'||rj.status==='assigned')&&!o.done);
+ if(!o.cancelled)sub='<div class="cSub">'+(canRet?'<button class="mini ret" onclick="returnOrder('+o.id+',this)">↩️ رجّع للمطعم</button>':'')+'<button class="mini" onclick="edit('+o.id+')">'+ico('edit')+'تعديل</button>'+(o.phone2?'<a class="mini" href="tel:'+esc(o.phone2)+'">'+ico('phone')+'رقم ٢</a>':'')+tailAct(o)+'</div>';
  return (head||'')+'<div class="o'+(o.cancelled?' canc':(o.done?' done':''))+'" data-oid="'+o.id+'">'+
   '<div class="cTop"><div class="cId">'+badge+'<div class="cName">'+title+'</div></div><div class="tot">'+n(+o.price+ +o.fee)+' ج</div></div>'+
   '<div class="cAddr">'+ico('pin')+(nm?esc(ad||'بدون عنوان'):'<span class="cPh" dir="ltr">'+esc(o.phone)+(o.phone2?' · '+esc(o.phone2):'')+'</span>')+'</div>'+
@@ -1199,6 +1201,57 @@ async function restoreOrder(id){
  o.cancelled=false;render();qop('orders','update',o.id,{cancelled:false},{cancelled:true});
  saved('رجّع الأوردر واتحسب تاني')}
 
+function pickPhoto(){return new Promise(function(res){try{
+ var i=document.createElement('input');i.type='file';i.accept='image/*';i.style.display='none';
+ try{i.setAttribute('capture','environment')}catch(e){}
+ document.body.appendChild(i);
+ i.onchange=function(){var f=(i.files&&i.files[0])||null;try{i.remove()}catch(e){};res(f)};
+ i.click();
+}catch(e){res(null)}})}
+async function uploadProof(file){try{
+ var nm=String(file.name||''),ext=(nm.split('.').pop()||'jpg').toLowerCase();
+ if(!/^(jpg|jpeg|png|webp|heic)$/.test(ext))ext='jpg';
+ var path=(uid||'cap')+'/'+Date.now()+'-'+Math.floor(Math.random()*1e6)+'.'+ext;
+ var up=await sb.storage.from('returns').upload(path,file,{upsert:false,contentType:file.type||'image/jpeg'});
+ if(!up||up.error)return null;
+ var sg=await sb.storage.from('returns').createSignedUrl(path,60*60*24*120);
+ if(sg&&!sg.error&&sg.data&&sg.data.signedUrl)return sg.data.signedUrl;
+ var pb=sb.storage.from('returns').getPublicUrl(path);
+ return (pb&&pb.data&&pb.data.publicUrl)||path;
+}catch(e){return null}}
+async function returnOrder(id,btn){
+ var o=find(id),rj=RMAP[id];
+ if(!o||!rj)return;
+ var ans=await TY.prompt({icon:'↩️',kind:'warn',title:'ترجيع الأوردر للمطعم',text:'اختار السبب. الرجوع مايتقبلش غير بصورة الريسيت، والصورة والوقت هما الدليل.',pick:['العميل رفض الاستلام','العميل مش موجود','العنوان غلط','المطعم لغى الأوردر','مش قادر أكمّل'],input:{placeholder:'ملاحظة (اختياري)'},ok:'رجّع الأوردر',cancel:'رجوع'});
+ if(!ans||!ans.pick)return;
+ var cs=1;
+ if(/المطعم لغى/.test(ans.pick))cs=2;
+ else if(/مش قادر/.test(ans.pick))cs=3;
+ var sp=TYBU.spin(btn),res=null;
+ try{res=await sb.rpc('tayar_rest_return',{p_id:rj.id,p_case:cs,p_reason:ans.pick,p_note:String(ans.note||'')})}catch(e){res={error:{message:'مفيش اتصال، جرّب تاني'}}}
+ sp();
+ if(!res||res.error){
+  var em=String((res&&res.error&&res.error.message)||'');
+  if(/does not exist|schema cache|PGRST202|404/i.test(em)){
+   TY.alert({icon:'⚠️',kind:'warn',title:'الرجوع مش متفعّل لسه',text:'السيرفر لسه مش بيعرف يسجل الرجوع، فمش هغيّر حاجة عندك. كلّم الإدارة.',ok:'تمام'});return}
+  TY.toast(em||'مش قادر أرجّع الأوردر','err',6000);return}
+ var tf=+((res.data&&res.data.trip_fee)||0),db=+((res.data&&res.data.debt)||0);
+ var f=await pickPhoto();
+ if(!f){
+  TY.alert({icon:'📷',kind:'warn',title:'الأوردر رجع، بس ناقص صورة الريسيت',text:(tf?'أجر مشوارك '+n(tf)+' ج هيتلغي لو مرفعتش الصورة في ٢٤ ساعة.':'من غير صورة الريسيت مفيش أجر مشوار.')+' تقدر ترفعها من «في مشكلة» في الأوردر.',ok:'تمام'});
+ }else{
+  var url=await uploadProof(f);
+  if(!url){TY.toast('الصورة ماترفعتش، جرّب تاني','err',6000)}
+  else{
+   var pr=null;try{pr=await sb.rpc('tayar_rest_return_proof',{p_id:rj.id,p_url:url})}catch(e){pr={error:{message:'مفيش اتصال'}}}
+   if(!pr||pr.error)TY.toast('الصورة اترفعت بس ماتسجلتش، كلّم الإدارة','err',7000);
+   else TY.toast('تم · الريسيت اتسجل','ok');
+  }
+ }
+ if(tf>0)TY.toast('أجر مشوارك '+n(tf)+' ج على المطعم','ok',6000);
+ else if(db>0)TY.toast('عليك قيمة الأوردر '+n(db)+' ج','warn',7000);
+ delete RMAP[id];try{await reloadData()}catch(e){}try{render()}catch(e){}
+}
 function badMoney(L){
  for(var i=0;i<L.length;i++){var el=$(L[i][0]),v=el.value.trim();if(v==='')continue;var x=+v;
   if(!isFinite(x)||x<0||x>100000){TY.toast(L[i][1]+': اكتب رقم صح (من صفر لـ ١٠٠٠٠٠)','err');el.focus();return true}}
