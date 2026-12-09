@@ -197,7 +197,7 @@
     var d=document.createElement('div');
     d.id='tyExit';
     d.setAttribute('dir','rtl');
-    d.style.cssText='position:fixed;bottom:14px;right:12px;z-index:9999;display:flex;gap:8px;align-items:center;direction:rtl';
+    d.style.cssText='position:fixed;bottom:72px;right:12px;z-index:9999;display:flex;gap:8px;align-items:center;direction:rtl';
     var st='border:1px solid rgba(140,140,140,.4);background:var(--card,#fff);color:var(--tx,#111);border-radius:999px;padding:9px 14px;font:800 12.5px/1 Tajawal,"Segoe UI",Tahoma,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.22);cursor:pointer';
     d.innerHTML='<button type="button" data-x="out" style="'+st+'">تسجيل الخروج</button><button type="button" data-x="home" style="'+st+'">⌂ رجوع للرئيسية</button>';
     d.addEventListener('click',function(ev){
@@ -210,7 +210,7 @@
      try{sessionStorage.clear()}catch(e){}
      setTimeout(function(){try{location.replace('index.html?home=1')}catch(e){}},300);
     });
-    document.body.appendChild(d);
+    (document.documentElement||document.body).appendChild(d);
    }
    if(homeMode())openPicker();
   }catch(e){}
