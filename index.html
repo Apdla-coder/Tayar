@@ -1997,6 +1997,7 @@ TN.audience=function(t,d){return {role:'captain',user_id:uid}};
    if(!b||b.__h!=null)return;
    try{b.__h=b.innerHTML;b.disabled=true;b.innerHTML='<span class="tysp"></span>'}catch(e){}
    spins.push(b);
+   setTimeout(function(){try{if(b.__h!=null){b.disabled=false;b.innerHTML=b.__h;delete b.__h}}catch(e){}spins=spins.filter(function(x){return x!==b})},5000);
    var t0=Date.now();
    (function wait(){
     if(spins.indexOf(b)<0)return;
@@ -2030,7 +2031,7 @@ TN.audience=function(t,d){return {role:'captain',user_id:uid}};
  }
  document.addEventListener('click',function(e){
   var b=e.target&&e.target.closest?e.target.closest('button'):null;
-  if(!b||b.disabled||b.hasAttribute('data-nospin'))return;
+  if(!b||b.disabled||b.hasAttribute('data-nospin')||b.classList.contains('gr'))return;
   window.TYBU.spin(b);
  },true);
 })();
