@@ -69,6 +69,10 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:Tajawal,"Segoe UI
    for(var i=0;i<rows.length;i++){var k=(rows[i].offices&&rows[i].offices.kind)||'';if(k==='restaurant')return 'rest'}
    if(rows.length)return 'admin';
   }}catch(e){}
+  try{var pr=await sb.from('profiles').select('role').limit(1);if(pr&&!pr.error){
+   var rw=(pr.data||[])[0];
+   if(rw&&String(rw.role||'')==='admin')return 'admin';
+  }}catch(e){}
   return 'cap';
  }
  function setTab(r){tab=r;[].forEach.call(document.querySelectorAll('.tab'),function(b){b.className='tab'+(b.getAttribute('data-r')===r?' on':'')});msg('')}
