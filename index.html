@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-21 -->
+<!-- TYBU-2026-12-09-22 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -84,6 +84,10 @@ input,select{width:100%;padding:13px;border-radius:12px;border:1px solid var(--b
 .hd{display:flex;align-items:center;gap:10px}.logo{width:44px;height:44px;border-radius:12px;object-fit:contain;background:var(--card);border:1px solid var(--br)}
 .hr{display:flex;align-items:center;gap:8px}.av{width:42px;height:42px;border-radius:50%;background:var(--card) center/cover;border:2px solid var(--pr);display:flex;align-items:center;justify-content:center;font-size:20px}
 .vt{display:flex;gap:8px;padding:0 16px 10px}
+.vtw{display:flex;align-items:center;gap:8px;padding:0 16px 10px}
+.vtw .vt{padding:0;flex:1;min-width:0}
+#fltBtn{flex:0 0 auto;width:46px;height:46px;border-radius:14px;border:1px solid var(--br);background:var(--card);color:var(--tx);font:inherit;font-size:17px;font-weight:800;line-height:1}
+#fltBtn.on{background:linear-gradient(135deg,#FF8A3D,#FF5A1F);color:#fff;border-color:transparent}
 .vt button{flex:1;padding:12px;border-radius:14px;border:1px solid var(--br);background:var(--card);color:var(--tx);font:inherit;font-size:15px;font-weight:800}
 .vt button.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
 .qs{display:flex;gap:8px;padding:0 16px 10px}
@@ -289,7 +293,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <div class="ub web" id="ubw"><div class="ubt"><b>فيه تحديث جديد جاهز</b><span id="ubwt">تحديث خفيف، بياخد ثواني ومش هيمسح حاجة.</span></div><button id="ubwb">حدّث دلوقتي</button><button class="ubx" id="ubwx" type="button" aria-label="بعدين">✕</button></div>
 <div class="ub apk" id="uba"><div class="ubt"><b>فيه نسخة جديدة من طيّار</b><span id="ubat"></span></div><a class="ubb" id="ubab" href="#" target="_blank" rel="noopener">حمّل التحديث</a><button class="ubx" id="ubax" type="button" aria-label="بعدين">✕</button></div>
 <div class="ub sync" id="ubs"><div class="ubt"><b id="ubst"></b><span id="ubss"></span></div><button id="ubsb">إعادة المحاولة</button></div>
-<div class="vt" id="vt"><button data-v="orders" class="on" id="vt_o"></button><button data-v="stats" id="vt_s"></button></div>
+<div class="vtw"><div class="vt" id="vt"><button data-v="orders" class="on" id="vt_o"></button><button data-v="stats" id="vt_s"></button></div><button id="fltBtn" aria-label="الفلاتر"><span>⏷</span></button></div>
 <div class="tabs" id="tabs">
 <button data-r="cur" class="on">الشفت</button><button data-r="day">اليوم</button><button data-r="week">الأسبوع</button><button data-r="all">الكل</button></div>
 <div class="fb" id="fb" hidden><input type="date" id="fd"><select id="fs"></select></div>
@@ -387,7 +391,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>صوت الطلبات الجديدة (مطعم / سريع)</label><select id="nt_snd"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
 <button class="btn" id="upd_now" type="button" style="margin-top:8px">تحديث النسخة</button>
-<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-21</div>
+<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-22</div>
 </div></div>
 <div class="grp"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
 <label>اسم الجهة (مطعم / مكتب)</label><input id="cname" placeholder="المطعم">
@@ -786,6 +790,7 @@ function dfApply(){
 }
 function dfSet(k){
  DF.k=k;
+ if(k!=='custom'){fltOpen=false}
  rngRows();
  if(k==='custom'){
   if(!$('dfFrom').value&&!$('dfTo').value){var d1=new Date(),d0=new Date(d1.getTime()-6*864e5);$('dfFrom').value=dk(d0);$('dfTo').value=dk(d1)}
@@ -804,12 +809,13 @@ function filt(){
   if(range==='day')return odDay(o)===selDay&&(selShift==='all'||o.shift_id==selShift);
   return true}).sort(function(a,b){return b.ts-a.ts})}
 [].forEach.call($('dfr').children,function(b){b.onclick=function(){dfSet(b.dataset.df)}});
+$('fltBtn').onclick=function(){fltOpen=!fltOpen;rngRows()};
 $('dfGo').onclick=function(){
  var fv=$('dfFrom').value,tv=$('dfTo').value;
  if(!fv&&!tv){TY.toast('اختار تاريخ الأول','err');return}
  var f=fv?new Date(fv+'T00:00:00').getTime():0,t=tv?new Date(tv+'T23:59:59').getTime():0;
  if(f&&t&&f>t){TY.toast('تاريخ البداية بعد النهاية','err');return}
- DF.k='custom';DF.from=f;DF.to=t;dfChips();listSig='';shownN=PAGE;try{TYBU.mute(8000)}catch(e){}reloadData();
+ DF.k='custom';DF.from=f;DF.to=t;fltOpen=false;rngRows();dfChips();listSig='';shownN=PAGE;try{TYBU.mute(8000)}catch(e){}reloadData();
 };
 function shiftsIn(){
  var w=wk();
@@ -1063,14 +1069,16 @@ $('save').onclick=async function(){
  var now=new Date(),o={id:genId(),ts:now.getTime(),day:sday(s),shift_id:s.id,phone:p,phone2:$('ph2').value.trim(),notes:$('nt').value.trim(),tip:0,addr:$('ad').value.trim(),price:pp,fee:ff,comm:cc,done:false};if(office)o.office_id=office.id;
  orders.push(o);['ph','ph2','ad','nt','pr','fe','cm'].forEach(function(i){$(i).value=''});closeSh();view='orders';render();try{window.scrollTo(0,0)}catch(e){}
  qop('orders','insert',o.id,o);saved('تم حفظ الأوردر')};
-function setTab(){[].forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.dataset.r===range)});rngRows()}
+function setTab(){[].forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.dataset.r===range)})}
+var fltOpen=false;
 function rngRows(){
  try{
-  var on=range==='all';
-  $('dfr').hidden=!on;
-  $('dfc').hidden=!(on&&(DF.k==='all'||DF.k==='custom'));
+  $('dfr').hidden=!fltOpen;
+  $('dfc').hidden=!fltOpen||!(DF.k==='all'||DF.k==='custom');
+  var b=$('fltBtn');if(b)b.classList.toggle('on',!!fltOpen);
  }catch(e){}
 }
+try{rngRows()}catch(e){}
 $('fd').onchange=function(){selDay=this.value||selDay;selShift='all';render()};
 $('fs').onchange=function(){selShift=this.value;render()};
 $('tabs').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-r]');var r=bt&&bt.dataset.r;if(!r)return;range=r;setTab();render()};
