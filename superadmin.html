@@ -1007,15 +1007,22 @@ async function adminEdit(o,btn){
  toast('اتعدل');loadRest();
 }
 function capOn(c){return c.on_shift==null?true:!!c.on_shift}
+var CAPEXP={};
 function capChips(o,exclude,pad){
- var list=RCAP.filter(function(c){return (c.busy||0)<CAPLIM&&c.id!==exclude}).sort(function(a,b){
+ var all=RCAP.filter(function(c){return (c.busy||0)<CAPLIM&&c.id!==exclude}).sort(function(a,b){
   var x=capOn(a)?0:1,y=capOn(b)?0:1;
   if(x!==y)return x-y;
-  return (a.busy||0)-(b.busy||0)}).slice(0,3);
+  return (a.busy||0)-(b.busy||0)});
+ var open=!!CAPEXP[o.id];
+ var list=open?all:all.slice(0,3);
  if(!list.length)return '<div style="font-size:12px;color:var(--mu);padding:6px 2px">'+(RCAP.length?'مفيش كابتن متاح دلوقتي':'مفيش كباتن لسه')+'</div>';
- return list.map(function(c){
+ var h=list.map(function(c){
   var on=capOn(c);
   return '<button data-a="'+o.id+'" data-c="'+c.id+'"'+(on?'':' data-off="1"')+' style="flex:1 1 30%;border:1px solid var(--br);background:var(--card);color:var(--tx);border-radius:11px;padding:'+pad+';font:inherit;font-size:12px;font-weight:800'+(on?'':';opacity:.5;border-style:dashed')+'">'+esc(c.name||c.phone)+(on?'':'<br><span style="font-size:10px;font-weight:700;color:var(--mu)">مش في شيفت</span>')+'</button>'}).join('');
+ if(all.length>3){
+  h+='<button data-cx="'+o.id+'" style="flex:1 1 100%;border:0;background:transparent;color:var(--pr);font:inherit;font-size:12px;font-weight:800;padding:4px 2px">'+(open?'عرض أقل':'عرض كل الكباتن ('+all.length+')')+'</button>';
+ }
+ return h;
 }
 function renderRest(){
  var nw=REST.filter(function(x){return x.status==='new'});
@@ -1071,6 +1078,9 @@ function renderRest(){
    if(r&&r.error){toast(r.error.message,'err');b.disabled=false;b.innerHTML=old;return}
    toast('اتعيّن');loadRest();
   }});
+ [].forEach.call($('restList').querySelectorAll('[data-cx]'),function(b){
+  b.onclick=function(){CAPEXP[+b.dataset.cx]=!CAPEXP[+b.dataset.cx];renderRest()};
+ });
  [].forEach.call($('restList').querySelectorAll('[data-ed]'),function(b){
   b.onclick=function(){var o=REST.filter(function(x){return x.id===+b.dataset.ed})[0];if(o)adminEdit(o,b)};
  });
