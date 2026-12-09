@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-65 -->
+<!-- TYBU-2026-12-09-66 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -475,7 +475,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>صوت الطلبات الجديدة (مطعم / سريع)</label><select id="nt_snd"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
 <button class="btn" id="upd_now" type="button" style="margin-top:8px">تحديث النسخة</button>
-<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-65</div>
+<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-66</div>
 </div></div>
 <div class="grp"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
 <label>اسم الجهة (مطعم / مكتب)</label><input id="cname" placeholder="المطعم">
@@ -1159,6 +1159,7 @@ function tailAct(o){
   if(rj.status==='assigned'||rj.status==='picked')return '<button class="un" onclick="problem('+o.id+',this)">⚠️ في مشكلة</button>';
   return '';
  }
+ if(String(o.notes||'').indexOf('توصيل مطعم')===0)return '';
  return '<button class="x" onclick="cancelOrder('+o.id+')">'+ico('x')+'إلغاء</button>';
 }
 async function problem(id,btn){
@@ -1168,8 +1169,10 @@ async function problem(id,btn){
   pick:['العميل مش بيرد','العنوان غلط','العميل رفض يستلم','مشكلة في الأوردر','حاجة تانية'],
   input:{placeholder:'ملاحظة (اختياري)'},ok:'ابعت المشكلة',cancel:'رجوع'});
  if(!ans||!ans.pick)return;
+ var pu=await proofFirst('إبلاغ');
+ if(!pu)return;
  var res=null,sp=TYBU.spin(btn);
- try{res=await sb.rpc('tayar_rest_problem',{p_id:rj.id,p_reason:ans.pick,p_note:String(ans.note||'')})}catch(e){res={error:{message:'مفيش اتصال، جرّب تاني'}}}
+ try{res=await sb.rpc('tayar_rest_problem',{p_id:rj.id,p_reason:ans.pick,p_note:String(ans.note||''),p_url:pu})}catch(e){res={error:{message:'مفيش اتصال، جرّب تاني'}}}
  sp();
  if(!res||res.error){
   var em2=String((res&&res.error&&res.error.message)||'');
@@ -1206,6 +1209,12 @@ async function tg(id){
   }
   inf(o,false);
   if(await patch(o,{done:false}))saved('رجّعت الأوردر لغير مسلّم');return}
+ var rj0=RMAP[id];
+ if(rj0&&(rj0.status==='assigned'||rj0.status==='picked')){
+  var pu=await proofFirst('تسليم');
+  if(!pu)return;
+  return markDone(id,pu);
+ }
  return markDone(id)}
 function cErr(e){var m=String((e&&e.message)||e||'');
  if(/42703|PGRST204|schema cache|column[^.]{0,40}cancelled|cancelled[^.]{0,40}does not exist/i.test(m))return 'مش عارف يسجل الإلغاء: عمود cancelled مش موجود في الداتا بيز لسه.\nشغّل ملف cancel-orders.sql في Supabase مرة واحدة، وبعدها جرّب تاني.';
@@ -1243,9 +1252,19 @@ function pickPhoto(){return new Promise(function(res){try{
  var i=document.createElement('input');i.type='file';i.accept='image/*';i.style.display='none';
  try{i.setAttribute('capture','environment')}catch(e){}
  document.body.appendChild(i);
- i.onchange=function(){var f=(i.files&&i.files[0])||null;try{i.remove()}catch(e){};res(f)};
+ var done=false,tm=null;
+ function fin(f){if(done)return;done=true;if(tm){clearTimeout(tm);tm=null}try{i.remove()}catch(e){};res(f)}
+ i.onchange=function(){fin((i.files&&i.files[0])||null)};
+ try{i.addEventListener('cancel',function(){fin(null)})}catch(e){}
+ tm=setTimeout(function(){fin(null)},180000);
  i.click();
 }catch(e){res(null)}})}
+async function proofFirst(what){
+ var f=null;try{f=await pickPhoto()}catch(e){f=null}
+ if(!f){TY.alert({icon:'\ud83d\udcf7',kind:'warn',title:'مفيش '+what+' من غير صورة الريسيت',text:'صوّر الريسيت الأول. الإجراء مايتمش من غير الصورة، ومفيش حاجة اتغيرت على الأوردر.',ok:'تمام'});return null}
+ var uu=null;try{uu=await uploadProof(f)}catch(e){uu={url:null,err:'مفيش اتصال، جرّب تاني'}}
+ if(!uu||!uu.url){TY.alert({icon:'\u26a0\ufe0f',kind:'warn',title:'الصورة ماترفعتش',text:(uu&&uu.err)||'مفيش اتصال، جرّب تاني. الإجراء مايتمش من غير صورة محفوظة على السيرفر.',ok:'تمام'});return null}
+ return uu.url}
 function shrinkProof(file){return new Promise(function(res){
  var done=false;function fin(b){if(done)return;done=true;res(b||file)}
  function mk(b){try{return new File([b],'proof-'+Date.now()+'.jpg',{type:'image/jpeg'})}catch(e){try{b.name='proof-'+Date.now()+'.jpg'}catch(e2){}return b}}
@@ -1285,11 +1304,16 @@ async function uploadProof(file){
   try{up=await sb.storage.from('returns').upload(path,f,{upsert:false,contentType:ct})}
   catch(e){up={error:{message:String((e&&e.message)||e)}}}
   if(up&&!up.error){
-   try{var sg=await sb.storage.from('returns').createSignedUrl(path,60*60*24*120);
-    if(sg&&!sg.error&&sg.data&&sg.data.signedUrl)return {url:sg.data.signedUrl,err:''}}catch(e){}
-   try{var pb=sb.storage.from('returns').getPublicUrl(path);
-    if(pb&&pb.data&&pb.data.publicUrl)return {url:pb.data.publicUrl,err:''}}catch(e){}
-   return {url:path,err:''};
+   var okU=null;
+   for(var a=0;a<2&&!okU;a++){
+    try{var sg=await sb.storage.from('returns').createSignedUrl(path,60*60*24*120);
+     if(sg&&!sg.error&&sg.data&&sg.data.signedUrl)okU=sg.data.signedUrl}catch(e){}
+   }
+   if(okU)return {url:okU,path:path,err:''};
+   try{var ls=await sb.storage.from('returns').list(String(uid||'cap'),{search:String(path).split('/').pop(),limit:1});
+    if(ls&&!ls.error&&ls.data&&ls.data.length)return {url:path,path:path,err:''}}catch(e){}
+   err='الصورة اترفعت بس مش قادر أتأكد إنها محفوظة على السيرفر';
+   continue;
   }
   err=String((up&&up.error&&(up.error.message||up.error.error))||err||'الرفع فشل');
  }
@@ -1303,8 +1327,10 @@ async function returnOrder(id,btn){
  var cs=1;
  if(/المطعم لغى/.test(ans.pick))cs=2;
  else if(/مش قادر/.test(ans.pick))cs=3;
+ var pu=await proofFirst('رجوع');
+ if(!pu)return;
  var sp=TYBU.spin(btn),res=null;
- try{res=await sb.rpc('tayar_rest_return',{p_id:rj.id,p_case:cs,p_reason:ans.pick,p_note:String(ans.note||'')})}catch(e){res={error:{message:'مفيش اتصال، جرّب تاني'}}}
+ try{res=await sb.rpc('tayar_rest_return',{p_id:rj.id,p_case:cs,p_reason:ans.pick,p_note:String(ans.note||''),p_url:pu})}catch(e){res={error:{message:'مفيش اتصال، جرّب تاني'}}}
  sp();
  if(!res||res.error||(res.data&&res.data.ok===false)){
   var em=String((res&&res.error&&res.error.message)||(res&&res.data&&res.data.error)||'');
@@ -1312,19 +1338,6 @@ async function returnOrder(id,btn){
    TY.alert({icon:'⚠️',kind:'warn',title:'شغّل ملف الرجوع الأول',text:'الرجوع لسه مش متفعّل في الداتا بيز، فمش هغيّر حاجة عندك. شغّل ملف الرجوع وبعدها الزرار هيشتغل عادي.',ok:'تمام'});return}
   TY.toast(em||'مش قادر أرجّع الأوردر','err',6000);return}
  var tf=+((res.data&&res.data.trip_fee)||0),db=+((res.data&&res.data.debt)||0);
- var f=await pickPhoto();
- if(!f){
-  TY.alert({icon:'📷',kind:'warn',title:'الأوردر رجع، بس ناقص صورة الريسيت',text:(tf?'أجر مشوارك '+n(tf)+' ج هيتلغي لو مرفعتش الصورة في ٢٤ ساعة.':'من غير صورة الريسيت مفيش أجر مشوار.')+' تقدر ترفعها من «في مشكلة» في الأوردر.',ok:'تمام'});
- }else{
-  var uu=await uploadProof(f);
-  if(!uu||!uu.url){TY.toast('الصورة ماترفعتش'+(uu&&uu.err?' · '+uu.err:''),'err',8000)}
-  else{
-   var pr=null;try{pr=await sb.rpc('tayar_rest_return_proof',{p_id:rj.id,p_url:uu.url})}catch(e){pr={error:{message:'مفيش اتصال'}}}
-   if(pr&&!pr.error&&pr.data&&pr.data.ok===true){TY.toast('تم · الريسيت اتسجل','ok')}
-   else{var pe=String((pr&&pr.data&&pr.data.error)||(pr&&pr.error&&pr.error.message)||'الصورة اترفعت بس ماتسجلتش، كلّم الإدارة');TY.toast(pe,'err',8000)}
-   try{await reloadData()}catch(e){};try{render()}catch(e){}
-  }
- }
  if(tf>0)TY.toast('أجر مشوارك '+n(tf)+' ج على المطعم','ok',6000);
  else if(db>0)TY.toast('عليك قيمة الأوردر '+n(db)+' ج','warn',7000);
  delete RMAP[id];try{await reloadData()}catch(e){}try{render()}catch(e){}
@@ -1568,14 +1581,14 @@ $('pwb').onclick=async function(){var v=$('npw').value;if(v.length<6){TY.toast('
  if(r.error){TY.alert({icon:'⚠️',kind:'warn',title:'كلمة السر ماتغيرتش',text:r.error.message,ok:'تمام'});return}
  $('npw').value='';TY.toast('تم تغيير كلمة السر','ok')};
 
-async function markDone(id){var o=find(id);if(!o)return;
+async function markDone(id,proofUrl){var o=find(id);if(!o)return;
  var pv={done:o.done};o.done=true;inf(o,true);
  var rj=RMAP[o.id],rid=rj?rj.id:null;
  if(!rid&&String(o.notes||'').indexOf('توصيل مطعم')===0){
   try{var q=await sb.from('rest_orders').select('id,status').eq('order_id',o.id).eq('cap_id',uid).in('status',['assigned','picked']).limit(1);
    if(q&&q.data&&q.data[0])rid=q.data[0].id}catch(e){}}
  if(rid){
-  var rr;try{rr=await sb.rpc('tayar_rest_done',{p_id:rid})}catch(e){rr={error:{message:'مفيش اتصال، جرّب تاني'}}}
+  var rr;try{rr=await sb.rpc('tayar_rest_done',{p_id:rid,p_url:proofUrl||null})}catch(e){rr={error:{message:'مفيش اتصال، جرّب تاني'}}}
   if(!rr||rr.error){o.done=pv.done;inf(o,false);TY.toast('الأوردر لسه ما اتسلّمش: '+((rr&&rr.error&&rr.error.message)||'مفيش اتصال، جرّب تاني'),'err',6000);return}
   delete RMAP[o.id]}
  inf(o,false);
