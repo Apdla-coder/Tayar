@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-32 -->
+<!-- TYBU-2026-12-09-33 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -462,7 +462,8 @@ function bindRows(wrap){
 function steps(r){
  var S=[['تم الطلب',r.ts],['اتعيّن كابتن',r.assigned_ts],['الكابتن استلم من المطعم',r.picked_ts],['في الطريق للعميل',r.picked_ts],['اتسلّم للعميل',r.done_ts]];
  var idx={new:0,assigned:1,picked:3,done:4,cancelled:0}[r.status];
- if(r.status==='cancelled'){return '<div class="stp"><div class="dot now">✕</div><div><div class="t">الطلب ملغي</div><div class="s">'+(r.cancelled_by||'')+' · '+(r.cancelled_ts?tm(r.cancelled_ts):'')+'</div></div></div>'}
+ if(r.status==='cancelled'){var rt=(r.return_state&&r.return_state!=='none')?' · الكابتن رجّع الطلب':'';
+  return '<div class="stp"><div class="dot now">✕</div><div><div class="t">الطلب ملغي'+rt+'</div><div class="s">'+(r.cancelled_by||'')+' · '+(r.cancelled_ts?tm(r.cancelled_ts):'')+'</div></div></div>'}
  return S.map(function(s,i){
   var cls=i<idx?'done':(i===idx?'now':'off');
   var mark=i<idx?'✓':(i===idx?'●':'');
@@ -478,6 +479,19 @@ function openOrder(id){
  var why='';
  if(r.last_reject_ts)why+='<div class="card" style="border-color:#f3c9a8"><div class="kv"><span>آخر كابتن رفض</span><b>'+esc(r.last_reject_name||'كابتن')+'</b></div><div class="kv"><span>السبب</span><b>'+esc(r.last_reject_reason||'من غير سبب')+'</b></div><div class="sub" style="text-align:right">'+esc(r.last_reject_ts?new Date(+r.last_reject_ts).toLocaleString('ar-EG'):'')+' · الطلب رجع للتوزيع</div></div>';
  if(r.cancel_reason||r.cancelled_ts)why+='<div class="card" style="border-color:#f3c9a8"><div class="kv"><span>الطلب ملغي</span><b>'+esc(r.cancelled_by||'—')+'</b></div><div class="kv"><span>السبب</span><b>'+esc(r.cancel_reason||'من غير سبب')+'</b></div></div>';
+ if(r.return_state&&r.return_state!=='none'){
+  var RST={waiting_proof:'مستني صورة الإيصال من الكابتن',returned:'اترجّع للمطعم',returned_no_proof:'مرتجع من غير إثبات'};
+  var RCS={1:'العميل مش موجود أو رفض الاستلام',2:'المطعم لغى الأوردر',3:'الكابتن مش قادر يكمّل',4:'مفيش إثبات'};
+  var rh='<div class="card" style="border-color:#f3c9a8"><div class="kv"><span>حالة الرجوع</span><b>'+esc(RST[r.return_state]||r.return_state)+'</b></div>';
+  if(r.return_case)rh+='<div class="kv"><span>نوع الحالة</span><b>'+esc(RCS[r.return_case]||r.return_case)+'</b></div>';
+  if(r.return_reason)rh+='<div class="kv"><span>سبب الكابتن</span><b>'+esc(r.return_reason)+'</b></div>';
+  if(r.return_note)rh+='<div class="kv"><span>ملاحظة</span><b>'+esc(r.return_note)+'</b></div>';
+  if(r.proof_url)rh+='<div class="kv"><span>صورة الإيصال</span><b><a href="'+esc(r.proof_url)+'" target="_blank" rel="noopener">افتح الصورة</a></b></div>';
+  if(+r.trip_fee)rh+='<div class="kv"><span>أجر المشوار</span><b>'+n(r.trip_fee)+' ج</b></div>';
+  if(+r.return_debt)rh+='<div class="kv"><span>على المطعم</span><b>'+n(r.return_debt)+' ج</b></div>';
+  if(r.decided_note)rh+='<div class="sub" style="text-align:right;margin-top:6px">قرار الإدارة: '+esc(r.decided_note)+'</div>';
+  why+=rh+'</div>';
+ }
  var cap=r.cap_name?'<div class="card"><div style="display:flex;align-items:center;gap:10px"><div style="width:42px;height:42px;border-radius:50%;font-size:19px;background:linear-gradient(135deg,#FF8A3D,#FF5A1F);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900">'+esc(r.cap_name.charAt(0))+'</div><div><b>'+esc(r.cap_name)+'</b><div class="sub" style="text-align:right">كابتن طيّار</div></div></div>'+
   '<div class="mini"><a class="bl" href="tel:'+esc(r.cap_phone)+'">اتصال</a><a class="wa" href="https://wa.me/2'+esc(r.cap_phone)+'" target="_blank" rel="noopener">واتساب</a></div></div>':'';
  var cancel=(r.status==='new'||r.status==='assigned')?'<button class="btn s" id="cn" style="color:#c62828;margin-top:14px">إلغاء الطلب</button>':'';
