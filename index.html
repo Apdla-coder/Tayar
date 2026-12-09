@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-51 -->
+<!-- TYBU-2026-12-09-55 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -475,7 +475,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>صوت الطلبات الجديدة (مطعم / سريع)</label><select id="nt_snd"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
 <button class="btn" id="upd_now" type="button" style="margin-top:8px">تحديث النسخة</button>
-<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-51</div>
+<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-55</div>
 </div></div>
 <div class="grp"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
 <label>اسم الجهة (مطعم / مكتب)</label><input id="cname" placeholder="المطعم">
@@ -636,7 +636,7 @@ var SB_URL='https://kuzdbttvyoltjrwazfqh.supabase.co';
 var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt1emRidHR2eW9sdGpyd2F6ZnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTM3NTUsImV4cCI6MjExMTI4OTc1NX0.aeVgGuzN9Wv9kA30mW8c_khEmVGWkS-6nBJtBWnYxlI';
 var sb=window.TAYAR_SB;
 var DEF={name:'المطعم',type:'pct',base:'fee',val:0};
-var otab='new',cfg=Object.assign({},DEF),prof={name:'',photo:'',logo:''},orders=[],shifts=[],range='cur',view='orders',manual=false,uid=null,stl=[];
+var otab='new',cfg=Object.assign({},DEF),prof={name:'',photo:'',logo:''},orders=[],shifts=[],range='cur',view='orders',manual=false,uid=null,stl=[],DEBT=0,DEBT_SINCE=0;
 var office=null;
 function $(i){return document.getElementById(i)}
 function dk(d){return d.toLocaleDateString('en-CA')}
@@ -769,10 +769,19 @@ function mergeQueue(){
  Q.forEach(function(x){var a=arrOf(x.t),o=a.filter(function(y){return y.id===x.id})[0];
   if(x.op==='insert'){if(!o)a.push(Object.assign({},x.f))}else if(o)Object.assign(o,x.f)});
  shifts.sort(function(a,b){return b.start_ts-a.start_ts})}
+async function loadDebt(){
+ try{var r=await sb.rpc('tayar_cap_debt');if(r&&!r.error&&r.data){DEBT=+r.data.debt||0;DEBT_SINCE=r.data.since||0}}catch(e){}
+ try{renderHead()}catch(e){}}
+async function debtOk(){
+ await loadDebt();
+ if(!(DEBT>0))return true;
+ var msg='عليك '+n(DEBT)+' ج عمولة على أوردرات مسلّمة بعد آخر تصفية. لازم المالك يتصفّى معاك الأول، وبعدها تقدر تفتح شفت جديد.';
+ try{if(window.TY&&TY.alert)await TY.alert({icon:'🧾',kind:'warn',title:'عليك '+n(DEBT)+' ج عمولة',text:msg,ok:'تمام'});else TY.toast(msg,'err')}catch(e){try{TY.toast(msg,'err')}catch(_){}}
+ return false}
 async function loadData(){
  try{
   var res=await Promise.all([loadProf(),pageAll('shifts','start_ts'),pageAll('orders','ts',dfBounds())]);
-  prof=res[0].p;cfg=res[0].c;shifts=res[1];orders=res[2];loadErr=false;staleAt=0;mergeQueue();cacheSave();try{await loadStl()}catch(e){}return true
+  prof=res[0].p;cfg=res[0].c;shifts=res[1];orders=res[2];loadErr=false;staleAt=0;mergeQueue();cacheSave();try{await loadStl()}catch(e){}try{await loadDebt()}catch(e){}return true
  }catch(e){loadErr=true;orders=[];shifts=[];prof={name:'',photo:'',logo:''};cfg=Object.assign({},DEF);cacheLoad();mergeQueue();return false}}
 async function reloadData(){
  LASTLOAD=Date.now();
@@ -815,7 +824,7 @@ async function toggleShift(){
  if(loadErr&&!staleAt){TY.toast('استنى لما البيانات تتحمّل الأول','err');return}
  var s=act();
  if(s){if(!(await TY.confirm({icon:'⏹',kind:'info',title:'إنهاء الشفت؟',text:'الشفت هيتقفل ويظهر لك ملخصه، وتقدر تبدأ شفت جديد بعد كده.',ok:'إنهاء الشفت',cancel:'لسه شغال'})))return;s.end_ts=Date.now();render();try{locSync()}catch(e){}qop('shifts','update',s.id,{end_ts:s.end_ts},{end_ts:null});saved('خلص الشفت');showShiftSummary(s)}
- else{s={id:genId(),start_ts:Date.now(),end_ts:null};if(office)s.office_id=office.id;shifts.unshift(s);range='cur';setTab();render();try{locArm=true;locSync()}catch(e){}qop('shifts','insert',s.id,s);saved('بدأ الشفت')}}
+ else{if(!(await debtOk()))return;s={id:genId(),start_ts:Date.now(),end_ts:null};if(office)s.office_id=office.id;shifts.unshift(s);range='cur';setTab();render();try{locArm=true;locSync()}catch(e){}qop('shifts','insert',s.id,s);saved('بدأ الشفت')}}
 
 function stlOf(sid){return stl.filter(function(x){return x.shift_id===sid})[0]}
 async function loadStl(){try{var r=await sb.from('settlements').select('id,shift_id,status,note,decided_at').eq('captain_id',uid);if(!r.error)stl=r.data||[]}catch(e){}}
@@ -1028,7 +1037,8 @@ function renderHead(){
  var a=act();
  $('shb').className='shb'+(a?' on':'');
  $('shb').innerHTML=a?'<div><b>الشفت شغال</b><div class="sub">من '+tm(a.start_ts)+' · مدة '+hm(dur(a))+'</div></div><button class="end" onclick="toggleShift()">إنهاء الشفت</button>'
-  :'<div><b>مفيش شفت شغال</b><div class="sub">ابدأ الشفت عشان تسجل أوردرات</div></div><button onclick="toggleShift()">ابدأ الشفت</button>';
+  :(DEBT>0?'<div><b>مفيش شفت شغال</b><div class="sub" style="color:#e35a00">عليك '+n(DEBT)+' ج عمولة من آخر تصفية</div></div><button class="end" onclick="toggleShift()">تصفية الأول</button>'
+     :'<div><b>مفيش شفت شغال</b><div class="sub">ابدأ الشفت عشان تسجل أوردرات</div></div><button onclick="toggleShift()">ابدأ الشفت</button>');
 }
 function renderLight(){renderHead()}
 var syncT={};
