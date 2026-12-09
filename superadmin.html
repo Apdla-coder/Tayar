@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-60 -->
+<!-- TYBU-2026-12-09-61 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -606,6 +606,10 @@ async function openCap(uid){
     var mine=((ro2&&ro2.orders)||[]).filter(function(o){return nmC&&(o.captain_name||'').trim()===nmC});
     if(mine.length){CPD.orders=mine;CPD.__fb=true}}catch(e){}
   }
+  try{var f0=(function(){var dd=new Date();dd.setHours(0,0,0,0);return dd.getTime()-(cpDays-1)*86400000})();
+   var rr=await sb.rpc('tayar_admin_rest_orders',{p_from:f0,p_to:Date.now()});
+   if(rr&&!rr.error&&rr.data&&Array.isArray(rr.data.ids)){var m={};(rr.data.ids||[]).forEach(function(i){m[i]=true});CPD.__rest=m}
+  }catch(e){}
   renderCapDet();
   try{var lg=await sb.rpc('tayar_admin_settle_log',{p_cap:uid,p_days:365});
    if(!lg.error){var SL=(lg.data&&lg.data.settles)||[];
@@ -635,18 +639,19 @@ function renderCapDet(){
   '<div class="st"><span>آخر أوردر</span><b style="font-size:14px">'+hrs(st.last_ts)+'</b></div></div>';
  h+='<div class="mini" style="margin-bottom:10px"><button data-pw="'+esc(u.user_id)+'" data-who="'+esc(u.name||phOf(u.email))+'">🔑 كلمة سر</button><button data-ban="'+esc(u.user_id)+'" data-b="'+(u.banned?0:1)+'">'+(u.banned?'تشغيل':'إيقاف')+'</button><button data-coff="'+esc(u.user_id)+'" data-co="'+(COFF[u.user_id]?0:1)+'">'+(COFF[u.user_id]?'تشغيل الطلبات':'إيقاف الطلبات')+'</button></div>';
  h+=(COFF[u.user_id]?'<div class="note" style="margin-bottom:10px">الطلبات موقوفة عنه: مش هيجيله أي طلب من أي مطعم لحد ما تشغّله. حسابه شغال عادي، بيدخل ويشوف أوردراته ويقفل الشيفت.</div>':'');
- var ownN=0,restN=0;O.forEach(function(o){if(o.office_name)restN++;else ownN++});
+ var isR=function(o){return d.__rest?!!d.__rest[o.id]:!!o.office_name};
+ var ownN=0,restN=0;O.forEach(function(o){if(isR(o))restN++;else ownN++});
  h+='<h2 style="margin:6px 0">آخر الأوردرات</h2>'+
   (d.__fb?'<div class="note" style="margin:0 0 8px">الليستة دي من نداء الأوردرات العام، لأن نداء الكابتن رجّع صفر أوردر.</div>':'')+
   (O.length?'<div class="seg" id="capOrdSeg" style="padding:0 0 10px">'+
    '<button data-k="all"'+(ordKind==='all'?' class="on"':'')+'>الكل ('+O.length+')</button>'+
    '<button data-k="own"'+(ordKind==='own'?' class="on"':'')+'>كابتن مستقل ('+ownN+')</button>'+
    '<button data-k="rest"'+(ordKind==='rest'?' class="on"':'')+'>مطاعم ('+restN+')</button></div>':'');
- var OF=O.filter(function(o){return ordKind==='all'||(ordKind==='own'?!o.office_name:!!o.office_name)});
+ var OF=O.filter(function(o){return ordKind==='all'||(ordKind==='own'?!isR(o):isR(o))});
  if(O.length&&!OF.length){h+=empty('🔎','مفيش أوردرات في الفلتر ده','دوس «الكل» تشوف الـ'+O.length+' كلهم')+'<div style="padding:0 0 12px"><button data-k="all" style="width:100%;border:1px solid var(--pr);background:rgba(255,107,26,.1);color:var(--pr);border-radius:12px;padding:11px;font:inherit;font-size:13px;font-weight:800">اعرض الكل ('+O.length+')</button></div>'}
  h+=(OF.length?OF.map(function(o){
   return '<div class="o"><div class="r1"><div class="ad" dir="ltr">'+esc(o.phone||'—')+'</div><span class="badge '+(o.done?'ok':'')+'">'+(o.done?'اتسلّم':'مستني')+'</span></div>'+
-   '<div class="sub">'+esc(o.addr||'')+'</div><div class="sub">'+dtm(o.ts)+(o.office_name?' · 🏪 '+esc(o.office_name):' · <b style="color:#e35a00">كابتن مستقل · أنشأه '+esc(u.name||phOf(u.email))+'</b>')+' · توصيل '+n(o.fee)+' · عمولة '+n(o.comm)+'</div></div>'}).join(''):(O.length?'':'<div id="capOrdEmpty">'+empty('📦','مفيش أوردرات في الفترة دي','')+'</div>'));
+   '<div class="sub">'+esc(o.addr||'')+'</div><div class="sub">'+dtm(o.ts)+(isR(o)?(' · 🏪 '+(o.office_name?esc(o.office_name):'أوردر مطعم')):(' · <b style="color:#e35a00">كابتن مستقل · أنشأه '+esc(u.name||phOf(u.email))+'</b>'))+' · توصيل '+n(o.fee)+' · عمولة '+n(o.comm)+'</div></div>'}).join(''):(O.length?'':'<div id="capOrdEmpty">'+empty('📦','مفيش أوردرات في الفترة دي','')+'</div>'));
  $('capBody').innerHTML=h;
 }
 $('capBody').addEventListener('click',function(e){var bt=e.target.closest&&e.target.closest('button[data-k]');if(!bt)return;ordKind=bt.dataset.k;renderCapDet()});
