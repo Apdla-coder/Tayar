@@ -147,6 +147,7 @@ border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#f
   function build() {
     var d = document.createElement('div');
     d.className = 'wl'; d.id = 'wl'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
+    d.style.background = '#0B0F16'; d.style.color = '#FFF4E6';
     d.innerHTML =
       '<div class="wl-top"><button class="wl-back" data-a="back" aria-label="رجوع">→</button>' +
       '<div class="wl-rail"><div class="wl-line"></div><div class="wl-fill" id="wlFill"></div>' +
