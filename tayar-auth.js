@@ -185,12 +185,13 @@
   if(location.hash){try{history.replaceState({t:1},'',location.pathname+location.search)}catch(e){}return}
   roleHome().then(function(h){
    if(h&&!here(h)){location.href=h;return}
-   if(!homeMode()){try{location.href='index.html?home=1';return}catch(e){}}
+   if(!homeMode()){try{location.replace(homeURL());return}catch(e){}}
    var A2=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
    if(A2&&A2.minimizeApp){try{A2.minimizeApp();return}catch(e){}}
    try{history.pushState({t:1},'')}catch(e){}
-  },function(){try{location.href='index.html?home=1'}catch(e){}});
+  },function(){try{location.replace(homeURL())}catch(e){}});
  });
+ function homeURL(){try{return location.origin+location.pathname.replace(/[^\/]*$/,'')+'index.html?home=1'}catch(e){return 'index.html?home=1'}}
  function exitBar(){return document.getElementById('tyExit')}
  function buildExit(){
   var d=exitBar();if(d)return d;
@@ -198,11 +199,12 @@
   d.id='tyExit';
   d.setAttribute('dir','rtl');
   var st='border:1px solid rgba(140,140,140,.4);background:var(--card,#fff);color:var(--tx,#111);border-radius:999px;padding:8px 13px;font:800 12.5px/1 Tajawal,"Segoe UI",Tahoma,sans-serif;cursor:pointer';
-  d.innerHTML='<button type="button" data-x="out" style="'+st+'">تسجيل الخروج</button><button type="button" data-x="home" style="'+st+'">رجوع للرئيسية</button>';
+  var sa=st+';text-decoration:none;display:inline-block;text-align:center';
+  d.innerHTML='<button type="button" data-x="out" style="'+st+'">تسجيل الخروج</button><a data-x="home" href="'+homeURL()+'" style="'+sa+'">رجوع للرئيسية</a>';
   d.addEventListener('click',function(ev){
    var b=ev.target&&ev.target.closest?ev.target.closest('button'):null;if(!b)return;
    var a=b.getAttribute('data-x');
-   if(a==='home'){try{location.href='index.html?home=1'}catch(e){}return}
+   if(a==='home'){return}
    b.disabled=true;
    try{client.auth.signOut({scope:'local'})}catch(e){}
    try{localStorage.removeItem(SK)}catch(e){}
@@ -241,6 +243,7 @@
     d.style.cssText='display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;padding:10px 12px 2px;direction:rtl;position:fixed;top:6px;right:6px;left:auto;z-index:9995;max-width:calc(100% - 60px)';
     if(d.parentNode!==document.body||document.body.firstChild!==d)document.body.insertBefore(d,document.body.firstChild);
    }
+   try{var ha=d.querySelector('[data-x="home"]');if(ha)ha.setAttribute('href',homeURL())}catch(e){}
    paintExit();
    if(homeMode())openPicker();
   }catch(e){}
