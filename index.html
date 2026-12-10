@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-83 -->
+<!-- TYBU-2026-12-09-84 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -487,7 +487,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>صوت الطلبات الجديدة (مطعم / سريع)</label><select id="nt_snd"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
 <button class="btn" id="upd_now" type="button" style="margin-top:8px">تحديث النسخة</button>
-<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-82</div>
+<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-84</div>
 </div></div>
 <div class="grp" id="grpComm" style="display:none"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
 <label>اسم الجهة (مطعم / مكتب)</label><input id="cname" placeholder="المطعم">
@@ -734,7 +734,7 @@ async function kick(){
     x.bad='ماتحفظش من أكتر من ٣ دقايق: '+errAr(x.lastErr);qsave();newBad.push(x.bad);i++;continue}
    var first=!x.sent;if(!x.orig)x.orig=JSON.parse(JSON.stringify(x.f));x.sent=true;qsave();
    try{r=await runOp(x)}catch(e){r={error:e,status:0}}
-   if(!r.error){Q.splice(i,1);qsave();changed=true;continue}
+   if(!r.error){Q.splice(i,1);qsave();changed=true;await new Promise(function(z){setTimeout(z,250)});continue}
    if(x.op==='insert'&&r.error.code==='23505'){
     var own=first?'other':await ownsRow(x);
     if(own==='same'){Q.splice(i,1);qsave();changed=true;continue}
@@ -772,8 +772,8 @@ function paintSync(){
  else if(staleAt&&loadErr){l1='بتشوف نسخة محفوظة على الموبايل';l2='آخر تحديث '+new Date(staleAt).toLocaleString('ar-EG',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'. الأرقام ممكن تكون قديمة.'}
  if((bad||p)&&staleAt&&loadErr)l2+=' والأرقام من نسخة محفوظة (آخر تحديث '+new Date(staleAt).toLocaleString('ar-EG',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+').';
  var puUp=PU.filter(function(x){return !x.bad}).length,puBad=PU.filter(function(x){return x.bad}).length;
- if(!l1&&puUp){l1=puUp+' صورة ريسيت بترفع…';l2='التسليم متسجل. الصورة بتترفع في الخلفية، وتقدر تكمل شغلك.'}
- if(!l1&&puBad){l1=puBad+' صورة ريسيت ما وصلتش';l2='افتح الأوردر ودوس على «الصورة ما وصلتش» عشان تصورها تاني.'}
+ if(!l1&&puUp){l1=puUp+' تسليم مستني صورة الريسيت';l2='بيترفع في الخلفية. تقدر تكمل شغلك، والتسليم بيتسجل أول ما الصورة توصل.'}
+ if(!l1&&puBad){l1=puBad+' تسليم ما اتسجلش';l2='افتح الأوردر ودوس على «مش متسجل» عشان تصور الريسيت تاني.'}
  if(persistFail){l1=(l1?l1+' - ':'')+'التخزين على الموبايل مليان';l2='التغييرات اللي لسه ما اتبعتتش مش محفوظة على الموبايل. سيب التطبيق مفتوح لحد ما تتبعت.'}
  b.classList.toggle('on',!!l1);$('ubst').textContent=l1;$('ubss').textContent=l2}
 async function pageAll(t,col,b){
@@ -987,8 +987,8 @@ function cardHTML(o,PI,head){
  var badge=rest?'<span class="bdg r">مطعم</span>':'<span class="bdg q">طلب سريع</span>';
  var fl=[];if(o.__inf)fl.push('<span class="ib">بيتسجل…</span>');
  var pst=puState(o.id);
- if(pst==='up')fl.push('<span class="usb">بترفع الصورة…</span>');
- if(pst==='bad')fl.push('<span class="usb bad" style="cursor:pointer" onclick="retryProof('+o.id+')">الصورة ما وصلتش · اضغط</span>');
+ if(pst==='up')fl.push('<span class="usb">التسليم ما اتسجلش لسه · بترفع الصورة…</span>');
+ if(pst==='bad')fl.push('<span class="usb bad" style="cursor:pointer" onclick="retryProof('+o.id+')">مش متسجل · دوس تصور الريسيت تاني</span>');
  if(o.cancelled)fl.push('<span class="cb">ملغي</span>');
  if(PI[o.id])fl.push('<span class="usb'+(PI[o.id]===2?' bad':'')+'">'+(PI[o.id]===2?'ماتحفظش':'لسه ما اتحفظش')+'</span>');
  if(rj&&rj.problem_reason)fl.push('<span class="usb bad">⚠️ مشكلة</span>');
@@ -1183,6 +1183,8 @@ function actBtn(o){
  var rj=RMAP[o.id],own=!!(rj&&rj.created_by&&rj.created_by===uid);
  if(!o.done&&rj&&rj.status==='assigned'&&!own)return '<button class="dn" onclick="rpick('+o.id+',this)">'+ico('check')+'استلام</button>';
  if(o.done&&isRest(o))return '';
+ if(!o.done&&puState(o.id)==='up')return '<button class="dn" disabled style="opacity:.6;cursor:default">'+ico('check')+'بنسجل التسليم…</button>';
+ if(!o.done&&puState(o.id)==='bad')return '<button class="un" onclick="retryProof('+o.id+')">'+ico('undo')+'مش متسجل · صوّر تاني</button>';
  return '<button class="'+(o.done?'un':'dn')+'" onclick="tg('+o.id+')">'+ico(o.done?'undo':'check')+(o.done?'تراجع':'تم التسليم')+'</button>';
 }
 function tailAct(o){
@@ -1362,8 +1364,8 @@ function retryProof(oid){
 }
 function queueProof(oid,rid,file){
  var j=PU.filter(function(x){return x.oid===oid})[0];
- if(j){j.rid=rid;j.file=file;j.bad='';j.tries=0;j.nextAt=0}
- else PU.push({oid:oid,rid:rid,file:file,tries:0,nextAt:0,bad:''});
+ if(j){j.rid=rid;j.file=file;j.bad=file?'':'صوّر الريسيت تاني عشان التسليم يتم';j.tries=0;j.nextAt=0}
+ else PU.push({oid:oid,rid:rid,file:file,tries:0,nextAt:0,bad:file?'':'صوّر الريسيت تاني عشان التسليم يتم'});
  puSave();try{render()}catch(e){}try{paintSync()}catch(e){}puKick();
 }
 function puKick(){
@@ -1380,7 +1382,12 @@ function puKick(){
      var rr=null;try{rr=await sb.rpc('tayar_rest_done',{p_id:j.rid,p_url:up.url})}catch(e){rr={error:{message:'مفيش اتصال'}}}
      if(rr&&rr.error){ok=false;er=String(rr.error.message||'')}
     }
-    if(ok){puDrop(j.oid);setTimeout(puKick,400);return}
+    if(ok){
+     var od=find(j.oid);
+     if(od){od.done=true;try{paintCard(od.id)}catch(e){}try{render()}catch(e){}}
+     try{delete RMAP[j.oid]}catch(e){}
+     puDrop(j.oid);try{saved('تم التسليم')}catch(e){}try{snd('done')}catch(e){}
+     setTimeout(puKick,600);return}
     j.lastErr=er||'مش وصل للمطعم';
    } else j.lastErr=(up&&up.err)||'الرفع فشل';
    j.tries=(j.tries||0)+1;
@@ -1686,17 +1693,13 @@ async function markDone(id,proofFileArg){var o=find(id);if(!o)return;
  if(!rid&&String(o.notes||'').indexOf('توصيل مطعم')===0){
   try{var q=await sb.from('rest_orders').select('id,status').eq('order_id',o.id).eq('cap_id',uid).in('status',['assigned','picked']).limit(1);
    if(q&&q.data&&q.data[0])rid=q.data[0].id}catch(e){}}
- o.done=true;inf(o,true);
- await patch(o,{done:true});
- inf(o,false);
- if(rid&&proofFileArg){queueProof(o.id,rid,proofFileArg);delete RMAP[o.id]}
- else if(rid){
-  try{var rr=await sb.rpc('tayar_rest_done',{p_id:rid,p_url:null});
-   if(rr&&rr.error){TY.toast('التسليم اتسجل عندك، بس المطعم لسه ما استلمش: '+String(rr.error.message||''),'err',7000)}
-   else delete RMAP[o.id]}catch(e){TY.toast('التسليم اتسجل عندك، بس المطعم لسه ما استلمش','err',7000)}
- } else delete RMAP[o.id];
- saved('تم التسليم');
- try{snd('done')}catch(e){}
+ if(!rid){
+  o.done=true;inf(o,true);
+  await patch(o,{done:true});
+  inf(o,false);saved('تم التسليم');try{snd('done')}catch(e){}
+  return}
+ queueProof(o.id,rid,proofFileArg||null);
+ try{TY.toast('بنسجل التسليم…','ok',1400)}catch(e){}
 }
 async function busyInfo(){
  var L=[];
