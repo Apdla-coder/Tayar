@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-82 -->
+<!-- TYBU-2026-12-09-83 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -60,6 +60,36 @@ input,select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--b
 label{display:block;font-size:12px;color:var(--mu);margin:10px 0 4px;font-weight:700}
 .row{display:flex;gap:10px}.row>div{flex:1}
 .btn{width:100%;margin-top:12px;background:var(--pr);color:#fff;border:0;border-radius:14px;padding:14px;font:inherit;font-size:16px;font-weight:800}
+.kpi2{display:flex;gap:8px;padding:0 16px;margin:12px 0}
+.kpi2 .st{flex:1;margin:0;grid-column:auto}
+.kpi2 .st.hl{grid-column:auto}
+.kpi2 .st b,.kpi2 .st.hl b{font-size:19px}
+#shSt .pn{padding-bottom:34px}
+.o.acc{padding:12px 13px}
+.pay{margin-top:10px;border-top:1px solid var(--br);padding-top:10px}
+.pl{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:7px}
+.pl b{font-size:22px;font-weight:900;letter-spacing:-.5px}
+.pl span{font-size:11.5px;color:var(--mu);font-weight:700}
+.pbar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:#eef0f5}
+.pbar i{display:block;height:100%}
+.pbar .p{background:#16a34a}.pbar .r{background:#ffb27a}
+.leg{display:flex;justify-content:space-between;font-size:11px;color:var(--mu);margin-top:6px;font-weight:700}
+.leg b{color:var(--tx)}
+.grid4{display:flex;margin-top:10px}
+.grid4 div{flex:1;text-align:center}
+.grid4 .t{font-size:10.5px;color:var(--mu)}
+.grid4 .v{font-size:14px;font-weight:800;margin-top:2px}
+.ofav{background:#eef4ff!important;color:#2563eb!important}
+.stBig{background:#0f172a;color:#fff;border-radius:14px;padding:12px 14px;margin:8px 0 10px}
+.stBig .t{font-size:11.5px;color:#98a2b3;margin-bottom:5px}
+.stBig .v{font-size:28px;font-weight:900;letter-spacing:-.5px}
+.stRow{display:flex;gap:8px;margin-bottom:10px}
+.stRow>div{flex:1;border:1px solid var(--br);border-radius:12px;padding:10px 12px}
+.stRow .t{font-size:11px;color:var(--mu);margin-bottom:3px}
+.stRow .v{font-size:17px;font-weight:800}
+.stRow .v.ok{color:#16a34a}.stRow .v.wa{color:#e35a00}
+.ln{display:flex;justify-content:space-between;font-size:12.5px;padding:8px 2px;border-bottom:1px dashed var(--br)}
+.ln b{font-weight:800}
 .btn.bl{background:var(--bl)}.btn.s{background:transparent;color:var(--mu);margin-top:6px;padding:10px;font-weight:400}
 .btn.r{background:transparent;color:var(--bad);border:1px solid var(--br)}
 .note{color:var(--mu);font-size:12px;margin-top:8px;line-height:1.7}
@@ -163,11 +193,10 @@ body{padding-bottom:86px}
   <div style="min-width:0"><h1 id="ofTitle">طيّار بنها</h1><small id="ofSub">لوحة المالك</small></div>
   <div style="display:flex;align-items:center;gap:8px;margin-inline-start:auto"><span class="own">مالك</span><button class="gear" id="gb">الإعدادات</button></div>
 </header>
-<nav class="bnav" id="bnav"><button data-go="ov" class="on"><b>&#9636;</b>نظرة عامة</button><button data-go="ord"><b>&#9776;</b>الطلبات</button><button data-go="cap"><b>&#9673;</b>الكباتن</button><button data-go="set"><b>&#9881;</b>الإعدادات</button></nav>
+<nav class="bnav" id="bnav"><button data-go="ov" class="on"><b>&#9636;</b>نظرة عامة</button><button data-go="ord"><b>&#9776;</b>الطلبات</button><button data-go="set"><b>&#9881;</b>الإعدادات</button></nav>
 <div class="tabs" id="tabs">
   <button data-t="ov" class="on">نظرة عامة</button>
   <button data-t="of">المكاتب</button>
-  <button data-t="cap">الكباتن</button>
   <button data-t="acc">الحسابات</button>
   <button data-t="sub">الاشتراكات</button>
   <button data-t="ord">الأوردرات</button>
@@ -212,7 +241,9 @@ body{padding-bottom:86px}
 </div>
 
 <div id="vAcc" hidden>
-  <div class="search"><input id="qAcc2" placeholder="دوّر بالرقم أو الاسم"><button class="btn" style="margin:0;width:auto;padding:12px 16px;font-size:14px" id="newAcc">＋</button></div>
+  <div class="search"><input id="qAcc2" placeholder="دوّر بالاسم أو الرقم"><button class="btn" style="margin:0;width:auto;padding:12px 16px;font-size:14px" id="newAcc">＋</button></div>
+  <div class="seg" id="accSeg"><button data-a="all" class="on">الكل</button><button data-a="cap">كباتن</button><button data-a="of">مكاتب</button></div>
+  <div class="kpi2" id="accKpi"></div>
   <div id="accList"></div>
 </div>
 
@@ -372,6 +403,20 @@ body{padding-bottom:86px}
 <div class="sh" id="shCap"><div class="pn">
 <div id="capBody"></div>
 <button class="btn s" id="capClose">إغلاق</button>
+</div></div>
+
+<!-- ==================== شيت: تصفية الكابتن ==================== -->
+<div class="sh" id="shSt"><div class="pn">
+<h3 id="stTtl">تصفية العمولة</h3>
+<div class="note" id="stPer" style="margin-top:0">آخر ٧ أيام</div>
+<div class="stBig"><div class="t">عمولة الفترة</div><div class="v" id="stComm">0 ج</div></div>
+<div class="stRow"><div><div class="t">اتصفّى</div><div class="v ok" id="stClear">0 ج</div></div><div><div class="t">مستحق</div><div class="v wa" id="stDue">0 ج</div></div></div>
+<div class="ln"><span>أوردرات في الفترة</span><b id="stOrd">—</b></div>
+<div class="ln"><span>محصّل من العملاء</span><b id="stFee">—</b></div>
+<div class="ln"><span>آخر تصفية</span><b id="stLast">—</b></div>
+<button class="btn" id="stGo">تصفية</button>
+<button class="btn s" id="stClose">إغلاق</button>
+<div class="note">بيتسجل إن عمولة الكابتن المستحقة اتدفت خلاص، والسجل مش بيتمسح.</div>
 </div></div>
 
 <!-- ==================== شيت: حساب الدخول ==================== -->
@@ -706,6 +751,19 @@ $('capBody').addEventListener('click',function(e){var bt=e.target.closest&&e.tar
 $('capSeg').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-d]');var d=bt&&bt.dataset.d;if(!d)return;capDays=+d;[].forEach.call(this.children,function(b){b.classList.toggle('on',b.dataset.d===d)});refreshCap()};
 var qCapT=null;$('qCap').oninput=function(){var v=this.value;clearTimeout(qCapT);qCapT=setTimeout(function(){qCapV=v;CAPN=40;renderCap()},180)};
 $('capClose').onclick=function(){$('shCap').classList.remove('on')};
+if($('accSeg'))$('accSeg').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-a]');var a=bt&&bt.dataset.a;if(!a)return;ACCSEG=a;
+ [].forEach.call(this.children,function(b){b.classList.toggle('on',b.dataset.a===a)});renderAcc()};
+document.addEventListener('click',function(ev){
+ var t=ev.target&&ev.target.closest?ev.target.closest('[data-set]'):null;if(!t)return;
+ if(ev.target.closest&&ev.target.closest('button[data-cap],button[data-pw]'))return;
+ openSettle(t.getAttribute('data-set'));
+});
+if($('stClose'))$('stClose').onclick=function(){$('shSt').classList.remove('on')};
+if($('stGo'))$('stGo').onclick=function(){
+ var u=this.getAttribute('data-su'),nm=this.getAttribute('data-sn')||'';
+ if(!u)return;
+ doSettle(u,nm,ACCDAYS);
+};
 function capOff(id,off){
  var b=document.querySelector('[data-coff="'+id+'"]');if(b)b.disabled=true;
  var sp=spinOn(b);
@@ -740,7 +798,7 @@ function paint(){
  try{var BN=$('bnav');if(BN)[].forEach.call(BN.children,function(b){b.classList.toggle('on',b.dataset.go===tab)})}catch(e){}
  $('fab').hidden=tab!=='of';
  if(tab==='ord'&&!ORD.length)refreshOrders();
- if(tab==='cap')refreshCap();
+ if(tab==='acc')refreshAcc();
 }
 
 /* ---------------- نظرة عامة ---------------- */
@@ -785,21 +843,79 @@ function renderOf(){
 }
 
 /* ---------------- الحسابات ---------------- */
+var ACCDAYS=7,ACCSEG='all',STM={},ACCSE='';
+var ARD={1:'النهاردة',7:'آخر ٧ أيام',30:'آخر ٣٠ يوم'};
+function accPer(){return ARD[ACCDAYS]||('آخر '+ACCDAYS+' يوم')}
+function accPct(a,b){return b>0?Math.max(0,Math.min(100,Math.round(a/b*100))):0}
+function accAv(a,cls){var nm=a.name||phOf(a.email);return '<div class="av '+(cls||'')+'" '+(a.photo?'style="background-image:url('+esc(a.photo)+')"':'')+'>'+(a.photo?'':esc(initial(nm)))+'</div>'}
+function accDue(st){return Math.max(0,(st.due==null?(nn(st.comm)-nn(st.paid)):nn(st.due)))}
+async function refreshAcc(){
+ try{
+  var res=await Promise.all([api('accounts',{q:qAcc}),sb.rpc('tayar_admin_settle',{p_days:ACCDAYS})]);
+  ACC=res[0].accounts||[];
+  STM={};
+  ACCSE=((res[1]&&res[1].error)?String((res[1].error&&(res[1].error.message||res[1].error))||'مش راجع'):'');
+  if(!ACCSE&&res[1]&&res[1].data&&Array.isArray(res[1].data.captains))res[1].data.captains.forEach(function(c){if(c.user_id)STM[c.user_id]=c});
+  renderAcc();
+ }catch(e){fail(e)}
+}
+function accCapCard(a,st){
+ var comm=nn(st.comm),due=accDue(st),cleared=Math.max(0,comm-due);
+ var nm=a.name||st.name||'كابتن',ords=nn(st.orders),done=nn(st.done),fee=nn(st.fee)||nn(st.gmv);
+ var late=(st.timed?Math.round(nn(st.late)*100/(+st.timed||1))+'%':'—');
+ var pay='';
+ if(due>0){
+  var pc=accPct(cleared,comm);
+  pay='<div class="pay"><div class="pl"><b>'+n(due)+' ج</b><span>مستحق تصفيته</span></div>'+
+   '<div class="pbar"><i class="p" style="width:'+pc+'%"></i><i class="r" style="width:'+(100-pc)+'%"></i></div>'+
+   '<div class="leg"><span>اتصفّى <b>'+n(cleared)+' ج</b></span><span>عمولة الفترة <b>'+n(comm)+' ج</b></span></div></div>'}
+ return '<div class="o acc" data-set="'+esc(a.user_id)+'" style="cursor:pointer"><div class="r1"><div class="hd">'+accAv(a)+'<div>'+
+  '<div class="ad">'+esc(nm)+'</div><div class="sub" dir="ltr" style="text-align:right">'+esc(phOf(a.email))+'</div></div></div>'+
+  (a.banned?'<span class="badge warn">موقوف</span>':(due>0?'<span class="badge warn">مستحق</span>':'<span class="badge ok">متصفّي</span>'))+'</div>'+
+  pay+
+  '<div class="grid4">'+
+   '<div><div class="t">أوردرات</div><div class="v">'+ords+'</div></div>'+
+   '<div><div class="t">اتسلّم</div><div class="v">'+done+'</div></div>'+
+   '<div><div class="t">محصّل</div><div class="v">'+(fee?n(fee)+' ج':'—')+'</div></div>'+
+   '<div><div class="t">متأخر</div><div class="v">'+late+'</div></div></div>'+
+  '<div class="mini"><button class="p" data-set="'+esc(a.user_id)+'">'+(due>0?'تصفية العمولة':'التصفية')+'</button>'+
+   '<button data-cap="'+esc(a.user_id)+'">بروفايل</button><button data-pw="'+esc(a.user_id)+'" data-who="'+esc(nm)+'">كلمة سر</button></div></div>';
+}
+function accOfCard(a){
+ var offs=(a.offices||[]).map(function(x){return x.name+(x.role==='admin'?' (مالك)':'')}).join(' · ');
+ return '<div class="o"><div class="r1"><div class="hd">'+accAv(a,'ofav')+'<div><div class="ad">'+esc(a.name||'بدون اسم')+'</div><div class="sub" dir="ltr" style="text-align:right">'+esc(phOf(a.email))+'</div></div></div>'+
+  (a.banned?'<span class="badge warn">موقوف</span>':((a.offices&&a.offices.length)?'<span class="badge ok">مكتب</span>':'<span class="badge">حساب</span>'))+'</div>'+
+  '<div class="sub">'+(offs?('🏪 '+esc(offs)):'<span class="muted">مش تابع لمكتب</span>')+' · 📦 '+nn(a.orders_7d)+' أوردر في ٧ أيام</div>'+
+  '<div class="mini"><button class="p" data-cap="'+esc(a.user_id)+'">الحساب</button><button data-pw="'+esc(a.user_id)+'" data-who="'+esc(a.name||phOf(a.email))+'">كلمة سر</button>'+
+  '<button data-ban="'+esc(a.user_id)+'" data-b="'+(a.banned?0:1)+'">'+(a.banned?'تشغيل':'إيقاف')+'</button>'+
+  '<button class="r" data-del="'+esc(a.user_id)+'" data-who2="'+esc(phOf(a.email))+'">حذف</button></div></div>';
+}
 function renderAcc(){
- var L=ACC;
- $('accList').innerHTML=L.length?L.map(function(a){
-  var offs=(a.offices||[]).map(function(x){return x.name+(x.role==='admin'?' (مالك)':'')}).join(' · ');
-  return '<div class="o"><div class="r1"><div class="hd"><div class="av" '+(a.photo?'style="background-image:url('+esc(a.photo)+')"':'')+'>'+(a.photo?'':esc(initial(a.name||phOf(a.email))))+'</div><div>'+
-   '<div class="ad">'+esc(a.name||'بدون اسم')+'</div><div class="sub" dir="ltr" style="text-align:right">'+esc(phOf(a.email))+'</div></div></div>'+
-   (a.banned?'<span class="badge warn">موقوف</span>':'')+'</div>'+
-   '<div class="sub">'+(offs?'🏪 '+esc(offs):'<span class="muted">مش تابع لمكتب</span>')+'</div>'+
-   '<div class="sub">📦 '+nn(a.orders_7d)+' أوردر في ٧ أيام · اتسجل '+dt(a.created_at)+'</div>'+
-   '<div class="mini"><button class="p" data-cap="'+esc(a.user_id)+'">👤 بروفايل</button><button data-pw="'+esc(a.user_id)+'" data-who="'+esc(a.name||phOf(a.email))+'">🔑 كلمة سر</button>'+
-   '<button data-ban="'+esc(a.user_id)+'" data-b="'+(a.banned?0:1)+'">'+(a.banned?'تشغيل':'إيقاف')+'</button>'+
-   '<button class="r" data-del="'+esc(a.user_id)+'" data-who2="'+esc(phOf(a.email))+'">حذف</button></div></div>'}).join('')
+ var L=ACC.filter(function(a){var st=STM[a.user_id];if(ACCSEG==='cap')return !!st;if(ACCSEG==='of')return !st;return true});
+ var totFee=0,totDue=0,nCap=0;
+ Object.keys(STM).forEach(function(k){var c=STM[k];totFee+=(nn(c.fee)||nn(c.gmv));totDue+=accDue(c);nCap++});
+ if($('accKpi'))$('accKpi').innerHTML='<div class="st hl"><span>محصّل '+accPer()+'</span><b>'+(totFee?n(totFee)+' ج':'—')+'</b><em>'+nCap+' كابتن</em></div>'+
+  '<div class="st"><span>عمولة مستحقة</span><b>'+n(totDue)+' ج</b><em>'+(ACCSE?'أرقام التصفية مش راجعة دلوقتي':'لسه ما اتصفّتش')+'</em></div>';
+ $('accList').innerHTML=L.length?L.map(function(a){var st=STM[a.user_id];return st?accCapCard(a,st):accOfCard(a)}).join('')
   :empty('👥',qAcc?'مفيش نتايج':'مفيش حسابات',qAcc?'جرّب كلمة تانية':'');
 }
-
+function openSettle(uid){
+ var st=STM[uid];if(!st)return;
+ var a=ACC.filter(function(x){return x.user_id===uid})[0]||{};
+ var comm=nn(st.comm),due=accDue(st),cleared=Math.max(0,comm-due),nm=a.name||st.name||'كابتن';
+ $('stTtl').textContent='تصفية عمولة '+nm;
+ $('stPer').textContent=accPer();
+ $('stComm').textContent=n(comm)+' ج';
+ $('stClear').textContent=n(cleared)+' ج';
+ $('stDue').textContent=n(due)+' ج';
+ $('stOrd').textContent=nn(st.orders)+' أوردر · اتسلّم '+nn(st.done);
+ $('stFee').textContent=((nn(st.fee)||nn(st.gmv))?n(nn(st.fee)||nn(st.gmv))+' ج':'—');
+ $('stLast').textContent=st.last_settle_ts?dtm(st.last_settle_ts):'—';
+ var go=$('stGo');go.setAttribute('data-su',uid);go.setAttribute('data-sn',nm);
+ go.disabled=!(due>0);
+ go.textContent=due>0?('تصفية '+n(due)+' ج'):'مفيش مستحق';
+ $('shSt').classList.add('on');
+}
 /* ---------------- الاشتراكات ---------------- */
 function renderSub(){
  var o=OV||{};
@@ -1103,14 +1219,17 @@ function renderSt(){
  $('stNote').textContent=stNoTime?'أرقام الوقت محتاجة سكربت التصفيات (ملف 59) يتشغّل. الأوردرات والعمولة والمحصّل شغالين من الداتا الحالية.':'الوقت والتأخير بيتحسبوا لأوردرات المطاعم بس. المتأخر = أوردر مطعم خد فوق ٤٥ دقيقة من الاستلام للتسليم.';
 }
 if($('stSeg'))$('stSeg').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-d]');var d=bt&&bt.dataset.d;if(!d)return;stDays=+d;[].forEach.call(this.children,function(b){b.classList.toggle('on',b.dataset.d===d)});refreshSt()};
-async function doSettle(uid,name){
+async function doSettle(uid,name,days){
  var ok=false;
  try{ok=await TY.confirm({icon:'🧾',kind:'warn',title:'تصفية '+(name||'الكابتن')+'؟',text:'هيتسجل إن عمولة الكابتن المستحقة اتدفت خلاص، ومش هتتحسب تاني. السجل مش بيتمسح.',ok:'تم التصفية',cancel:'رجوع'})}catch(e){return}
  if(!ok)return;
- var from=(function(){var d=new Date();d.setHours(0,0,0,0);return d.getTime()-(stDays-1)*86400000})();
+ var dd=+days||stDays;
+ var from=(function(){var d=new Date();d.setHours(0,0,0,0);return d.getTime()-(dd-1)*86400000})();
  try{var r=await sb.rpc('tayar_admin_settle_do',{p_cap:uid,p_from:from,p_to:Date.now(),p_paid:null});
   if(r.error)throw new Error(r.error.message);
   toast('اتسجلت التصفية','ok');refreshSt();
+  try{$('shSt').classList.remove('on')}catch(e){}
+  if(tab==='acc')refreshAcc();
  }catch(e){toast('مش عارف أسجل التصفية: '+(e&&e.message||''),'err')}
 }
 document.addEventListener('click',function(ev){
