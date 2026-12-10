@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-72 -->
+<!-- TYBU-2026-12-09-73 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -602,33 +602,6 @@ function steps(r){
   return '<div class="stp '+cls+'"><div class="dot '+cls+'">'+mark+'</div><div><div class="t">'+s[0]+'</div><div class="s">'+sub+'</div></div></div>'}).join('');
 }
 
-function proofPath(h){
- var s=String(h||'');
- if(!s)return '';
- var m=s.match(/\/returns\/([^?#]+)/);
- if(m)return decodeURIComponent(m[1]);
- if(s.indexOf('http')===0)return '';
- return s}
-function fixProofLinks(root){
- try{
-  var L=(root||document).querySelectorAll('a[data-pf]');
-  [].forEach.call(L,function(a){
-   try{
-    var pp=proofPath(a.getAttribute('href'));
-    if(!pp)return;
-    a.removeAttribute('href');
-    a.onclick=function(e){e.preventDefault();toast('الصورة بتتفتح، استنى لحظة')};
-    sb.storage.from('returns').createSignedUrl(pp,600).then(function(sg){
-     if(sg&&!sg.error&&sg.data&&sg.data.signedUrl){
-      a.setAttribute('href',sg.data.signedUrl);a.onclick=null;
-     }else{
-      a.style.opacity='.55';a.style.pointerEvents='none';a.textContent='الصورة مش متاحة';
-     }
-    },function(){a.style.opacity='.55';a.style.pointerEvents='none';a.textContent='الصورة مش متاحة'});
-   }catch(e){}
-  });
- }catch(e){}
-}
 function openOrder(id){
  var r=null;for(var i=0;i<rows.length;i++)if(rows[i].id===id)r=rows[i];
  if(!r)return;cur=r;
@@ -644,31 +617,14 @@ function openOrder(id){
   if(r.return_case)rh+='<div class="kv"><span>نوع الحالة</span><b>'+esc(RCS[r.return_case]||r.return_case)+'</b></div>';
   if(r.return_reason)rh+='<div class="kv"><span>سبب الكابتن</span><b>'+esc(r.return_reason)+'</b></div>';
   if(r.return_note)rh+='<div class="kv"><span>ملاحظة</span><b>'+esc(r.return_note)+'</b></div>';
-  if(r.proof_url)rh+='<div class="kv"><span>صورة الإيصال</span><b><a href="'+esc(r.proof_url)+'" data-pf="1" target="_blank" rel="noopener">افتح الصورة</a></b></div>';
-  if(+r.trip_fee)rh+='<div class="kv"><span>أجر المشوار</span><b>'+n(r.trip_fee)+' ج</b></div>';
-  if(+r.return_debt)rh+='<div class="kv"><span>على المطعم</span><b>'+n(r.return_debt)+' ج</b></div>';
-  if(r.decided_note)rh+='<div class="sub" style="text-align:right;margin-top:6px">قرار الإدارة: '+esc(r.decided_note)+'</div>';
   why+=rh+'</div>';
  }
  var cap=r.cap_name?'<div class="card"><div style="display:flex;align-items:center;gap:10px"><div style="width:42px;height:42px;border-radius:50%;font-size:19px;background:linear-gradient(135deg,#FF8A3D,#FF5A1F);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900">'+esc(r.cap_name.charAt(0))+'</div><div><b>'+esc(r.cap_name)+'</b><div class="sub" style="text-align:right">كابتن طيّار</div></div></div>'+
   '<div class="mini"><a class="bl" href="tel:'+esc(r.cap_phone)+'">اتصال</a><a class="wa" href="https://wa.me/2'+esc(r.cap_phone)+'" target="_blank" rel="noopener">واتساب</a></div></div>':'';
- var rep='<button class="btn s" id="rp" style="margin-top:14px">بلّغ عن مشكلة في الطلب</button>';
- var canEd=(r.status==='new'||r.status==='assigned'||(r.status==='picked'&&r.escalated_to_office));
- var edit=canEd?'<button class="btn s" id="ed" style="margin-top:8px">تعديل بيانات الأوردر</button>':'';
- var cancel=canEd?'<button class="btn s" id="cn" style="color:#c62828;margin-top:8px">إلغاء الطلب</button>':'';
- var prob='';
- if(r.problem_ts){
-  prob='<div class="card" style="border-color:#f3c9a8"><div class="kv"><span>بلاغ على الطلب</span><b>'+esc(r.problem_reason||'')+'</b></div>'+
-   (r.problem_note?'<div class="kv"><span>ملاحظة</span><b>'+esc(r.problem_note)+'</b></div>':'')+
-   (r.problem_by_name?'<div class="kv"><span>من</span><b>'+esc(r.problem_by_name)+'</b></div>':'')+
-   (r.problem_ts?'<div class="kv"><span>الوقت</span><b>'+new Date(+r.problem_ts).toLocaleString('ar-EG')+'</b></div>':'')+
-   ((r.problem_proof_url&&r.escalated_to_office)?'<div class="kv"><span>الصورة</span><b><a href="'+esc(r.problem_proof_url)+'" data-pf="1" target="_blank" rel="noopener">افتح الصورة</a></b></div>':'')+
-   (r.escalated_to_office?'<div class="sub" style="text-align:right;margin-top:6px;font-weight:800;color:#b45309">الإدارة بعتتلك البلاغ — تعدّل بيانات العميل أو تلغي الطلب من تحت</div>':'')+
-  '</div>';
- }
+ var note='<div class="note" style="margin:0 0 12px">الشاشة دي للحالة بس. أي تعديل أو مشكلة في الطلب بيتعملوا من مكتب طيّار.</div>';
  $('shBody').innerHTML='<h3>طلب '+r.id+' · '+esc(r.zone||'')+'</h3>'+
   '<div class="hero"><h2>'+head+'</h2><p>'+sub+'</p></div>'+
-  '<div class="card">'+steps(r)+'</div>'+rotBox(r)+why+prob+cap+
+  note+'<div class="card">'+steps(r)+'</div>'+rotBox(r)+why+cap+
   '<div class="card">'+
    '<div class="kv"><span>عنوان العميل</span><b>'+esc(r.addr)+'</b></div>'+
    (r.phone?'<div class="kv"><span>رقم العميل</span><b dir="ltr">'+esc(r.phone)+'</b></div>':'')+
@@ -677,48 +633,10 @@ function openOrder(id){
    '<div class="dash"></div>'+
    '<div class="kv"><span>هيتحصل من العميل</span><b style="color:#e35a00;font-size:16px">'+n(r.price+r.fee)+' ج</b></div>'+
    (r.note?'<div class="dash"></div><div class="kv"><span>ملاحظة</span><b>'+esc(r.note)+'</b></div>':'')+
-  '</div>'+rep+edit+cancel+
+  '</div>'+
   '<button class="btn s" id="cls">إغلاق</button>';
  $('sh').classList.add('on');
- fixProofLinks($('shBody'));
  $('cls').onclick=function(){$('sh').classList.remove('on')};
- if($('rp'))$('rp').onclick=async function(){
-  if(this.disabled)return;
-  this.disabled=true;var sp=TYBU.spin(this),res=null;
-  try{res=await sb.rpc('tayar_rest_report_order',{p_id:r.id})}catch(e){res={error:{message:'مفيش اتصال، جرّب تاني'}}}
-  try{sp()}catch(e){}
-  this.disabled=false;
-  if(res&&!res.error&&res.data&&res.data.ok===true){toast('تم · البلاغ اتبعت','ok');return}
-  var em=String((res&&res.error&&res.error.message)||(res&&res.data&&res.data.error)||'مش قادر أبعت البلاغ');
-  if(/does not exist|schema cache|PGRST202|404/i.test(em)){toast('البلاغ لسه مش متفعّل على السيرفر، شغّل ملف البلاغ وبعدها هيشتغل','err',6000);return}
-  toast(em,'err',6000);
- };
- if($('ed'))$('ed').onclick=async function(){
-  if(this.disabled)return;
-  var ph=await askv({icon:'\ud83d\udcde',title:'تليفون العميل',text:'الحالي: '+(r.phone||'—'),input:{value:r.phone||''},ok:'التالي',cancel:'رجوع'});
-  if(ph===null)return;
-  var ad=await askv({icon:'\ud83d\udccd',title:'عنوان العميل',text:'الحالي: '+(r.addr||'—'),input:{value:r.addr||''},ok:'التالي',cancel:'رجوع'});
-  if(ad===null)return;
-  var nt=await askv({icon:'\ud83d\udcdd',title:'ملاحظة على الأوردر',text:'الحالي: '+(r.note||'—'),input:{value:r.note||''},ok:'احفظ',cancel:'رجوع'});
-  if(nt===null)return;
-  var nad=String(ad||'').trim();
-  if(nad.length<5){toast('اكتب عنوان العميل','err');return}
-  this.disabled=true;var sp=TYBU.spin(this),res=null;
-  try{res=await sb.rpc('tayar_office_order_edit',{p_id:r.id,p_phone:normPh(ph),p_addr:nad,p_note:String(nt||'').trim()})}catch(e){res={error:{message:'مفيش اتصال، جرّب تاني'}}}
-  try{sp()}catch(e){};this.disabled=false;
-  if(res&&!res.error&&res.data&&res.data.ok===true){toast('البيانات اتعدلت والكابتن هيشوفها','ok');$('sh').classList.remove('on');await poll();return}
-  var em=String((res&&res.error&&res.error.message)||(res&&res.data&&res.data.error)||'مش قادر أعدّل دلوقتي');
-  if(/does not exist|schema cache|PGRST202|404/i.test(em)){toast('التعديل لسه مش متفعّل على السيرفر، شغّل ملف 67','err',6000);return}
-  toast(em,'err',6000);
- };
- if($('cn'))$('cn').onclick=async function(){TYBU.spin(this);
-  var w=await askv({icon:'🚫',title:'تلغي الطلب ده؟',text:(r.status==='picked'?'الأوردر في إيد الكابتن. لو لغيت، الكابتن هيتحرر ومش هيتحسب عليه حاجة، والإدارة هتشوف إن الإلغاء جه بعد بلاغ.':'لو لغيت الطلب، هيتشال من عند الكابتن اللي ماسكه ومش هيتحسب له تسليم ولا فلوس، ومش هيرجع للتوزيع تاني.'),input:{placeholder:'السبب (اختياري)'},ok:'ألغي',cancel:'رجوع'});
-  if(w===null)return;
-  if(window.TN)TN.mute('cancelled:'+r.id);
-  var x=await sb.rpc('tayar_rest_cancel',{p_id:r.id,p_reason:String(w||'')});
-  if(x.error){toast(x.error.message,'err');return}
-  toast('الطلب اتلغى والكابتن اتحرر','ok');$('sh').classList.remove('on');await poll();
- };
 }
 $('sh').onclick=function(e){if(e.target===this)this.classList.remove('on')};
 function askv(o){return (window.TY&&TY.prompt)?TY.prompt(o):Promise.resolve(window.prompt(o.title))}
