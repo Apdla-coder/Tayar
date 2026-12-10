@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-87 -->
+<!-- TYBU-2026-12-09-88 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -487,7 +487,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>صوت الطلبات الجديدة (مطعم / سريع)</label><select id="nt_snd"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
 <button class="btn" id="upd_now" type="button" style="margin-top:8px">تحديث النسخة</button>
-<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-87</div>
+<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-88</div>
 </div></div>
 <div class="grp" id="grpComm" style="display:none"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
 <label>اسم الجهة (مطعم / مكتب)</label><input id="cname" placeholder="المطعم">
@@ -1579,15 +1579,17 @@ function wa(p,o){
  var u='https://wa.me/'+d;
  if(!o)return u;
  var price=n(o.price),fee=n(o.fee);
+ var rj=RMAP[o.id];
+ var place=(rj&&rj.name)||o.rest_name||o.office_name||(office&&office.name)||'';
+ var cap=prof.name?('الكابتن '+prof.name):'الكابتن';
  var t='أهلاً بحضرتك 👋\n'+
-  'معاك '+(prof.name?'الكابتن '+prof.name+' ':'الكابتن ')+'من '+cfg.name+' 🛵\n'+
+  'معاك '+cap+(place?' من '+place:'')+' 🛵\n'+
   'طلبك معايا وجاي لحضرتك في الطريق.\n\n'+
   '🧾 سعر الطلب: '+price+' ج\n'+
   (fee?'🚚 الشحن: '+fee+' ج\n':'')+
   '💰 الإجمالي: '+n(price+fee)+' ج\n\n'+
   'لو جاتلك الرسالة دي يبقى غالباً معرفتش أوصلّك دلوقتي أو معايا أوردر تاني في الطريق وهكون عند حضرتك في أقرب وقت 🙏\n'+
-  'شكراً لذوق حضرتك 🌷\n\n'+
-  '_تمت معالجة هذه الرسالة بواسطة تطبيق طيّار بنها_';
+  'شكراً لذوق حضرتك 🌷';
  return u+'?text='+encodeURIComponent(t)}
 
 /* ==== المكتب / المطعم (إضافة: مش بتغيّر سلوك الكابتن المستقل) ==== */
