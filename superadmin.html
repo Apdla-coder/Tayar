@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-74 -->
+<!-- TYBU-2026-12-09-75 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -676,7 +676,7 @@ function renderCapDet(){
   (d.__fb?'<div class="note" style="margin:0 0 8px">الليستة دي من نداء الأوردرات العام، لأن نداء الكابتن رجّع صفر أوردر.</div>':'')+
   (O.length?'<div class="seg" id="capOrdSeg" style="padding:0 0 10px">'+
    '<button data-k="all"'+(ordKind==='all'?' class="on"':'')+'>الكل ('+O.length+')</button>'+
-   '<button data-k="own"'+(ordKind==='own'?' class="on"':'')+'>كابتن مستقل ('+ownN+')</button>'+
+   '<button data-k="own" style="display:none"'+(ordKind==='own'?' class="on"':'')+'>كابتن مستقل ('+ownN+')</button>'+
    '<button data-k="rest"'+(ordKind==='rest'?' class="on"':'')+'>مطاعم ('+restN+')</button></div>':'');
  var OF=O.filter(function(o){return ordKind==='all'||(ordKind==='own'?!isR(o):isR(o))});
  if(O.length&&!OF.length){h+=empty('🔎','مفيش أوردرات في الفلتر ده','دوس «الكل» تشوف الـ'+O.length+' كلهم')+'<div style="padding:0 0 12px"><button data-k="all" style="width:100%;border:1px solid var(--pr);background:rgba(255,107,26,.1);color:var(--pr);border-radius:12px;padding:11px;font:inherit;font-size:13px;font-weight:800">اعرض الكل ('+O.length+')</button></div>'}
