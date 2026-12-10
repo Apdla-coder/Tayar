@@ -448,7 +448,7 @@ document.createElement('span'), a = Math.random() * Math.PI * 2, dist = 90 + Mat
  e.classList.add('wl-out');
  setTimeout(function () { e.remove(); }, 380);
  }
- function showLogin() { var lg = $('lg'); if (lg) lg.classList.add('on'); }
+ function showLogin() { location.href = 'login.html'; }
  function seen() { try { localStorage.setItem(SEEN, '1'); } catch (e) {} }
 
  function onClick(e) {
