@@ -1103,7 +1103,7 @@ function renderSt(){
 if($('stSeg'))$('stSeg').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-d]');var d=bt&&bt.dataset.d;if(!d)return;stDays=+d;[].forEach.call(this.children,function(b){b.classList.toggle('on',b.dataset.d===d)});refreshSt()};
 async function doSettle(uid,name){
  var ok=false;
- try{ok=await TY.confirm({icon:'🧾',kind:'warn',title:'تصفية '+(name||'الكابتن')+'؟',text:'هيتسجل في سجل التصفيات إن عمولة الفترة دي اتدفعت. السجل مش بيتمسح.',ok:'تم التصفية',cancel:'رجوع'})}catch(e){return}
+ try{ok=await TY.confirm({icon:'🧾',kind:'warn',title:'تصفية '+(name||'الكابتن')+'؟',text:'هيتسجل إن عمولة الكابتن المستحقة اتدفت خلاص، ومش هتتحسب تاني. السجل مش بيتمسح.',ok:'تم التصفية',cancel:'رجوع'})}catch(e){return}
  if(!ok)return;
  var from=(function(){var d=new Date();d.setHours(0,0,0,0);return d.getTime()-(stDays-1)*86400000})();
  try{var r=await sb.rpc('tayar_admin_settle_do',{p_cap:uid,p_from:from,p_to:Date.now(),p_paid:null});
