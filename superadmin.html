@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-75 -->
+<!-- TYBU-2026-12-09-78 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -374,6 +374,22 @@ body{padding-bottom:86px}
 <button class="btn s" id="capClose">إغلاق</button>
 </div></div>
 
+<!-- ==================== شيت: حساب الدخول ==================== -->
+<div class="sh" id="shLg"><div class="pn">
+<h3>🔑 حساب الدخول</h3>
+<div class="note" id="lgWho" style="margin-top:0"></div>
+<label>بيدخل دلوقتي بـ</label>
+<div class="code" id="lgNow" dir="ltr" style="text-align:left;margin-bottom:10px">…</div>
+<label>حساب الدخول الجديد</label>
+<input id="lgNew" dir="ltr" type="text" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="01xxxxxxxxx أو name@mail.com">
+<div class="note">اكتب رقم موبايل مصري أو إيميل. نفس الحساب وكل بياناته بتفضل زي ما هي، اللي بيتغير هو طريقة الدخول بس.</div>
+<div id="lgWarn" hidden class="note" style="color:#b3261e;font-weight:800;line-height:1.8"></div>
+<button class="btn" id="lgGo">متابعة</button>
+<button class="btn" id="lgOk" hidden style="background:#b3261e">أيوه، غيّر الدخول</button>
+<button class="btn s" id="lgBack" hidden>رجوع</button>
+<button class="btn s" id="lgClose">إلغاء</button>
+</div></div>
+
 <!-- ==================== شيت: إعدادات ==================== -->
 <div class="sh" id="shSet"><div class="pn">
 <h3>⚙️ إعدادات</h3>
@@ -515,6 +531,7 @@ function tm(t){return (isNaN(+t)?new Date(Date.parse(t)):new Date(+t)).toLocaleT
 function dt(t){return (isNaN(+t)?new Date(Date.parse(t)):new Date(+t)).toLocaleDateString('ar-EG',{day:'numeric',month:'short'})}
 function dtm(t){return dt(t)+' '+tm(t)}
 function phOf(e){return String(e||'').split('@')[0]}
+function loginOf(e){var x=String(e||'');return x.indexOf('@'+PH_DOMAIN)>0?phOf(x):x}
 function empty(ic,t,s){return '<div class="empty"><div class="ei">'+ic+'</div><b>'+t+'</b>'+(s?'<span>'+s+'</span>':'')+'</div>'}
 function initial(name){
  var w=String(name||'').trim().split(/\s+/).filter(Boolean);
@@ -653,7 +670,7 @@ var ordKind='all';
 function renderCapDet(){
  var d=CPD,u=d.user||{},st=d.stats||{},sh=d.shifts||{},offs=(d.offices||[]).map(function(x){return x.name}).join(' · ');
  var h='<div class="hd" style="margin-bottom:10px">'+avatar(u)+'<div><div class="ad">'+esc(u.name||'بدون اسم')+(u.banned?' <span class="badge warn">موقوف</span>':'')+'</div>'+
-  '<div class="sub" dir="ltr" style="text-align:right">'+esc(phOf(u.email))+'</div>'+
+  '<div class="sub" dir="ltr" style="text-align:right">🔑 '+esc(loginOf(u.email))+'</div>'+
   '<div class="sub">'+(offs?'🏪 '+esc(offs):'كابتن مستقل')+' · اتسجل '+(u.created_at?dt(u.created_at):'—')+'</div></div>'+
   (COFF[u.user_id]?'<span class="badge warn">الطلبات موقوفة</span>':'')+'</div>';
  h+='<div class="seg" id="cpSeg" style="padding:0 0 10px"><button data-d="1"'+(cpDays===1?' class="on"':'')+'>النهاردة</button><button data-d="7"'+(cpDays===7?' class="on"':'')+'>٧ أيام</button><button data-d="30"'+(cpDays===30?' class="on"':'')+'>٣٠ يوم</button></div>';
@@ -668,7 +685,7 @@ function renderCapDet(){
   '<div class="st"><span>الأوردرات</span><b>'+(st.orders||0)+'</b><em>اتسلّم '+(st.done||0)+'</em></div>'+
   '<div class="st"><span>الشيفتات</span><b>'+(sh.count||0)+'</b><em>'+n(sh.hours)+' ساعة'+(sh.open?' · شيفت مفتوح':'')+'</em></div>'+
   '<div class="st"><span>آخر أوردر</span><b style="font-size:14px">'+hrs(st.last_ts)+'</b></div></div>';
- h+='<div class="mini" style="margin-bottom:10px"><button data-pw="'+esc(u.user_id)+'" data-who="'+esc(u.name||phOf(u.email))+'">🔑 كلمة سر</button><button data-ban="'+esc(u.user_id)+'" data-b="'+(u.banned?0:1)+'">'+(u.banned?'تشغيل':'إيقاف')+'</button><button data-coff="'+esc(u.user_id)+'" data-co="'+(COFF[u.user_id]?0:1)+'">'+(COFF[u.user_id]?'تشغيل الطلبات':'إيقاف الطلبات')+'</button></div>';
+ h+='<div class="mini" style="margin-bottom:10px"><button data-pw="'+esc(u.user_id)+'" data-who="'+esc(u.name||phOf(u.email))+'">🔑 كلمة سر</button><button data-lg="'+esc(u.user_id)+'" data-lgwho="'+esc(u.name||phOf(u.email))+'">🔑 حساب الدخول</button><button data-ban="'+esc(u.user_id)+'" data-b="'+(u.banned?0:1)+'">'+(u.banned?'تشغيل':'إيقاف')+'</button><button data-coff="'+esc(u.user_id)+'" data-co="'+(COFF[u.user_id]?0:1)+'">'+(COFF[u.user_id]?'تشغيل الطلبات':'إيقاف الطلبات')+'</button></div>';
  h+=(COFF[u.user_id]?'<div class="note" style="margin-bottom:10px">الطلبات موقوفة عنه: مش هيجيله أي طلب من أي مطعم لحد ما تشغّله. حسابه شغال عادي، بيدخل ويشوف أوردراته ويقفل الشيفت.</div>':'');
  var isR=function(o){return d.__rest?!!d.__rest[o.id]:!!o.office_name};
  var ownN=0,restN=0;O.forEach(function(o){if(isR(o))restN++;else ownN++});
@@ -898,6 +915,59 @@ $('pwSave').onclick=async function(){
  sp();this.disabled=false;
 };
 $('pwClose').onclick=function(){$('shPw').classList.remove('on')};
+
+/* ---------------- حساب الدخول (إيميل / موبايل) ---------------- */
+var lgUser=null;
+function lgReset(){
+ $('lgNew').value='';$('lgNew').disabled=false;
+ $('lgWarn').hidden=true;$('lgWarn').textContent='';
+ $('lgGo').hidden=false;$('lgOk').hidden=true;$('lgBack').hidden=true;
+}
+async function openLg(id,who){
+ lgUser=id;lgReset();
+ $('lgWho').innerHTML='الحساب: <b>'+esc(who||'')+'</b>';
+ $('lgNow').textContent='…';
+ $('shLg').classList.add('on');
+ try{
+  var r=await sb.rpc('tayar_admin_login_get',{p_user:id});
+  if(r&&r.error)throw new Error(r.error.message||String(r.error));
+  var d=r.data||{};
+  $('lgNow').textContent=(d.login||'—')+(d.phone&&d.phone!==d.login?'  ·  الرقم المحفوظ: '+d.phone:'');
+ }catch(e){
+  $('lgNow').textContent='—';
+  var m=String(e&&e.message||e);
+  if(/could not find the function|schema cache|does not exist/i.test(m)){
+   $('lgWarn').hidden=false;
+   $('lgWarn').textContent='الإجراء ده محتاج ملف 78 يتشغّل على الداتابيز الأول.';
+  }else fail(e);
+ }
+}
+$('lgGo').onclick=function(){
+ var v=String($('lgNew').value||'').trim();
+ if(!v){toast('اكتب رقم أو إيميل');return}
+ if(v.toLowerCase()===String($('lgNow').textContent||'').split('·')[0].trim().toLowerCase()){toast('ده نفس حساب الدخول الحالي');return}
+ $('lgWarn').hidden=false;
+ $('lgWarn').textContent='الدخول هيتغير على: '+v+' — بعد كده اللي بيدخل بالحساب القديم مش هيعرف يدخل. متأكد؟';
+ $('lgNew').disabled=true;$('lgGo').hidden=true;$('lgOk').hidden=false;$('lgBack').hidden=false;
+};
+$('lgBack').onclick=function(){
+ var v=$('lgNew').value;
+ lgReset();$('lgNew').value=v;
+};
+$('lgOk').onclick=async function(){
+ var v=String($('lgNew').value||'').trim();
+ this.disabled=true;var sp=spinOn(this);
+ try{
+  var r=await sb.rpc('tayar_admin_login_set',{p_user:lgUser,p_login:v});
+  if(r&&r.error)throw new Error(r.error.message||String(r.error));
+  var d=r.data||{};
+  toast('حساب الدخول بقى '+((d&&d.login)||v)+' ✅');
+  $('shLg').classList.remove('on');
+  try{await refresh();if(tab==='cap')refreshCap()}catch(e){}
+ }catch(e){fail(e)}
+ sp();this.disabled=false;
+};
+$('lgClose').onclick=function(){$('shLg').classList.remove('on')};
 
 /* ---------------- تفاصيل المكتب ---------------- */
 async function openDet(id){
@@ -1202,7 +1272,7 @@ $('ordSeg').onclick=function(e){
 };
 
 document.addEventListener('click',async function(e){
- var el=e.target.closest?e.target.closest('[data-cap],[data-det],[data-edit],[data-pw],[data-ban],[data-del],[data-act],[data-add30],[data-pause],[data-mpw],[data-mrole],[data-mrm],[data-newinv],[data-cp],[data-offinv],[data-delof]'):null;
+ var el=e.target.closest?e.target.closest('[data-cap],[data-det],[data-edit],[data-pw],[data-lg],[data-ban],[data-del],[data-act],[data-add30],[data-pause],[data-mpw],[data-mrole],[data-mrm],[data-newinv],[data-cp],[data-offinv],[data-delof]'):null;
  if(!el)return;
  var g=function(k){return el.getAttribute(k)};
  try{
@@ -1211,6 +1281,7 @@ document.addEventListener('click',async function(e){
   if(g('data-edit')){$('shDet').classList.remove('on');openOf(g('data-edit'));return}
   if(g('data-pw')){$('shCap').classList.remove('on');openPw(g('data-pw'),g('data-who'));return}
   if(g('data-mpw')){openPw(g('data-mpw'),g('data-mwho'));return}
+  if(g('data-lg')){$('shCap').classList.remove('on');openLg(g('data-lg'),g('data-lgwho'));return}
   if(g('data-ban')){
    var b=g('data-b')==='1';
    if(b&&!(await TY.confirm({icon:'⏸',kind:'warn',danger:true,title:'توقف الحساب؟',text:'مش هيقدر يدخل التطبيق لحد ما تشغله تاني، وأوردراته وبياناته هتفضل زي ما هي.',ok:'إيقاف الحساب',cancel:'رجوع'})))return;
