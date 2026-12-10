@@ -1,3 +1,5 @@
+begin;
+
 create or replace function public.tayar_rest_guard()
 returns trigger
 language plpgsql
@@ -45,3 +47,5 @@ begin
   end if;
   return new;
 end $function$;
+
+commit;
