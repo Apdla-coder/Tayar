@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-84 -->
+<!-- TYBU-2026-12-09-85 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -487,7 +487,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>صوت الطلبات الجديدة (مطعم / سريع)</label><select id="nt_snd"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
 <button class="btn" id="upd_now" type="button" style="margin-top:8px">تحديث النسخة</button>
-<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-84</div>
+<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-85</div>
 </div></div>
 <div class="grp" id="grpComm" style="display:none"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
 <label>اسم الجهة (مطعم / مكتب)</label><input id="cname" placeholder="المطعم">
@@ -771,8 +771,8 @@ function paintSync(){
   l2=navigator.onLine===false?'مفيش نت دلوقتي. هيتحفظ لوحده لما النت يرجع.':(le?('آخر محاولة: '+le+' · بنعيد المحاولة كل شوية'):'بنحاول نحفظه.')}
  else if(staleAt&&loadErr){l1='بتشوف نسخة محفوظة على الموبايل';l2='آخر تحديث '+new Date(staleAt).toLocaleString('ar-EG',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'. الأرقام ممكن تكون قديمة.'}
  if((bad||p)&&staleAt&&loadErr)l2+=' والأرقام من نسخة محفوظة (آخر تحديث '+new Date(staleAt).toLocaleString('ar-EG',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+').';
- var puUp=PU.filter(function(x){return !x.bad}).length,puBad=PU.filter(function(x){return x.bad}).length;
- if(!l1&&puUp){l1=puUp+' تسليم مستني صورة الريسيت';l2='بيترفع في الخلفية. تقدر تكمل شغلك، والتسليم بيتسجل أول ما الصورة توصل.'}
+ var puUp=Object.keys(UPG).length,puBad=PU.filter(function(x){return x.bad}).length;
+ if(!l1&&puUp){l1='بنسجل التسليم…';l2='بترفع صورة الريسيت وتسجل التسليم على السيرفر.'}
  if(!l1&&puBad){l1=puBad+' تسليم ما اتسجلش';l2='افتح الأوردر ودوس على «مش متسجل» عشان تصور الريسيت تاني.'}
  if(persistFail){l1=(l1?l1+' - ':'')+'التخزين على الموبايل مليان';l2='التغييرات اللي لسه ما اتبعتتش مش محفوظة على الموبايل. سيب التطبيق مفتوح لحد ما تتبعت.'}
  b.classList.toggle('on',!!l1);$('ubst').textContent=l1;$('ubss').textContent=l2}
@@ -987,8 +987,8 @@ function cardHTML(o,PI,head){
  var badge=rest?'<span class="bdg r">مطعم</span>':'<span class="bdg q">طلب سريع</span>';
  var fl=[];if(o.__inf)fl.push('<span class="ib">بيتسجل…</span>');
  var pst=puState(o.id);
- if(pst==='up')fl.push('<span class="usb">التسليم ما اتسجلش لسه · بترفع الصورة…</span>');
- if(pst==='bad')fl.push('<span class="usb bad" style="cursor:pointer" onclick="retryProof('+o.id+')">مش متسجل · دوس تصور الريسيت تاني</span>');
+ if(pst==='up'){var pc=UPG[o.id]||0;fl.push('<span class="usb">بترفع الصورة… '+(pc>0&&pc<100?pc+'%':'')+'</span>')}
+ if(pst==='bad')fl.push('<span class="usb bad" style="cursor:pointer" onclick="retryProof('+o.id+')">مش متسجل · صوّر تاني</span>');
  if(o.cancelled)fl.push('<span class="cb">ملغي</span>');
  if(PI[o.id])fl.push('<span class="usb'+(PI[o.id]===2?' bad':'')+'">'+(PI[o.id]===2?'ماتحفظش':'لسه ما اتحفظش')+'</span>');
  if(rj&&rj.problem_reason)fl.push('<span class="usb bad">⚠️ مشكلة</span>');
@@ -1149,9 +1149,9 @@ var RMAP={},RMAP_OK=false,ENDED={};
 async function loadRestMap(){
  RMAP={};RMAP_OK=false;if(!uid){RMAP_OK=true;return}
  try{
-  var r=await sb.from('rest_orders').select('id,order_id,status,office_name,office_addr,created_by,problem_reason,problem_note,problem_ts').eq('cap_id',uid).in('status',['assigned','picked']);
+  var r=await sb.from('rest_orders').select('id,order_id,status,cap_id,office_name,office_addr,created_by,problem_reason,problem_note,problem_ts').eq('cap_id',uid).in('status',['assigned','picked']);
   if(r&&!r.error){
-   (r.data||[]).forEach(function(x){if(x.order_id)RMAP[x.order_id]={id:x.id,status:x.status,name:x.office_name||'',office_addr:x.office_addr||'',created_by:x.created_by||null,problem_reason:x.problem_reason||'',problem_note:x.problem_note||'',problem_ts:x.problem_ts||0};delete ENDED[x.order_id]});
+   (r.data||[]).forEach(function(x){if(x.order_id)RMAP[x.order_id]={id:x.id,status:x.status,cap_id:x.cap_id||null,name:x.office_name||'',office_addr:x.office_addr||'',created_by:x.created_by||null,problem_reason:x.problem_reason||'',problem_note:x.problem_note||'',problem_ts:x.problem_ts||0};delete ENDED[x.order_id]});
    RMAP_OK=true;
    try{
     var ids=Object.keys(RMAP).map(Number);
@@ -1246,7 +1246,7 @@ async function tg(id){
   if(await patch(o,{done:false}))saved('رجّعت الأوردر لغير مسلّم');return}
  var rj0=RMAP[id];
  if(rj0&&(rj0.status==='assigned'||rj0.status==='picked')){
-  var pf=await proofFile('تسليم');
+  var pf=await pickProof('تسليم');
   if(!pf)return;
   return markDone(id,pf);
  }
@@ -1294,13 +1294,16 @@ function pickPhoto(){return new Promise(function(res){try{
  tm=setTimeout(function(){fin(null)},180000);
  i.click();
 }catch(e){res(null)}})}
-async function proofFile(what){
+async function pickProof(what){
  var f=null;try{f=await pickPhoto()}catch(e){f=null}
  if(!f){TY.alert({icon:'\ud83d\udcf7',kind:'warn',title:'مفيش '+what+' من غير صورة الريسيت',text:'صوّر الريسيت الأول. الإجراء مايتمش من غير الصورة، ومفيش حاجة اتغيرت على الأوردر.',ok:'تمام'});return null}
+ return f}
+async function proofFile(what){
+ var f=await pickProof(what);if(!f)return null;
  var uu=null;try{uu=await uploadProof(f)}catch(e){uu={url:null,err:'مفيش اتصال، جرّب تاني'}}
  if(!uu||!uu.url){TY.alert({icon:'\u26a0\ufe0f',kind:'warn',title:'الصورة ماترفعتش',text:(uu&&uu.err)||'مفيش اتصال، جرّب تاني. الإجراء مايتمش من غير صورة محفوظة على السيرفر.',ok:'تمام'});return null}
  return uu.url}
-async function proofFirst(what){var f=await proofFile(what);if(!f)return null;
+async function proofFirst(what){var f=await pickProof(what);if(!f)return null;
  var uu=null;try{uu=await uploadProof(f)}catch(e){uu={url:null,err:'مفيش اتصال، جرّب تاني'}}
  if(!uu||!uu.url){TY.alert({icon:'\u26a0\ufe0f',kind:'warn',title:'الصورة ماترفعتش',text:(uu&&uu.err)||'مفيش اتصال، جرّب تاني. الإجراء مايتمش من غير صورة محفوظة على السيرفر.',ok:'تمام'})
  return null}
@@ -1309,96 +1312,130 @@ function shrinkProof(file){return new Promise(function(res){
  var done=false;function fin(b){if(done)return;done=true;res(b||file)}
  function mk(b){try{return new File([b],'proof-'+Date.now()+'.jpg',{type:'image/jpeg'})}catch(e){try{b.name='proof-'+Date.now()+'.jpg'}catch(e2){}return b}}
  try{
+  var ty=String((file&&file.type)||'').toLowerCase();
+  if(ty&&ty.indexOf('image/')!==0){fin(file);return}
   var u=URL.createObjectURL(file),img=new Image();
   img.onload=function(){try{
    var w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
    if(!w||!h){fin(file);return}
-   var TR=[[1080,0.65],[900,0.55],[720,0.45]],k=0,best=null;
-   function step(){
-    if(k>=TR.length){try{URL.revokeObjectURL(u)}catch(e){};fin(best?mk(best):file);return}
-    var edge=TR[k][0],q=TR[k][1],sc=edge/Math.max(w,h);
-    var nw=sc<1?Math.round(w*sc):w,nh=sc<1?Math.round(h*sc):h;
-    var cv=document.createElement('canvas');cv.width=nw;cv.height=nh;
-    var cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,nw,nh);cx.drawImage(img,0,0,nw,nh);
-    cv.toBlob(function(b){
-     if(b&&(!best||b.size<best.size))best=b;
-     if(b&&b.size<=200*1024){try{URL.revokeObjectURL(u)}catch(e){};fin(mk(b));return}
-     k++;step();
-    },'image/jpeg',q);
-   }
-   step();
-  }catch(e){fin(file)}};
-  img.onerror=function(){try{URL.revokeObjectURL(u)}catch(e){};fin(file)};
+   var MAX=1600,sc=Math.min(1,MAX/Math.max(w,h));
+   var nw=Math.max(1,Math.round(w*sc)),nh=Math.max(1,Math.round(h*sc));
+   var cv=document.createElement('canvas');cv.width=nw;cv.height=nh;
+   var cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,nw,nh);cx.drawImage(img,0,0,nw,nh);
+   cv.toBlob(function(b){
+    try{URL.revokeObjectURL(u)}catch(e){}
+    if(b&&b.size<file.size)fin(mk(b));else fin(file);
+   },'image/jpeg',0.8);
+  }catch(e){try{URL.revokeObjectURL(u)}catch(e2){}fin(file)}};
+  img.onerror=function(){try{URL.revokeObjectURL(u)}catch(e){}fin(file)};
   img.src=u;
  }catch(e){fin(file)}
 })}
-async function uploadProof(file){
- var f=file;
- var ty=String(f.type||'').toLowerCase();
- var ext=(ty==='image/png')?'png':((ty==='image/webp')?'webp':(((ty==='image/heic'||ty==='image/heif'))?'heic':'jpg'));
- var ct=(ext==='jpg')?'image/jpeg':(ty||'image/jpeg');
- var path=(uid||'cap')+'/'+Date.now()+'-'+Math.floor(Math.random()*1e6)+'.'+ext;
- var up=null;
- try{up=await sb.storage.from('returns').upload(path,f,{upsert:false,contentType:ct})}
- catch(e){up={error:{message:String((e&&e.message)||e)}}}
- if(up&&!up.error)return {url:path,path:path,err:''};
- return {url:null,err:String((up&&up.error&&(up.error.message||up.error.error))||'الرفع فشل')};
-}
-/* ==== طابور رفع صور الريسيت: واحد واحد، بتباعد، من غير ما يقف قدام الكابتن ==== */
-var PU=[],puBusy=false;
-function puState(oid){var j=PU.filter(function(x){return x.oid===oid})[0];return j?(j.bad?'bad':'up'):''}
-function puSave(){try{localStorage.setItem('tayar_pu_'+uid,JSON.stringify(PU.map(function(j){return {oid:j.oid,rid:j.rid,tries:j.tries||0,nextAt:j.nextAt||0,bad:j.bad||''}})))}catch(e){}}
-function puLoad(){try{var a=JSON.parse(localStorage.getItem('tayar_pu_'+uid)||'[]');if(!Array.isArray(a))a=[];
- var out=[];a.forEach(function(j){var live=null;for(var k=0;k<PU.length;k++)if(PU[k].oid===j.oid)live=PU[k];
-  if(live&&live.file)out.push(live);
-  else out.push({oid:j.oid,rid:j.rid,tries:+j.tries||0,nextAt:+j.nextAt||0,bad:j.bad||'الصورة ما اترفعتش، اضغط عشان تصورها تاني',file:null})});
- PU.forEach(function(x){var has=false;for(var k=0;k<out.length;k++)if(out[k].oid===x.oid)has=true;if(!has)out.push(x)});
- PU=out}catch(e){}}
-function puDrop(oid){PU=PU.filter(function(x){return x.oid!==oid});puSave();try{render()}catch(e){}try{paintSync()}catch(e){}}
-function retryProof(oid){
- var j=PU.filter(function(x){return x.oid===oid})[0];if(!j)return;
- (async function(){
-  var f=await proofFile('رفع الصورة');if(!f)return;
-  j.file=f;j.bad='';j.tries=0;j.nextAt=0;puSave();try{render()}catch(e){}puKick();
- })();
-}
-function queueProof(oid,rid,file){
- var j=PU.filter(function(x){return x.oid===oid})[0];
- if(j){j.rid=rid;j.file=file;j.bad=file?'':'صوّر الريسيت تاني عشان التسليم يتم';j.tries=0;j.nextAt=0}
- else PU.push({oid:oid,rid:rid,file:file,tries:0,nextAt:0,bad:file?'':'صوّر الريسيت تاني عشان التسليم يتم'});
- puSave();try{render()}catch(e){}try{paintSync()}catch(e){}puKick();
-}
-function puKick(){
- if(puBusy)return;
- var j=null;for(var i=0;i<PU.length;i++){if(!PU[i].bad&&PU[i].file&&(PU[i].nextAt||0)<=Date.now()){j=PU[i];break}}
- if(!j)return;
- puBusy=true;
- (async function(){
+function sbBase(){try{if(typeof SB_URL==='string'&&SB_URL)return SB_URL.replace(/\/+$/,'')}catch(e){}
+ try{if(sb&&sb.supabaseUrl)return String(sb.supabaseUrl).replace(/\/+$/,'')}catch(e){}
+ return 'https://kuzdbttvyoltjrwazfqh.supabase.co'}
+function sbKey(){try{if(typeof SB_KEY==='string'&&SB_KEY)return SB_KEY}catch(e){}
+ try{if(sb&&sb.supabaseKey)return String(sb.supabaseKey)}catch(e){}return ''}
+function putBlob(path,blob,ct,onPct){return new Promise(function(res){
+ var key=sbKey();
+ sb.auth.getSession().then(function(r){
+  var tk=(r&&r.data&&r.data.session&&r.data.session.access_token)||'';
+  if(!tk||!key){res(null);return}
   try{
-   var up=null;try{up=await uploadProof(j.file)}catch(e){up={url:null,err:'مفيش اتصال'}}
-   if(up&&up.url){
-    var ok=true,er='';
-    if(j.rid){
-     var rr=null;try{rr=await sb.rpc('tayar_rest_done',{p_id:j.rid,p_url:up.url})}catch(e){rr={error:{message:'مفيش اتصال'}}}
-     if(rr&&rr.error){ok=false;er=String(rr.error.message||'')}
-    }
-    if(ok){
-     var od=find(j.oid);
-     if(od){od.done=true;try{paintCard(od.id)}catch(e){}try{render()}catch(e){}}
-     try{delete RMAP[j.oid]}catch(e){}
-     puDrop(j.oid);try{saved('تم التسليم')}catch(e){}try{snd('done')}catch(e){}
-     setTimeout(puKick,600);return}
-    j.lastErr=er||'مش وصل للمطعم';
-   } else j.lastErr=(up&&up.err)||'الرفع فشل';
-   j.tries=(j.tries||0)+1;
-   if(j.tries>=4){
-    j.bad=errAr(j.lastErr);puSave();try{render()}catch(e){}try{paintSync()}catch(e){}
-    try{TY.alert({icon:'⚠️',kind:'warn',title:'صورة الريسيت ما وصلتش',text:'التسليم متسجل عندك. الصورة محتاجة تترفع تاني — دوس على الأوردر وهتلاقي زرار التصوير.',ok:'تمام'})}catch(e){}
+   var x=new XMLHttpRequest();
+   x.open('PUT',sbBase()+'/storage/v1/object/returns/'+path,true);
+   x.setRequestHeader('Authorization','Bearer '+tk);
+   x.setRequestHeader('apikey',key);
+   x.setRequestHeader('Content-Type',ct);
+   x.setRequestHeader('x-upsert','false');
+   x.timeout=90000;
+   x.upload.onprogress=function(e){if(e&&e.lengthComputable&&onPct){try{onPct(Math.max(1,Math.min(99,Math.round(e.loaded/e.total*100))))}catch(_){}}};
+   x.onload=function(){if(x.status>=200&&x.status<300){try{window.__GOT=(JSON.parse(x.responseText||'{}')||{}).size||0}catch(_){}try{if(onPct)onPct(100)}catch(_){}res({ok:true})}
+    else{var m='';try{m=String(x.responseText||'')}catch(_){}res({ok:false,err:m||('HTTP '+x.status)})}};
+   x.onerror=function(){res({ok:false,err:'مفيش اتصال'})};
+   x.ontimeout=function(){res({ok:false,err:'الرفع خد وقت طويل'})};
+   x.send(blob);
+  }catch(e){res({ok:false,err:String((e&&e.message)||e)})}
+ },function(){res(null)});
+})}
+async function uploadProof(file,onPct,capId){
+ var f=file;
+ try{f=await shrinkProof(file)}catch(e){f=file}
+ var ty=String((f&&f.type)||'image/jpeg').toLowerCase();
+ var ext=(ty==='image/png')?'png':((ty==='image/webp')?'webp':'jpg');
+ var ct=(ext==='jpg')?'image/jpeg':ty;
+ var path=(capId||uid||'cap')+'/'+Date.now()+'-'+Math.floor(Math.random()*1e6)+'.'+ext;
+ var r=null;
+ try{r=await putBlob(path,f,ct,onPct)}catch(e){r={ok:false,err:String((e&&e.message)||e)}}
+ if(r&&r.ok)return {url:path,path:path,err:''};
+ if(r===null){
+  var up=null;
+  try{up=await sb.storage.from('returns').upload(path,f,{upsert:false,contentType:ct})}
+  catch(e){up={error:{message:String((e&&e.message)||e)}}}
+  if(up&&!up.error)return {url:path,path:path,err:''};
+  return {url:null,err:String((up&&up.error&&(up.error.message||up.error.error))||'الرفع فشل')};
+ }
+ return {url:null,err:String((r&&r.err)||'الرفع فشل')};
+}
+/* ==== تسليم بصورة الريسيت: تصغير مرة واحدة، PUT واحد، وتسجيل التسليم بعده على طول ==== */
+var PU=[],UPG={},puBusy=false;
+function puState(oid){
+ var j=PU.filter(function(x){return x.oid===oid})[0];
+ if(j)return j.bad?'bad':'up';
+ return (typeof UPG[oid]!=='undefined')?'up':''}
+function puSave(){try{localStorage.setItem('tayar_pu_'+uid,JSON.stringify(PU.filter(function(j){return j.bad}).map(function(j){return {oid:j.oid,rid:j.rid,bad:j.bad}})))}catch(e){}}
+function puLoad(){try{
+ var a=JSON.parse(localStorage.getItem('tayar_pu_'+uid)||'[]');
+ if(!Array.isArray(a))a=[];
+ PU=a.filter(function(j){return j&&j.oid&&j.bad}).map(function(j){return {oid:j.oid,rid:j.rid,bad:String(j.bad)}});
+}catch(e){}}
+function puDrop(oid){
+ PU=PU.filter(function(x){return x.oid!==oid});
+ try{delete UPG[oid]}catch(e){}
+ puSave();try{render()}catch(e){}try{paintSync()}catch(e){}}
+function puFail(oid,rid,msg){
+ var j=PU.filter(function(x){return x.oid===oid})[0];
+ if(j){j.rid=rid;j.bad=msg||'التسليم ما اتسجلش'}
+ else PU.push({oid:oid,rid:rid,bad:msg||'التسليم ما اتسجلش'});
+ try{delete UPG[oid]}catch(e){}
+ puSave();try{render()}catch(e){}try{paintSync()}catch(e){}}
+async function deliverNow(oid,rid,file){
+ var o=find(oid);if(!o)return;
+ if(!file){puFail(oid,rid,'صوّر الريسيت تاني عشان التسليم يتم');return}
+ if(puBusy){puFail(oid,rid,'فيه تسليم تاني بيتسجل، دوس تاني بعد لحظة');return}
+ puBusy=true;UPG[oid]=0;
+ try{render()}catch(e){}try{paintSync()}catch(e){}
+ var er='';
+ try{
+  var rj=RMAP[oid],capId=(rj&&rj.cap_id)||uid;
+  var up=await uploadProof(file,function(p){UPG[oid]=p;try{paintCard(oid)}catch(e){}},capId);
+  if(!up||!up.url)er=errAr((up&&up.err)||'الرفع فشل');
+  else{
+   var rr=null;
+   if(rid){
+    try{rr=await sb.rpc('tayar_rest_done',{p_id:rid,p_url:up.url})}
+    catch(e){rr={error:{message:String((e&&e.message)||e)}}}
+    if(rr&&rr.error)er=errAr(String(rr.error.message||''));
+   }
+   if(!er){
+    o.done=true;
+    try{delete RMAP[oid]}catch(e){}
+    puBusy=false;puDrop(oid);
+    try{saved('تم التسليم')}catch(e){}try{snd('done')}catch(e){}
     return}
-   j.nextAt=Date.now()+Math.min(60000,8000*Math.pow(2,j.tries-1));
-   puSave();try{render()}catch(e){}try{paintSync()}catch(e){}
-   setTimeout(puKick,Math.max(3000,j.nextAt-Date.now()));
-  }finally{puBusy=false}
+  }
+ }catch(e){er=errAr(String((e&&e.message)||e))}
+ puBusy=false;
+ puFail(oid,rid,er||'التسليم ما اتسجلش');
+}
+function queueProof(oid,rid,file){return deliverNow(oid,rid,file)}
+function retryProof(oid){
+ var j=PU.filter(function(x){return x.oid===oid})[0];
+ (async function(){
+  var f=await pickProof('رفع الصورة');if(!f)return;
+  if(j)j.bad='';
+  UPG[oid]=0;puSave();try{render()}catch(e){}
+  deliverNow(oid,j?j.rid:null,f);
  })();
 }
 async function returnOrder(id,btn){
@@ -1698,8 +1735,8 @@ async function markDone(id,proofFileArg){var o=find(id);if(!o)return;
   await patch(o,{done:true});
   inf(o,false);saved('تم التسليم');try{snd('done')}catch(e){}
   return}
- queueProof(o.id,rid,proofFileArg||null);
  try{TY.toast('بنسجل التسليم…','ok',1400)}catch(e){}
+ deliverNow(o.id,rid,proofFileArg||null);
 }
 async function busyInfo(){
  var L=[];
