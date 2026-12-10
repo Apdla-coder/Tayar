@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-71 -->
+<!-- TYBU-2026-12-09-72 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -487,7 +487,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>صوت الطلبات الجديدة (مطعم / سريع)</label><select id="nt_snd"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
 <button class="btn" id="upd_now" type="button" style="margin-top:8px">تحديث النسخة</button>
-<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-71</div>
+<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-72</div>
 </div></div>
 <div class="grp"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
 <label>اسم الجهة (مطعم / مكتب)</label><input id="cname" placeholder="المطعم">
@@ -1320,14 +1320,12 @@ async function uploadProof(file){
   try{up=await sb.storage.from('returns').upload(path,f,{upsert:false,contentType:ct})}
   catch(e){up={error:{message:String((e&&e.message)||e)}}}
   if(up&&!up.error){
-   var okU=null;
-   for(var a=0;a<2&&!okU;a++){
-    try{var sg=await sb.storage.from('returns').createSignedUrl(path,60*60*24*120);
-     if(sg&&!sg.error&&sg.data&&sg.data.signedUrl)okU=sg.data.signedUrl}catch(e){}
+   var okL=false;
+   for(var a=0;a<2&&!okL;a++){
+    try{var ls=await sb.storage.from('returns').list(String(uid||'cap'),{search:String(path).split('/').pop(),limit:1});
+     if(ls&&!ls.error&&ls.data&&ls.data.length)okL=true}catch(e){}
    }
-   if(okU)return {url:okU,path:path,err:''};
-   try{var ls=await sb.storage.from('returns').list(String(uid||'cap'),{search:String(path).split('/').pop(),limit:1});
-    if(ls&&!ls.error&&ls.data&&ls.data.length)return {url:path,path:path,err:''}}catch(e){}
+   if(okL)return {url:path,path:path,err:''};
    err='الصورة اترفعت بس مش قادر أتأكد إنها محفوظة على السيرفر';
    continue;
   }
