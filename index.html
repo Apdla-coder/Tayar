@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-76 -->
+<!-- TYBU-2026-12-09-77 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -487,7 +487,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>صوت الطلبات الجديدة (مطعم / سريع)</label><select id="nt_snd"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
 <button class="btn" id="upd_now" type="button" style="margin-top:8px">تحديث النسخة</button>
-<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-76</div>
+<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-77</div>
 </div></div>
 <div class="grp" id="grpComm" style="display:none"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
 <label>اسم الجهة (مطعم / مكتب)</label><input id="cname" placeholder="المطعم">
@@ -524,24 +524,6 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <button class="btn bl" id="homeGo" style="margin-top:14px">رجوع للرئيسية</button>
  <button class="btn r" id="lo" style="margin-top:14px">تسجيل خروج</button>
 <button class="btn s" id="ccl">إغلاق</button>
-</div></div>
-
-<div class="sh" id="lg"><div class="pn">
-<h3>تسجيل الدخول</h3>
-<label>رقم الموبايل (أو الإيميل لو حسابك قديم)</label><input id="em" type="text" dir="ltr" autocomplete="username" placeholder="01xxxxxxxxx">
-<label>كلمة السر</label><input id="pw" type="password" dir="ltr" autocomplete="current-password">
-<button class="btn s" type="button" id="sp" style="margin-top:4px">إظهار كلمة السر</button>
-<button class="btn" id="li">دخول</button>
-<button class="btn s" id="su">إنشاء حساب جديد</button>
-<button class="btn s" type="button" id="adl" style="color:var(--bl)" onclick="location.href='admin.html'">🏪 دخول المكتب</button>
-<button class="btn s" type="button" style="color:var(--bl);margin-top:8px" onclick="location.href='restaurant.html'">🍽️ دخول المطعم</button>
-<button class="btn s" type="button" id="adl3" style="color:var(--bl);margin-top:8px">🛵 دخول مستقل</button>
-<div class="note" id="modeNote" hidden>هتدخل في وضع المستقل: هتلاقي إعدادات العمولة وربط المكتب و«أوردر جديد». الوضع بيتحفظ على حسابك.</div>
-
-<div class="note" id="lm"></div>
- <button class="btn s" type="button" id="lgHome" style="margin-top:10px">رجوع للرئيسية</button>
-<div class="note" id="earlynote" style="margin-top:12px">نسخة تجريبية مبكرة. لو حصلت أي مشكلة <a href="https://wa.me/201220200747" target="_blank" rel="noopener" style="color:var(--pr);font-weight:700">تواصل معنا على واتساب</a></div>
-<div class="dev" style="margin-top:14px">تم تطوير طيّار بنها بواسطة شركة العبد للبرمجيات</div>
 </div></div>
 
 <div class="sh" id="of"><div class="pn">
@@ -1444,11 +1426,6 @@ function applyMode(){
  try{$('modeRow').hidden=!ind}catch(e){}
 }
 function modePick(){try{return localStorage.getItem('tayar_mode_pick')==='indep'}catch(e){return false}}
-$('adl3').onclick=function(){
- var on=!modePick();
- try{if(on)localStorage.setItem('tayar_mode_pick','indep');else localStorage.removeItem('tayar_mode_pick')}catch(e){}
- this.style.background=on?'var(--pr)':'';this.style.color=on?'#fff':'var(--bl)';
- $('modeNote').hidden=!on};
 $('modeRest').onclick=async function(){
  if(!(await TY.confirm({icon:'🛵',kind:'warn',title:'تحوّل لوضع كابتن مطاعم؟',text:'هتختفي إعدادات العمولة وربط المكتب وزرار أوردر جديد من الواجهة. أرقامك وأوردراتك القديمة مابتتغيرش، وتقدر ترجع للوضع المستقل من شاشة الدخول.',ok:'حوّل',cancel:'رجوع'})))return;
  cfg=Object.assign({},cfg,{mode:'rest'});applyMode();await saveProf();TY.toast('بقيت في وضع كابتن مطاعم','ok')};
@@ -1547,9 +1524,9 @@ $('ofout').onclick=async function(){
 
 function showAuth(){
  var b=$('boot');if(b)b.classList.remove('on');
- if(window.Welcome){Welcome.open(0);return}
- var go=function(){if(window.Welcome&&!$('wl'))Welcome.open(0);else $('lg').classList.add('on')};
- if(document.readyState==='complete')go();else window.addEventListener('load',go)}
+ var sn=false;try{sn=localStorage.getItem('wl_seen_v1')==='1'}catch(e){}
+ if(window.Welcome&&!sn){Welcome.open(0);return}
+ try{location.replace('login.html')}catch(e){location.href='login.html'}}
 function clearAuthStore(){
  try{for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&k.indexOf('sb-')===0&&k.indexOf('-auth-token')>-1)localStorage.removeItem(k)}}catch(e){}
  try{localStorage.removeItem('tayar_active_uid')}catch(e){}}
@@ -1559,7 +1536,7 @@ async function boot(){
  var lastId='';try{lastId=localStorage.getItem('tayar_active_uid')||''}catch(e){}
  if(lastId&&s.data.session.user.id!==lastId){try{localStorage.setItem('tayar_active_uid',s.data.session.user.id)}catch(e){}}
  if(window.Welcome&&Welcome.close)Welcome.close();
- uid=s.data.session.user.id;try{localStorage.setItem('tayar_active_uid',uid)}catch(e){}$('lg').classList.remove('on');
+ uid=s.data.session.user.id;try{localStorage.setItem('tayar_active_uid',uid)}catch(e){}
  await loadData();
  await loadRestMap();
  await loadOffice();
@@ -1573,21 +1550,6 @@ function normPh(x){var d=String(x||'').replace(/[٠-٩]/g,function(c){return c.c
  if(d.length===10&&d.charAt(0)==='1')d='0'+d;
  return /^01[0125]\d{8}$/.test(d)?d:''}
 function idToEmail(v){v=String(v||'').trim();if(v.indexOf('@')>-1)return v.toLowerCase();var d=normPh(v);return d?d+'@'+PH_DOMAIN:''}
-function authMsg(m){m=String(m||'');
- if(/invalid login/i.test(m))return 'رقم الموبايل أو كلمة السر غلط';
- if(/already (been )?registered/i.test(m))return 'الرقم ده مسجل قبل كده، اضغط دخول';
- if(/rate limit/i.test(m))return 'محاولات كتير، استنى شوية وجرب تاني';
- return m}
-async function auth(up){
- var raw=$('em').value,p=$('pw').value,d=normPh(raw);
- var e=up?(d?d+'@'+PH_DOMAIN:''):idToEmail(raw);
- if(!e){$('lm').textContent='اكتب رقم موبايل صحيح (مثال 01012345678)';return}
- if(p.length<6){$('lm').textContent='كلمة السر ٦ حروف على الأقل';return}
- var r=up?await sb.auth.signUp({email:e,password:p}):await sb.auth.signInWithPassword({email:e,password:p});
- if(r.error){$('lm').textContent=authMsg(r.error.message);return}
- if(!up&&r.data&&r.data.user&&p){try{var hh=await sha256(p);if(hh)localStorage.setItem('tayar_pw_hash_'+r.data.user.id,hh)}catch(e){}}
- if(up&&!r.data.session){$('lm').textContent='الحساب اتعمل لكن Supabase لسه طالب تأكيد: اقفل Confirm email من إعدادات Authentication وبعدين اضغط دخول';return}
- boot()}
 var netOpen=false,netHideT=null,netVal='';
 function pwKey(){return 'tayar_pw_hash_'+(uid||'')}
 function sha256(t){try{var b=new TextEncoder().encode(String(t));return crypto.subtle.digest('SHA-256',b).then(function(h){return Array.prototype.map.call(new Uint8Array(h),function(x){return ('0'+x.toString(16)).slice(-2)}).join('')})}catch(e){return Promise.resolve('')}}
@@ -1634,15 +1596,13 @@ function lockStored(){try{return localStorage.getItem(pwKey())||''}catch(e){retu
   if(ok){$('netSh').classList.remove('on');$('netPw').value='';netReveal()}
   else{TY.toast(st?'كلمة السر غلط':'كلمة سر الحساب غلط، جرّب تاني','err',3500)}};
 }catch(e){}
-$('li').onclick=function(){auth(false)};
-$('su').onclick=function(){ if(window.Welcome){$('lg').classList.remove('on');Welcome.open(1)} else {auth(true)} };
 $('lo').onclick=function(){
  var left=Q.length;
  try{localStorage.removeItem(QK());localStorage.removeItem(CK())}catch(e){}
  window.__bye=true;try{var so=sb.auth.signOut({scope:'local'});if(so&&so.catch)so.catch(function(){})}catch(e){}
  clearAuthStore();uid=null;Q=[];loadErr=false;staleAt=0;paintSync();orders=[];shifts=[];prof={name:'',photo:'',logo:''};cfg=Object.assign({},DEF);
  office=null;paintOffice();applyProf();render();$('cf').classList.remove('on');
- if(window.Welcome){Welcome.open(0)}else{$('lg').classList.add('on')}
+ showAuth()
  if(left)try{TY.toast('خرجت — '+left+' تغيير لسه ما اتحفظش على السيرفر','warn',5000)}catch(e){}
  try{var so2=sb.auth.signOut();if(so2&&so2.catch)so2.catch(function(){})}catch(e){}};
 $('pwb').onclick=async function(){var v=$('npw').value;if(v.length<6){TY.toast('كلمة السر لازم ٦ حروف على الأقل','err');$('npw').focus();return}
@@ -1711,7 +1671,6 @@ async function saveRestOrder(){var o=find(editId);if(!o)return;var p=$('r_ph').v
  var f={phone:p,phone2:$('r_ph2').value.trim(),addr:$('r_ad').value.trim(),price:+$('r_pr').value||0,fee:+$('r_fe').value||0,comm:+o.comm||0};
  closeEdR();if(await patch(o,f))saved('اتحفظ التعديل')}
 $('vt').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-v]');var v=bt&&bt.dataset.v;if(!v)return;view=v;render();try{window.scrollTo(0,0)}catch(e){}if(v==='orders'){try{window.fastCheck&&window.fastCheck()}catch(e){}}};
-$('sp').onclick=function(){var i=$('pw'),h=i.type==='password';i.type=h?'text':'password';this.textContent=h?'🙈 إخفاء كلمة السر':'إظهار كلمة السر'};
 applyProf();render();boot();
 setInterval(function(){if(uid&&!document.hidden)renderLight()},30000);
 var locW=null,locT=0,locP=null,locOn=false,locErr='',locSent=0,locArm=false,locWait=false;
