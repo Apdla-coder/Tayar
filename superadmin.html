@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-72 -->
+<!-- TYBU-2026-12-09-73 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -173,6 +173,7 @@ body{padding-bottom:86px}
   <button data-t="ord">الأوردرات</button>
   <button data-t="rest">التوزيع</button>
   <button data-t="st">التصفيات</button>
+  <button data-t="rst">تصفيات المطاعم</button>
   <button data-t="set">الإعدادات</button>
 </div>
 
@@ -240,6 +241,17 @@ body{padding-bottom:86px}
   <div class="stats" id="stKpi"></div>
   <div id="stList"></div>
   <div class="note" id="stNote" style="margin:0 16px 20px"></div>
+</div>
+
+<div id="vRst" hidden>
+  <div class="seg" id="rstSeg">
+    <button data-d="1">النهاردة</button>
+    <button data-d="7" class="on">٧ أيام</button>
+    <button data-d="30">٣٠ يوم</button>
+  </div>
+  <div class="stats" id="rstKpi"></div>
+  <div id="rstList"></div>
+  <div class="note" id="rstNote" style="margin:0 16px 20px">خدمة عملاء ١٪ على الأوردرات المسلّمة بس. بتتجمع على المطعم وبتتصفّى، ومش بتخصم من أي حاجة.</div>
 </div>
 
 <div id="vRest" hidden>
@@ -474,6 +486,7 @@ var PH_DOMAIN='phone.tayar.app';
 
 var uid=null,me=null,tab='ov';
 var ST=null,stDays=7,stNoTime=false;
+var RST=null,rstDays=7,DETSET=[];
 var OV=null,OF=[],ACC=[],ORD=[],DET=null,CAP=[],capDays=7,qCapV='',CPD=null,cpDays=30,cpUid='';
 var editId=null,pwUser=null,ordDays=1,qOf='',qAcc='',qOrd='',MODES={},COFF={};
 
@@ -683,9 +696,12 @@ function paint(){
  $('vSet').hidden=tab!=='set';
  $('vSt').hidden=tab!=='st';
  if(tab==='st')refreshSt();
+ $('vRst').hidden=tab!=='rst';
+ if(tab==='rst')refreshRst();
  if(tab==='rest')loadRest();
  if(tab==='set')loadSet();
  [].forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.dataset.t===tab)});
+ try{var ac=[].filter.call($('tabs').children,function(b){return b.dataset.t===tab})[0];if(ac)$('tabs').scrollLeft=Math.max(0,ac.offsetLeft-24)}catch(e){}
  try{var BN=$('bnav');if(BN)[].forEach.call(BN.children,function(b){b.classList.toggle('on',b.dataset.go===tab)})}catch(e){}
  $('fab').hidden=tab!=='of';
  if(tab==='ord'&&!ORD.length)refreshOrders();
@@ -870,6 +886,13 @@ async function openDet(id){
  $('shDet').classList.add('on');
  try{
   DET=await api('office',{id:id});
+  DETSET=[];
+  try{
+   if(((DET&&DET.office)||{}).kind==='restaurant'){
+    var sg=await sb.rpc('tayar_admin_rest_settle_log',{p_office:id,p_days:365});
+    DETSET=(sg&&!sg.error&&sg.data&&sg.data.settles)||[];
+   }
+  }catch(e2){DETSET=[]}
   renderDet();
  }catch(e){fail(e);$('shDet').classList.remove('on')}
 }
@@ -897,6 +920,13 @@ function renderDet(){
     '<div class="sub">'+(c.role==='admin'?'مالك مساعد':'كابتن')+' · اتستخدم '+c.uses+(c.max_uses?' من '+c.max_uses:'')+'</div>'+
     '<div class="mini"><button data-cp="'+esc(c.code)+'">📋 نسخ</button>'+(c.active?'<button data-offinv="'+esc(c.code)+'">إيقاف</button>':'')+'</div></div>'}).join('')
   :empty('🎟️','مفيش أكواد دعوة','اعمل كود كابتن جديد من فوق');
+ if(o.kind==='restaurant'){
+  h+='<h3 style="font-size:15px;margin:16px 0 6px">🧾 آخر تصفيات المطعم</h3>';
+  h+=DETSET.length?DETSET.slice(0,5).map(function(s){
+   return '<div class="o" style="margin:0 0 8px"><div class="r1"><div><div class="ad">'+n(nn(s.fee))+' ج خدمة ١٪</div>'+
+    '<div class="sub">'+nn(s.orders)+' أوردر · إجمالي '+n(nn(s.gmv))+' ج</div></div>'+
+    '<div class="sub">'+dtm(s.created_at)+'</div></div></div>'}).join(''):empty('🧾','مفيش تصفيات لسه','');
+ }
  h+='<h3 style="font-size:15px;margin:16px 0 6px">📦 آخر الأوردرات</h3>';
  h+=R.length?R.slice(0,15).map(function(r){
    return '<div class="o" style="margin:0 0 8px"><div class="r1"><div><div class="ad">'+esc(r.addr||'بدون عنوان')+'</div>'+
@@ -998,6 +1028,53 @@ document.addEventListener('click',function(ev){
  var sb1=ev.target&&ev.target.closest?ev.target.closest('[data-settle]'):null;
  if(sb1){ev.stopPropagation();var su=sb1.getAttribute('data-settle');if(su)doSettle(su,sb1.getAttribute('data-nm')||'');return}
  var el=ev.target&&ev.target.closest?ev.target.closest('[data-cst]'):null;if(!el)return;var u=el.getAttribute('data-cst');if(!u)return;if(typeof openCap==='function')openCap(u)});
+
+/* ---------------- تصفيات المطاعم ---------------- */
+async function refreshRst(){
+ $('rstList').innerHTML='<div class="empty"><span class="spin"></span></div>';$('rstKpi').innerHTML='';
+ var r=null,se='';
+ try{r=await sb.rpc('tayar_admin_rest_settle',{p_days:rstDays})}catch(e){se=String(e&&e.message||e)}
+ if(!se&&r&&r.error)se=String(r.error.message||r.error);
+ if(!se&&r&&r.data&&Array.isArray(r.data.offices)){RST=r.data.offices;renderRst();return}
+ $('rstList').innerHTML='<div class="empty"><div class="ei">⚠️</div><b>مش عارف أجيب تصفيات المطاعم</b><span style="font-size:12px;word-break:break-word">'+esc(se||'خطأ غير معروف')+'</span></div>'+
+  '<div style="padding:0 16px 18px"><button data-rstretry="1" style="width:100%;border:1px solid var(--pr);background:rgba(255,107,26,.1);color:var(--pr);border-radius:12px;padding:12px;font:inherit;font-size:14px;font-weight:800">جرّب تاني</button></div>';
+ $('rstNote').textContent='لو الخطأ «could not find the function» يبقى ملف 73 محتاج يتشغّل. لو «مش مصرح» يبقى الحساب اللي داخل مش مالك منصة.';
+}
+function renderRst(){
+ var L=RST||[];
+ var totDue=0,totOrd=0,totGmv=0,totPaid=0;
+ L.forEach(function(o){totDue+=nn(o.due);totOrd+=nn(o.orders);totGmv+=nn(o.gmv);totPaid+=nn(o.paid)});
+ $('rstKpi').innerHTML='<div class="st hl"><span>مستحق خدمة العملاء</span><b>'+n(Math.max(0,totDue-totPaid))+' ج</b><em>من '+n(totDue)+' ج</em></div>'+
+  '<div class="st"><span>مطاعم في الفترة</span><b>'+L.length+'</b><em>'+totOrd+' أوردر مسلّم</em></div>'+
+  '<div class="st"><span>إجمالي الأوردرات</span><b>'+n(totGmv)+' ج</b></div>';
+ if(!L.length){$('rstList').innerHTML=empty('🏪','مفيش مطاعم في الفترة دي','جرّب فترة أطول (٣٠ يوم)');return}
+ $('rstList').innerHTML=L.map(function(o){
+  var due=nn(o.due),paid=nn(o.paid),rest=Math.max(0,due-paid);
+  var chip=rest>0?'<span class="badge warn">مستحق</span>':'<span class="badge ok">متصفّي</span>';
+  var setLine=o.last_settle_ts?('<div class="sub">آخر تصفية: '+dtm(o.last_settle_ts)+'</div>'):'';
+  var btn=rest>0?('<button data-rstsettle="'+esc(o.office_id)+'" data-nm="'+esc(o.name||'مطعم')+'" style="border:1px solid var(--pr);background:rgba(255,107,26,.1);color:var(--pr);border-radius:10px;padding:8px 12px;font:inherit;font-size:12px;font-weight:800;margin-top:8px">تم التصفية</button>'):'';
+  return '<div class="o" data-rstof="'+esc(o.office_id)+'" style="cursor:pointer">'+
+   '<div class="r1"><div class="ad">'+esc(o.name||'مطعم')+'</div>'+chip+'</div>'+
+   '<div class="sub">أوردرات مسلّمة: '+nn(o.orders)+' · إجمالي: '+n(nn(o.gmv))+' ج · خدمة ١٪: '+n(due)+' ج</div>'+
+   '<div class="sub">متصفّى قبل كده: '+n(paid)+' ج · الباقي: '+n(rest)+' ج</div>'+setLine+btn+'</div>'}).join('');
+}
+async function doRestSettle(id,name){
+ var ok=false;
+ try{ok=await TY.confirm({icon:'🧾',kind:'warn',title:'تصفية '+(name||'المطعم')+'؟',text:'هيتسجل إن مستحق خدمة العملاء (١٪) للفترة دي اتدفع. السجل مش بيتمسح.',ok:'تم التصفية',cancel:'رجوع'})}catch(e){return}
+ if(!ok)return;
+ var from=(function(){var d=new Date();d.setHours(0,0,0,0);return d.getTime()-(rstDays-1)*86400000})();
+ try{var r=await sb.rpc('tayar_admin_rest_settle_do',{p_office:id,p_from:from,p_to:Date.now(),p_paid:null});
+  if(r&&r.error)throw new Error(r.error.message);
+  toast('اتسجلت التصفية','ok');refreshRst();
+ }catch(e){toast('مش عارف أسجل التصفية: '+(e&&e.message||''),'err')}
+}
+if($('rstSeg'))$('rstSeg').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-d]');var d=bt&&bt.dataset.d;if(!d)return;rstDays=+d;[].forEach.call(this.children,function(b){b.classList.toggle('on',b.dataset.d===d)});refreshRst()};
+document.addEventListener('click',function(ev){
+ var rt=ev.target&&ev.target.closest?ev.target.closest('[data-rstretry]'):null;
+ if(rt){refreshRst();return}
+ var s1=ev.target&&ev.target.closest?ev.target.closest('[data-rstsettle]'):null;
+ if(s1){ev.stopPropagation();doRestSettle(s1.getAttribute('data-rstsettle'),s1.getAttribute('data-nm')||'');return}
+ var el=ev.target&&ev.target.closest?ev.target.closest('[data-rstof]'):null;if(!el)return;var oid=el.getAttribute('data-rstof');if(!oid)return;if(typeof openDet==='function')openDet(oid)});
 
 /* ---------------- الأحداث ---------------- */
 if($('bnav'))$('bnav').onclick=function(e){
@@ -1203,7 +1280,6 @@ function rstWhy(o){
  if(o.cancel_reason||o.cancelled_ts)h+='<div class="sub" style="color:var(--pr)">ملغي: '+esc(o.cancelled_by||'—')+(o.cancelled_ts?' · '+dtm(o.cancelled_ts):'')+' · '+esc(o.cancel_reason||'من غير سبب')+'</div>';
  if(o.problem_ts)h+='<div class="sub" style="color:#b45309;font-weight:700">⚠️ مشكلة: '+esc(o.problem_reason||'')+(o.problem_note?' · '+esc(o.problem_note):'')+(o.problem_by_name?' · '+esc(o.problem_by_name):'')+'</div>';
  if(o.problem_proof_url)h+='<div class="sub"><a href="'+esc(o.problem_proof_url)+'" data-pf="1" target="_blank" rel="noopener" style="color:#b45309;font-weight:800">\ud83d\udcf7 صورة المشكلة</a></div>';
- if(o.problem_ts)h+='<div class="mini" style="margin-top:6px">'+(o.escalated_to_office?'<button data-esc="'+o.id+'" data-on="0">قفل البلاغ</button>':'<button data-esc="'+o.id+'" data-on="1">ابعت المشكلة للمطعم</button>')+'</div>';
  if(+o.attempts>0)h+='<div class="sub">محاولات: '+o.attempts+' · كباتن رفضوا: '+((o.declined||[]).length)+'</div>';
  if(o.return_state&&o.return_state!=='none'){
   var rs={waiting_proof:'مرتجع — مستني صورة الريسيت',returned:'مرتجع مع إثبات',returned_no_proof:'مرتجع بدون إثبات'}[o.return_state]||o.return_state;
@@ -1296,17 +1372,6 @@ function renderRest(){
    if(r&&r.error){toast(r.error.message,'err');b.disabled=false;b.innerHTML=old;return}
    toast('اتعيّن');loadRest();
   }});
- [].forEach.call($('restList').querySelectorAll('[data-esc]'),function(b){
-  b.onclick=async function(){
-   if(b.disabled)return;
-   var on=b.getAttribute('data-on')==='1';
-   if(!on){var c=await TY.confirm({icon:'\ud83d\udd12',kind:'warn',title:'تقفل البلاغ؟',text:'التعديل هيتقفل عند المطعم، والبلاغ هيتشال من الأوردر. السجل بيفضل في اللوج.',ok:'اقفل',cancel:'رجوع'});if(!c)return}
-   b.disabled=true;var sp=spinOn(b);
-   var r;try{r=await sb.rpc('tayar_rest_escalate',{p_id:+b.dataset.esc,p_on:on})}finally{sp();b.disabled=false}
-   if(r&&r.error){toast(r.error.message,'err');return}
-   toast(on?'البلاغ اتبعت للمطعم':'البلاغ اتقفل');loadRest();
-  };
- });
  [].forEach.call($('restList').querySelectorAll('[data-ed]'),function(b){
   b.onclick=function(){var o=REST.filter(function(x){return x.id===+b.dataset.ed})[0];if(o)adminEdit(o,b)};
  });
