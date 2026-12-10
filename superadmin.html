@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-81 -->
+<!-- TYBU-2026-12-09-82 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -1090,14 +1090,15 @@ function renderSt(){
   var unNote=un?('<div class="sub" style="color:#e35a00">محتاجة مراجعة: '+un+' أوردر عليهم عمولة ومش مربوطين بأوردر مطعم</div>'):'';
   var timeNote=(timed===0)?'<div class="sub" style="color:#8a8a8a">الوقت والتأخير بيتحسبوا لأوردرات المطاعم بس، ومفيش منهم في الفترة دي</div>':'';
   var comm=nn(c.comm),paid=nn(c.paid),due=Math.max(0,(c.due==null?(comm-paid):nn(c.due)));
+  var cleared=Math.max(0,comm-due);
   var isSet=!stNoTime&&comm>0&&due<=0;
   var chip=isSet?'<span class="badge ok">متصفّي</span>':(due>0?'<span class="badge warn">مستحق</span>':'<span class="badge">مفيش عمولة</span>');
-  var setLine=isSet?('<div class="sub">اتصفّى: '+dtm(c.last_settle_ts)+(paid?' · اتدفع '+n(paid)+' ج':'')+'</div>'):'';
+  var setLine=isSet?('<div class="sub">اتصفّى: '+dtm(c.last_settle_ts)+(cleared?' · '+n(cleared)+' ج من عمولة الفترة':'')+'</div>'):'';
   var btn=(!stNoTime&&due>0)?('<button data-settle="'+esc(c.user_id||'')+'" data-nm="'+esc(c.name||'كابتن')+'" style="border:1px solid var(--pr);background:rgba(255,107,26,.1);color:var(--pr);border-radius:10px;padding:8px 12px;font:inherit;font-size:12px;font-weight:800;margin-top:8px">تصفية العمولة</button>'):'';
   return '<div class="o" data-cst="'+esc(c.user_id||'')+'" style="cursor:pointer">'+
    '<div class="r1"><div class="ad">'+esc(c.name||'كابتن')+'</div>'+chip+'</div>'+
    '<div class="sub">أوردرات: '+nn(c.orders)+' · اتسلّم: '+done+' · محصّل: '+((nn(c.fee)||nn(c.gmv))?n(nn(c.fee)||nn(c.gmv))+' ج':'—')+' · عمولة الفترة: '+n(comm)+' ج</div>'+
-   (paid>0&&due>0?('<div class="sub">اتصفّى '+n(paid)+' ج · مستحق '+n(due)+' ج</div>'):'')+
+   (comm>0&&due>0?('<div class="sub">اتصفّى '+n(cleared)+' ج · مستحق '+n(due)+' ج</div>'):'')+
    '<div class="sub">متوسط التسليم: '+((timed!==null&&!timed)?'—':(stNoTime?'—':msec(c.avg_sec)))+' · متأخر: '+lateTxt+'</div>'+timeNote+unNote+setLine+btn+'</div>'}).join('');
  $('stNote').textContent=stNoTime?'أرقام الوقت محتاجة سكربت التصفيات (ملف 59) يتشغّل. الأوردرات والعمولة والمحصّل شغالين من الداتا الحالية.':'الوقت والتأخير بيتحسبوا لأوردرات المطاعم بس. المتأخر = أوردر مطعم خد فوق ٤٥ دقيقة من الاستلام للتسليم.';
 }
