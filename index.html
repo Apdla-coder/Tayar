@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-80 -->
+<!-- TYBU-2026-12-09-81 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -487,7 +487,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>صوت الطلبات الجديدة (مطعم / سريع)</label><select id="nt_snd"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
 <button class="btn" id="upd_now" type="button" style="margin-top:8px">تحديث النسخة</button>
-<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-80</div>
+<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-81</div>
 </div></div>
 <div class="grp" id="grpComm" style="display:none"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
 <label>اسم الجهة (مطعم / مكتب)</label><input id="cname" placeholder="المطعم">
@@ -682,7 +682,15 @@ function cacheLoad(){try{var c=JSON.parse(localStorage.getItem(CK())||'null');if
 function saved(m){TY.toast(navigator.onLine===false?'اتسجل عندك، هيتحفظ لما النت يرجع':m,'ok')}
 function transient(r){var e=r.error||{},m=String(e.message||e),st=r.status;
  return navigator.onLine===false||st===0||st===401||st===408||st===429||st>=500||/failed to fetch|networkerror|network request|load failed|timeout|abort|jwt expired/i.test(m)}
+function errAr(m){var s=String(m||'');
+ if(/duplicate|unique|23505|already exists/i.test(s))return 'مكرر على السيرفر';
+ if(/jwt|token|401|refresh/i.test(s))return 'الجلسة انتهت، سجّل دخول تاني';
+ if(/row-level security|permission|42501|\b403\b|policy/i.test(s))return 'مش مسموح بالحفظ';
+ if(/could not find the function|does not exist|schema cache|PGRST/i.test(s))return 'في حاجة في السيرفر لسه ما اتنزلتش';
+ if(/failed to fetch|networkerror|network request|load failed|timeout|abort|\b408\b|\b429\b|\b5\d\d\b/i.test(s))return 'السيرفر مش راضي يستجيب';
+ return 'حصلت مشكلة في الحفظ'}
 function arrOf(t){return t==='orders'?orders:shifts}
+function revertOp(x){if(x.op!=='update'||!x.prev)return false;var o=arrOf(x.t).filter(function(y){return y.id===x.id})[0];if(!o)return false;Object.assign(o,x.prev);return true}
 function pendIds(){var p={};Q.forEach(function(x){if(x.t==='orders')p[x.id]=x.bad?2:1});return p}
 function qop(t,op,id,f,prev){
  f=Object.assign({},f);
@@ -707,17 +715,23 @@ function remapId(x){
   if(typeof selShift!=='undefined'&&selShift==old)selShift=nid}}
 function runOp(x){
  var p=x.op==='insert'?sb.from(x.t).insert(x.f):sb.from(x.t).update(x.f).eq('id',x.id);
- return Promise.race([p,new Promise(function(res){setTimeout(function(){res({error:{message:'timeout'},status:408})},20000)})])}
+ return Promise.race([p,new Promise(function(res){setTimeout(function(){res({error:{message:'timeout'},status:408})},12000)})])}
 var syncSince=0;
 async function kick(){
  if(window.__bye)return;
  if(syncing){if(Date.now()-(syncSince||0)<90000)return;syncing=false}
- if(!uid)return;syncing=true;syncSince=Date.now();var changed=false,reverted=false,newBad=[];
+ if(!uid)return;
+ if(navigator.onLine===false){paintSync();return}
+ syncing=true;syncSince=Date.now();var changed=false,reverted=false,newBad=[];
  try{
   for(var i=0;i<Q.length;){
    var x=Q[i],r;
    if(x.bad){i++;continue}
    if(x.t==='orders'&&x.op==='insert'&&Q.some(function(y){return y.t==='shifts'&&y.op==='insert'&&y.bad&&y.id===x.f.shift_id})){x.bad='الشفت بتاعه ماتحفظش، فالأوردر ده مستني';qsave();newBad.push(x.bad);i++;continue}
+   if(!x.firstAt)x.firstAt=Date.now();
+   if(Date.now()-x.firstAt>180000){
+    if(revertOp(x))reverted=true;
+    x.bad='ماتحفظش من أكتر من ٣ دقايق: '+errAr(x.lastErr);qsave();newBad.push(x.bad);i++;continue}
    var first=!x.sent;if(!x.orig)x.orig=JSON.parse(JSON.stringify(x.f));x.sent=true;qsave();
    try{r=await runOp(x)}catch(e){r={error:e,status:0}}
    if(!r.error){Q.splice(i,1);qsave();changed=true;continue}
@@ -725,17 +739,19 @@ async function kick(){
     var own=first?'other':await ownsRow(x);
     if(own==='same'){Q.splice(i,1);qsave();changed=true;continue}
     if(own==='other'&&(x.tries||0)<5){x.tries=(x.tries||0)+1;remapId(x);qsave();changed=true;continue}
-    if(own===null)break;
-    x.bad='تعذر حفظ العنصر بسبب تكرار الرقم';qsave();newBad.push(x.bad);i++;continue}
+    if(own===null){x.tries=(x.tries||0)+1;
+     if(x.tries>=6){if(revertOp(x))reverted=true;x.bad='مش قادر أتأكد إن العنصر اتحفظ';qsave();newBad.push(x.bad);i++;continue}
+     qsave();break}
+    if(revertOp(x))reverted=true;x.bad='تعذر حفظ العنصر بسبب تكرار الرقم';qsave();newBad.push(x.bad);i++;continue}
    if(transient(r)){
     x.lastErr=String((r.error&&(r.error.message||r.error))||'مفيش اتصال');
     if(r.status===401||/jwt|token|401/i.test(x.lastErr)){try{await sb.auth.refreshSession()}catch(e){}}
     if(navigator.onLine!==false){
      x.tries=(x.tries||0)+1;
-     if(x.tries>=6){x.bad='ماتحفظش: '+x.lastErr;qsave();newBad.push(x.bad);i++;continue}
+     if(x.tries>=6){if(revertOp(x))reverted=true;x.bad='ماتحفظش: '+errAr(x.lastErr);qsave();newBad.push(x.bad);i++;continue}
     }
     qsave();break}
-   var msg=('cancelled' in x.f)?cErr(r.error):String(r.error.message||r.error);
+   var msg=('cancelled' in x.f)?cErr(r.error):errAr(r.error&&(r.error.message||r.error));
    if(x.op==='update'&&x.prev){
     var o=arrOf(x.t).filter(function(y){return y.id===x.id})[0];if(o)Object.assign(o,x.prev);
     Q.splice(i,1);qsave();reverted=true;newBad.push(msg);continue}
@@ -750,9 +766,9 @@ function paintSync(){
  var b=$('ubs');if(!b)return;
  var p=pendingN(),bad=Q.length-p,l1='',l2='';
  if(bad){l1=bad+' تغيير ماتحفظش على السيرفر';l2='دوس إعادة المحاولة. لو فضل كده ابعتلي صورة الرسالة.'}
- else if(p){var le='';Q.forEach(function(x){if(!x.bad&&x.lastErr)le=x.lastErr});
+ else if(p){var le='';Q.forEach(function(x){if(!x.bad&&x.lastErr)le=errAr(x.lastErr)});
   l1=p+' تغيير لسه ما اتحفظش على السيرفر';
-  l2=navigator.onLine===false?'مفيش نت دلوقتي. هيتحفظ لوحده لما النت يرجع.':(le?('آخر محاولة: '+le+' · بنعيد كل نص دقيقة'):'بنحاول نحفظه.')}
+  l2=navigator.onLine===false?'مفيش نت دلوقتي. هيتحفظ لوحده لما النت يرجع.':(le?('آخر محاولة: '+le+' · بنعيد المحاولة كل شوية'):'بنحاول نحفظه.')}
  else if(staleAt&&loadErr){l1='بتشوف نسخة محفوظة على الموبايل';l2='آخر تحديث '+new Date(staleAt).toLocaleString('ar-EG',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'. الأرقام ممكن تكون قديمة.'}
  if((bad||p)&&staleAt&&loadErr)l2+=' والأرقام من نسخة محفوظة (آخر تحديث '+new Date(staleAt).toLocaleString('ar-EG',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+').';
  if(persistFail){l1=(l1?l1+' - ':'')+'التخزين على الموبايل مليان';l2='التغييرات اللي لسه ما اتبعتتش مش محفوظة على الموبايل. سيب التطبيق مفتوح لحد ما تتبعت.'}
@@ -769,10 +785,11 @@ async function pageAll(t,col,b){
 function mergeQueue(){
  if(!persistFail)qload();
  Q.forEach(function(x){var a=arrOf(x.t),o=a.filter(function(y){return y.id===x.id})[0];
-  if(x.op==='insert'){if(!o)a.push(Object.assign({},x.f))}else if(o)Object.assign(o,x.f)});
+  if(x.op==='insert'){if(!o)a.push(Object.assign({},x.f))}else if(o&&!x.bad)Object.assign(o,x.f)});
  shifts.sort(function(a,b){return b.start_ts-a.start_ts})}
 async function loadDebt(){
- try{var r=await sb.rpc('tayar_cap_debt');if(r&&!r.error&&r.data){DEBT=+r.data.debt||0;DEBT_SINCE=r.data.since||0}}catch(e){}
+ try{var r=await Promise.race([sb.rpc('tayar_cap_debt'),new Promise(function(res){setTimeout(function(){res({error:{message:'timeout'}})},12000)})]);
+  if(r&&!r.error&&r.data){DEBT=+r.data.debt||0;DEBT_SINCE=r.data.since||0}else{DEBT=0}}catch(e){DEBT=0}
  try{renderHead()}catch(e){}}
 async function debtOk(){
  await loadDebt();
@@ -786,7 +803,8 @@ async function loadData(){
 async function reloadData(){
  LASTLOAD=Date.now();
  if(!uid||window.__bye)return;
- await kick();if(pendingN()){paintSync();return}
+ await kick();
+ if(pendingN()&&Date.now()-(Q[0]&&Q[0].firstAt||0)<45000){paintSync();return}
  var ok=await loadData();await loadRestMap();applyProf();paintOffice();render();paintSync();
  if(!ok)TY.toast('لسه مفيش اتصال','err')}
 window.addEventListener('online',function(){Q.forEach(function(x){x.tries=0});reloadData()});
@@ -1036,7 +1054,9 @@ function paintCard(id){
 }
 function renderHead(){
  var a=act();
+ var pend=Q.filter(function(x){return x.t==='shifts'&&x.op==='update'&&!x.bad&&x.f&&('end_ts' in x.f)}).length;
  $('shb').className='shb'+(a?' on':'');
+ if(!a&&pend){$('shb').innerHTML='<div><b>بنسجل إنهاء الشفت…</b><div class="sub">مستنيين السيرفر يرد. الشفت هيفضل مفتوح لحد ما الحفظ يتم.</div></div>';return}
  $('shb').innerHTML=a?'<div><b>الشفت شغال</b><div class="sub">من '+tm(a.start_ts)+' · مدة '+hm(dur(a))+(DEBT>0?' · <span style="color:#e35a00">عليك '+n(DEBT)+' ج عمولة</span>':'')+'</div></div><button class="end" onclick="toggleShift()">إنهاء الشفت</button>'
   :(DEBT>0?'<div><b>مفيش شفت شغال</b><div class="sub" style="color:#e35a00">عليك '+n(DEBT)+' ج عمولة لسه ماتصفّتش — طيار هيصفّيها معاك</div></div><button onclick="toggleShift()">ابدأ الشفت</button>'
      :'<div><b>مفيش شفت شغال</b><div class="sub">ابدأ الشفت عشان تسجل أوردرات</div></div><button onclick="toggleShift()">ابدأ الشفت</button>');
@@ -2431,7 +2451,7 @@ TN.audience=function(t,d){return {role:'captain',user_id:uid}};
  window.fastCheck=async function(){
   if(!uid||chk||document.hidden)return;chk=1;
   try{
-   var r=await sb.from('orders').select('id').eq('user_id',uid).order('ts',{ascending:false}).limit(4);
+   var r=await Promise.race([sb.from('orders').select('id').eq('user_id',uid).order('ts',{ascending:false}).limit(4),new Promise(function(res){setTimeout(function(){res({error:{message:'timeout'}})},12000)})]);
    if(r&&!r.error){var have={};orders.forEach(function(o){have[o.id]=1});
     if((r.data||[]).some(function(x){return !have[x.id]})){await reloadData();return}}
    await window.capCheck();
@@ -2442,7 +2462,7 @@ TN.audience=function(t,d){return {role:'captain',user_id:uid}};
  (function(){var y0=null,d=0;
   document.addEventListener('touchstart',function(e){try{if(window.scrollY>0||document.querySelector('.sh.on')){y0=null;return}y0=e.touches[0].clientY;d=0}catch(_){}},{passive:true});
   document.addEventListener('touchmove',function(e){try{if(y0===null)return;d=e.touches[0].clientY-y0;if(d<0)y0=null}catch(_){}},{passive:true});
-  document.addEventListener('touchend',function(){try{if(y0!==null&&d>70){try{TY.toast('بنجدد الأوردرات…','ok',1200)}catch(e){};window.fastCheck&&window.fastCheck()}}catch(_){}y0=null;d=0},{passive:true});
+  document.addEventListener('touchend',function(){try{if(y0!==null&&d>70){try{TY.toast('بنجدد الأوردرات…','ok',900)}catch(e){};window.fastCheck&&window.fastCheck()}}catch(_){}y0=null;d=0},{passive:true});
  })();
 })();
 </script>
