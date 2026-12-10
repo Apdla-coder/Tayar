@@ -54,5 +54,3 @@ begin
 
   return jsonb_build_object('ok', true);
 end $function$;
-
-grant execute on function public.tayar_rest_cancel(bigint,text) to authenticated;
