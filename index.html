@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-86 -->
+<!-- TYBU-2026-12-09-87 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -487,7 +487,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>صوت الطلبات الجديدة (مطعم / سريع)</label><select id="nt_snd"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
 <button class="btn" id="upd_now" type="button" style="margin-top:8px">تحديث النسخة</button>
-<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-86</div>
+<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-87</div>
 </div></div>
 <div class="grp" id="grpComm" style="display:none"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
 <label>اسم الجهة (مطعم / مكتب)</label><input id="cname" placeholder="المطعم">
@@ -2342,13 +2342,17 @@ if(isNative())apkCheck();
 function chkArm(){
  clearTimeout(chkT);
  chkT=setTimeout(function(){
-  try{
-   if(!uid||document.hidden||offered)return;
-   var s=null;try{s=act()}catch(e){}
-   if(s)check();
-  }catch(e){}
-  chkArm();
- },20000);
+  (async function(){
+   try{
+    if(!uid||document.hidden||offered)return;
+    var s=null;try{s=act()}catch(e){}
+    if(!s)return;
+    var q=await sb.from('rest_orders').select('id').eq('status','new').limit(1);
+    if(q&&!q.error&&q.data&&q.data.length)await check();
+   }catch(e){}
+   finally{chkArm()}
+  })();
+ },30000);
 }
 async function check(){
   if(!window.uid)return;
