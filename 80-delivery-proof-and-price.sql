@@ -14,6 +14,11 @@ begin
   return new;
 end $$;
 
+drop trigger if exists tayar_rest_close_trg on public.orders;
+create trigger tayar_rest_close_trg
+after insert or update of done, cancelled on public.orders
+for each row execute function public.tayar_rest_close_on_order();
+
 create or replace function public.tayar_rest_fill_price()
 returns trigger language plpgsql security definer set search_path = public as $$
 declare v numeric;
@@ -30,9 +35,27 @@ create trigger tayar_rest_price_trg
 before insert or update of order_id on public.rest_orders
 for each row execute function public.tayar_rest_fill_price();
 
+create or replace function public.tayar_orders_sync_price()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if new.price is not null and (tg_op = 'INSERT' or new.price is distinct from old.price) then
+    update public.rest_orders ro set price = new.price
+     where ro.order_id = new.id
+       and ro.price is distinct from new.price;
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists tayar_orders_price_trg on public.orders;
+create trigger tayar_orders_price_trg
+after insert or update of price on public.orders
+for each row execute function public.tayar_orders_sync_price();
+
 update public.rest_orders ro set price = o.price
   from public.orders o
- where o.id = ro.order_id and ro.price is null and o.price is not null;
+ where o.id = ro.order_id
+   and o.price is not null
+   and ro.price is distinct from o.price;
 
 do $$
 declare r record;
