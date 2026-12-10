@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-72 -->
+<!-- TYBU-2026-12-09-75 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -392,7 +392,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <div class="skCard"><div class="skHd" style="margin:0 0 10px"><b>أوردرات الأسبوع</b><span class="sub">السبت ← الجمعة</span></div><div class="bars" id="bars"></div></div><div class="skBest" id="skBest"></div>
 <div id="shl"></div></div>
 <div class="dev" style="padding:18px 16px 0">تم تطوير طيّار بنها بواسطة شركة العبد للبرمجيات</div>
-<button class="fab" id="add"></button>
+<button class="fab" id="add" style="display:none"></button>
 
 <div class="sh" id="sh"><div class="pn">
 <h3>أوردر جديد</h3>
@@ -465,7 +465,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <div class="grp"><button type="button" class="gr" onclick="grpTog(this)">المظهر<span>‹</span></button><div class="grb" hidden>
 <select id="theme"><option value="auto">تلقائي (حسب الموبايل)</option><option value="light">نهاري</option><option value="dark">ليلي</option></select>
 </div></div>
-<div class="grp" id="locbox" hidden><button type="button" class="gr" onclick="grpTog(this)">📍 موقعي للمكتب<span>‹</span></button><div class="grb" hidden>
+<div class="grp" id="locbox" hidden style="display:none"><button type="button" class="gr" onclick="grpTog(this)">📍 موقعي للمكتب<span>‹</span></button><div class="grb" hidden>
 <label>شارك موقعي مع المكتب</label><select id="locsh"><option value="0">مقفول</option><option value="1">شغال</option></select>
 <div class="note" id="locst">بيتشارك مكانك الحالي بس وانت في شفت شغال، ومفيش سجل تحركات. تقدر تقفله في أي وقت.</div>
 </div></div>
@@ -487,9 +487,9 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>صوت الطلبات الجديدة (مطعم / سريع)</label><select id="nt_snd"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
 <button class="btn" id="upd_now" type="button" style="margin-top:8px">تحديث النسخة</button>
-<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-72</div>
+<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-75</div>
 </div></div>
-<div class="grp"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
+<div class="grp" id="grpComm" style="display:none"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
 <label>اسم الجهة (مطعم / مكتب)</label><input id="cname" placeholder="المطعم">
 <label>نوع العمولة</label><select id="ctype"><option value="pct">نسبة مئوية %</option><option value="fix">مبلغ ثابت لكل أوردر</option></select>
 <div id="cbw"><label>تُحسب من</label><select id="cbase"><option value="fee">قيمة الشحن</option><option value="price">سعر الطلب</option></select></div>
@@ -497,10 +497,14 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <div class="note">البيانات دي محفوظة على حسابك وتظهر على أي جهاز. العمولة بتتسجل على كل أوردر وقت إضافته، وتغيير الإعدادات مش بيغير الأوردرات القديمة.</div>
 <button class="btn" id="csave">حفظ</button>
 </div></div>
-<div class="grp"><button type="button" class="gr" onclick="grpTog(this)">المكتب / المطعم<span>‹</span></button><div class="grb" hidden>
+<div class="grp" id="grpOffice" style="display:none"><button type="button" class="gr" onclick="grpTog(this)">المكتب / المطعم<span>‹</span></button><div class="grb" hidden>
 <div class="note" id="ofn">مش مربوط بمكتب. الكابتن المستقل بيشتغل زي ما هو.</div>
 <button class="btn" id="oflink" style="background:var(--bl)">اربط حسابي بمكتب بكود</button>
 <button class="btn r" id="ofout" hidden>فك الربط بالمكتب</button>
+</div></div>
+<div class="grp" id="modeRow" hidden><button type="button" class="gr" onclick="grpTog(this)">وضع الحساب<span>‹</span></button><div class="grb" hidden>
+<div class="note">حسابك شغال في وضع الكابتن المستقل، فشايف إعدادات العمولة وربط المكتب وأوردر جديد.</div>
+<button class="btn r" id="modeRest">حوّل لوضع كابتن مطاعم</button>
 </div></div>
 <div class="grp"><button type="button" class="gr" onclick="grpTog(this)">أدوات<span>‹</span></button><div class="grb" hidden>
 <label style="margin-top:2px">نسخة احتياطية</label><div class="note">بينزّل كل أوردراتك في ملف CSV يفتح في Excel أو Google Sheets.</div><button class="btn" id="expb" style="background:var(--bl)">تصدير الأوردرات (CSV)</button>
@@ -529,6 +533,8 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <button class="btn s" id="su">إنشاء حساب جديد</button>
 <button class="btn s" type="button" id="adl" style="color:var(--bl)" onclick="location.href='admin.html'">🏪 دخول المكتب</button>
 <button class="btn s" type="button" style="color:var(--bl);margin-top:8px" onclick="location.href='restaurant.html'">🍽️ دخول المطعم</button>
+<button class="btn s" type="button" id="adl3" style="color:var(--bl);margin-top:8px">🛵 دخول مستقل</button>
+<div class="note" id="modeNote" hidden>هتدخل في وضع المستقل: هتلاقي إعدادات العمولة وربط المكتب و«أوردر جديد». الوضع بيتحفظ على حسابك.</div>
 
 <div class="note" id="lm"></div>
  <button class="btn s" type="button" id="lgHome" style="margin-top:10px">رجوع للرئيسية</button>
@@ -647,7 +653,7 @@ var TY=(function(){
 var SB_URL='https://kuzdbttvyoltjrwazfqh.supabase.co';
 var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt1emRidHR2eW9sdGpyd2F6ZnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTM3NTUsImV4cCI6MjExMTI4OTc1NX0.aeVgGuzN9Wv9kA30mW8c_khEmVGWkS-6nBJtBWnYxlI';
 var sb=window.TAYAR_SB;
-var DEF={name:'المطعم',type:'pct',base:'fee',val:0};
+var DEF={name:'المطعم',type:'pct',base:'fee',val:0,mode:'rest'};
 var otab='new',cfg=Object.assign({},DEF),prof={name:'',photo:'',logo:''},orders=[],shifts=[],range='cur',view='orders',manual=false,uid=null,stl=[],DEBT=0,DEBT_SINCE=0;
 var office=null;
 function $(i){return document.getElementById(i)}
@@ -830,7 +836,8 @@ function applyProf(){
  var a=$('av');a.style.backgroundImage=prof.photo?'url('+prof.photo+')':'';a.textContent=prof.photo?'':'👤';
  if(prof.logo)$('logo').src=prof.logo;else $('logo').removeAttribute('src');$('logo').hidden=!prof.logo;
  $('h1').textContent=prof.name?'كابتن '+prof.name:'طيّار بنها';
- var pa=$('pfa');if(pa){pa.style.backgroundImage=prof.photo?'url('+prof.photo+')':'';pa.textContent=prof.photo?'':((prof.name||'ط').charAt(0))}}
+ var pa=$('pfa');if(pa){pa.style.backgroundImage=prof.photo?'url('+prof.photo+')':'';pa.textContent=prof.photo?'':((prof.name||'ط').charAt(0))}
+ try{applyMode()}catch(e){}}
 
 async function toggleShift(){
  if(loadErr&&!staleAt){TY.toast('استنى لما البيانات تتحمّل الأول','err');return}
@@ -946,7 +953,7 @@ function netOf(L){var f=0,c=0,r=0;L.forEach(function(o){if(o.cancelled||!o.done)
 
 var LIST=[],shownN=0,CCFIRST=null,CCN=0,DDN=0,listSig='',PAGE=30,NDL=[],DDL=[],dlOpen=false;
 function listEmpty(){
- return DDN?empty('✓','مفيش أوردرات مستنية','كل الأوردرات اتسلّمت. افتح «الأوردرات المسلّمة» تحت عشان تشوفها'):empty('📦','لا توجد أوردرات هنا بعد','اضغط «أوردر جديد» عشان تسجل أول أوردر');
+ return DDN?empty('✓','مفيش أوردرات مستنية','كل الأوردرات اتسلّمت. افتح «الأوردرات المسلّمة» تحت عشان تشوفها'):empty('📦','لا توجد أوردرات هنا بعد',(String((cfg&&cfg.mode)||'rest')==='indep')?'اضغط «أوردر جديد» عشان تسجل أول أوردر':'أوردرات المطاعم اللي تستلمها هتظهر هنا');
 }
 function isRest(o){return String(o.notes||'').indexOf('توصيل مطعم')===0||!!RMAP[o.id]}
 function missTag(o){
@@ -1397,6 +1404,24 @@ $('fs').onchange=function(){selShift=this.value;render()};
 
 function cbw(){$('cbw').style.display=$('ctype').value==='pct'?'block':'none'}
 $('ctype').onchange=cbw;
+function applyMode(){
+ var ind=String((cfg&&cfg.mode)||'rest')==='indep';
+ try{$('grpComm').style.display=ind?'':'none'}catch(e){}
+ try{$('grpOffice').style.display=ind?'':'none'}catch(e){}
+ try{$('add').style.display=ind?'':'none'}catch(e){}
+ try{$('locbox').style.display=(ind&&office)?'':'none'}catch(e){}
+ try{$('pfiMode').style.display=ind?'':'none'}catch(e){}
+ try{$('modeRow').hidden=!ind}catch(e){}
+}
+function modePick(){try{return localStorage.getItem('tayar_mode_pick')==='indep'}catch(e){return false}}
+$('adl3').onclick=function(){
+ var on=!modePick();
+ try{if(on)localStorage.setItem('tayar_mode_pick','indep');else localStorage.removeItem('tayar_mode_pick')}catch(e){}
+ this.style.background=on?'var(--pr)':'';this.style.color=on?'#fff':'var(--bl)';
+ $('modeNote').hidden=!on};
+$('modeRest').onclick=async function(){
+ if(!(await TY.confirm({icon:'🛵',kind:'warn',title:'تحوّل لوضع كابتن مطاعم؟',text:'هتختفي إعدادات العمولة وربط المكتب وزرار أوردر جديد من الواجهة. أرقامك وأوردراتك القديمة مابتتغيرش، وتقدر ترجع للوضع المستقل من شاشة الدخول.',ok:'حوّل',cancel:'رجوع'})))return;
+ cfg=Object.assign({},cfg,{mode:'rest'});applyMode();await saveProf();TY.toast('بقيت في وضع كابتن مطاعم','ok')};
 $('gb').onclick=function(){paintOffice();$('cname').value=cfg.name;$('ctype').value=cfg.type;$('cbase').value=cfg.base;$('cval').value=cfg.val||'';cbw();$('cap').value=prof.name;$('cf').classList.add('on')};
 $('ccl').onclick=function(){$('cf').classList.remove('on')};
 $('cf').onclick=function(e){if(e.target===this)this.classList.remove('on')};
@@ -1422,7 +1447,7 @@ function openProfile(){
   paintPfi(ph,since)});
  paintPfi('','');applyProf();$('pf').classList.add('on')}
 function paintPfi(ph,since){
- $('pfi').innerHTML=(ph&&/^\d+$/.test(ph)?'📞 <b dir="ltr">'+esc(ph)+'</b><br>':'')+(office?'🏢 مربوط بـ <b>'+esc(office.name||'مكتب')+'</b><br>':'🛵 كابتن مستقل<br>')+(since?'🗓 كابتن من <b>'+esc(since)+'</b>':'')}
+ $('pfi').innerHTML=(ph&&/^\d+$/.test(ph)?'📞 <b dir="ltr">'+esc(ph)+'</b><br>':'')+'<span id="pfiMode" style="display:none">'+(office?'🏢 مربوط بـ <b>'+esc(office.name||'مكتب')+'</b><br>':'🛵 كابتن مستقل<br>')+'</span>'+(since?'🗓 كابتن من <b>'+esc(since)+'</b>':'')}
 $('pfcl').onclick=function(){$('pf').classList.remove('on')};
 $('pf').onclick=function(e){if(e.target===this)this.classList.remove('on')};
 $('pfph').onclick=function(){$('fph').click()};
@@ -1508,6 +1533,7 @@ async function boot(){
  await loadData();
  await loadRestMap();
  await loadOffice();
+ try{if(modePick()&&String(cfg.mode||'rest')!=='indep'){cfg=Object.assign({},cfg,{mode:'indep'});try{localStorage.removeItem('tayar_mode_pick')}catch(e){};await saveProf()}}catch(e){}
  if(!/(^|[?&#])home(=1)?(&|$)/.test((location.search||'')+'&'+(location.hash||''))){if(office&&office.role==='admin'&&office.kind==='restaurant'){location.replace('restaurant.html');return}}
  paintOffice();applyProf();render();paintSync();kick();try{window.tayarLive&&window.tayarLive()}catch(e){}var b=$('boot');if(b)b.classList.remove('on');
  setTimeout(function(){window.AppTour&&AppTour.maybeStart()},600)}
