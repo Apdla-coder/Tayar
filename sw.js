@@ -1,4 +1,4 @@
-const C='delivery-v85';
+const C='delivery-v86';
 const ASSETS=['./','./login.html','./index.html','./restaurant.html','./quick.html','./admin.html','./superadmin.html','./about.html','./offline.html','./manifest.json','./welcome.js','./app-tour.js','./autofill.js','./install.js','./native-notify.js','./tayar-map.js','./tayar-auth.js','./icon-192.png','./icon-512.png','./logo-orange.png','./logo-dark.png','https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js'];
 const NET_MS=8000;
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(ASSETS.map(a=>fetch(new Request(a,{cache:'reload'})).then(r=>{if(r&&r.ok)return c.put(a,r)}).catch(()=>{}))))) });
@@ -6,7 +6,7 @@ self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.a
 self.addEventListener('push',function(e){
  var d={};try{d=e.data?e.data.json():{}}catch(x){try{d={body:e.data?e.data.text():''}}catch(y){d={}}}
  var t=d.title||'طيّار بنها',b=d.body||'';
- e.waitUntil(self.registration.showNotification(t,{body:b,icon:'icon-192.png',badge:'icon-192.png',dir:'rtl',lang:'ar',tag:d.tag||'tayar',renotify:true,vibrate:[120,60,120],data:{url:(d&&d.url)||'./'}}));
+ e.waitUntil(self.registration.showNotification(t,{body:b,icon:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',badge:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',dir:'rtl',lang:'ar',tag:d.tag||'tayar',renotify:true,vibrate:[120,60,120],data:{url:(d&&d.url)||'./'}}));
 });
 self.addEventListener('notificationclick',function(e){
  e.notification.close();

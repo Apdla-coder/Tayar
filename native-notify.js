@@ -19,8 +19,8 @@
    ok=g;
   }catch(e){}
   return ok}
- function now(t,b,id){try{LN.schedule({notifications:[{id:id,title:t,body:b,schedule:{at:new Date(Date.now()+800)},channelId:CH,largeIcon:'tayar_large'}]})}catch(e){}}
- function remind(){if(!NS().again)return;try{LN.schedule({notifications:[{id:REMIND_ID,title:'☀️ جاهز تفتح شيفت النهاردة؟',body:'عدّى '+(REMIND_MS/36e5)+' ساعات من آخر شيفت. افتح شيفت جديد وابدأ تكسب 💪',schedule:{at:new Date(Date.now()+REMIND_MS),allowWhileIdle:true},channelId:CH,largeIcon:'tayar_large'}]})}catch(e){}}
+ function now(t,b,id){try{LN.schedule({notifications:[{id:id,title:t,body:b,schedule:{at:new Date(Date.now()+800)},channelId:CH}]})}catch(e){}}
+ function remind(){if(!NS().again)return;try{LN.schedule({notifications:[{id:REMIND_ID,title:'☀️ جاهز تفتح شيفت النهاردة؟',body:'عدّى '+(REMIND_MS/36e5)+' ساعات من آخر شيفت. افتح شيفت جديد وابدأ تكسب 💪',schedule:{at:new Date(Date.now()+REMIND_MS),allowWhileIdle:true},channelId:CH}]})}catch(e){}}
  window.ntf=function(t,b,tag){if(tag==='end'&&ok&&NS().on){now(t,b,20);remind()}};
  async function sync(){
   if(busy)return;
@@ -68,7 +68,7 @@
    var add=[];
    Object.keys(want).forEach(function(id){
     if(have[id])return;var w=want[id];
-    add.push({id:+id,title:w.t,body:w.b,schedule:{at:new Date(w.at),allowWhileIdle:true},channelId:CH,largeIcon:'tayar_large'})});
+    add.push({id:+id,title:w.t,body:w.b,schedule:{at:new Date(w.at),allowWhileIdle:true},channelId:CH})});
    if(add.length)await LN.schedule({notifications:add});
   }catch(e){}
   busy=false}
