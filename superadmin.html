@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-70 -->
+<!-- TYBU-2026-12-09-72 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -1170,17 +1170,29 @@ async function loadSet(){
 function restPill(s){
  var m={new:['جديد','pr'],assigned:['مستلم','tr'],picked:['في الطريق','tr'],done:['اتسلّم','ok'],cancelled:['ملغي','warn']};
  var x=m[s]||m.new;return '<span class="badge '+x[1]+'">'+x[0]+'</span>'}
+function proofPath(h){
+ var s=String(h||'');
+ if(!s)return '';
+ var m=s.match(/\/returns\/([^?#]+)/);
+ if(m)return decodeURIComponent(m[1]);
+ if(s.indexOf('http')===0)return '';
+ return s}
 function fixProofLinks(root){
  try{
   var L=(root||document).querySelectorAll('a[data-pf]');
   [].forEach.call(L,function(a){
    try{
-    var m=String(a.getAttribute('href')||'').match(/\/storage\/v1\/object\/(?:sign|public)\/returns\/([^?]+)/);
-    if(!m)return;
-    var pp=decodeURIComponent(m[1]);
-    sb.storage.from('returns').createSignedUrl(pp,60*60*24*120).then(function(sg){
-     if(sg&&!sg.error&&sg.data&&sg.data.signedUrl)a.setAttribute('href',sg.data.signedUrl);
-    },function(){});
+    var pp=proofPath(a.getAttribute('href'));
+    if(!pp)return;
+    a.removeAttribute('href');
+    a.onclick=function(e){e.preventDefault();toast('الصورة بتتفتح، استنى لحظة')};
+    sb.storage.from('returns').createSignedUrl(pp,600).then(function(sg){
+     if(sg&&!sg.error&&sg.data&&sg.data.signedUrl){
+      a.setAttribute('href',sg.data.signedUrl);a.onclick=null;
+     }else{
+      a.style.opacity='.55';a.style.pointerEvents='none';a.textContent='الصورة مش متاحة';
+     }
+    },function(){a.style.opacity='.55';a.style.pointerEvents='none';a.textContent='الصورة مش متاحة'});
    }catch(e){}
   });
  }catch(e){}
