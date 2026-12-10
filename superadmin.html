@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-80 -->
+<!-- TYBU-2026-12-09-81 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -1096,7 +1096,8 @@ function renderSt(){
   var btn=(!stNoTime&&due>0)?('<button data-settle="'+esc(c.user_id||'')+'" data-nm="'+esc(c.name||'كابتن')+'" style="border:1px solid var(--pr);background:rgba(255,107,26,.1);color:var(--pr);border-radius:10px;padding:8px 12px;font:inherit;font-size:12px;font-weight:800;margin-top:8px">تصفية العمولة</button>'):'';
   return '<div class="o" data-cst="'+esc(c.user_id||'')+'" style="cursor:pointer">'+
    '<div class="r1"><div class="ad">'+esc(c.name||'كابتن')+'</div>'+chip+'</div>'+
-   '<div class="sub">أوردرات: '+nn(c.orders)+' · اتسلّم: '+done+' · محصّل: '+((nn(c.fee)||nn(c.gmv))?n(nn(c.fee)||nn(c.gmv))+' ج':'—')+' · عمولة: '+n(comm)+' ج</div>'+
+   '<div class="sub">أوردرات: '+nn(c.orders)+' · اتسلّم: '+done+' · محصّل: '+((nn(c.fee)||nn(c.gmv))?n(nn(c.fee)||nn(c.gmv))+' ج':'—')+' · عمولة الفترة: '+n(comm)+' ج</div>'+
+   (paid>0&&due>0?('<div class="sub">اتصفّى '+n(paid)+' ج · مستحق '+n(due)+' ج</div>'):'')+
    '<div class="sub">متوسط التسليم: '+((timed!==null&&!timed)?'—':(stNoTime?'—':msec(c.avg_sec)))+' · متأخر: '+lateTxt+'</div>'+timeNote+unNote+setLine+btn+'</div>'}).join('');
  $('stNote').textContent=stNoTime?'أرقام الوقت محتاجة سكربت التصفيات (ملف 59) يتشغّل. الأوردرات والعمولة والمحصّل شغالين من الداتا الحالية.':'الوقت والتأخير بيتحسبوا لأوردرات المطاعم بس. المتأخر = أوردر مطعم خد فوق ٤٥ دقيقة من الاستلام للتسليم.';
 }
