@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-69 -->
+<!-- TYBU-2026-12-09-72 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -602,17 +602,29 @@ function steps(r){
   return '<div class="stp '+cls+'"><div class="dot '+cls+'">'+mark+'</div><div><div class="t">'+s[0]+'</div><div class="s">'+sub+'</div></div></div>'}).join('');
 }
 
+function proofPath(h){
+ var s=String(h||'');
+ if(!s)return '';
+ var m=s.match(/\/returns\/([^?#]+)/);
+ if(m)return decodeURIComponent(m[1]);
+ if(s.indexOf('http')===0)return '';
+ return s}
 function fixProofLinks(root){
  try{
   var L=(root||document).querySelectorAll('a[data-pf]');
   [].forEach.call(L,function(a){
    try{
-    var m=String(a.getAttribute('href')||'').match(/\/storage\/v1\/object\/(?:sign|public)\/returns\/([^?]+)/);
-    if(!m)return;
-    var pp=decodeURIComponent(m[1]);
-    sb.storage.from('returns').createSignedUrl(pp,60*60*24*120).then(function(sg){
-     if(sg&&!sg.error&&sg.data&&sg.data.signedUrl)a.setAttribute('href',sg.data.signedUrl);
-    },function(){});
+    var pp=proofPath(a.getAttribute('href'));
+    if(!pp)return;
+    a.removeAttribute('href');
+    a.onclick=function(e){e.preventDefault();toast('الصورة بتتفتح، استنى لحظة')};
+    sb.storage.from('returns').createSignedUrl(pp,600).then(function(sg){
+     if(sg&&!sg.error&&sg.data&&sg.data.signedUrl){
+      a.setAttribute('href',sg.data.signedUrl);a.onclick=null;
+     }else{
+      a.style.opacity='.55';a.style.pointerEvents='none';a.textContent='الصورة مش متاحة';
+     }
+    },function(){a.style.opacity='.55';a.style.pointerEvents='none';a.textContent='الصورة مش متاحة'});
    }catch(e){}
   });
  }catch(e){}
@@ -650,7 +662,7 @@ function openOrder(id){
    (r.problem_note?'<div class="kv"><span>ملاحظة</span><b>'+esc(r.problem_note)+'</b></div>':'')+
    (r.problem_by_name?'<div class="kv"><span>من</span><b>'+esc(r.problem_by_name)+'</b></div>':'')+
    (r.problem_ts?'<div class="kv"><span>الوقت</span><b>'+new Date(+r.problem_ts).toLocaleString('ar-EG')+'</b></div>':'')+
-   (r.problem_proof_url?'<div class="kv"><span>الصورة</span><b><a href="'+esc(r.problem_proof_url)+'" data-pf="1" target="_blank" rel="noopener">افتح الصورة</a></b></div>':'')+
+   ((r.problem_proof_url&&r.escalated_to_office)?'<div class="kv"><span>الصورة</span><b><a href="'+esc(r.problem_proof_url)+'" data-pf="1" target="_blank" rel="noopener">افتح الصورة</a></b></div>':'')+
    (r.escalated_to_office?'<div class="sub" style="text-align:right;margin-top:6px;font-weight:800;color:#b45309">الإدارة بعتتلك البلاغ — تعدّل بيانات العميل أو تلغي الطلب من تحت</div>':'')+
   '</div>';
  }
