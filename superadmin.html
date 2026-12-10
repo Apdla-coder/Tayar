@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-73 -->
+<!-- TYBU-2026-12-09-74 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -349,6 +349,24 @@ body{padding-bottom:86px}
 <h3 id="detTtl">المكتب</h3>
 <div id="detBody"></div>
 <button class="btn s" id="detClose">إغلاق</button>
+</div></div>
+
+<div class="sh" id="shFed"><div class="pn">
+<h3 id="fedTtl">تعديل كامل على الأوردر</h3>
+<div class="row"><div><label>رقم العميل</label><input id="fe_ph" type="tel" inputmode="tel" dir="ltr"></div><div><label>رقم تاني</label><input id="fe_ph2" type="tel" inputmode="tel" dir="ltr"></div></div>
+<label>العنوان</label><input id="fe_ad">
+<div class="row"><div><label>سعر الطلب</label><input id="fe_pr" type="number" inputmode="decimal"></div><div><label>الشحن</label><input id="fe_fe" type="number" inputmode="decimal"></div></div>
+<div class="row"><div><label>العمولة</label><input id="fe_cm" type="number" inputmode="decimal"></div><div><label>الكابتن</label><select id="fe_cap"></select></div></div>
+<label>ملاحظات</label><input id="fe_nt">
+<div class="note" id="fe_hint" style="margin-top:8px"></div>
+<button class="btn" id="fe_save">حفظ التعديل</button>
+<button class="btn s" id="fe_cn">إلغاء</button>
+</div></div>
+
+<div class="sh" id="shLog"><div class="pn">
+<h3 id="logTtl">سجل التعديلات</h3>
+<div id="logBody"></div>
+<button class="btn s" id="logCn">إغلاق</button>
 </div></div>
 
 <div class="sh" id="shCap"><div class="pn">
@@ -790,7 +808,8 @@ function renderOrd(){
   return '<div class="o"><div class="r1"><div><div class="ad">'+esc(o.addr||'بدون عنوان')+'</div>'+
    '<div class="sub" dir="ltr" style="text-align:right">'+esc(o.phone||'')+'</div></div>'+
    '<div class="tot">'+n((+o.price||0)+(+o.fee||0))+' ج</div></div>'+
-   '<div class="sub">🏪 '+esc(o.office_name||'كابتن مستقل')+' · 🛵 '+esc(o.captain_name||'—')+' · '+dtm(o.ts)+(o.done?' · ✅ تم':' · ⏳ لسه')+'</div></div>'}).join('')+(ORD.length>ORDN?'<button class="btn" style="margin:6px 0" onclick="moreOrd()">عرض '+Math.min(60,ORD.length-ORDN)+' أوردر كمان ('+(ORD.length-ORDN)+' فاضل)</button>':'')
+   '<div class="sub">🏪 '+esc(o.office_name||'كابتن مستقل')+' · 🛵 '+esc(o.captain_name||'—')+' · '+dtm(o.ts)+(o.done?' · ✅ تم':' · ⏳ لسه')+'</div>'+
+   '<div class="mini"><button data-fed="own" data-oid="'+o.id+'">تعديل كامل</button><button data-log="own" data-oid="'+o.id+'">السجل</button></div></div>'}).join('')+(ORD.length>ORDN?'<button class="btn" style="margin:6px 0" onclick="moreOrd()">عرض '+Math.min(60,ORD.length-ORDN)+' أوردر كمان ('+(ORD.length-ORDN)+' فاضل)</button>':'')
   :empty('📦','مفيش أوردرات في الفترة دي','جرّب فترة تانية');
 }
 
@@ -1076,6 +1095,67 @@ document.addEventListener('click',function(ev){
  if(s1){ev.stopPropagation();doRestSettle(s1.getAttribute('data-rstsettle'),s1.getAttribute('data-nm')||'');return}
  var el=ev.target&&ev.target.closest?ev.target.closest('[data-rstof]'):null;if(!el)return;var oid=el.getAttribute('data-rstof');if(!oid)return;if(typeof openDet==='function')openDet(oid)});
 
+/* ---------------- تعديل كامل + سجل التعديلات ---------------- */
+var FED={scope:'',id:null},CAPL=[];
+async function openFed(scope,id){
+ var d=null;
+ try{var r=await sb.rpc('tayar_admin_order_get',{p_scope:scope,p_id:id});if(r&&r.error)throw new Error(r.error.message);d=(r&&r.data&&r.data.order)||null}catch(e){toast(e.message||'مش قادر أجيب الأوردر','err');return}
+ if(!d){toast('الأوردر مش موجود','err');return}
+ FED.scope=scope;FED.id=id;
+ $('fedTtl').textContent='تعديل أوردر '+(d.id||id)+(scope==='rest'?' · مطعم':' · مستقل');
+ $('fe_ph').value=d.phone||'';$('fe_ph2').value=d.phone2||'';$('fe_ad').value=d.addr||'';
+ $('fe_pr').value=(d.price===null||d.price===undefined)?'':d.price;
+ $('fe_fe').value=(d.fee===null||d.fee===undefined)?'':d.fee;
+ $('fe_cm').value=(d.comm===null||d.comm===undefined)?'':d.comm;
+ $('fe_nt').value=(scope==='rest'?(d.note||''):(d.notes||''));
+ var cur=String((scope==='rest'?(d.cap_id||''):(d.user_id||''))||'');
+ if(!CAPL.length){try{var c=await sb.rpc('tayar_admin_cap_list');CAPL=(c&&!c.error&&c.data&&c.data.captains)||[]}catch(e){CAPL=[]}}
+ $('fe_cap').innerHTML='<option value="">بدون كابتن</option>'+CAPL.map(function(c){
+   return '<option value="'+esc(c.user_id)+'"'+(String(c.user_id)===cur?' selected':'')+'>'+esc(c.name||c.phone||'كابتن')+'</option>'}).join('');
+ $('fe_hint').textContent=scope==='rest'?'الحفظ بيمشي على أوردر المطعم وأوردر الكابتن مع بعض، والحسابات بتتحدث على القيم الجديدة.':'';
+ $('shFed').classList.add('on');
+}
+$('fe_cn').onclick=function(){$('shFed').classList.remove('on')};
+$('fe_save').onclick=async function(){
+ if(!FED.id)return;
+ var p={phone:$('fe_ph').value.trim(),phone2:$('fe_ph2').value.trim(),addr:$('fe_ad').value.trim(),
+        price:+$('fe_pr').value||0,fee:+$('fe_fe').value||0,comm:+$('fe_cm').value||0,
+        note:$('fe_nt').value.trim(),cap:$('fe_cap').value};
+ if(p.addr.length<5){toast('اكتب عنوان العميل','err');return}
+ this.disabled=true;var sp=spinOn(this),r=null;
+ try{r=await sb.rpc('tayar_admin_order_full_edit',{p_scope:FED.scope,p_id:FED.id,p_payload:p})}catch(e){r={error:{message:e.message}}}
+ sp();this.disabled=false;
+ if(r&&r.error){toast(r.error.message,'err');return}
+ var d=(r&&r.data)||{};
+ if(d.ok===false){toast(d.error||'مش قادر أحفظ','err');return}
+ var ch=(d.changed&&d.changed.length)||0;
+ toast(ch?('اتحفظ · '+ch+' تغيير'):'مفيش تغيير','ok');
+ $('shFed').classList.remove('on');
+ try{await loadRest()}catch(e){};try{await refreshOrders()}catch(e){}
+};
+async function openLog(scope,id){
+ $('logTtl').textContent='سجل تعديلات أوردر '+id;
+ $('logBody').innerHTML='<div class="empty"><span class="spin"></span></div>';
+ $('shLog').classList.add('on');
+ var rows=[];
+ try{var r=await sb.rpc('tayar_admin_order_edits',{p_scope:scope,p_id:id});if(r&&r.error)throw new Error(r.error.message);rows=(r&&r.data&&r.data.edits)||[]}
+ catch(e){$('logBody').innerHTML='<div class="empty">'+esc(e.message||'مش قادر أجيب السجل')+'</div>';return}
+ var FL={phone:'رقم العميل',phone2:'رقم تاني',addr:'العنوان',price:'سعر الطلب',fee:'الشحن',comm:'العمولة',note:'ملاحظات',cap:'الكابتن'};
+ $('logBody').innerHTML=rows.length?rows.map(function(x){
+  return '<div class="o" style="margin:0 0 8px"><div class="r1"><div class="ad">'+esc(FL[x.field]||x.field)+'</div><div class="sub">'+dtm(x.created_at)+'</div></div>'+
+   '<div class="sub">✏️ '+esc(x.edited_by_name||'—')+'</div>'+
+   '<div class="sub" dir="auto">كان: '+esc(x.old_value||'—')+'</div>'+
+   '<div class="sub" dir="auto" style="color:var(--pr);font-weight:800">بقى: '+esc(x.new_value||'—')+'</div></div>'}).join('')
+  :empty('🧾','مفيش تعديلات','الأوردر ده ماتعدلش');
+}
+$('logCn').onclick=function(){$('shLog').classList.remove('on')};
+document.addEventListener('click',function(ev){
+ var f=ev.target&&ev.target.closest?ev.target.closest('[data-fed]'):null;
+ if(f){ev.stopPropagation();openFed(f.getAttribute('data-fed'),+f.getAttribute('data-oid'));return}
+ var g=ev.target&&ev.target.closest?ev.target.closest('[data-log]'):null;
+ if(g){ev.stopPropagation();openLog(g.getAttribute('data-log'),+g.getAttribute('data-oid'));return}
+});
+
 /* ---------------- الأحداث ---------------- */
 if($('bnav'))$('bnav').onclick=function(e){
  var b=e.target.closest?e.target.closest('button[data-go]'):null;if(!b)return;
@@ -1335,7 +1415,7 @@ function renderRest(){
     '<div class="sub">'+restPill(o.status)+' · '+dtm(o.ts)+'</div>'+rstWhy(o)+
 
     '<div class="mini" style="gap:6px;flex-wrap:wrap">'+chips+'</div>'+
-    '<div class="mini"><button data-x="'+o.id+'">إلغاء الطلب</button></div></div>'}).join('');
+    '<div class="mini"><button data-fed="rest" data-oid="'+o.id+'">تعديل كامل</button><button data-log="rest" data-oid="'+o.id+'">السجل</button><button data-x="'+o.id+'">إلغاء الطلب</button></div></div>'}).join('');
  }
  if(ac.length){
   h+='<h2>شغال دلوقتي</h2>';
@@ -1345,21 +1425,22 @@ function renderRest(){
     '<div class="sub">'+esc(o.addr)+'</div>'+
     '<div class="sub">الكابتن: '+esc(o.cap_name||o.cap_phone||'—')+' · '+n(o.price)+' ج · '+dtm(o.ts)+'</div>'+rstWhy(o)+
     '<div class="mini" style="gap:6px;flex-wrap:wrap">'+chips+'</div>'+
-    '<div class="mini"><button data-ed="'+o.id+'">تعديل</button><button data-x="'+o.id+'">إلغاء</button></div></div>'}).join('');
+    '<div class="mini"><button data-fed="rest" data-oid="'+o.id+'">تعديل كامل</button><button data-log="rest" data-oid="'+o.id+'">السجل</button><button data-x="'+o.id+'">إلغاء</button></div></div>'}).join('');
  }
  if(cn.length){
   h+='<h2>ملغي — تقدر ترجّعه</h2>';
   h+=cn.slice(0,6).map(function(o){
    return '<div class="o"><div class="r1"><div class="ad">'+esc(o.office_name||'مطعم')+'</div>'+restPill(o.status)+'</div>'+
     '<div class="sub">'+esc(o.addr)+' · '+n(o.price)+' ج · '+dtm(o.ts)+'</div>'+rstWhy(o)+
-    '<div class="mini">'+(o.return_state&&o.return_state!=='none'?'<button data-rd="'+o.id+'">حدد التعويض</button>':'')+'<button data-rp="'+o.id+'">رجّع الطلب</button></div></div>'}).join('');
+    '<div class="mini">'+(o.return_state&&o.return_state!=='none'?'<button data-rd="'+o.id+'">حدد التعويض</button>':'')+'<button data-rp="'+o.id+'">رجّع الطلب</button><button data-fed="rest" data-oid="'+o.id+'">تعديل كامل</button><button data-log="rest" data-oid="'+o.id+'">السجل</button></div></div>'}).join('');
  }
  if(dn.length){
   h+='<h2>اتسلّمت (آخر 40)</h2>';
   h+=dn.slice(0,8).map(function(o){
    return '<div class="o done"><div class="r1"><div class="ad">'+esc(o.office_name||'مطعم')+'</div><div class="tot">'+n(o.price)+' ج</div></div>'+
     '<div class="sub">'+esc(o.cap_name||'—')+' · '+dtm(o.done_ts||o.ts)+'</div>'+
-    (o.done_proof_url?'<div class="sub"><a href="'+esc(o.done_proof_url)+'" data-pf="1" target="_blank" rel="noopener" style="color:var(--pr);font-weight:800">\ud83d\udcf7 ريسيت التسليم</a></div>':'')+'</div>'}).join('');
+    (o.done_proof_url?'<div class="sub"><a href="'+esc(o.done_proof_url)+'" data-pf="1" target="_blank" rel="noopener" style="color:var(--pr);font-weight:800">\ud83d\udcf7 ريسيت التسليم</a></div>':'')+
+    '<div class="mini"><button data-fed="rest" data-oid="'+o.id+'">تعديل كامل</button><button data-log="rest" data-oid="'+o.id+'">السجل</button></div></div>'}).join('');
  }
  $('restList').innerHTML=h;
  fixProofLinks($('restList'));
