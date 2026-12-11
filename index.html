@@ -1768,14 +1768,14 @@ async function saveRestOrder(){var o=find(editId);if(!o)return;var p=$('r_ph').v
 $('vt').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-v]');var v=bt&&bt.dataset.v;if(!v)return;view=v;render();try{window.scrollTo(0,0)}catch(e){}if(v==='orders'){try{window.fastCheck&&window.fastCheck()}catch(e){}}};
 applyProf();render();boot();
 try{(function(){
- if(sessionStorage.getItem('tayar_boot_n'))return;
+ try{var lastFix=+localStorage.getItem('tayar_boot_fix')||0;if(Date.now()-lastFix<600000)return}catch(e){}
  setTimeout(function(){
   try{
    var b=document.getElementById('boot');
    var t=(document.body.innerText||'').trim();
    var overlay=document.querySelector('#wl,.tr-bk,.sh.on,.ov.on,#lg.on');
    var stuck=(b&&b.classList.contains('on'))||(t.length<20&&!overlay);
-   if(stuck&&typeof tayarForceUpdate==='function'){sessionStorage.setItem('tayar_boot_n','1');tayarForceUpdate()}
+   if(stuck&&typeof tayarForceUpdate==='function'&&!skipReload('boot')){try{localStorage.setItem('tayar_boot_fix',String(Date.now()))}catch(e){};tayarForceUpdate()}
   }catch(e){}
  },12000);
 })()}catch(e){}
@@ -2198,7 +2198,7 @@ if('serviceWorker' in navigator){
  try{
   window.__hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',function(){
-   if(swReloading||!(swWant||window.__hadCtl))return;swReloading=true;try{location.reload()}catch(e){}});
+   if(swReloading||!swWant)return;swReloading=true;if(skipReload('sw'))return;try{location.reload()}catch(e){}});
   window.addEventListener('tayar-sw',function(){swWatch(window.swReg)});
   if(window.swReg)swWatch(window.swReg);
   setInterval(function(){if(swReg&&!document.hidden)try{swReg.update().catch(function(){})}catch(e){}},20*6e4);
@@ -2412,7 +2412,7 @@ async function check(){
  function onReturn(away){
   if(!window.uid)return;
   /* رجع من الخلفية بعد فترة: نفتح الصفحة من الأول بدل ما نصلّح سوكيت ميت */
-  if(away>45000&&!busyUI()){try{location.reload();return}catch(e){}}
+  if(away>600000&&!busyUI()&&!skipReload('away'+Math.round(away/1000))){try{location.reload();return}catch(e){}}
   relive();
  }
  document.addEventListener('visibilitychange',function(){
@@ -2433,6 +2433,8 @@ async function check(){
 })();
 </script>
 <script>window.TAYAR_TN_KIND={cancelled:'err',released:'err',order_cancelled:'err',order_reassigned:'err',order_taken_back:'err',order_changed:'err',error:'err'};window.TAYAR_TN_TONE={order_cancelled:'cancelled',order_reassigned:'released',order_taken_back:'released',order_changed:'released',order_new:'order_new',offer_new:'order_new',office_new:'attention',captain_new:'attention'};</script>
+<script>/* حماية من إعادة تحميل الصفحة المتكررة: لو حصل تحميل كامل قبل ٢٠ ثانية، منعملوش تاني */
+window.skipReload=function(why){try{var last=+localStorage.getItem('tayar_rl_ts')||0;if(Date.now()-last<20000)return true;localStorage.setItem('tayar_rl_ts',String(Date.now()));localStorage.setItem('tayar_rl_why',why)}catch(e){}return false};</script>
 <script src="tayar-notify.js"></script>
 <script>
 /* === إشعارات طيّار الموحّدة: حدث ثم رسالة ثم قنوات التوصيل === */
