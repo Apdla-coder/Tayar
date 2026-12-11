@@ -934,9 +934,9 @@ function openDelSheet(who,id,chk){
  var head='<h3>حذف الحساب</h3><div class="note" style="margin-top:0">الحساب: <b>'+esc(who)+'</b></div>';
  if(chk.eligible){
   d.innerHTML='<div class="pn" style="max-height:92vh;overflow:auto">'+head+
-   '<div style="background:rgba(22,163,74,.10);border:1px solid rgba(22,163,74,.28);border-radius:14px;padding:12px;margin:14px 0;font:800 13px/1.7 Tajawal,sans-serif;color:var(--ok)">الحساب ده ماعليهوش شغل ولا ارتباطات</div>'+
-   '<h3 style="margin-top:16px;font-size:15px">هيتشال مع الحساب</h3><div class="note" style="margin-top:0">الحساب نفسه · البروفايل · العضوية · الإشعارات · ربطه بكباتن المطاعم</div>'+
-   '<h3 style="margin-top:16px;font-size:15px">مفيش حاجة تانية</h3><div class="note" style="margin-top:0">مفيش أوردرات ولا شفتات ولا تصفيات ولا ملكية مطعم.</div>'+
+   '<div style="background:rgba(22,163,74,.10);border:1px solid rgba(22,163,74,.28);border-radius:14px;padding:12px;margin:14px 0;font:800 13px/1.7 Tajawal,sans-serif;color:var(--ok)">السيرفر فحص كل السجلات اللي بتشاور على الحساب ده ومالقاش حاجة مرتبطة بيه</div>'+
+   '<h3 style="margin-top:16px;font-size:15px">هيتشال مع الحساب</h3><div class="note" style="margin-top:0">الحساب · البروفايل · العضوية · الإشعارات · الربط بالمطاعم. ودي بيانات الحساب نفسه بس.</div>'+
+   '<h3 style="margin-top:16px;font-size:15px">مفيش حاجة تانية</h3><div class="note" style="margin-top:0">الفحص مالقاش أوردرات ولا شفتات ولا تصفيات ولا أي سجل تاني مرتبط بالحساب. ولو ظهر أي سجل مش معروف، الحذف بيتقفل وما بيتنفذش.</div>'+
    '<div style="background:rgba(220,38,38,.08);border:1px solid rgba(220,38,38,.25);border-radius:14px;padding:12px;margin:14px 0;font:800 13px/1.7 Tajawal,sans-serif;color:var(--bad)">الحذف نهائي ومش بيرجع.</div>'+
    '<button class="btn r" id="delGo">احذف الحساب نهائي</button><button class="btn s" id="delX">رجوع</button></div>';
  }else{
