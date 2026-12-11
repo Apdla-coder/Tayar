@@ -904,7 +904,8 @@ function accCapCard(a,st){
    '<div><div class="t">محصّل</div><div class="v">'+(fee?n(fee)+' ج':'—')+'</div></div>'+
    '<div><div class="t">متأخر</div><div class="v">'+late+'</div></div></div>'+
   '<div class="mini"><button class="p" data-set="'+esc(a.user_id)+'">'+(due>0?'تصفية العمولة':'التصفية')+'</button>'+
-   '<button data-cap="'+esc(a.user_id)+'">بروفايل</button><button data-pw="'+esc(a.user_id)+'" data-who="'+esc(nm)+'">كلمة سر</button></div></div>';
+   '<button data-cap="'+esc(a.user_id)+'">بروفايل</button><button data-pw="'+esc(a.user_id)+'" data-who="'+esc(nm)+'">كلمة سر</button>'+
+   '<button class="r" data-del="'+esc(a.user_id)+'" data-who2="'+esc(phOf(a.email))+'">حذف</button></div></div>';
 }
 function accOfCard(a){
  var offs=(a.offices||[]).map(function(x){return x.name+(x.role==='admin'?' (مالك)':'')}).join(' · ');
