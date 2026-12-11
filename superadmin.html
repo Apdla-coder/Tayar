@@ -169,6 +169,7 @@ body{padding-bottom:86px}
 <label>كلمة السر</label>
 <input id="pw" type="password" dir="ltr" autocomplete="current-password" placeholder="••••••">
 <button class="btn" id="li">دخول</button>
+<button type="button" class="btn s" id="forgot" style="margin-top:10px">نسيت كلمة السر؟</button>
 <div class="note" id="lm"></div>
 <div class="dev">تم تطوير طيّار بنها بواسطة شركة العبد للبرمجيات</div>
 </div></div>
@@ -623,6 +624,17 @@ $('li').onclick=async function(){
  boot();
 };
 $('pw').addEventListener('keydown',function(e){if(e.key==='Enter')$('li').click()});
+$('forgot').onclick=async function(){
+ var e=idToEmail($('em').value);
+ if(!e){$('lm').textContent='اكتب رقم موبايل صحيح أو إيميل الأول';return}
+ this.disabled=true;
+ try{
+  var to=location.origin+location.pathname.replace(/[^\/]*$/,'')+'reset.html';
+  await sb.auth.resetPasswordForEmail(e,{redirectTo:to});
+ }catch(err){}
+ $('lm').textContent='لو البيانات دي مسجلة عندنا، هيوصلك رابط لتعيين كلمة سر جديدة.';
+ this.disabled=false;
+};
 $('naCopy').onclick=function(){copy($('naSql').textContent)};
 $('naReload').onclick=function(){location.reload()};
 function clearAuthStore(){
