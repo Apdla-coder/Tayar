@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-11-93 -->
+<!-- TYBU-2026-12-11-102 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -161,7 +161,7 @@ header .st{font-size:11.5px;color:var(--mu);margin-top:1px}
  <header>
   <span class="tlg"><img class="to" src="logo-orange.png" alt="" width="40" height="40"><img class="td" src="logo-dark.png" alt="" width="40" height="40"></span>
   <div style="min-width:0"><div class="nm" id="ofName">المطعم</div><div class="st" id="ofSub">لوحة المطعم</div></div>
-  <div class="rb"><button class="ico bell" id="bell" title="الإشعارات" aria-label="الإشعارات"><svg class="bico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><i id="bellN" hidden>0</i></button><button class="ico" id="th" title="الوضع">◐</button><button class="ico" id="rf" title="تحديث">⟳</button></div>
+  <div class="rb"><button class="ico" id="set" title="الإعدادات" aria-label="الإعدادات">&#9881;</button><button class="ico bell" id="bell" title="الإشعارات" aria-label="الإشعارات"><svg class="bico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><i id="bellN" hidden>0</i></button><button class="ico" id="th" title="الوضع">◐</button><button class="ico" id="rf" title="تحديث">⟳</button></div>
  </header>
 
  <main id="vHome">
@@ -204,20 +204,8 @@ header .st{font-size:11.5px;color:var(--mu);margin-top:1px}
   <div id="hist"></div>
  </main>
 
- <main id="vCaps" hidden>
-  <div class="card" id="turnCard" hidden>
-   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-    <div><b id="turnNext" style="font-size:14.5px;color:#e35a00">—</b><div class="sub" style="text-align:right;font-size:11px;margin-top:2px">الدور الجاي عليه</div></div>
-    <div class="sub" id="turnOrder" style="font-size:11px;max-width:55%;text-align:left"></div>
-   </div>
-  </div>
-  <div class="sec" id="capsT">كباتن المطعم</div>
-  <div id="caps"></div>
-  <button class="btn" id="capAdd">ضيف كابتن<small>برقم الموبايل اللي بيدخل بيه التطبيق</small></button>
-  <div class="note" style="margin-top:10px">الطلبات بتروح لكباتنك بالدور: الدور على واحد واحد بس، ولو مااستلمش في وقته الدور بيعدّي للي بعده. لو كلهم عدّوا، الطلب بيروح لباقي كباتن طيّار.</div>
- </main>
 
- <main id="vAcc" hidden>
+ <div id="setSrc" hidden>
   <div class="card">
    <b style="font-size:14.5px">الدعم على واتساب</b>
    <div class="note" style="text-align:right;margin-top:5px">لأي مشكلة في طلب أو حساب — بنرد من 10 ص لـ 12 م.</div>
@@ -232,22 +220,18 @@ header .st{font-size:11.5px;color:var(--mu);margin-top:1px}
    <label class="lbl">تليفون المطعم</label>
    <input id="oPhone" type="tel" inputmode="tel" dir="ltr" placeholder="01001234567">
    <button class="btn s" id="oSave">حفظ بيانات المطعم</button>
-   <div class="dash"></div>
-   <div class="kv" style="align-items:center"><span>الوضع الليلي</span><button class="ico" id="th2">◐</button></div>
   </div>
   <div class="card">
    <b style="font-size:14.5px">سعر التوصيل</b>
    <div class="note" style="text-align:right;margin-top:5px">بيتحدد من إدارة طيّار بنها حسب المنطقة. لو محتاج تغييره كلّمنا.</div>
   </div>
-  <button class="btn bl" id="loHome" style="color:var(--tx)">رجوع للرئيسية</button>
   <button class="btn s" id="lo" style="color:#c62828">تسجيل خروج</button>
   <div class="note" style="text-align:center">المطعم مش بيدفع حاجة — التوصيل بيتحصل من العميل.</div>
- </main>
+ </div>
 
  <nav>
   <button data-t="home" class="on"><b>＋</b>طلب جديد</button>
   <button data-t="orders"><b>☰</b>طلباتي</button>
-  <button data-t="acc"><b>◍</b>حسابي</button>
  </nav>
 </div>
 
@@ -256,6 +240,11 @@ header .st{font-size:11.5px;color:var(--mu);margin-top:1px}
  <h3>الإشعارات</h3>
  <div id="notiBody"></div>
  <button class="btn s" id="notiX" style="margin-top:12px">إغلاق</button>
+</div></div>
+<div class="sh" id="shSet"><div class="pn" style="max-height:88vh;overflow:auto">
+ <h3>الإعدادات</h3>
+ <div id="setSlot"></div>
+ <button class="btn s" id="setX">إغلاق</button>
 </div></div>
 <div class="ty" id="ty"></div>
 
@@ -518,7 +507,6 @@ function calc(){
 function setCust(on){
  CUST=!!on;
  if($('custFields'))$('custFields').hidden=!CUST;
- if($('custTab'))$('custTab').classList.toggle('on',CUST);
  calc();
 }
 
@@ -673,6 +661,7 @@ async function loadCaps(){
  caps=r.data||[];paintCaps();
 }
 function paintCaps(){
+ if(!$('caps')||!$('turnCard'))return;
  var nxt=nextCap();
  $('turnCard').hidden=!caps.length;
  if(caps.length){
@@ -729,21 +718,27 @@ function openCap(id){
   toast('اتشال من كباتن المطعم','ok');$('sh').classList.remove('on');await loadCaps();
  };
 }
-$('capAdd').onclick=openAdd;
 $('bell').onclick=openNoti;
 $('notiX').onclick=function(){$('shNoti').classList.remove('on')};
-var _aCaps=$('aCaps');if(_aCaps)_aCaps.onclick=function(){go('caps')};
+function openSettings(){
+ var src=$('setSrc'),slot=$('setSlot');
+ if(src&&slot&&!slot.contains(src)){src.hidden=false;slot.appendChild(src)}
+ $('shSet').classList.add('on');
+}
+$('set').onclick=openSettings;
+$('setX').onclick=function(){$('shSet').classList.remove('on')};
+$('shSet').onclick=function(e){if(e.target===this)this.classList.remove('on')};
 
 function go(t){tab=t;[].forEach.call(document.querySelectorAll('nav button'),function(b){b.classList.toggle('on',b.dataset.t===t)});
- $('vHome').hidden=t!=='home';$('vOrders').hidden=t!=='orders';$('vCaps').hidden=t!=='caps';$('vAcc').hidden=t!=='acc';
+ $('vHome').hidden=t!=='home';$('vOrders').hidden=t!=='orders';
 }
 
 $('fPrice').oninput=calc;
-[].forEach.call(document.querySelectorAll('nav button'),function(b){b.onclick=function(){go(b.dataset.t);if(b.dataset.t==='orders')poll();if(b.dataset.t==='caps')loadCaps()}});
+[].forEach.call(document.querySelectorAll('nav button'),function(b){b.onclick=function(){go(b.dataset.t);if(b.dataset.t==='orders')poll()}});
 [].forEach.call(document.querySelectorAll('#vOrders .chip'),function(c){c.onclick=function(){
  [].forEach.call(document.querySelectorAll('#vOrders .chip'),function(x){x.classList.remove('on')});c.classList.add('on');flt=c.dataset.f;paintHist()}});
 $('rf').onclick=async function(){TYBU.spin(this);this.style.opacity=.5;await poll();this.style.opacity=1;toast('اتحدّث','ok')};
-$('th').onclick=flipTheme;$('th2').onclick=flipTheme;
+$('th').onclick=flipTheme;
 $('oSave').onclick=async function(){TYBU.spin(this);
  var a=$('oAddr').value.trim(),p=$('oPhone').value.trim();
  if(a.length<5){toast('اكتب عنوان المطعم','err');$('oAddr').focus();return}
@@ -997,6 +992,6 @@ TN.audience=function(t,r){return (TN.EVENTS[t]&&TN.EVENTS[t].indexOf('restaurant
  
 })();
 </script>
-<script>try{var _h=document.getElementById('loHome')||document.getElementById('sHome')||document.getElementById('setHome');if(_h)_h.onclick=function(){var u=(window.TayarMenu&&TayarMenu.home)?TayarMenu.home():'index.html?home=1';try{location.replace(u)}catch(e){location.href=u}};}catch(e){}</script>
+
 </body>
 </html>
