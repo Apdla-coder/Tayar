@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-11-91 -->
+<!-- TYBU-2026-12-11-104 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -487,7 +487,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>صوت الطلبات الجديدة (مطعم / سريع)</label><select id="nt_snd"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
 <button class="btn" id="upd_now" type="button" style="margin-top:8px">تحديث النسخة</button>
-<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-11-91</div>
+<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-11-104</div>
 </div></div>
 <div class="grp" id="grpComm" style="display:none"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
 <label>اسم الجهة (مطعم / مكتب)</label><input id="cname" placeholder="المطعم">
@@ -2409,6 +2409,7 @@ async function check(){
  var watched=false,rsTry=0,chState='';
  function watch(){
   if(watched||!window.uid)return;watched=true;
+  try{if(window.__capCh){try{sb.removeChannel(window.__capCh)}catch(e){}window.__capCh=null}}catch(e){}
   try{
    var ch=sb.channel('rest-offers-'+uid)
     .on('postgres_changes',{event:'UPDATE',schema:'public',table:'rest_orders',filter:'offer_cap=eq.'+uid},function(){check()})
@@ -2419,6 +2420,7 @@ async function check(){
     .on('postgres_changes',{event:'*',schema:'public',table:'rest_orders',filter:'cap_id=eq.'+uid},function(p){try{capAssign(p)}catch(e){try{capCheck()}catch(_){}}})
     .on('postgres_changes',{event:'*',schema:'public',table:'shifts',filter:'user_id=eq.'+uid},function(){try{soft()}catch(e){}})
     .on('postgres_changes',{event:'*',schema:'public',table:'captain_flags',filter:'cap_id=eq.'+uid},function(){try{soft()}catch(e){}})
+   window.__capCh=ch;
    ch.subscribe(function(st){
     chState=st;
     if(st==='SUBSCRIBED'){rsTry=0;return}
@@ -2430,7 +2432,10 @@ async function check(){
   }catch(e){watched=false}
  }
  window.tayarLive=function(){try{watch();check()}catch(e){}};
- document.addEventListener('visibilitychange',function(){if(!document.hidden&&window.uid){if(chState!=='SUBSCRIBED'){watched=false;rsTry=0}try{watch();soft()}catch(e){}}if(!document.hidden&&offered&&$('rOff')&&$('rOff').classList.contains('on'))ring(RK||'rest')});
+ function relive(){if(!window.uid)return;watched=false;rsTry=0;try{watch()}catch(e){}try{soft()}catch(e){}}
+ document.addEventListener('visibilitychange',function(){if(!document.hidden&&window.uid){relive()}if(!document.hidden&&offered&&$('rOff')&&$('rOff').classList.contains('on'))ring(RK||'rest')});
+ window.addEventListener('online',function(){relive()});
+ setInterval(function(){if(!document.hidden&&window.uid)try{soft()}catch(e){}},60000);
  setInterval(check,60000);
  document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(check,1200)});
  setTimeout(check,6000);

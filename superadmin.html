@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-11-101 -->
+<!-- TYBU-2026-12-11-104 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -191,7 +191,7 @@ body{padding-bottom:86px}
 <header>
   <span class="tlg"><img class="to" src="logo-orange.png" alt="" width="40" height="40"><img class="td" src="logo-dark.png" alt="" width="40" height="40"></span>
   <div style="min-width:0"><h1 id="ofTitle">طيّار بنها</h1><small id="ofSub">لوحة المالك</small></div>
-  <div style="display:flex;align-items:center;gap:8px;margin-inline-start:auto"><span class="own">مالك</span><button class="gear" id="gb" aria-label="الإعدادات" title="الإعدادات">&#9881;</button></div>
+  <div style="display:flex;align-items:center;gap:8px;margin-inline-start:auto"><span class="own">مالك</span><button class="gear" id="ntB" aria-label="الإشعارات" title="الإشعارات" style="position:relative"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><i id="ntN" hidden style="position:absolute;top:-4px;left:-4px;background:#e35a00;color:#fff;border-radius:10px;font-size:9.5px;font-weight:900;padding:1px 5px;font-style:normal;line-height:1.6">0</i></button><button class="gear" id="gb" aria-label="الإعدادات" title="الإعدادات">&#9881;</button></div>
 </header>
 <div class="tabs" id="tabs">
   <button data-t="ov" class="on">نظرة عامة</button>
@@ -405,6 +405,14 @@ body{padding-bottom:86px}
 <button class="btn" id="lgOk" hidden style="background:#b3261e">أيوه، غيّر الدخول</button>
 <button class="btn s" id="lgBack" hidden>رجوع</button>
 <button class="btn s" id="lgClose">إلغاء</button>
+</div></div>
+
+<!-- ==================== شيت: إشعارات ==================== -->
+<div class="sh" id="shNt"><div class="pn">
+<h3>الإشعارات</h3>
+<div class="note" style="margin-top:0">اللي بيحصل على المنصة وأنا شايفها</div>
+<div id="ntBody" style="padding:0 4px"></div>
+<button class="btn s" id="ntClose" style="margin-top:10px">إغلاق</button>
 </div></div>
 
 <!-- ==================== شيت: إعدادات ==================== -->
@@ -1986,7 +1994,14 @@ TN.watchRows=function(a,b,c){return TN.watchOrders(a,b,c)};
 (function(){
  var w=TN.watchRows(function(){return REST},function(){return null},{route:'superadmin.html'});
  var lr=loadRest;loadRest=async function(){var x=await lr.apply(this,arguments);try{w()}catch(e){}return x};
- try{sb.channel('sa-rest-live').on('postgres_changes',{event:'*',schema:'public',table:'rest_orders'},function(){if(document.hidden||window.__bye){__saDirty=true;return}clearTimeout(window._saT);window._saT=setTimeout(function(){try{saRestPoll()}catch(e){}},2500)}).subscribe()}catch(e){}
+ try{
+  sb.channel('sa-live')
+   .on('postgres_changes',{event:'*',schema:'public',table:'rest_orders'},function(p){try{saTouch('rest',p)}catch(e){}})
+   .on('postgres_changes',{event:'*',schema:'public',table:'orders'},function(p){try{saTouch('ord',p)}catch(e){}})
+   .on('postgres_changes',{event:'*',schema:'public',table:'shifts'},function(){try{saTouch('st')}catch(e){}})
+   .on('postgres_changes',{event:'*',schema:'public',table:'settlements'},function(){try{saTouch('st')}catch(e){}})
+   .subscribe(function(st){if(st==='SUBSCRIBED'){try{saTouch('boot')}catch(e){}}})
+ }catch(e){}
 })();
 
 TN.me=function(){return {role:'platform_admin',user_id:uid}};
@@ -2082,5 +2097,160 @@ TN.audience=function(){return {role:'platform_admin'}};
 })();
 </script>
 <script>try{var _h=document.getElementById('loHome')||document.getElementById('sHome')||document.getElementById('setHome');if(_h)_h.onclick=function(){var u=(window.TayarMenu&&TayarMenu.home)?TayarMenu.home():'index.html?home=1';try{location.replace(u)}catch(e){location.href=u}};}catch(e){}</script>
+
+<script>
+/* ==== طبقة اللايف + جرس سوبر أدمن ==== */
+(function(){
+ var ITK='tayar_sa_items',OSNAP='tayar_sa_osnap',RSNAP='tayar_sa_rsnap';
+ var IT=[];try{IT=JSON.parse(localStorage.getItem(ITK)||'[]')||[]}catch(e){IT=[]}
+ function save(){try{localStorage.setItem(ITK,JSON.stringify(IT.slice(0,60)))}catch(e){}}
+ function unread(){var n=0;IT.forEach(function(x){if(!x.seen)n++});return n}
+ function badge(){var b=document.getElementById('ntN');if(!b)return;var n=unread();if(n>0){b.hidden=false;b.textContent=n>9?'9+':''+n}else{b.hidden=true;b.textContent='0'}}
+ function push(o){
+  if(!o||!o.k)return;
+  IT=IT.filter(function(x){return x.k!==o.k});
+  IT.unshift(o);IT=IT.slice(0,60);save();badge();
+  try{if(unread()>0&&window.TN&&TN.recentLocal&&!TN.recentLocal()){}}catch(e){}
+ }
+ function tm(ts){try{var d=new Date(+ts||ts);var t=d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});var same=d.toDateString()===new Date().toDateString();return same?t:d.toLocaleDateString('ar-EG',{day:'2-digit',month:'2-digit'})+' '+t}catch(e){return ''}}
+ function money(v){try{return (+v||0).toLocaleString('ar-EG')}catch(e){return ''+v}}
+ var STX={new:'مستني كابتن',assigned:'الكابتن استلم',picked:'في الطريق',done:'اتسلّم',cancelled:'ملغي'};
+
+ function itemRest(nr,or,ev){
+  var id=nr.id||or.id;if(!id)return null;
+  var now=Date.now();
+  if(ev==='INSERT')return {k:'rn:'+id,t:'طلب مطعم جديد',b:'#'+id+' · '+(nr.office_name||'مطعم')+(nr.price?' · '+money(+nr.price+(+nr.fee||0))+' ج':''),ts:now};
+  if(ev!=='UPDATE')return null;
+  if(or.status!==nr.status){
+   if(nr.status==='cancelled')return {k:'rc:'+id+':'+(nr.cancelled_ts||0),t:'طلب مطعم اتلغى',b:'#'+id+(nr.cancel_reason?' · '+nr.cancel_reason:''),ts:now};
+   if(nr.status==='assigned')return {k:'ra:'+id+':'+(nr.assigned_ts||0),t:'الكابتن استلم طلب',b:'#'+id+(nr.cap_name?' · '+nr.cap_name:''),ts:now};
+   if(nr.status==='done')return {k:'rd:'+id+':'+(nr.done_ts||0),t:'طلب مطعم اتسلّم',b:'#'+id,ts:now};
+   return null;
+  }
+  if(or.price!==nr.price||or.addr!==nr.addr||or.phone!==nr.phone)return {k:'re:'+id+':'+(nr.edited_ts||0),t:'طلب مطعم اتعدل',b:'#'+id+(nr.price!==or.price?' · '+money(or.price)+' ← '+money(nr.price)+' ج':''),ts:now};
+  return null;
+ }
+ function itemOrder(nr,or,ev){
+  var id=nr.id||or.id;if(!id)return null;
+  var now=Date.now();
+  if(ev==='INSERT')return {k:'on:'+id,t:'أوردر جديد',b:'#'+id+(nr.addr?' · '+nr.addr:''),ts:now};
+  if(ev!=='UPDATE')return null;
+  if(!or.cancelled&&nr.cancelled)return {k:'oc:'+id,t:'أوردر اتلغى',b:'#'+id,ts:now};
+  if(!or.done&&nr.done)return {k:'od:'+id,t:'أوردر اتسلّم',b:'#'+id,ts:now};
+  if(or.price!==nr.price||or.addr!==nr.addr||or.phone!==nr.phone)return {k:'oe:'+id+':'+(nr.price||0),t:'أوردر اتعدل',b:'#'+id+(nr.price!==or.price?' · '+money(or.price)+' ← '+money(nr.price)+' ج':''),ts:now};
+  return null;
+ }
+
+ /* catch-up: مقارنة اللستة المحمّلة بالنسخة اللي قبلها، عشان اللي فات والسوكيت كان واقع */
+ function diffOrders(list){
+  if(!list||!list.length)return;
+  var prev=null;try{prev=JSON.parse(localStorage.getItem(OSNAP)||'null')}catch(e){prev=null}
+  var cur={};list.forEach(function(o){cur[o.id]={c:!!o.cancelled,d:!!o.done,p:+o.price||0,a:o.addr||'',ph:o.phone||''}});
+  if(prev){
+   list.forEach(function(o){
+    var a=prev[o.id],b=cur[o.id];if(!a)return;
+    if(!a.c&&b.c)push({k:'oc:'+o.id,t:'أوردر اتلغى',b:'#'+o.id,ts:Date.now()});
+    else if(!a.d&&b.d)push({k:'od:'+o.id,t:'أوردر اتسلّم',b:'#'+o.id,ts:Date.now()});
+    else if(a.p!==b.p||a.a!==b.a||a.ph!==b.ph)push({k:'oe:'+o.id+':'+b.p,t:'أوردر اتعدل',b:'#'+o.id+(a.p!==b.p?' · '+money(a.p)+' ← '+money(b.p)+' ج':''),ts:Date.now()});
+   });
+  }
+  try{localStorage.setItem(OSNAP,JSON.stringify(cur))}catch(e){}
+ }
+ function diffRest(list){
+  if(!list||!list.length)return;
+  var prev=null;try{prev=JSON.parse(localStorage.getItem(RSNAP)||'null')}catch(e){prev=null}
+  var cur={};list.forEach(function(r){cur[r.id]={s:r.status||'',p:+r.price||0,a:r.addr||'',ph:r.phone||'',c:r.cancelled_ts||0,d:r.done_ts||0,as:r.assigned_ts||0}});
+  if(prev){
+   list.forEach(function(r){
+    var a=prev[r.id],b=cur[r.id];if(!a)return;
+    var id=r.id;
+    if(a.s!==b.s){
+     if(b.s==='cancelled')push({k:'rc:'+id+':'+b.c,t:'طلب مطعم اتلغى',b:'#'+id,ts:Date.now()});
+     else if(b.s==='assigned')push({k:'ra:'+id+':'+b.as,t:'الكابتن استلم طلب',b:'#'+id+(r.cap_name?' · '+r.cap_name:''),ts:Date.now()});
+     else if(b.s==='done')push({k:'rd:'+id+':'+b.d,t:'طلب مطعم اتسلّم',b:'#'+id,ts:Date.now()});
+    }else if(a.p!==b.p||a.a!==b.a||a.ph!==b.ph){
+     push({k:'re:'+id+':'+(r.edited_ts||0),t:'طلب مطعم اتعدل',b:'#'+id,ts:Date.now()});
+    }
+   });
+  }
+  try{localStorage.setItem(RSNAP,JSON.stringify(cur))}catch(e){}
+ }
+ function diffAccounts(list){
+  var AK='tayar_sa_asnap';
+  var prev=null;try{prev=JSON.parse(localStorage.getItem(AK)||'null')}catch(e){prev=null}
+  var cur={};(list||[]).forEach(function(a){cur[a.user_id||a.id||a.email]=1});
+  if(prev)Object.keys(cur).forEach(function(k){if(!prev[k])push({k:'ac:'+k,t:'حساب جديد',b:'',ts:Date.now()})});
+  try{localStorage.setItem(AK,JSON.stringify(cur))}catch(e){}
+ }
+
+ /* الرسم */
+ function paintList(){
+  var box=document.getElementById('ntBody');if(!box)return;
+  if(!IT.length){box.innerHTML='<div class="empty" style="padding:24px 8px;text-align:center;color:var(--mu)">مفيش إشعارات لسه</div>';return}
+  box.innerHTML=IT.map(function(x,i){
+   return '<div class="nrow" data-i="'+i+'" style="display:flex;gap:10px;align-items:flex-start;padding:11px 6px;border-bottom:1px solid var(--br);cursor:pointer">'+
+    '<span style="width:7px;height:7px;border-radius:50%;margin-top:6px;flex:none;background:'+(x.seen?'var(--br)':'#e35a00')+'"></span>'+
+    '<div style="min-width:0;flex:1"><div style="font-weight:800;font-size:13.5px">'+esc(x.t)+'</div>'+(x.b?'<div style="font-size:12px;color:var(--mu);margin-top:2px">'+esc(x.b)+'</div>':'')+'</div>'+
+    '<time style="font-size:11px;color:var(--mu);flex:none">'+tm(x.ts)+'</time></div>';
+  }).join('');
+ }
+ function openSheet(){
+  paintList();
+  document.getElementById('shNt').classList.add('on');
+  IT.forEach(function(x){x.seen=1});save();badge();
+ }
+ function closeSheet(){var e=document.getElementById('shNt');if(e)e.classList.remove('on')}
+
+ /* تحديث الشاشة اللي قدامه على الحدث + تغذية الجرس */
+ async function bellSync(){
+  try{
+   var a=await sb.from('rest_orders').select('id,status,price,addr,phone,office_name,cap_name,ts,assigned_ts,done_ts,cancelled_ts,edited_ts').order('ts',{ascending:false}).limit(40);
+   if(a&&!a.error)diffRest(a.data||[]);
+  }catch(e){}
+  try{
+   var b=await sb.from('orders').select('id,price,addr,phone,cancelled,done,ts').order('ts',{ascending:false}).limit(40);
+   if(b&&!b.error)diffOrders(b.data||[]);
+  }catch(e){}
+ }
+ window.saBellSync=bellSync;
+ var touchT=null,pending={};
+ window.saTouch=function(kind){
+  pending[kind||'x']=1;
+  clearTimeout(touchT);
+  touchT=setTimeout(function(){
+   pending={};
+   try{if(document.hidden||window.__bye){window.__saDirty=true;return}}catch(e){}
+   try{bellSync()}catch(e){}
+   try{
+    if(typeof tab==='undefined')return;
+    if(tab==='ov')refresh();
+    if(tab==='ord'){if(ORDVIEW==='dist')loadRest();else refreshOrders()}
+    if(tab==='st'){if(STVIEW==='cap')refreshSt();else refreshRst()}
+   }catch(e){}
+  },1200);
+ };
+ document.addEventListener('visibilitychange',function(){
+  try{if(!document.hidden&&window.__saDirty){window.__saDirty=false;bellSync()}}catch(e){}
+ });
+ window.addEventListener('online',function(){try{bellSync()}catch(e){}});
+
+ /* ربط الجرس والشيت */
+ document.getElementById('ntB').onclick=openSheet;
+ document.getElementById('ntClose').onclick=closeSheet;
+ document.getElementById('ntBody').onclick=function(e){
+  var r=e.target.closest&&e.target.closest('.nrow');if(!r)return;
+  closeSheet();try{tab='ord';paint();window.scrollTo(0,0)}catch(x){}
+ };
+ window.saBell={push:push,badge:badge,items:function(){return IT},open:openSheet};
+
+ /* الكاتش-أب: كل تحديث لليستة بيقارن بالنسخة القديمة */
+ try{
+  var _ro=refreshOrders;refreshOrders=async function(){var x=await _ro.apply(this,arguments);try{diffOrders(ORD)}catch(e){}return x};
+  var _lr=loadRest;loadRest=async function(){var x=await _lr.apply(this,arguments);try{diffRest(REST)}catch(e){}return x};
+  var _ra=refreshAcc;refreshAcc=async function(){var x=await _ra.apply(this,arguments);try{diffAccounts(ACC)}catch(e){}return x};
+ }catch(e){}
+ badge();
+})();
+</script>
 </body>
 </html>
