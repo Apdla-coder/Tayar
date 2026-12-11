@@ -457,6 +457,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <button class="btn s" id="pfcl">إغلاق</button>
 </div></div>
 <div class="sh" id="cf"><div class="pn">
+<div id="buildBox" style="margin:0 0 10px;padding:10px 12px;border-radius:12px;background:rgba(255,107,26,.1);border:1px solid rgba(255,107,26,.35);font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:8px"><span>نسخة الصفحة: <b id="buildNum">—</b></span><button type="button" id="forceUpd" style="border:0;background:#ff6b1a;color:#fff;border-radius:9px;padding:7px 10px;font:inherit;font-size:12px;font-weight:800">تحديث قسري</button></div><div style="font-size:11px;opacity:.7;margin:-6px 0 10px">التحديث القسري بيمسح الكاش وكل نسخ التحديث المخزّنة ويعيد تحميل الصفحة من الشبكة.</div>
 <h3>الملف الشخصي</h3>
 <label>اسم الكابتن</label><input id="cap" placeholder="اسمك">
 <div class="row" style="margin-top:10px"><button class="btn" style="background:var(--bl);margin:0;font-size:14px" onclick="$('fph').click()">صورتي</button><button class="btn" style="background:var(--bl);margin:0;font-size:14px" onclick="$('flg').click()">لوجو المطعم</button></div>
@@ -1694,6 +1695,29 @@ function paintDiag(){
   var d=new Date(x.t);
   return '<div style="font-size:11.5px;opacity:.85">'+d.getHours()+':'+('0'+d.getMinutes()).slice(-2)+' · '+esc(String(x.k))+' · '+esc(x.n)+(x.ms?' · '+x.ms+' مللي':'')+'</div>'}).join('');
 }
+function showUpdBar(){
+ if(document.getElementById('updBar'))return;
+ var d=document.createElement('div');d.id='updBar';
+ d.style.cssText='position:fixed;left:10px;right:10px;bottom:12px;z-index:9500;background:#0b7a3b;color:#fff;border-radius:12px;padding:12px 14px;font:inherit;font-weight:800;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer';
+ d.textContent='فيه تحديث جديد · اضغط للتحديث';
+ d.onclick=function(){try{window.tayarForceUpdate()}catch(e){}};
+ document.body.appendChild(d);
+}
+function checkVersion(){
+ try{
+  fetch('build.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
+   var v=String(t||'').trim();
+   if(v&&window.TAYAR_BUILD&&v!==window.TAYAR_BUILD)showUpdBar();
+  }).catch(function(){});
+ }catch(e){}
+}
+try{
+ var _bn=document.getElementById('buildNum');if(_bn)_bn.textContent=window.TAYAR_BUILD||'—';
+ var _fu=document.getElementById('forceUpd');
+ if(_fu)_fu.onclick=function(){try{window.tayarForceUpdate()}catch(e){}};
+ setTimeout(checkVersion,1500);
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(checkVersion,800)});
+}catch(e){}
 async function boot(){
  var s;try{s=await sb.auth.getSession()}catch(e){s={data:{session:null}}}
  if(!s||!s.data||!s.data.session){showAuth();return}
@@ -1958,6 +1982,7 @@ async function tayarForceUpdate(){
  var u=location.origin+location.pathname+'?v='+Date.now();
  try{location.replace(u)}catch(e){location.href=u}
 }
+window.tayarForceUpdate=tayarForceUpdate;
 document.addEventListener('click',function(e){var t=e.target;if(t&&t.id==='upd_now')tayarForceUpdate()});
 function ntPst(t){var e=$('nt_pstate');if(!e)return;if(t){e.hidden=false;e.textContent=t}else{e.hidden=true;e.textContent=''}}
 async function pushOn(){
@@ -2523,6 +2548,7 @@ async function check(){
 <script>window.TAYAR_TN_KIND={cancelled:'err',released:'err',order_cancelled:'err',order_reassigned:'err',order_taken_back:'err',order_changed:'err',error:'err'};window.TAYAR_TN_TONE={order_cancelled:'cancelled',order_reassigned:'released',order_taken_back:'released',order_changed:'released',order_new:'order_new',offer_new:'order_new',office_new:'attention',captain_new:'attention'};</script>
 <script>/* حماية من إعادة تحميل الصفحة المتكررة: لو حصل تحميل كامل قبل ٢٠ ثانية، منعملوش تاني */
 window.TAYAR_BUILD='2026-12-12-b';
+try{var _bnx=document.getElementById('buildNum');if(_bnx)_bnx.textContent=window.TAYAR_BUILD}catch(e){}
 window.tayarDiag=function(kind,name,ms){try{var a=JSON.parse(localStorage.getItem('tayar_diag')||'[]');a.push({k:kind,n:String(name||'').slice(0,40),ms:Math.round(ms||0),t:Date.now()});if(a.length>5)a=a.slice(-5);localStorage.setItem('tayar_diag',JSON.stringify(a))}catch(e){}};
 window.addEventListener('error',function(e){try{if(window.TY&&TY.toast)TY.toast('حصل خطأ غير متوقع: '+String((e&&e.message)||'').slice(0,50),'err',6000)}catch(_){}});
 window.withTimeout=function(p,ms,label){return new Promise(function(res,rej){var done=false;var t=setTimeout(function(){if(done)return;done=true;rej(new Error('timeout '+(label||'')))},ms);try{Promise.resolve(p).then(function(v){if(done)return;done=true;clearTimeout(t);res(v)},function(e){if(done)return;done=true;clearTimeout(t);rej(e)})}catch(e){if(!done){done=true;clearTimeout(t);rej(e)}}})};
