@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-11-104 -->
+<!-- TYBU-2026-12-11-105 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -817,6 +817,8 @@ if($('lo'))$('lo').onclick=function(){window.__bye=true;clearInterval(tmr);try{c
 window.addEventListener('visibilitychange',function(){if(!document.hidden&&uid){if(ch)resync();else chStart()}});
 setInterval(function(){if(uid&&!document.hidden)try{resync2()}catch(e){}},60000);
 window.addEventListener('online',function(){if(!uid)return;try{chStart()}catch(e){}try{resync2()}catch(e){}});
+var __wd=Date.now();
+setInterval(function(){var nn=Date.now();if(nn-__wd>45000){try{chStart()}catch(e){}try{resync2()}catch(e){}}__wd=nn},5000);
 
 boot();
 </script>
