@@ -807,9 +807,13 @@ async function loadData(){
 async function reloadData(){
  LASTLOAD=Date.now();
  if(!uid||window.__bye)return;
- await kick();
+ try{await withTimeout(kick(),8000,'kick')}catch(e){}
  if(pendingN()&&Date.now()-(Q[0]&&Q[0].firstAt||0)<45000){paintSync();return}
- var ok=await loadData();await loadRestMap();applyProf();paintOffice();render();paintSync();
+ var ok=false;
+ try{ok=await withTimeout(loadData(),12000,'load')}catch(e){ok=false}
+ try{await withTimeout(loadRestMap(),8000,'rest')}catch(e){}
+ /* الرسم بيحصل مهما حصل، عشان الصفحة ما تعلّقش على تحميل */
+ try{applyProf();paintOffice();render();paintSync()}catch(e){}
  if(!ok)TY.toast('لسه مفيش اتصال','err')}
 window.addEventListener('online',function(){Q.forEach(function(x){x.tries=0});reloadData()});
 window.addEventListener('offline',function(){paintSync()});
@@ -2318,7 +2322,10 @@ if(isNative())apkCheck();
     if(window.TY&&TY.toast)TY.toast(r.error.message,'err');close();if(/أوردرات شغالة|لسه مخلصش/.test(String(r.error.message||'')))setTimeout(function(){try{busyInfo()}catch(e){}},300);return}
    if(window.TY&&TY.toast)TY.toast('الطلب جالك · استلمه من '+(o.rest_name||'المطعم'),'ok');
    seen[o.id]=Date.now();sv();close();
-   try{await reloadData()}catch(e){}
+   /* بنرسم على طول من غير ما نستنى الشبكة، والتحديث بييجي في الخلفية */
+   try{render()}catch(e){}
+   setTimeout(function(){try{reloadData()}catch(e){}},0);
+   setTimeout(function(){try{check()}catch(e){}},900);
   };
  }
 
@@ -2447,6 +2454,7 @@ async function check(){
 </script>
 <script>window.TAYAR_TN_KIND={cancelled:'err',released:'err',order_cancelled:'err',order_reassigned:'err',order_taken_back:'err',order_changed:'err',error:'err'};window.TAYAR_TN_TONE={order_cancelled:'cancelled',order_reassigned:'released',order_taken_back:'released',order_changed:'released',order_new:'order_new',offer_new:'order_new',office_new:'attention',captain_new:'attention'};</script>
 <script>/* حماية من إعادة تحميل الصفحة المتكررة: لو حصل تحميل كامل قبل ٢٠ ثانية، منعملوش تاني */
+window.withTimeout=function(p,ms,label){return new Promise(function(res,rej){var done=false;var t=setTimeout(function(){if(done)return;done=true;rej(new Error('timeout '+(label||'')))},ms);try{Promise.resolve(p).then(function(v){if(done)return;done=true;clearTimeout(t);res(v)},function(e){if(done)return;done=true;clearTimeout(t);rej(e)})}catch(e){if(!done){done=true;clearTimeout(t);rej(e)}}})};
 window.skipReload=function(why){try{var last=+localStorage.getItem('tayar_rl_ts')||0;if(Date.now()-last<20000)return true;localStorage.setItem('tayar_rl_ts',String(Date.now()));localStorage.setItem('tayar_rl_why',why)}catch(e){}return false};</script>
 <script src="tayar-notify.js"></script>
 <script>
