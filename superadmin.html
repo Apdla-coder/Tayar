@@ -924,6 +924,46 @@ function renderAcc(){
  $('accList').innerHTML=L.length?L.map(function(a){var st=STM[a.user_id];return st?accCapCard(a,st):accOfCard(a)}).join('')
   :empty('👥',qAcc?'مفيش نتايج':'مفيش حسابات',qAcc?'جرّب كلمة تانية':'');
 }
+function openDelSheet(who,id,chk){
+ var b=chk.blockers||[];
+ var names={platform_admin:'حساب مالك منصة',owns_office:'مالك مطعم أو مكتب',office_admin:'أدمن على مطعم أو مكتب',multiple_offices:'مربوط بأكتر من مطعم',orders:'عليه أوردرات',rest_orders:'عليه طلبات مطعم',shifts:'عليه شفتات'};
+ var why=b.map(function(k){return names[k]||('مرتبط بـ '+k)});
+ var el=document.getElementById('shDel');
+ if(el)el.remove();
+ var d=document.createElement('div');d.className='sh on';d.id='shDel';
+ var head='<h3>حذف الحساب</h3><div class="note" style="margin-top:0">الحساب: <b>'+esc(who)+'</b></div>';
+ if(chk.eligible){
+  d.innerHTML='<div class="pn" style="max-height:92vh;overflow:auto">'+head+
+   '<div style="background:rgba(22,163,74,.10);border:1px solid rgba(22,163,74,.28);border-radius:14px;padding:12px;margin:14px 0;font:800 13px/1.7 Tajawal,sans-serif;color:var(--ok)">الحساب ده ماعليهوش شغل ولا ارتباطات</div>'+
+   '<h3 style="margin-top:16px;font-size:15px">هيتشال مع الحساب</h3><div class="note" style="margin-top:0">الحساب نفسه · البروفايل · العضوية · الإشعارات · ربطه بكباتن المطاعم</div>'+
+   '<h3 style="margin-top:16px;font-size:15px">مفيش حاجة تانية</h3><div class="note" style="margin-top:0">مفيش أوردرات ولا شفتات ولا تصفيات ولا ملكية مطعم.</div>'+
+   '<div style="background:rgba(220,38,38,.08);border:1px solid rgba(220,38,38,.25);border-radius:14px;padding:12px;margin:14px 0;font:800 13px/1.7 Tajawal,sans-serif;color:var(--bad)">الحذف نهائي ومش بيرجع.</div>'+
+   '<button class="btn r" id="delGo">احذف الحساب نهائي</button><button class="btn s" id="delX">رجوع</button></div>';
+ }else{
+  d.innerHTML='<div class="pn" style="max-height:92vh;overflow:auto">'+head+
+   '<div style="background:rgba(220,38,38,.08);border:1px solid rgba(220,38,38,.25);border-radius:14px;padding:12px;margin:14px 0;font:800 13px/1.7 Tajawal,sans-serif;color:var(--bad)">مش هينفع الحذف دلوقتي</div>'+
+   '<div class="note" style="margin-top:0">'+why.map(function(x){return '· '+esc(x)}).join('<br>')+'</div>'+
+   '<h3 style="margin-top:16px;font-size:15px">اللي ممكن تعمله</h3><div class="note" style="margin-top:0">«إيقاف» بيمنع الدخول والتجديد ويسيب كل السجلات زي ما هي، وقابل للرجوع.</div>'+
+   '<button class="btn r" id="delBan">إيقاف الحساب</button><button class="btn s" id="delX">رجوع</button></div>';
+ }
+ document.body.appendChild(d);
+ var x=document.getElementById('delX');if(x)x.onclick=function(){d.remove()};
+ var ban=document.getElementById('delBan');
+ if(ban)ban.onclick=async function(){
+  if(!(await TY.confirm({icon:'⏸',kind:'warn',danger:true,title:'توقف الحساب؟',text:'مش هيقدر يدخل التطبيق لحد ما تشغله تاني، وبياناته هتفضل زي ما هي.',ok:'إيقاف الحساب',cancel:'رجوع'})))return;
+  try{await api('set_banned',{user_id:id,banned:true});toast('اتوقف')}catch(e){toast(e.message||'مش قادرين','err');return}
+  d.remove();await refresh();
+ };
+ var go=document.getElementById('delGo');
+ if(go)go.onclick=async function(){
+  var t=await TY.prompt({icon:'🗑️',kind:'warn',danger:true,title:'تأكيد الحذف النهائي',text:'اكتب DELETE في الخانة عشان تأكد.',input:{placeholder:'DELETE'},ok:'احذف نهائي',cancel:'رجوع'});
+  if(t===null)return;
+  if(String(t).trim().toUpperCase()!=='DELETE'){toast('التأكيد غلط، ماتحذفش','err');return}
+  go.disabled=true;
+  try{var r=await sb.rpc('tayar_cap_delete',{p_user:id});if(r&&r.error)throw new Error(r.error.message)}catch(e){go.disabled=false;toast(e.message||'مش قادرين نحذف','err');return}
+  d.remove();toast('اتحذف');await refresh();
+ };
+}
 function openSettle(uid){
  var st=STM[uid];if(!st)return;
  var a=ACC.filter(function(x){return x.user_id===uid})[0]||{};
@@ -1445,15 +1485,11 @@ document.addEventListener('click',async function(e){
    if(b&&!(await TY.confirm({icon:'⏸',kind:'warn',danger:true,title:'توقف الحساب؟',text:'مش هيقدر يدخل التطبيق لحد ما تشغله تاني، وأوردراته وبياناته هتفضل زي ما هي.',ok:'إيقاف الحساب',cancel:'رجوع'})))return;
    await apiB(el,'set_banned',{user_id:g('data-ban'),banned:b});toast(b?'اتوقف':'اتشغل',b?'':'ok');await refresh();return}
   if(g('data-del')){
-   var t=await TY.prompt({icon:'🗑️',kind:'warn',danger:true,title:'حذف الحساب نهائي؟',text:'الحساب '+(g('data-who2')||'')+' هيتحذف نهائي ومش هيرجع. الأوردر اللي لسه ماستلمهوش هيرجع للطلبات السريعة، واللي استلمه هيتلغي.\nاكتب DELETE في الخانة عشان تأكد.',input:{placeholder:'DELETE'},ok:'احذف نهائي',cancel:'رجوع'});
-   if(t===null)return;
-   if(String(t).trim().toUpperCase()!=='DELETE'){toast('التأكيد غلط، ماتحذفش','err');return}
-   var sp=spinOn(btnOf(el)),rr;try{rr=await sb.rpc('tayar_cap_delete',{p_user:g('data-del')})}finally{sp()}
-   if(rr.error)throw new Error(rr.error.message);
-   var dd=rr.data||{},m='اتحذف';
-   if(dd.released)m+=' · '+dd.released+' رجع للطلبات';
-   if(dd.cancelled)m+=' · '+dd.cancelled+' اتلغى';
-   toast(m);await refresh();return}
+   var sp=spinOn(btnOf(el)),ck=null;
+   try{ck=await sb.rpc('tayar_cap_delete_check',{p_user:g('data-del')})}catch(e){ck=null}finally{sp()}
+   if(!ck||ck.error){TY.alert({icon:'🛠️',kind:'warn',title:'الحذف الآمن مش مفعّل لسه',text:'السيرفر لسه على النسخة القديمة. شغّل ملف 96 الأول، وبعدها الحذف يبقى متاح. حسابك ما اتغيّرش.',ok:'تمام'});return}
+   openDelSheet(g('data-who2')||'',g('data-del'),ck.data||{});
+   return}
   if(g('data-delof')){
    if(!(await TY.confirm({icon:'🗑️',kind:'warn',danger:true,title:'حذف المكتب؟',text:'«'+(g('data-name')||'')+'» هيتشال مع الأعضاء وأكواد الدعوة، وأوردرات الكباتن بتفضل موجودة في حسابهم.',ok:'احذف المكتب',cancel:'رجوع'})))return;
    await apiB(el,'delete_office',{id:g('data-delof')});toast('اتحذف المكتب');$('shDet').classList.remove('on');await refresh();return}
