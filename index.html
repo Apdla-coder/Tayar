@@ -619,8 +619,11 @@ var TY=(function(){
     if(!tt){tt=document.createElement('div');tt.className='ty-tst';tt.innerHTML='<div></div>';document.body.appendChild(tt);tl=tt.firstChild}
     tt.className='ty-tst'+(kind==='err'?' err':kind==='ok'?' ok':'');
     tl.innerHTML=(kind==='err'?'<span class="i">⚠️</span>':kind==='ok'?'<span class="i">✅</span>':'')+'<span>'+esc(msg)+'</span>';
+    tt.style.display='';
     requestAnimationFrame(function(){tt.classList.add('on')});
     clearTimeout(tt._h);tt._h=setTimeout(function(){tt.classList.remove('on')},ms||2600);
+    /* شبكة أمان: لو الشريط فضل ظاهر لأي سبب بيتشال بالعافية */
+    clearTimeout(tt._k);tt._k=setTimeout(function(){try{tt.classList.remove('on');tt.style.display='none'}catch(e){}},((ms||2600)+800));
   }
   return {
     alert:function(o){if(typeof o==='string')o={title:'',text:o};o.cancel=false;o.ok=o.ok||'تمام';return open(o)},
@@ -1159,7 +1162,7 @@ async function rpick(oid,btn){
  var rj=RMAP[oid];if(!rj)return;
  var sp=TYBU.spin(btn);
  try{
-  var res=await sb.rpc('tayar_rest_pick',{p_id:rj.id});
+  var res=await withTimeout(sb.rpc('tayar_rest_pick',{p_id:rj.id}),15000,'pick');
   if(res&&res.error){
    var em=String(res.error.message||'');
    if(/انتهى|اتسلّم|اتلغى|مش موجود/.test(em)){
@@ -1169,6 +1172,9 @@ async function rpick(oid,btn){
     return}
    TY.toast(em||'مش قادر أسجل الاستلام','err');return}
   rj.status='picked';render();TY.toast('تمام، الطلب في إيدك · المطعم شاف إنك استلمت','ok');
+ }catch(e){
+  var tm=/timeout/i.test(String(e&&e.message||''));
+  TY.toast(tm?'السيرفر اتأخر في الرد، جرّب الاستلام تاني':'مش قادر أسجل الاستلام',tm?'warn':'err',6000);
  }finally{sp()}
 }
 function actBtn(o){
@@ -2317,8 +2323,10 @@ if(isNative())apkCheck();
   $('rGo').onclick=async function(){
    busy=true;this.disabled=true;this.textContent='بنستلم...';
    close();try{TY.toast('بنجهز الأوردر…','ok',1600)}catch(e){}
-   var r=await sb.rpc('tayar_rest_accept',{p_id:o.id});
-   if(r.error){this.disabled=false;this.textContent='استلم الطلب';
+   var r=null;
+   try{r=await withTimeout(sb.rpc('tayar_rest_accept',{p_id:o.id}),20000,'accept')}
+   catch(e){busy=false;this.disabled=false;this.textContent='استلم الطلب';TY.toast('السيرفر اتأخر في الرد، جرّب الاستلام تاني','warn',6000);return}
+   if(r&&r.error){this.disabled=false;this.textContent='استلم الطلب';
     if(window.TY&&TY.toast)TY.toast(r.error.message,'err');close();if(/أوردرات شغالة|لسه مخلصش/.test(String(r.error.message||'')))setTimeout(function(){try{busyInfo()}catch(e){}},300);return}
    if(window.TY&&TY.toast)TY.toast('الطلب جالك · استلمه من '+(o.rest_name||'المطعم'),'ok');
    seen[o.id]=Date.now();sv();close();
