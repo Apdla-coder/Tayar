@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-11-89 -->
+<!-- TYBU-2026-12-11-90 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -487,7 +487,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>صوت الطلبات الجديدة (مطعم / سريع)</label><select id="nt_snd"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
 <button class="btn" id="upd_now" type="button" style="margin-top:8px">تحديث النسخة</button>
-<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-11-89</div>
+<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-11-90</div>
 </div></div>
 <div class="grp" id="grpComm" style="display:none"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
 <label>اسم الجهة (مطعم / مكتب)</label><input id="cname" placeholder="المطعم">
@@ -797,7 +797,7 @@ async function loadDebt(){
  try{renderHead()}catch(e){}}
 async function debtOk(){
  await loadDebt();
- if(DEBT>0&&!window.__debtTold){window.__debtTold=1;try{TY.toast('عليك '+n(DEBT)+' ج عمولة لسه ماتصفّتش، هتفضل ظاهرة على حسابك لحد ما طيار يصفّيها','err')}catch(e){}}
+ if(DEBT>0){try{TY.alert({icon:'⛔',kind:'warn',title:'عليك مبلغ لطيّار',text:'عليك '+n(DEBT)+' ج عمولة لسه ماتصفّتش. لازم طيّار يصفّيها معاك قبل ما تفتح شفت جديد.',ok:'تمام'})}catch(e){}return false}
  return true}
 async function loadData(){
  try{
@@ -1068,7 +1068,7 @@ function renderHead(){
  $('shb').className='shb'+(a?' on':'');
  if(!a&&pend){$('shb').innerHTML='<div><b>بنسجل إنهاء الشفت…</b><div class="sub">مستنيين السيرفر يرد. الشفت هيفضل مفتوح لحد ما الحفظ يتم.</div></div>';return}
  $('shb').innerHTML=a?'<div><b>الشفت شغال</b><div class="sub">من '+tm(a.start_ts)+' · مدة '+hm(dur(a))+(DEBT>0?' · <span style="color:#e35a00">عليك '+n(DEBT)+' ج عمولة</span>':'')+'</div></div><button class="end" onclick="toggleShift()">إنهاء الشفت</button>'
-  :(DEBT>0?'<div><b>مفيش شفت شغال</b><div class="sub" style="color:#e35a00">عليك '+n(DEBT)+' ج عمولة لسه ماتصفّتش — طيار هيصفّيها معاك</div></div><button onclick="toggleShift()">ابدأ الشفت</button>'
+  :(DEBT>0?'<div><b>مفيش شفت شغال</b><div class="sub" style="color:#e35a00">عليك '+n(DEBT)+' ج عمولة لسه ماتصفّتش — لازم طيّار يصفّيها قبل ما تفتح شفت جديد</div></div><button disabled style="opacity:.45;cursor:default">ابدأ الشفت</button>'
      :'<div><b>مفيش شفت شغال</b><div class="sub">ابدأ الشفت عشان تسجل أوردرات</div></div><button onclick="toggleShift()">ابدأ الشفت</button>');
 }
 function renderLight(){renderHead()}
