@@ -804,10 +804,11 @@ async function debtOk(){
  await loadDebt();
  if(DEBT>0){try{TY.alert({icon:'⛔',kind:'warn',title:'عليك مبلغ لطيّار',text:'عليك '+n(DEBT)+' ج عمولة لسه ماتصفّتش. لازم طيّار يصفّيها معاك قبل ما تفتح شفت جديد.',ok:'تمام'})}catch(e){}return false}
  return true}
+function dedupById(a){var seen={},out=[];(a||[]).forEach(function(o){if(!o||o.id==null)return;if(seen[o.id])return;seen[o.id]=1;out.push(o)});return out}
 async function loadData(){
  try{
   var res=await Promise.all([loadProf(),pageAll('shifts','start_ts'),pageAll('orders','ts',dfBounds())]);
-  prof=res[0].p;cfg=res[0].c;shifts=res[1];orders=res[2];loadErr=false;staleAt=0;mergeQueue();cacheSave();try{await loadStl()}catch(e){}try{await loadDebt()}catch(e){}return true
+  prof=res[0].p;cfg=res[0].c;shifts=res[1];orders=dedupById(res[2]);loadErr=false;staleAt=0;mergeQueue();cacheSave();try{await loadStl()}catch(e){}try{await loadDebt()}catch(e){}return true
  }catch(e){loadErr=true;orders=[];shifts=[];prof={name:'',photo:'',logo:''};cfg=Object.assign({},DEF);cacheLoad();mergeQueue();return false}}
 async function reloadData(){
  LASTLOAD=Date.now();
@@ -988,6 +989,7 @@ function cardHTML(o,PI,head){
  if(PI[o.id])fl.push('<span class="usb'+(PI[o.id]===2?' bad':'')+'">'+(PI[o.id]===2?'ماتحفظش':'لسه ما اتحفظش')+'</span>');
  if(rj&&rj.problem_reason)fl.push('<span class="usb bad">⚠️ مشكلة</span>');
  if(rj&&rj.status!=='done'&&!o.done&&!rj.done_proof_url)fl.push('<span class="usb">الريسيت مطلوب وقت التسليم</span>');
+ if(rj&&rj.status==='picked'&&!o.done)fl.push('<span class="usb">معاك من المطعم</span>');
  var meta='أوردر '+n(o.price)+' + شحن '+n(o.fee)+(+o.comm?' · عمولة '+n(o.comm):'')+' · '+tm(o.ts);
  var acts;
  if(o.cancelled){
@@ -1099,6 +1101,7 @@ function render(){
  var L=filt(),LC=L.filter(function(o){return !o.cancelled}),cnt=LC.length,cc=0,ccr=0,sales=0,fees=0,cm=0,dn=0,SH=shiftsIn(),ms=0,days={},rfw=0;
  L.forEach(function(o){if(o.cancelled){if(retF(o))ccr++;else cc++}rfw+=retF(o)});
  LC.forEach(function(o){if(!o.done)return;dn++;sales+=+o.price;fees+=+o.fee;cm+=+o.comm||0});
+ if(dn>cnt)dn=cnt;
  SH.forEach(function(s){ms+=dur(s);days[dk(new Date(s.start_ts))]=1});
  var nd=Object.keys(days).length,net=n(fees-cm+rfw);
  var T=function(l,v,i,c,k){return '<div class="st'+(c?' '+c:'')+(k?' '+k:'')+'">'+(i?ico(i):'')+'<span>'+l+'</span><b>'+v+'</b></div>'};
@@ -1199,6 +1202,7 @@ function actBtn(o){
  if(!o.done&&puState(o.id)==='up')return '<button class="dn" disabled style="opacity:.6;cursor:default">'+ico('check')+'بنسجل التسليم…</button>';
  if(!o.done&&puState(o.id)==='bad')return '<button class="un" onclick="retryProof('+o.id+')">'+ico('undo')+'مش متسجل · صوّر تاني</button>';
  if(!o.done&&!own&&needData(o).length)return '<button class="un" onclick="'+(rj?'editRest(':'editOwn(')+o.id+')">'+ico('edit')+'كمّل بيانات الأوردر</button>';
+ if(!o.done&&rj&&rj.status==='picked')return '<button class="dn" onclick="tg('+o.id+')">'+ico('check')+'سلّم الطلب للعميل</button>';
  return '<button class="'+(o.done?'un':'dn')+'" onclick="tg('+o.id+')">'+ico(o.done?'undo':'check')+(o.done?'تراجع':'تم التسليم')+'</button>';
 }
 function tailAct(o){
