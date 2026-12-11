@@ -441,6 +441,14 @@ body{padding-bottom:86px}
 <div class="note" id="setWho" style="margin-top:0"></div>
 <div class="code" id="setSql" hidden></div>
 <div class="mini" id="setCopyWrap" hidden><button class="p" id="setCopy">📋 انسخ سطر المالك</button></div>
+<h3 style="margin-top:22px;font-size:15px">كلمة السر</h3>
+<div class="note" style="margin-top:0">بتغيّر كلمة سر حسابك انت.</div>
+<label>كلمة السر الجديدة</label>
+<input id="mePw1" dir="ltr" type="password" autocomplete="new-password" placeholder="كلمة سر طويلة ومتفردة">
+<label>تأكيد كلمة السر</label>
+<input id="mePw2" dir="ltr" type="password" autocomplete="new-password" placeholder="اكتبها تاني">
+<div class="note" style="margin-top:-6px">استخدم كلمة سر طويلة ومختلفة عن أي حاجة بتستخدمها في مكان تاني.</div>
+<button class="btn" id="mePwSave">حفظ كلمة السر الجديدة</button>
 <h3 style="margin-top:22px;font-size:15px">معلومات</h3>
 <div class="note">
 • كل الأوامر بتمرق من دالة واحدة في قاعدة البيانات، ومفيش مفتاح سري في الصفحة.<br>
@@ -1376,6 +1384,18 @@ $('tabs').onclick=function(e){
 $('gb').onclick=function(){$('shSet').classList.add('on')};
 $('setClose').onclick=function(){$('shSet').classList.remove('on')};
 $('setRefresh').onclick=async function(){this.disabled=true;var sp=spinOn(this);try{await refresh();await refreshOrders()}finally{sp();this.disabled=false};toast('اتحدث ✅')};
+$('mePwSave').onclick=async function(){
+ var a=$('mePw1').value,b=$('mePw2').value;
+ if(!a){toast('اكتب كلمة السر الجديدة','err');return}
+ if(a!==b){toast('كلمتين السر مش زي بعض','err');return}
+ this.disabled=true;var old=this.textContent;this.textContent='بنحفظ...';
+ try{
+  var r=await sb.auth.updateUser({password:a});
+  if(r&&r.error){toast(r.error.message||'مش قادرين نحفظ كلمة السر','err');return}
+  $('mePw1').value='';$('mePw2').value='';toast('اتغيّرت كلمة السر','ok');
+ }catch(e){toast('حصلت مشكلة في الاتصال، جرّب تاني','err')}
+ finally{this.disabled=false;this.textContent=old}
+};
 $('setOut').onclick=function(){window.__bye=true;try{var so=sb.auth.signOut({scope:'local'});if(so&&so.catch)so.catch(function(){})}catch(e){}clearAuthStore();try{var so2=sb.auth.signOut();if(so2&&so2.catch)so2.catch(function(){})}catch(e){}$('shSet').classList.remove('on');showLogin()};
 $('setCopy').onclick=function(){copy($('setSql').textContent)};
 $('fab').onclick=function(){openOf(null)};
