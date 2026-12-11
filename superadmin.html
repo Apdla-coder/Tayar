@@ -926,7 +926,7 @@ function renderAcc(){
 }
 function openDelSheet(who,id,chk){
  var b=chk.blockers||[];
- var names={platform_admin:'حساب مالك منصة',owns_office:'مالك مطعم أو مكتب',office_admin:'أدمن على مطعم أو مكتب',multiple_offices:'مربوط بأكتر من مطعم',orders:'عليه أوردرات',rest_orders:'عليه طلبات مطعم',shifts:'عليه شفتات'};
+ var names={platform_admin:'حساب مالك منصة، مش بيتحذف',owns_office:'صاحب مطعم أو مكتب. حذفه بيمسح المكتب نفسه مع أوردراته وأكواد الدعوة والتصفيات',office_admin:'أدمن على مطعم أو مكتب، وده بيمسح شغل ناس تانية',multiple_offices:'مربوط بأكتر من مطعم',orders:'عليه أوردرات مسجلة',rest_orders:'عليه طلبات مطعم مسجلة',shifts:'عليه شفتات',settlements:'عليه تصفيات أو عمولات'};
  var why=b.map(function(k){return names[k]||('مرتبط بـ '+k)});
  var el=document.getElementById('shDel');
  if(el)el.remove();
