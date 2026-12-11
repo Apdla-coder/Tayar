@@ -2350,6 +2350,8 @@ function chkArm(){
 async function check(){
   if(!window.uid)return;
   watch();
+  /* لو الشيت بتاع العرض مش مفتوح فعلاً، منخليش الحالة عالقة تمنع أي طلب جديد */
+  if(offered){var _sh=$('rOff');if(!_sh||!_sh.classList.contains('on'))close()}
   if(document.hidden||offered)return;
   if(!lastBlk||Date.now()-lastBlk>45000){lastBlk=Date.now();await loadBlock()}
   if(blocked)return;
@@ -2386,10 +2388,10 @@ async function check(){
   try{if(window.__capCh){try{sb.removeChannel(window.__capCh)}catch(e){}window.__capCh=null}}catch(e){}
   try{
    var ch=sb.channel('rest-offers-'+uid)
-    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'rest_orders',filter:'offer_cap=eq.'+uid},function(){check()})
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'rest_orders',filter:'offer_cap=eq.'+uid},function(){try{soft()}catch(e){}check()})
     .on('postgres_changes',{event:'UPDATE',schema:'public',table:'rest_orders',filter:'cap_id=eq.'+uid},function(p){try{capAssign(p)}catch(e){try{capCheck()}catch(_){}}})
-    .on('postgres_changes',{event:'INSERT',schema:'public',table:'rest_orders'},function(){check()})
-    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'rest_orders',filter:'pool=eq.open'},function(){check()})
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'rest_orders'},function(){try{soft()}catch(e){}check()})
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'rest_orders',filter:'pool=eq.open'},function(){try{soft()}catch(e){}check()})
     .on('postgres_changes',{event:'*',schema:'public',table:'orders',filter:'user_id=eq.'+uid},function(p){try{var id=p&&p.new&&p.new.id;if(id)syncOne(id);else soft()}catch(e){soft()}})
     .on('postgres_changes',{event:'*',schema:'public',table:'rest_orders',filter:'cap_id=eq.'+uid},function(p){try{capAssign(p)}catch(e){try{capCheck()}catch(_){}}})
     .on('postgres_changes',{event:'*',schema:'public',table:'shifts',filter:'user_id=eq.'+uid},function(){try{soft()}catch(e){}})
@@ -2406,6 +2408,14 @@ async function check(){
   }catch(e){watched=false}
  }
  window.tayarLive=function(){try{watch();check()}catch(e){}};
+ /* التوكن بيتجدد من نفسه للطلبات العادية، لكن السوكيت بيفضل بالتوكن القديم فيسكت من غير ما يشتكي.
+    كل ما التوكن يتجدد بنبعته للسوكيت ونعيد الاشتراك عشان الأوردرات تفضل واصلة. */
+ try{
+  sb.auth.onAuthStateChange(function(ev,sess){
+   try{if(sess&&sess.access_token&&sb.realtime&&sb.realtime.setAuth)sb.realtime.setAuth(sess.access_token)}catch(e){}
+   if(ev==='TOKEN_REFRESHED'||ev==='SIGNED_IN'){try{relive()}catch(e){}}
+  });
+ }catch(e){}
  function relive(){if(!window.uid)return;watched=false;rsTry=0;try{watch()}catch(e){}try{soft()}catch(e){}}
  var __hiddenAt=0,__wd=Date.now();
  function busyUI(){try{if(document.querySelector('.sh.on'))return true;var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return true}catch(e){}return false}
@@ -2423,13 +2433,15 @@ async function check(){
  });
  window.addEventListener('online',function(){relive()});
  setInterval(function(){if(!document.hidden&&window.uid)try{soft()}catch(e){}},60000);
+ /* لو القناة مش مفتوحة والتطبيق قدامه، نعيد الاشتراك من غير ما نستنى المستخدم */
+ var __chBad=0;setInterval(function(){if(document.hidden||!window.uid)return;if(chState==='SUBSCRIBED'){__chBad=0;return}__chBad++;if(__chBad>=2){__chBad=0;relive()}},15000);
  /* لو التايمرات نفسها كانت موقوفة في الخلفية، أول نبضة بعد الرجوع تلاحظ الفرق */
  setInterval(function(){var nn=Date.now(),gap=nn-__wd;__wd=nn;if(gap>45000)onReturn(gap)},5000);
- setInterval(check,60000);
+ var __ckBusy=false;setInterval(function(){if(document.hidden||__ckBusy)return;__ckBusy=true;try{check().then(function(){__ckBusy=false},function(){__ckBusy=false})}catch(e){__ckBusy=false}},20000);
  document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(check,1200)});
  setTimeout(check,6000);
  var liveT=setInterval(function(){if(!window.uid)return;clearInterval(liveT);try{window.tayarLive&&window.tayarLive()}catch(e){}},500);
- setInterval(function(){var now=Date.now();for(var k in seen){if(now-seen[k]>36e5)delete seen[k]}sv()},600000);
+ setInterval(function(){var now=Date.now();for(var k in seen){if(now-seen[k]>600000)delete seen[k]}sv()},300000);
 })();
 </script>
 <script>window.TAYAR_TN_KIND={cancelled:'err',released:'err',order_cancelled:'err',order_reassigned:'err',order_taken_back:'err',order_changed:'err',error:'err'};window.TAYAR_TN_TONE={order_cancelled:'cancelled',order_reassigned:'released',order_taken_back:'released',order_changed:'released',order_new:'order_new',offer_new:'order_new',office_new:'attention',captain_new:'attention'};</script>
