@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-11-100 -->
+<!-- TYBU-2026-12-11-101 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -149,10 +149,9 @@ header .gear{width:38px;height:38px;border-radius:12px;border:1px solid var(--br
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:none;border:1px solid var(--br);background:var(--card);color:var(--mu);font:inherit;font-size:12px;font-weight:800;padding:8px 14px;border-radius:999px;cursor:pointer}
 .tabs button.on{background:rgba(255,107,26,.12);border-color:var(--pr);color:var(--pr)}
-.bnav{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--br);display:flex;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:30}
-.bnav button{flex:1;border:0;background:none;color:var(--mu);font:inherit;font-size:11.5px;font-weight:800;padding:8px 2px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
-.bnav button.on{color:var(--pr);background:rgba(255,107,26,.1)}
-.bnav b{font-size:15px;line-height:1}
+#tabs{display:flex;gap:6px;padding:6px 12px 10px;overflow:hidden}
+#tabs button{flex:1 1 0;padding:9px 2px;font-size:12px;border-radius:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+#tabs button.on{background:var(--pr)!important;border-color:var(--pr)!important;color:#fff!important}
 body{padding-bottom:86px}
 </style>
 </head>
@@ -192,19 +191,14 @@ body{padding-bottom:86px}
 <header>
   <span class="tlg"><img class="to" src="logo-orange.png" alt="" width="40" height="40"><img class="td" src="logo-dark.png" alt="" width="40" height="40"></span>
   <div style="min-width:0"><h1 id="ofTitle">طيّار بنها</h1><small id="ofSub">لوحة المالك</small></div>
-  <div style="display:flex;align-items:center;gap:8px;margin-inline-start:auto"><span class="own">مالك</span><button class="gear" id="gb">الإعدادات</button></div>
+  <div style="display:flex;align-items:center;gap:8px;margin-inline-start:auto"><span class="own">مالك</span><button class="gear" id="gb" aria-label="الإعدادات" title="الإعدادات">&#9881;</button></div>
 </header>
-<nav class="bnav" id="bnav"><button data-go="ov" class="on"><b>&#9636;</b>نظرة عامة</button><button data-go="ord"><b>&#9776;</b>الطلبات</button><button data-go="set"><b>&#9881;</b>الإعدادات</button></nav>
 <div class="tabs" id="tabs">
   <button data-t="ov" class="on">نظرة عامة</button>
   <button data-t="of">المكاتب</button>
   <button data-t="acc">الحسابات</button>
-  <button data-t="sub">الاشتراكات</button>
   <button data-t="ord">الأوردرات</button>
-  <button data-t="rest">التوزيع</button>
   <button data-t="st">التصفيات</button>
-  <button data-t="rst">تصفيات المطاعم</button>
-  <button data-t="set">الإعدادات</button>
 </div>
 
 <div id="vOv">
@@ -226,20 +220,12 @@ body{padding-bottom:86px}
 </div>
 
 <div id="vOf" hidden>
+  <div class="seg" id="ofSeg"><button data-p="all" class="on">الكل</button><button data-p="active">مشترك</button><button data-p="trial">تجريبي</button><button data-p="paused">موقوف</button></div>
   <div class="search"><input id="qOf2" placeholder="دوّر باسم المكتب أو التليفون أو المالك"><button class="btn" style="margin:0;width:auto;padding:12px 16px;font-size:14px" id="newOf">＋</button></div>
   <div id="ofList"></div>
 </div>
 
-<div id="vCap" hidden>
-  <div class="seg" id="capSeg">
-    <button data-d="1">النهاردة</button>
-    <button data-d="7" class="on">٧ أيام</button>
-    <button data-d="30">٣٠ يوم</button>
-  </div>
-  <div class="search"><input id="qCap" placeholder="دوّر باسم الكابتن أو رقمه"></div>
-  <div class="stats" id="capKpi"></div>
-  <div id="capList"></div>
-</div>
+
 
 <div id="vAcc" hidden>
   <div class="search"><input id="qAcc2" placeholder="دوّر بالاسم أو الرقم"><button class="btn" style="margin:0;width:auto;padding:12px 16px;font-size:14px" id="newAcc">＋</button></div>
@@ -248,13 +234,11 @@ body{padding-bottom:86px}
   <div id="accList"></div>
 </div>
 
-<div id="vSub" hidden>
-  <div class="stats" id="subKpi"></div>
-  <h2>كل المكاتب</h2>
-  <div id="subList"></div>
-</div>
+
 
 <div id="vOrd" hidden>
+  <div class="seg" id="ordView"><button data-v="all" class="on">كل الأوردرات</button><button data-v="dist">التوزيع</button></div>
+  <div id="ordAll">
   <div class="seg" id="ordSeg">
     <button data-d="1" class="on">النهاردة</button>
     <button data-d="7">٧ أيام</button>
@@ -263,8 +247,15 @@ body{padding-bottom:86px}
   <div class="search"><input id="qOrd" placeholder="دوّر برقم العميل أو العنوان"></div>
   <div id="ordList"></div>
 </div>
+  <div id="ordDist" hidden>
+  <div class="mini" style="padding:0 16px 8px"><button class="p" id="rReload">تحديث</button><button id="rInfo">—</button></div>
+  <div id="restList"></div>
+</div>
+</div>
 
 <div id="vSt" hidden>
+  <div class="seg" id="stView"><button data-v="cap" class="on">تصفية الكباتن</button><button data-v="rest">تصفية المطاعم</button></div>
+  <div id="stCap">
   <div class="seg" id="stSeg">
     <button data-d="1">النهاردة</button>
     <button data-d="7" class="on">٧ أيام</button>
@@ -274,8 +265,7 @@ body{padding-bottom:86px}
   <div id="stList"></div>
   <div class="note" id="stNote" style="margin:0 16px 20px"></div>
 </div>
-
-<div id="vRst" hidden>
+  <div id="stRest" hidden>
   <div class="seg" id="rstSeg">
     <button data-d="1">النهاردة</button>
     <button data-d="7" class="on">٧ أيام</button>
@@ -285,32 +275,13 @@ body{padding-bottom:86px}
   <div id="rstList"></div>
   <div class="note" id="rstNote" style="margin:0 16px 20px">خدمة عملاء ١٪ على الأوردرات المسلّمة بس. بتتجمع على المطعم وبتتصفّى، ومش بتخصم من أي حاجة.</div>
 </div>
-
-<div id="vRest" hidden>
-  <div class="mini" style="padding:0 16px 8px"><button class="p" id="rReload">تحديث</button><button id="rInfo">—</button></div>
-  <div id="restList"></div>
 </div>
 
-<div id="vSet" hidden>
-  <div class="mini" style="padding:0 16px 8px"><button class="p" id="sReload">تحديث</button></div>
-  <div style="margin:0 16px 10px;background:var(--card);border:1px solid var(--br);border-radius:16px;padding:12px">
-   <div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:14px">أسعار المناطق</b><span style="font-size:11px;color:var(--mu)">سعر التوصيل لكل منطقة</span></div>
-   <div id="zoneList"></div>
-   <div style="display:flex;gap:6px;margin-top:10px">
-    <input id="zNewName" placeholder="منطقة جديدة" style="flex:2;padding:9px 10px;border-radius:11px;border:1px solid var(--br);background:var(--bg);color:var(--tx);font:inherit;font-size:13px">
-    <input id="zNewFee" type="number" inputmode="decimal" placeholder="السعر" style="flex:1;padding:9px 10px;border-radius:11px;border:1px solid var(--br);background:var(--bg);color:var(--tx);font:inherit;font-size:13px">
-    <button id="zAdd" style="border:1px solid var(--pr);background:rgba(255,107,26,.1);color:var(--pr);border-radius:11px;padding:9px 12px;font:inherit;font-size:12px;font-weight:800">إضافة</button>
-   </div>
-  </div>
-  <div style="margin:0 16px 10px;background:var(--card);border:1px solid var(--br);border-radius:16px;padding:12px">
-   <b style="font-size:14px">إعدادات التوصيل</b>
-   <div style="display:flex;justify-content:space-between;gap:10px;margin-top:10px;font-size:12.5px"><span style="color:var(--mu)">مهلة كباتن المطعم قبل ما الطلب يفتح للكل</span><b>90 ثانية</b></div>
-   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-size:12.5px"><span style="color:var(--mu)">عمولة طيّار من قيمة التوصيل</span><span style="display:flex;align-items:center;gap:8px"><b id="commV">—</b><button id="commEdit" style="border:1px solid var(--pr);background:rgba(255,107,26,.1);color:var(--pr);border-radius:11px;padding:6px 10px;font:inherit;font-size:12px;font-weight:800">تعديل</button></span></div>
-   <div style="display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:12.5px"><span style="color:var(--mu)">الكابتن بياخد من قيمة التوصيل</span><b id="capShareV">—</b></div>
-   <div style="font-size:11px;color:var(--mu);margin-top:8px">النسبة دي بتتطبق على كل أوردر جديد. الأوردرات اللي اتاخدت قبل كده بتفضل بنسبتها زي ما هي.</div>
-  </div>
-  <div id="linkList"></div>
-</div>
+
+
+
+
+
 </div>
 
 <!-- ==================== شيت: مكتب جديد / تعديل مكتب ==================== -->
@@ -442,6 +413,26 @@ body{padding-bottom:86px}
 <div class="note" id="setWho" style="margin-top:0"></div>
 <div class="code" id="setSql" hidden></div>
 <div class="mini" id="setCopyWrap" hidden><button class="p" id="setCopy">📋 انسخ سطر المالك</button></div>
+<div class="sec" style="border:0;padding-top:0;margin-top:10px">
+  <div class="mini" style="padding:0 16px 8px"><button class="p" id="sReload">تحديث</button></div>
+  <div style="margin:0 16px 10px;background:var(--card);border:1px solid var(--br);border-radius:16px;padding:12px">
+   <div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:14px">أسعار المناطق</b><span style="font-size:11px;color:var(--mu)">سعر التوصيل لكل منطقة</span></div>
+   <div id="zoneList"></div>
+   <div style="display:flex;gap:6px;margin-top:10px">
+    <input id="zNewName" placeholder="منطقة جديدة" style="flex:2;padding:9px 10px;border-radius:11px;border:1px solid var(--br);background:var(--bg);color:var(--tx);font:inherit;font-size:13px">
+    <input id="zNewFee" type="number" inputmode="decimal" placeholder="السعر" style="flex:1;padding:9px 10px;border-radius:11px;border:1px solid var(--br);background:var(--bg);color:var(--tx);font:inherit;font-size:13px">
+    <button id="zAdd" style="border:1px solid var(--pr);background:rgba(255,107,26,.1);color:var(--pr);border-radius:11px;padding:9px 12px;font:inherit;font-size:12px;font-weight:800">إضافة</button>
+   </div>
+  </div>
+  <div style="margin:0 16px 10px;background:var(--card);border:1px solid var(--br);border-radius:16px;padding:12px">
+   <b style="font-size:14px">إعدادات التوصيل</b>
+   <div style="display:flex;justify-content:space-between;gap:10px;margin-top:10px;font-size:12.5px"><span style="color:var(--mu)">مهلة كباتن المطعم قبل ما الطلب يفتح للكل</span><b>90 ثانية</b></div>
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-size:12.5px"><span style="color:var(--mu)">عمولة طيّار من قيمة التوصيل</span><span style="display:flex;align-items:center;gap:8px"><b id="commV">—</b><button id="commEdit" style="border:1px solid var(--pr);background:rgba(255,107,26,.1);color:var(--pr);border-radius:11px;padding:6px 10px;font:inherit;font-size:12px;font-weight:800">تعديل</button></span></div>
+   <div style="display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:12.5px"><span style="color:var(--mu)">الكابتن بياخد من قيمة التوصيل</span><b id="capShareV">—</b></div>
+   <div style="font-size:11px;color:var(--mu);margin-top:8px">النسبة دي بتتطبق على كل أوردر جديد. الأوردرات اللي اتاخدت قبل كده بتفضل بنسبتها زي ما هي.</div>
+  </div>
+  <div id="linkList"></div>
+</div>
 <h3 style="margin-top:22px;font-size:15px">كلمة السر</h3>
 <div class="note" style="margin-top:0">بتغيّر كلمة سر حسابك انت.</div>
 <label>كلمة السر الجديدة</label>
@@ -700,6 +691,7 @@ var CAPN=40,ORDN=60;
 function moreCap(){CAPN+=40;renderCap()}
 function moreOrd(){ORDN+=60;renderOrd()}
 function renderCap(){
+ if(!$('capList'))return;
  var q=qCapV.trim().toLowerCase();
  var L=CAP.filter(function(c){return !q||(c.name||'').toLowerCase().indexOf(q)>-1||String(c.email||'').toLowerCase().indexOf(q)>-1});
  var tot=0,ord=0,act=0;CAP.forEach(function(c){tot+=+c.net||0;ord+=+c.orders||0;if(+c.orders>0)act++});
@@ -773,8 +765,8 @@ function renderCapDet(){
  $('capBody').innerHTML=h;
 }
 $('capBody').addEventListener('click',function(e){var bt=e.target.closest&&e.target.closest('button[data-k]');if(!bt)return;ordKind=bt.dataset.k;renderCapDet()});
-$('capSeg').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-d]');var d=bt&&bt.dataset.d;if(!d)return;capDays=+d;[].forEach.call(this.children,function(b){b.classList.toggle('on',b.dataset.d===d)});refreshCap()};
-var qCapT=null;$('qCap').oninput=function(){var v=this.value;clearTimeout(qCapT);qCapT=setTimeout(function(){qCapV=v;CAPN=40;renderCap()},180)};
+if($('capSeg'))$('capSeg').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-d]');var d=bt&&bt.dataset.d;if(!d)return;capDays=+d;[].forEach.call(this.children,function(b){b.classList.toggle('on',b.dataset.d===d)});refreshCap()};
+var qCapT=null;if($('qCap'))$('qCap').oninput=function(){var v=this.value;clearTimeout(qCapT);qCapT=setTimeout(function(){qCapV=v;CAPN=40;renderCap()},180)};
 $('capClose').onclick=function(){$('shCap').classList.remove('on')};
 if($('accSeg'))$('accSeg').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-a]');var a=bt&&bt.dataset.a;if(!a)return;ACCSEG=a;
  [].forEach.call(this.children,function(b){b.classList.toggle('on',b.dataset.a===a)});renderAcc()};
@@ -807,22 +799,15 @@ $('capBody').onclick=function(e){
 };
 
 function paint(){
- renderOv();renderOf();renderAcc();renderSub();
+ renderOv();renderOf();renderAcc();
  $('vOv').hidden=tab!=='ov';$('vOf').hidden=tab!=='of';$('vAcc').hidden=tab!=='acc';
- $('vCap').hidden=tab!=='cap';$('vSub').hidden=tab!=='sub';$('vOrd').hidden=tab!=='ord';
- $('vRest').hidden=tab!=='rest';
- $('vSet').hidden=tab!=='set';
- $('vSt').hidden=tab!=='st';
- if(tab==='st')refreshSt();
- $('vRst').hidden=tab!=='rst';
- if(tab==='rst')refreshRst();
- if(tab==='rest')loadRest();
- if(tab==='set')loadSet();
+ $('vOrd').hidden=tab!=='ord';$('vSt').hidden=tab!=='st';
+ if(tab==='st'&&STVIEW==='cap')refreshSt();
+ if(tab==='st'&&STVIEW==='rest')refreshRst();
+ if(tab==='ord'&&ORDVIEW==='dist')loadRest();
  [].forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.dataset.t===tab)});
- try{var ac=[].filter.call($('tabs').children,function(b){return b.dataset.t===tab})[0];if(ac)$('tabs').scrollLeft=Math.max(0,ac.offsetLeft-24)}catch(e){}
- try{var BN=$('bnav');if(BN)[].forEach.call(BN.children,function(b){b.classList.toggle('on',b.dataset.go===tab)})}catch(e){}
  $('fab').hidden=tab!=='of';
- if(tab==='ord'&&!ORD.length)refreshOrders();
+ if(tab==='ord'&&ORDVIEW==='all'&&!ORD.length)refreshOrders();
  if(tab==='acc')refreshAcc();
 }
 
@@ -856,7 +841,7 @@ function planBadge(p,d){
  return '<span class="badge tr">تجريبي · '+d+' يوم</span>';
 }
 function renderOf(){
- var L=OF;
+ var L=OF.filter(function(o){return OFPLAN==='all'||o.plan===OFPLAN});
  $('ofList').innerHTML=L.length?L.map(function(o){
   return '<div class="o"><div class="r1"><div class="hd"><div class="av">'+esc(initial(o.name))+'</div><div>'+
    '<div class="ad">'+esc(o.name)+'</div><div class="sub">'+(o.kind==='restaurant'?('مطعم · '+(MODES[o.id]==='quick'?'طلب سريع بس':'كامل')):'مكتب شحن')+(o.phone?' · '+esc(o.phone):'')+'</div></div></div>'+
@@ -869,6 +854,7 @@ function renderOf(){
 
 /* ---------------- الحسابات ---------------- */
 var ACCDAYS=7,ACCSEG='all',STM={},ACCSE='';
+var OFPLAN='all',ORDVIEW='all',STVIEW='cap';
 var ARD={1:'النهاردة',7:'آخر ٧ أيام',30:'آخر ٣٠ يوم'};
 function accPer(){return ARD[ACCDAYS]||('آخر '+ACCDAYS+' يوم')}
 function accPct(a,b){return b>0?Math.max(0,Math.min(100,Math.round(a/b*100))):0}
@@ -1004,6 +990,7 @@ function openSettle(uid){
 }
 /* ---------------- الاشتراكات ---------------- */
 function renderSub(){
+ if(!$('subList'))return;
  var o=OV||{};
  $('subKpi').innerHTML=
   '<div class="st"><span>مشترك</span><b>'+nn(o.offices_active)+'</b></div>'+
@@ -1434,13 +1421,6 @@ document.addEventListener('click',function(ev){
 });
 
 /* ---------------- الأحداث ---------------- */
-if($('bnav'))$('bnav').onclick=function(e){
- var b=e.target.closest?e.target.closest('button[data-go]'):null;if(!b)return;
- var t=b.dataset.go;
- var tb=[].filter.call($('tabs').children,function(x){return x.dataset.t===t})[0];
- if(tb){tb.click();return}
- [].forEach.call($('bnav').children,function(x){x.classList.toggle('on',x===b)});
-};
 document.addEventListener('click',async function(ev){
  var b=ev.target&&ev.target.closest?ev.target.closest('button[data-rpt]'):null;
  if(!b)return;
@@ -1456,10 +1436,13 @@ document.addEventListener('click',async function(ev){
  toast(em,'err',6000);
 });
 $('tabs').onclick=function(e){
+ if($('ofSeg'))$('ofSeg').onclick=function(e){var b=e.target.closest('button[data-p]');if(!b)return;OFPLAN=b.dataset.p;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});renderOf()};
+ if($('ordView'))$('ordView').onclick=function(e){var b=e.target.closest('button[data-v]');if(!b)return;ORDVIEW=b.dataset.v;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});$('ordAll').hidden=ORDVIEW!=='all';$('ordDist').hidden=ORDVIEW!=='dist';if(ORDVIEW==='dist')loadRest();else if(!ORD.length)refreshOrders()};
+ if($('stView'))$('stView').onclick=function(e){var b=e.target.closest('button[data-v]');if(!b)return;STVIEW=b.dataset.v;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});$('stCap').hidden=STVIEW!=='cap';$('stRest').hidden=STVIEW!=='rest';if(STVIEW==='cap')refreshSt();else refreshRst()};
  var bt=e.target.closest&&e.target.closest('button[data-t]');var t=bt&&bt.dataset.t;if(!t)return;tab=t;paint();
  try{window.scrollTo(0,0)}catch(x){}
 };
-$('gb').onclick=function(){$('shSet').classList.add('on')};
+$('gb').onclick=function(){$('shSet').classList.add('on');try{loadSet()}catch(e){}};
 $('setClose').onclick=function(){$('shSet').classList.remove('on')};
 $('setRefresh').onclick=async function(){this.disabled=true;var sp=spinOn(this);try{await refresh();await refreshOrders()}finally{sp();this.disabled=false};toast('اتحدث ✅')};
 $('mePwSave').onclick=async function(){
@@ -1842,7 +1825,7 @@ if($('commEdit'))$('commEdit').onclick=async function(){
 };
 $('sReload').onclick=function(){loadSet()};
 var __saRT=null,__saDirty=false;
-function saRestVisible(){return !document.hidden&&!window.__bye&&!!me&&!$('app').hidden&&!$('vRest').hidden}
+function saRestVisible(){return !document.hidden&&!window.__bye&&!!me&&!$('app').hidden&&$('ordDist')&&!$('ordDist').hidden}
 function saRestPoll(){if(!saRestVisible()){__saDirty=true;return}try{loadRest()}catch(e){}}
 function saRestLoop(){clearTimeout(__saRT);__saRT=setTimeout(function(){saRestPoll();saRestLoop()},20000)}
 document.addEventListener('visibilitychange',function(){
