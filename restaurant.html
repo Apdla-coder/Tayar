@@ -597,7 +597,7 @@ function probLine(r){
 }
 function liveCard(r){return '<div class="o" data-id="'+r.id+'"><div class="r1"><b>طلب '+r.id+' · '+esc(r.zone||'—')+'</b>'+(r.status==='new'?newPill(r):stPill(r.status))+'</div>'+
    ((r.problem_ts&&r.escalated_to_office)?'<div style="margin:8px 0;padding:9px 10px;border-radius:11px;background:#fff3e6;border:1px solid #f3c9a8;color:#b45309;font-weight:800;font-size:12.5px">⚠️ فيه مشكلة على الطلب ده — دوس للمراجعة</div>':'')+
-   '<div class="m">'+esc(r.addr)+'<br>'+n(r.price)+' ج أوردر + '+n(r.fee)+' توصيل · '+ago(r.ts)+(r.cap_name?'<br>الكابتن: '+esc(r.cap_name):'')+'</div>'+probLine(r)+rotBox(r)+'</div>'}
+   '<div class="m">'+esc(r.addr)+'<br>'+(r.phone?'<a href="tel:'+esc(r.phone)+'" onclick="event.stopPropagation()" style="color:#0b6bcb;font-weight:800;direction:ltr;display:inline-block;margin:2px 0">'+esc(r.phone)+'</a><br>':'')+n(r.price)+' ج أوردر + '+n(r.fee)+' توصيل · '+ago(r.ts)+(r.cap_name?'<br>الكابتن: '+esc(r.cap_name):'')+'</div>'+probLine(r)+rotBox(r)+'</div>'}
 function paintLive(){
  var a=rows.filter(active);
  $('live').innerHTML=a.length?a.map(liveCard).join(''):
