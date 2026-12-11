@@ -1160,6 +1160,15 @@ async function loadRestMap(){
   }
  }catch(e){}
 }
+/* لو النداء اتأخر: منسألش الكابتن يجرّب تاني على طول، بنسأل السيرفر هو حصل إيه */
+async function recheckPick(rid){
+ try{
+  var q=await withTimeout(sb.from('rest_orders').select('id,status,cap_id').eq('id',rid).maybeSingle(),8000,'recheck');
+  var row=q&&q.data;
+  if(row&&row.cap_id&&row.cap_id===uid&&(row.status==='picked'||row.status==='assigned'))return true;
+ }catch(e){}
+ return false;
+}
 async function rpick(oid,btn){
  var rj=RMAP[oid];if(!rj)return;
  var sp=TYBU.spin(btn);
@@ -1176,7 +1185,11 @@ async function rpick(oid,btn){
   rj.status='picked';render();TY.toast('تمام، الطلب في إيدك · المطعم شاف إنك استلمت','ok');
  }catch(e){
   var tm=/timeout/i.test(String(e&&e.message||''));
-  TY.toast(tm?'السيرفر اتأخر في الرد، جرّب الاستلام تاني':'مش قادر أسجل الاستلام',tm?'warn':'err',6000);
+  if(tm){
+   var okk=false;try{okk=await recheckPick(rj.id)}catch(_){}
+   if(okk){rj.status='picked';try{render()}catch(_){};TY.toast('الاستلام تم · السيرفر كان اتأخر في الرد بس العملية نجحت','ok',6000);return}
+   TY.toast('السيرفر لسه ما أكّدش الاستلام. اتأكد من الطلب في القايمة قبل ما تحاول تاني','warn',7000);return}
+  TY.toast('مش قادر أسجل الاستلام','err',6000);
  }finally{sp()}
 }
 function actBtn(o){
@@ -2410,7 +2423,11 @@ if(isNative())apkCheck();
    close();try{TY.toast('بنجهز الأوردر…','ok',1600)}catch(e){}
    var r=null;
    try{r=await withTimeout(sb.rpc('tayar_rest_accept',{p_id:o.id}),20000,'accept')}
-   catch(e){busy=false;this.disabled=false;this.textContent='استلم الطلب';TY.toast('السيرفر اتأخر في الرد، جرّب الاستلام تاني','warn',6000);return}
+   catch(e){
+    var okk2=false;try{okk2=await recheckPick(o.id)}catch(_){}
+    if(okk2){seen[o.id]=Date.now();sv();close();try{render()}catch(_){};TY.toast('الطلب جالك · الاستلام نجح','ok',5000);setTimeout(function(){try{reloadData()}catch(e){}},0);return}
+    busy=false;this.disabled=false;this.textContent='استلم الطلب';
+    TY.toast('السيرفر لسه ما أكّدش الاستلام. اتأكد من الطلب في القايمة قبل ما تحاول تاني','warn',7000);return}
    if(r&&r.error){this.disabled=false;this.textContent='استلم الطلب';
     if(window.TY&&TY.toast)TY.toast(r.error.message,'err');close();if(/أوردرات شغالة|لسه مخلصش/.test(String(r.error.message||'')))setTimeout(function(){try{busyInfo()}catch(e){}},300);return}
    if(window.TY&&TY.toast)TY.toast('الطلب جالك · استلمه من '+(o.rest_name||'المطعم'),'ok');
