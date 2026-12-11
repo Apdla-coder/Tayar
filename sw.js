@@ -1,5 +1,5 @@
-const C='delivery-v105';
-const ASSETS=['./','./login.html','./reset.html','./index.html','./restaurant.html','./quick.html','./admin.html','./superadmin.html','./about.html','./offline.html','./manifest.json','./welcome.js','./app-tour.js','./autofill.js','./install.js','./native-notify.js','./tayar-map.js','./tayar-auth.js','./icon-192.png','./icon-512.png','./logo-orange.png','./logo-dark.png','./supabase.js'];
+const C='delivery-v106';
+const ASSETS=['./','./login.html','./reset.html','./index.html','./restaurant.html','./quick.html','./admin.html','./superadmin.html','./about.html','./offline.html','./manifest.json','./app-tour.js','./autofill.js','./install.js','./native-notify.js','./tayar-map.js','./tayar-auth.js','./icon-192.png','./icon-512.png','./logo-orange.png','./logo-dark.png','./supabase.js'];
 const NET_MS=8000;
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(ASSETS.map(a=>fetch(new Request(a,{cache:'reload'})).then(r=>{if(r&&r.ok)return c.put(a,r)}).catch(()=>{}))))) });
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
