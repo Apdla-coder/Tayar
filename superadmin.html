@@ -1486,7 +1486,7 @@ document.addEventListener('click',async function(e){
    await apiB(el,'set_banned',{user_id:g('data-ban'),banned:b});toast(b?'اتوقف':'اتشغل',b?'':'ok');await refresh();return}
   if(g('data-del')){
    var sp=spinOn(btnOf(el)),ck=null;
-   try{ck=await sb.rpc('tayar_cap_delete_check',{p_user:g('data-del')})}catch(e){ck=null}finally{sp()}
+   try{ck=await sb.rpc('tayar_account_delete_check',{p_user:g('data-del')})}catch(e){ck=null}finally{sp()}
    if(!ck||ck.error||!ck.data||ck.data.v!==2){TY.alert({icon:'🛠️',kind:'warn',title:'الحذف الآمن مش مفعّل لسه',text:'السيرفر مش جاهز للحذف الآمن، فمفيش حذف هيتنفذ من هنا. الإيقاف شغال عادي. حسابك ما اتغيّرش.',ok:'تمام'});return}
    openDelSheet(g('data-who2')||'',g('data-del'),ck.data||{});
    return}
