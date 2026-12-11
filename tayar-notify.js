@@ -1,0 +1,81 @@
+/* محرّك إشعارات طيّار الموحّد: حدث ثم رسالة ثم قنوات التوصيل (صوت، توست، إشعار نظام).
+   الصفحة تقدر تحدد نوع الصوت بتاعها قبل التحميل: window.TAYAR_TN_KIND و window.TAYAR_TN_TONE. */
+var TN=(function(){
+ var KEY='tayar_ntf',SKEY='tayar_nseen',AC=null,touched=false,CH=[],LOC=0,MUTE={};
+ var PAT={
+  order_new:[[660,0],[880,.12],[660,.24],[880,.36]],
+  cap_accepted:[[523,0],[659,.1],[784,.2]],
+  delivered:[[523,0],[659,.1],[784,.2],[1047,.3]],
+  cancelled:[[330,0],[220,.12],[330,.24],[220,.36]],
+  released:[[392,0],[294,.12],[392,.24]],
+  attention:[[880,0],[1175,.15],[880,.3]],
+  error:[[220,0],[196,.16]],
+  test:[[660,0],[880,.1]]
+ };
+ var KIND=(window.TAYAR_TN_KIND)||{cancelled:'err',cap_cancel:'err',rejected:'err',expired:'err',released:'err',order_cancelled:'err',order_reassigned:'err',order_taken_back:'err',order_changed:'err',error:'err'};
+ var TONE=(window.TAYAR_TN_TONE)||{order_cancelled:'cancelled',order_reassigned:'released',order_taken_back:'released',order_changed:'released',order_new:'order_new',offer_new:'order_new',office_new:'attention',captain_new:'attention',rejected:'released',released:'released',reassigned:'released',reopened:'order_new',cap_cancel:'cancelled',expired:'cancelled',delivered:'order_new',cap_accepted:'order_new'};
+ function S(){var d={on:true,snd:true};try{var s=JSON.parse(localStorage.getItem(KEY)||'{}');for(var k in s)d[k]=s[k]}catch(e){}return d}
+ function put(k,v){var s={};try{s=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}s[k]=v;try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+ function unlock(){touched=true;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+ ['touchstart','click','keydown'].forEach(function(e){document.addEventListener(e,unlock,{passive:true})});
+ function canPlay(){return touched&&!!AC&&AC.state==='running'}
+ function play(t){
+  var P=PAT[TONE[t]||t]||PAT.attention;
+  P.forEach(function(p){
+   var o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+p[1];
+   o.type='triangle';o.frequency.value=p[0];
+   g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.45,s+.015);g.gain.exponentialRampToValueAtTime(.0001,s+.18);
+   o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+.19)});
+  try{if(navigator.vibrate)navigator.vibrate([120,60,120])}catch(e){}
+ }
+ function seenMap(){try{return JSON.parse(localStorage.getItem(SKEY)||'{}')}catch(e){return{}}}
+ function claim(k){
+  var m=seenMap(),now=Date.now();
+  for(var x in m)if(now-m[x]>216e5)delete m[x];
+  if(m[k])return false;
+  m[k]=now;try{localStorage.setItem(SKEY,JSON.stringify(m))}catch(e){}
+  return true;
+ }
+ function hears(a){
+  var me=api.me?api.me():{};
+  if(!a)return true;
+  for(var k in a){if(a[k]!=null&&me[k]!==a[k])return false}
+  return true;
+ }
+ function line(p){return p.title+(p.body?' · '+p.body:'')}
+ function addChannel(name,fn){CH=CH.filter(function(c){return c.name!==name});CH.push({name:name,fn:fn})}
+ addChannel('sound',function(p){
+  var s=S();if(!s.snd||!canPlay())return;
+  play(p.type)});
+ addChannel('toast',function(p){
+  var k=KIND[p.type]||'ok',m=line(p);
+  if(window.TY&&TY.toast)TY.toast(m,k,5000);else if(typeof toast==='function')toast(m,k)});
+ addChannel('system',function(p){
+  if(!document.hidden||!S().on)return;
+  if(!('Notification' in window)||Notification.permission!=='granted')return;
+  try{new Notification(p.title,{body:p.body||'',tag:p.tag||p.key,lang:'ar',dir:'rtl'})}catch(e){}});
+ function notify(p,opt){
+  try{
+   opt=opt||{};
+   if(!p||!p.key)return false;
+   if(opt.live&&!opt.live())return false;
+   if(!hears(p.audience))return false;
+   if(!claim(p.key))return false;
+   var skip=opt.skip||[];
+   CH.forEach(function(c){if(skip.indexOf(c.name)>=0)return;try{c.fn(p)}catch(e){}});
+   return true;
+  }catch(e){return false}
+ }
+ function mute(k){MUTE[k]=Date.now()}
+ function muted(k){var t=MUTE[k];return !!t&&Date.now()-t<120000}
+ function local(){LOC=Date.now()}
+ function recentLocal(){return Date.now()-LOC<20000}
+ function bell(id){
+  var b=document.getElementById(id);if(!b)return;
+  function paint(){var on=S().snd;b.textContent=on?'🔔':'🔕';b.title=on?'الصوت شغال':'الصوت موقوف';b.setAttribute('aria-label',b.title)}
+  b.onclick=function(){var on=!S().snd;put('snd',on);unlock();paint();if(on&&canPlay())play('test')};
+  paint();
+ }
+ var api={notify:notify,addChannel:addChannel,mute:mute,muted:muted,local:local,recentLocal:recentLocal,bell:bell,settings:S,me:null,audience:null};
+ return api;
+})();
