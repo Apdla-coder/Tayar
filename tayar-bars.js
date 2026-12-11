@@ -27,7 +27,13 @@ if(window.TYBU)return;
    clearTimeout(wdT);wdT=setTimeout(function(){if(depth>0){depth=0;off()}},12000)}
  }
  window.TYBU={
-  start:function(m){if(depth>0&&Date.now()-lastStart>20000){depth=0;off()}lastStart=Date.now();depth++;if(depth===1&&Date.now()>=bgUntil){clearTimeout(showT);showT=setTimeout(function(){show(m||'لحظة واحدة...')},250)}},
+  start:function(m){if(depth>0&&Date.now()-lastStart>20000){depth=0;off()}lastStart=Date.now();depth++;
+   if(depth===1&&Date.now()>=bgUntil){clearTimeout(showT);
+    showT=setTimeout(function(){
+     /* الشريط الرفيع بس للطلبات اللي بتشتغل لوحدها في الخلفية، والستارة الكبيرة بس لما الصفحة تطلبها بنص */
+     if(m)show(m);
+     else{if(!bar.isConnected)document.body.appendChild(bar);bar.classList.add('on')}
+    },250)}},
   end:function(){depth--;if(depth<=0){depth=0;off()}},
   page:function(m){show(m);return function(){off()}},
     spin:function(b){

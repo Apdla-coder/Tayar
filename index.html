@@ -2359,8 +2359,9 @@ async function check(){
   if(typeof act!=='function')return;
   var s=null;try{s=act()}catch(e){}
   if(!s)return;
-  try{await sb.rpc('tayar_rest_tick')}catch(e){}
+  var __tick=null;try{__tick=sb.rpc('tayar_rest_tick')}catch(e){}
   var r=await sb.from('rest_orders').select('id,addr,phone,price,fee,zone,note,ts,office_name,office_addr,office_phone,cap_cut,pool,offer_tried,offer_cap').eq('status','new').order('ts',{ascending:true}).limit(6);
+  try{if(__tick&&__tick.catch)__tick.catch(function(){})}catch(e){}
   if(r.error||!r.data||!r.data.length)return;
   var fresh=r.data.filter(function(x){return !seen[x.id]&&(!x.offer_cap||x.offer_cap===uid)});
   if(!fresh.length)return;
