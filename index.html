@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-11-90 -->
+<!-- TYBU-2026-12-11-91 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="طيّار بنها">
 <link rel="apple-touch-icon" href="icon-192.png">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="./supabase.js"></script>
 <script src="tayar-auth.js" data-role="cap"></script>
 <script>(function(){try{var m=localStorage.getItem('tayar_theme')||'auto';var d=m==='auto'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):m;document.documentElement.setAttribute('data-theme',d)}catch(e){}})()</script>
 <style>
@@ -487,7 +487,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>صوت الطلبات الجديدة (مطعم / سريع)</label><select id="nt_snd"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
 <button class="btn" id="upd_now" type="button" style="margin-top:8px">تحديث النسخة</button>
-<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-11-90</div>
+<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-11-91</div>
 </div></div>
 <div class="grp" id="grpComm" style="display:none"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
 <label>اسم الجهة (مطعم / مكتب)</label><input id="cname" placeholder="المطعم">
@@ -1793,6 +1793,18 @@ async function saveRestOrder(){var o=find(editId);if(!o)return;var p=$('r_ph').v
  closeEdR();if(await patch(o,f))saved('اتحفظ التعديل')}
 $('vt').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-v]');var v=bt&&bt.dataset.v;if(!v)return;view=v;render();try{window.scrollTo(0,0)}catch(e){}if(v==='orders'){try{window.fastCheck&&window.fastCheck()}catch(e){}}};
 applyProf();render();boot();
+try{(function(){
+ if(sessionStorage.getItem('tayar_boot_n'))return;
+ setTimeout(function(){
+  try{
+   var b=document.getElementById('boot');
+   var t=(document.body.innerText||'').trim();
+   var overlay=document.querySelector('#wl,.tr-bk,.sh.on,.ov.on,#lg.on');
+   var stuck=(b&&b.classList.contains('on'))||(t.length<20&&!overlay);
+   if(stuck&&typeof tayarForceUpdate==='function'){sessionStorage.setItem('tayar_boot_n','1');tayarForceUpdate()}
+  }catch(e){}
+ },12000);
+})()}catch(e){}
 setInterval(function(){if(uid&&!document.hidden)renderLight()},30000);
 var locW=null,locT=0,locP=null,locOn=false,locErr='',locSent=0,locArm=false,locWait=false;
 var locPermTried=false;
