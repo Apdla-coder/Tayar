@@ -162,7 +162,7 @@ body{padding-bottom:86px}
 <!-- ==================== الدخول ==================== -->
 <div class="sh on" id="lg"><div class="pn">
 <h3>👑 لوحة المالك</h3>
-<div class="note" style="margin:0 0 6px">الصفحة دي ليك انت بس: بتدير منها كل المكاتب والكباتن والاشتراكات، وبتعمل حسابات لأصحاب المكاتب. مفيش حد تاني بيشوفها.</div>
+<div class="note" style="margin:0 0 6px">الصفحة دي ليك انت بس: بتدير منها كل المكاتب والكباتن، وبتعمل حسابات لأصحاب المكاتب. مفيش حد تاني بيشوفها.</div>
 <label>رقم الموبايل (أو الإيميل)</label>
 <input id="em" type="text" dir="ltr" autocomplete="username" placeholder="01xxxxxxxxx">
 <label>كلمة السر</label>
@@ -220,7 +220,7 @@ body{padding-bottom:86px}
 </div>
 
 <div id="vOf" hidden>
-  <div class="seg" id="ofSeg"><button data-p="all" class="on">الكل</button><button data-p="active">مشترك</button><button data-p="trial">تجريبي</button><button data-p="paused">موقوف</button></div>
+  <div class="seg" id="ofSeg"><button data-p="all" class="on">الكل</button><button data-p="active">شغال</button><button data-p="trial">تجريبي</button><button data-p="paused">موقوف</button></div>
   <div class="search"><input id="qOf2" placeholder="دوّر باسم المكتب أو التليفون أو المالك"><button class="btn" style="margin:0;width:auto;padding:12px 16px;font-size:14px" id="newOf">＋</button></div>
   <div id="ofList"></div>
 </div>
@@ -309,7 +309,7 @@ body{padding-bottom:86px}
   <input id="fOwnerPw" dir="ltr" type="text" placeholder="٦ حروف على الأقل">
 </div>
 <div class="row" id="planRow">
-  <div><label>الخطة</label><select id="fPlan"><option value="trial">تجريبي</option><option value="active">مشترك</option><option value="paused">موقوف</option></select></div>
+  <div><label>الخطة</label><select id="fPlan"><option value="trial">تجريبي</option><option value="active">شغال</option><option value="paused">موقوف</option></select></div>
   <div><label>أيام التجربة</label><input id="fDays" type="number" inputmode="numeric" placeholder="14"></div>
 </div>
 <div class="row">
@@ -828,7 +828,7 @@ function renderOv(){
      if($('nsGmv'))$('nsGmv').textContent=n(nn(o.gmv_today));
      if($('nsNet'))$('nsNet').textContent=n(nn(o.net_today))}catch(e){}
  $('kpi').innerHTML=
-  '<div class="st"><span>المكاتب</span><b>'+nn(o.offices_total)+'</b><em>مشترك '+nn(o.offices_active)+' · تجريبي '+nn(o.offices_trial)+' · موقوف '+nn(o.offices_paused)+'</em></div>'+
+  '<div class="st"><span>المكاتب</span><b>'+nn(o.offices_total)+'</b><em>شغال '+nn(o.offices_active)+' · تجريبي '+nn(o.offices_trial)+' · موقوف '+nn(o.offices_paused)+'</em></div>'+
   '<div class="st"><span>الكباتن</span><b>'+nn(o.captains)+'</b><em>أصحاب مكاتب '+nn(o.owners)+'</em></div>'+
   '<div class="st"><span>أوردرات ٧ أيام</span><b>'+nn(o.orders_7d)+'</b><em>كل الحسابات '+nn(o.users_total)+'</em></div>';
  var s=o.series||[],max=1;
@@ -844,7 +844,7 @@ function renderOv(){
 
 /* ---------------- المكاتب ---------------- */
 function planBadge(p,d){
- if(p==='active')return '<span class="badge ok">مشترك</span>';
+ if(p==='active')return '<span class="badge ok">شغال</span>';
  if(p==='paused')return '<span class="badge warn">موقوف</span>';
  return '<span class="badge tr">تجريبي · '+d+' يوم</span>';
 }
@@ -995,25 +995,6 @@ function openSettle(uid){
  go.disabled=!(due>0);
  go.textContent=due>0?('تصفية '+n(due)+' ج'):'مفيش مستحق';
  $('shSt').classList.add('on');
-}
-/* ---------------- الاشتراكات ---------------- */
-function renderSub(){
- if(!$('subList'))return;
- var o=OV||{};
- $('subKpi').innerHTML=
-  '<div class="st"><span>مشترك</span><b>'+nn(o.offices_active)+'</b></div>'+
-  '<div class="st"><span>تجريبي</span><b>'+nn(o.offices_trial)+'</b></div>'+
-  '<div class="st"><span>موقوف</span><b>'+nn(o.offices_paused)+'</b></div>'+
-  '<div class="st"><span>إجمالي المكاتب</span><b>'+nn(o.offices_total)+'</b></div>';
- $('subList').innerHTML=OF.length?OF.map(function(x){
-  var end=x.trial_ends_at?dt(x.trial_ends_at):'—';
-  return '<div class="o"><div class="r1"><div><div class="ad">'+esc(x.name)+'</div>'+
-   '<div class="sub">'+(x.plan==='trial'?'التجربة بتخلص '+end+' (فاضل '+x.days_left+' يوم)':(x.plan==='active'?'مشترك · لحد '+end:'موقوف'))+'</div></div>'+
-   planBadge(x.plan,x.days_left)+'</div>'+
-   '<div class="mini">'+(x.plan!=='active'?'<button class="p" data-act="'+esc(x.id)+'">تفعيل</button>':'')+
-   '<button data-add30="'+esc(x.id)+'">＋ ٣٠ يوم</button>'+
-   (x.plan!=='paused'?'<button data-pause="'+esc(x.id)+'">إيقاف</button>':'')+'</div></div>'}).join('')
-  :empty('🏪','مفيش مكاتب','');
 }
 
 /* ---------------- الأوردرات ---------------- */
