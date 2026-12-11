@@ -23,7 +23,7 @@ if(window.TYBU)return;
  function show(msg){
   if(!bar.isConnected)document.body.appendChild(bar);
   bar.classList.add('on');
-  if(msg){clearTimeout(veilT);veilT=setTimeout(function(){if(veil)veil.remove();veil=document.createElement('div');veil.className='tybw on';veil.innerHTML='<div><span class="tysp"></span>'+msg+'</div>';document.body.appendChild(veil)},450);
+  if(msg){clearTimeout(veilT);veilT=setTimeout(function(){if(veil)veil.remove();veil=document.createElement('div');veil.className='tybw on';veil.innerHTML='<div><span class="tysp"></span>'+msg+'</div>';document.body.appendChild(veil);veil._t0=Date.now()},450);
    clearTimeout(wdT);wdT=setTimeout(function(){if(depth>0){depth=0;off()}},12000)}
  }
  window.TYBU={
