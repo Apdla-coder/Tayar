@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-11-91 -->
+<!-- TYBU-2026-12-11-92 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -438,29 +438,27 @@ function paintStrip(){
   if($('stR'))$('stR').textContent=ret;
  }catch(e){}
 }
-function pickOffice(list,cb){
- var old=document.getElementById('ofPick');if(old)old.remove();
- var d=document.createElement('div');d.id='ofPick';
- d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:99999;display:flex;align-items:center;justify-content:center;padding:18px';
- d.innerHTML='<div style="background:var(--card);color:var(--tx);border-radius:18px;padding:18px;max-width:430px;width:100%;max-height:82vh;overflow:auto">'+
-  '<b style="font-size:16px">اختار المطعم</b>'+
-  '<div class="note" style="text-align:right;margin:6px 0 12px">رقم الدخول ده مربوط بأكتر من مطعم. اختار المطعم اللي عايز تفتحه.</div>'+
-  list.map(function(x,i){return '<button type="button" data-i="'+i+'" style="width:100%;margin-bottom:8px;border:1px solid var(--br);background:transparent;color:var(--tx);border-radius:12px;padding:12px;font:inherit;font-weight:800;text-align:right">'+esc(x.offices.name||'مطعم')+'</button>'}).join('')+
+function blockedOffice(){
+ try{localStorage.removeItem('tayar_office_pick_'+uid)}catch(e){}
+ var old=document.getElementById('ofBlock');if(old)old.remove();
+ var d=document.createElement('div');d.id='ofBlock';
+ d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:99999;display:flex;align-items:center;justify-content:center;padding:18px';
+ d.innerHTML='<div style="background:var(--card);color:var(--tx);border-radius:18px;padding:20px;max-width:430px;width:100%;text-align:center">'+
+  '<b style="font-size:17px">مش هنفتح مطعم دلوقتي</b>'+
+  '<div class="note" style="text-align:center;margin:8px 0 14px">رقم الدخول ده مربوط بأكتر من مطعم، ومش آمن نفتح واحد منهم. كلّم إدارة طيّار بنها عشان يتظبط الرقم.</div>'+
+  '<button type="button" id="ofBlkOut" style="width:100%;border:0;background:var(--pr);color:#fff;border-radius:12px;padding:12px;font:inherit;font-weight:800">تسجيل خروج</button>'+
   '</div>';
  document.body.appendChild(d);
- [].forEach.call(d.querySelectorAll('button'),function(b){b.onclick=function(){var x=list[+b.dataset.i];d.remove();cb(x.offices.id)}});
+ var b=document.getElementById('ofBlkOut');
+ if(b)b.onclick=function(){try{sb.auth.signOut()}catch(e){}location.reload()};
 }
 async function loadOffice(){
  var r=await sb.from('office_members').select('office_id,role,offices(id,name,kind,phone,addr,rest_code,rest_cut,rest_cut_type,rest_mode)').eq('user_id',uid).eq('status','active');
  if(r.error){showLogin('مش قادرين نجيب بيانات الحساب: '+r.error.message);return false}
  var list=(r.data||[]).filter(function(x){return x.role==='admin'&&x.offices&&x.offices.kind==='restaurant'});
  if(!list.length){showLogin('الحساب ده مش مربوط بمطعم. كلّم إدارة طيّار بنها.');return false}
- if(list.length>1){
-  var want=null;try{want=localStorage.getItem('tayar_office_pick_'+uid)}catch(e){}
-  var hit=null;for(var i=0;i<list.length;i++)if(want&&list[i].offices.id===want)hit=list[i];
-  if(!hit){pickOffice(list,function(id){try{localStorage.setItem('tayar_office_pick_'+uid,id)}catch(e){}location.reload()});return false}
-  office=hit.offices;
- }else{office=list[0].offices;}
+ if(list.length>1){blockedOffice();return false}
+ office=list[0].offices;
  if(office.rest_mode==='quick'){showLogin();$('lm').innerHTML='<b>الحساب ده مطعم خارجي — طلب سريع بس.</b><br>لوحة المطعم للمطاعم اللي ليها كباتن.<br><a href="quick.html" style="color:var(--pr);font-weight:800">افتح صفحة الطلب السريع ←</a>';return false}
  return true;
 }
