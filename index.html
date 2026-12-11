@@ -1635,6 +1635,34 @@ function showAuth(){
 function clearAuthStore(){
  try{for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&k.indexOf('sb-')===0&&k.indexOf('-auth-token')>-1)localStorage.removeItem(k)}}catch(e){}
  try{localStorage.removeItem('tayar_active_uid')}catch(e){}}
+/* حالة الشاشة: بترجع زي ما كانت لو الصفحة اتحملت من جديد (كاميرا، اتصال، واتساب) */
+var UIK='tayar_ui';
+function saveUI(){
+ try{
+  var sh='';['ed','edr','cf','pf','of','sh','sd'].forEach(function(id){var e=$(id);if(e&&e.classList.contains('on')&&!sh)sh=id});
+  var st={v:view,sh:sh,oid:((sh==='ed'||sh==='edr')?editId:null),y:Math.round(window.scrollY||0),t:Date.now()};
+  localStorage.setItem(UIK,JSON.stringify(st));
+ }catch(e){}
+}
+function restoreUI(){
+ var st=null;try{st=JSON.parse(localStorage.getItem(UIK)||'null')}catch(e){}
+ if(!st||!st.t||Date.now()-st.t>1800000)return;
+ try{
+  if(st.v&&st.v!==view){view=st.v;render()}
+  if(st.sh==='ed'&&st.oid!=null){editOwn(st.oid)}
+  else if(st.sh==='edr'&&st.oid!=null){editRest(st.oid)}
+  else if(st.sh==='cf'&&$('cf')){$('cf').classList.add('on')}
+  else if(st.sh==='pf'){openProfile()}
+  if(st.y)setTimeout(function(){try{window.scrollTo(0,st.y)}catch(e){}},500);
+ }catch(e){}
+}
+try{
+ document.addEventListener('visibilitychange',function(){if(document.hidden)saveUI()});
+ window.addEventListener('pagehide',saveUI);
+ window.addEventListener('beforeunload',saveUI);
+ document.addEventListener('click',function(){setTimeout(saveUI,80)});
+ setInterval(saveUI,2000);
+}catch(e){}
 async function boot(){
  var s;try{s=await sb.auth.getSession()}catch(e){s={data:{session:null}}}
  if(!s||!s.data||!s.data.session){showAuth();return}
@@ -1648,6 +1676,7 @@ async function boot(){
  try{if(modePick()&&String(cfg.mode||'rest')!=='indep'){cfg=Object.assign({},cfg,{mode:'indep'});try{localStorage.removeItem('tayar_mode_pick')}catch(e){};await saveProf()}}catch(e){}
  if(!/(^|[?&#])home(=1)?(&|$)/.test((location.search||'')+'&'+(location.hash||''))){if(office&&office.role==='admin'&&office.kind==='restaurant'){location.replace('restaurant.html');return}}
  paintOffice();applyProf();render();paintSync();kick();try{window.tayarLive&&window.tayarLive()}catch(e){}var b=$('boot');if(b)b.classList.remove('on');
+ try{restoreUI()}catch(e){}
  setTimeout(function(){window.AppTour&&AppTour.maybeStart()},600)}
 var PH_DOMAIN='phone.tayar.app';
 function normPh(x){var d=String(x||'').replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}).replace(/\D/g,'');
