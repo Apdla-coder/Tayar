@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-11-92 -->
+<!-- TYBU-2026-12-11-93 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -732,7 +732,7 @@ function openCap(id){
 $('capAdd').onclick=openAdd;
 $('bell').onclick=openNoti;
 $('notiX').onclick=function(){$('shNoti').classList.remove('on')};
-$('aCaps').onclick=function(){go('caps')};
+var _aCaps=$('aCaps');if(_aCaps)_aCaps.onclick=function(){go('caps')};
 
 function go(t){tab=t;[].forEach.call(document.querySelectorAll('nav button'),function(b){b.classList.toggle('on',b.dataset.t===t)});
  $('vHome').hidden=t!=='home';$('vOrders').hidden=t!=='orders';$('vCaps').hidden=t!=='caps';$('vAcc').hidden=t!=='acc';
