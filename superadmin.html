@@ -1849,71 +1849,7 @@ saRestLoop();
 /* === إشعارات طيّار الموحّدة: حدث ثم رسالة ثم قنوات التوصيل === */
 /* محرّك الإشعارات TN اتنقل لملف tayar-notify.js */
 
-TN.EVENTS={
- order_new:['platform_admin','restaurant'],
- cap_accepted:['platform_admin','restaurant'],
- rejected:['platform_admin','restaurant'],
- released:['platform_admin','restaurant'],
- reassigned:['platform_admin','restaurant'],
- reopened:['platform_admin','restaurant'],
- cancelled:['platform_admin','restaurant'],
- cap_cancel:['platform_admin','restaurant'],
- delivered:['platform_admin','restaurant'],
- expired:['platform_admin','restaurant'],
- problem:['platform_admin','restaurant']
-};
-TN.say=function(t,r,who){
- var R=r.last_reject_reason?' · السبب: '+r.last_reject_reason:'';
- var C=r.cancel_reason?' · السبب: '+r.cancel_reason:'';
- var A=(r.office_name||'مطعم')+(r.addr?' · '+r.addr:'');
- switch(t){
-  case 'order_new':return ['طلب جديد · '+(r.office_name||'مطعم'),(r.addr||'')+((r.price+r.fee)?' · '+n(r.price+r.fee)+' ج':'')];
-  case 'cap_accepted':return [who+' استلم طلب',A];
-  case 'rejected':return [who+' رفض الطلب',A+' · رجع للتوزيع'+R];
-  case 'released':return ['طلب رجع للتوزيع',A+R];
-  case 'reassigned':return ['اتغيّر الكابتن',A+' · الكابتن: '+who];
-  case 'reopened':return ['طلب اتفتح تاني',A];
-  case 'cancelled':return ['طلب اتلغى',A+C];
-  case 'cap_cancel':return [who+' ألغى الطلب',A+C];
-  case 'delivered':return [who+' سلّم الطلب',A];
-  case 'expired':return ['محدش استلم الطلب',A];
-  case 'problem':return [who+' بلّغ عن مشكلة',A+' · السبب: '+(r.problem_reason||'')+(r.problem_note?' · '+r.problem_note:'')];
- }
- return ['تحديث طلب',A];
-};
-TN.watchOrders=function(getRows,say,opt){
- var prev=null;
- return function(){
-  var rows=getRows()||[],cur={};
-  rows.forEach(function(r){cur[r.id]=r});
-  if(prev===null){prev=cur;return}
-  rows.forEach(function(r){
-   var p=prev[r.id],t=null,who=r.cap_name||'كابتن';
-   if(p===undefined){
-    if(r.status==='new'&&!TN.recentLocal())t='order_new';
-    else if(r.status==='assigned'||r.status==='picked')t='cap_accepted';
-   }else{
-    if(r.problem_ts&&r.problem_ts!==p.problem_ts)t='problem';
-    else if(r.last_reject_ts&&r.last_reject_ts!==p.last_reject_ts)t=r.last_reject_by?'rejected':'released';
-    else if(r.cancel_reason&&r.cancel_reason!==p.cancel_reason)t=(/كابتن/.test(r.cancelled_by||''))?'cap_cancel':'cancelled';
-    else if(r.status!==p.status){
-     if(r.status==='assigned'||r.status==='picked')t='cap_accepted';
-     else if(r.status==='done')t='delivered';
-     else if(r.status==='cancelled')t=(/مفيش كابتن/.test(r.cancelled_by||''))?'expired':'cancelled';
-     else if(r.status==='new'&&p.status==='cancelled')t='reopened';
-     else if(r.status==='new'&&(p.status==='assigned'||p.status==='picked'))t='released';
-    }else if(r.status==='assigned'&&r.cap_id&&p.cap_id&&r.cap_id!==p.cap_id)t='reassigned';
-   }
-   if(!t)return;
-   if(TN.EVENTS[t]&&TN.audience){}
-   var m=(say&&say(t,r,who))||TN.say(t,r,who);
-   TN.notify({key:t+':'+r.id+':'+r.status+':'+(r.last_reject_ts||'')+':'+(r.cancelled_ts||'')+':'+(r.problem_ts||''),type:t,title:m[0],body:m[1],audience:TN.audience(t,r),route:opt.route+'#order-'+r.id,tag:'o'+r.id},
-    {live:function(){return getRows().some(function(x){return x.id===r.id&&x.status===r.status})}});
-  });
-  prev=cur;
- };
-};
-TN.watchRows=function(a,b,c){return TN.watchOrders(a,b,c)};
+/* TN.EVENTS و TN.say و TN.watchOrders بقوا في tayar-notify.js */
 (function(){
  var w=TN.watchRows(function(){return REST},function(){return null},{route:'superadmin.html'});
  var lr=loadRest;loadRest=async function(){var x=await lr.apply(this,arguments);try{w()}catch(e){}return x};
@@ -1972,31 +1908,7 @@ TN.audience=function(){return {role:'platform_admin'}};
  function money(v){try{return (+v||0).toLocaleString('ar-EG')}catch(e){return ''+v}}
  var STX={new:'مستني كابتن',assigned:'الكابتن استلم',picked:'في الطريق',done:'اتسلّم',cancelled:'ملغي'};
 
- function itemRest(nr,or,ev){
-  var id=nr.id||or.id;if(!id)return null;
-  var now=Date.now();
-  if(ev==='INSERT')return {k:'rn:'+id,t:'طلب مطعم جديد',b:'#'+id+' · '+(nr.office_name||'مطعم')+(nr.price?' · '+money(+nr.price+(+nr.fee||0))+' ج':''),ts:now};
-  if(ev!=='UPDATE')return null;
-  if(or.status!==nr.status){
-   if(nr.status==='cancelled')return {k:'rc:'+id+':'+(nr.cancelled_ts||0),t:'طلب مطعم اتلغى',b:'#'+id+(nr.cancel_reason?' · '+nr.cancel_reason:''),ts:now};
-   if(nr.status==='assigned')return {k:'ra:'+id+':'+(nr.assigned_ts||0),t:'الكابتن استلم طلب',b:'#'+id+(nr.cap_name?' · '+nr.cap_name:''),ts:now};
-   if(nr.status==='done')return {k:'rd:'+id+':'+(nr.done_ts||0),t:'طلب مطعم اتسلّم',b:'#'+id,ts:now};
-   return null;
-  }
-  if(or.price!==nr.price||or.addr!==nr.addr||or.phone!==nr.phone)return {k:'re:'+id+':'+(nr.edited_ts||0),t:'طلب مطعم اتعدل',b:'#'+id+(nr.price!==or.price?' · '+money(or.price)+' ← '+money(nr.price)+' ج':''),ts:now};
-  return null;
- }
- function itemOrder(nr,or,ev){
-  var id=nr.id||or.id;if(!id)return null;
-  var now=Date.now();
-  if(ev==='INSERT')return {k:'on:'+id,t:'أوردر جديد',b:'#'+id+(nr.addr?' · '+nr.addr:''),ts:now};
-  if(ev!=='UPDATE')return null;
-  if(!or.cancelled&&nr.cancelled)return {k:'oc:'+id,t:'أوردر اتلغى',b:'#'+id,ts:now};
-  if(!or.done&&nr.done)return {k:'od:'+id,t:'أوردر اتسلّم',b:'#'+id,ts:now};
-  if(or.price!==nr.price||or.addr!==nr.addr||or.phone!==nr.phone)return {k:'oe:'+id+':'+(nr.price||0),t:'أوردر اتعدل',b:'#'+id+(nr.price!==or.price?' · '+money(or.price)+' ← '+money(nr.price)+' ج':''),ts:now};
-  return null;
- }
-
+  
  /* catch-up: مقارنة اللستة المحمّلة بالنسخة اللي قبلها، عشان اللي فات والسوكيت كان واقع */
  function diffOrders(list){
   if(!list||!list.length)return;
