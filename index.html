@@ -1663,6 +1663,11 @@ try{
  document.addEventListener('click',function(){setTimeout(saveUI,80)});
  setInterval(saveUI,2000);
 }catch(e){}
+try{
+ var __r0=render,__rBusy=false,__rSkip=0;
+ render=function(){if(__rBusy){__rSkip++;return}__rBusy=true;try{return __r0.apply(null,arguments)}finally{__rBusy=false}};
+ window.__renderSkip=function(){return __rSkip};
+}catch(e){}
 async function boot(){
  var s;try{s=await sb.auth.getSession()}catch(e){s={data:{session:null}}}
  if(!s||!s.data||!s.data.session){showAuth();return}
@@ -2216,7 +2221,7 @@ async function updRun(){
   try{localStorage.removeItem('tayar_apk_skip')}catch(e){}
    var r=await apkCheck(true);
   if(r&&r.shown){el('cf').classList.remove('on');msg='فيه نسخة جديدة من التطبيق. اضغط «تحميل» في الشريط فوق.';kind='ok'}
-  else{msg='أنت على آخر نسخة'+(r&&r.mine?' ('+r.mine.name+')':'')+'. بنحدّث الصفحة...';reload=true}
+  else{msg='أنت على آخر نسخة'+(r&&r.mine?' ('+r.mine.name+')':'')+' · نسخة الصفحة '+(window.TAYAR_BUILD||'؟')+'. بنحدّث الصفحة...';reload=true}
  }catch(e){msg='تعذر الفحص. اتأكد من النت وجرّب تاني.';kind='err'}
  b.disabled=false;b.textContent=old;updBusy=false;
  TY.toast(msg,kind,5000);
@@ -2491,6 +2496,8 @@ async function check(){
 </script>
 <script>window.TAYAR_TN_KIND={cancelled:'err',released:'err',order_cancelled:'err',order_reassigned:'err',order_taken_back:'err',order_changed:'err',error:'err'};window.TAYAR_TN_TONE={order_cancelled:'cancelled',order_reassigned:'released',order_taken_back:'released',order_changed:'released',order_new:'order_new',offer_new:'order_new',office_new:'attention',captain_new:'attention'};</script>
 <script>/* حماية من إعادة تحميل الصفحة المتكررة: لو حصل تحميل كامل قبل ٢٠ ثانية، منعملوش تاني */
+window.TAYAR_BUILD='2026-12-12-a';
+window.addEventListener('error',function(e){try{if(window.TY&&TY.toast)TY.toast('حصل خطأ غير متوقع: '+String((e&&e.message)||'').slice(0,50),'err',6000)}catch(_){}});
 window.withTimeout=function(p,ms,label){return new Promise(function(res,rej){var done=false;var t=setTimeout(function(){if(done)return;done=true;rej(new Error('timeout '+(label||'')))},ms);try{Promise.resolve(p).then(function(v){if(done)return;done=true;clearTimeout(t);res(v)},function(e){if(done)return;done=true;clearTimeout(t);rej(e)})}catch(e){if(!done){done=true;clearTimeout(t);rej(e)}}})};
 window.skipReload=function(why){try{var last=+localStorage.getItem('tayar_rl_ts')||0;if(Date.now()-last<20000)return true;localStorage.setItem('tayar_rl_ts',String(Date.now()));localStorage.setItem('tayar_rl_why',why)}catch(e){}return false};</script>
 <script src="tayar-notify.js"></script>
