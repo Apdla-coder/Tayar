@@ -54,7 +54,7 @@ if(window.TYBU)return;
     try{b.innerHTML=b.__sp.h;delete b.__sp}catch(e){}
    }
   }catch(e){}
- },2000);
+ },4000);
 
  if(window.sb&&sb.from&&sb.rpc){
   var F=sb.from.bind(sb),R=sb.rpc.bind(sb);
