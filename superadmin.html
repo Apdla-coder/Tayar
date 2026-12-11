@@ -273,7 +273,6 @@ body{padding-bottom:86px}
   </div>
   <div class="stats" id="rstKpi"></div>
   <div id="rstList"></div>
-  <div class="note" id="rstNote" style="margin:0 16px 20px">خدمة عملاء ١٪ على الأوردرات المسلّمة بس. بتتجمع على المطعم وبتتصفّى، ومش بتخصم من أي حاجة.</div>
 </div>
 </div>
 
@@ -1190,7 +1189,7 @@ function renderDet(){
  if(o.kind==='restaurant'){
   h+='<h3 style="font-size:15px;margin:16px 0 6px">🧾 آخر تصفيات المطعم</h3>';
   h+=DETSET.length?DETSET.slice(0,5).map(function(s){
-   return '<div class="o" style="margin:0 0 8px"><div class="r1"><div><div class="ad">'+n(nn(s.fee))+' ج خدمة ١٪</div>'+
+   return '<div class="o" style="margin:0 0 8px"><div class="r1"><div>'+
     '<div class="sub">'+nn(s.orders)+' أوردر · إجمالي '+n(nn(s.gmv))+' ج</div></div>'+
     '<div class="sub">'+dtm(s.created_at)+'</div></div></div>'}).join(''):empty('🧾','مفيش تصفيات لسه','');
  }
@@ -1310,13 +1309,13 @@ async function refreshRst(){
  if(!se&&r&&r.data&&Array.isArray(r.data.offices)){RST=r.data.offices;renderRst();return}
  $('rstList').innerHTML='<div class="empty"><div class="ei">⚠️</div><b>مش عارف أجيب تصفيات المطاعم</b><span style="font-size:12px;word-break:break-word">'+esc(se||'خطأ غير معروف')+'</span></div>'+
   '<div style="padding:0 16px 18px"><button data-rstretry="1" style="width:100%;border:1px solid var(--pr);background:rgba(255,107,26,.1);color:var(--pr);border-radius:12px;padding:12px;font:inherit;font-size:14px;font-weight:800">جرّب تاني</button></div>';
- $('rstNote').textContent='لو الخطأ «could not find the function» يبقى ملف 73 محتاج يتشغّل. لو «مش مصرح» يبقى الحساب اللي داخل مش مالك منصة.';
+ var rn=$('rstNote');if(rn)rn.textContent='لو الخطأ «could not find the function» يبقى ملف 73 محتاج يتشغّل. لو «مش مصرح» يبقى الحساب اللي داخل مش مالك منصة.';
 }
 function renderRst(){
  var L=RST||[];
  var totDue=0,totOrd=0,totGmv=0,totPaid=0;
  L.forEach(function(o){totDue+=nn(o.due);totOrd+=nn(o.orders);totGmv+=nn(o.gmv);totPaid+=nn(o.paid)});
- $('rstKpi').innerHTML='<div class="st hl"><span>مستحق خدمة العملاء</span><b>'+n(Math.max(0,totDue-totPaid))+' ج</b><em>من '+n(totDue)+' ج</em></div>'+
+ $('rstKpi').innerHTML=
   '<div class="st"><span>مطاعم في الفترة</span><b>'+L.length+'</b><em>'+totOrd+' أوردر مسلّم</em></div>'+
   '<div class="st"><span>إجمالي الأوردرات</span><b>'+n(totGmv)+' ج</b></div>';
  if(!L.length){$('rstList').innerHTML=empty('🏪','مفيش مطاعم في الفترة دي','جرّب فترة أطول (٣٠ يوم)');return}
@@ -1327,12 +1326,12 @@ function renderRst(){
   var btn=rest>0?('<button data-rstsettle="'+esc(o.office_id)+'" data-nm="'+esc(o.name||'مطعم')+'" style="border:1px solid var(--pr);background:rgba(255,107,26,.1);color:var(--pr);border-radius:10px;padding:8px 12px;font:inherit;font-size:12px;font-weight:800;margin-top:8px">تم التصفية</button>'):'';
   return '<div class="o" data-rstof="'+esc(o.office_id)+'" style="cursor:pointer">'+
    '<div class="r1"><div class="ad">'+esc(o.name||'مطعم')+'</div>'+chip+'</div>'+
-   '<div class="sub">أوردرات مسلّمة: '+nn(o.orders)+' · إجمالي: '+n(nn(o.gmv))+' ج · خدمة ١٪: '+n(due)+' ج</div>'+
+   '<div class="sub">أوردرات مسلّمة: '+nn(o.orders)+' · إجمالي: '+n(nn(o.gmv))+' ج</div>'+
    '<div class="sub">متصفّى قبل كده: '+n(paid)+' ج · الباقي: '+n(rest)+' ج</div>'+setLine+btn+'</div>'}).join('');
 }
 async function doRestSettle(id,name){
  var ok=false;
- try{ok=await TY.confirm({icon:'🧾',kind:'warn',title:'تصفية '+(name||'المطعم')+'؟',text:'هيتسجل إن مستحق خدمة العملاء (١٪) للفترة دي اتدفع. السجل مش بيتمسح.',ok:'تم التصفية',cancel:'رجوع'})}catch(e){return}
+ try{ok=await TY.confirm({icon:'🧾',kind:'warn',title:'تصفية '+(name||'المطعم')+'؟',text:'هيتسجل إن تصفية المطعم للفترة دي اتعملت. السجل مش بيتمسح.',ok:'تم التصفية',cancel:'رجوع'})}catch(e){return}
  if(!ok)return;
  var from=(function(){var d=new Date();d.setHours(0,0,0,0);return d.getTime()-(rstDays-1)*86400000})();
  try{var r=await sb.rpc('tayar_admin_rest_settle_do',{p_office:id,p_from:from,p_to:Date.now(),p_paid:null});
