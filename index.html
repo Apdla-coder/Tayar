@@ -1106,11 +1106,11 @@ function render(){
  var nd=Object.keys(days).length,net=n(fees-cm+rfw);
  var T=function(l,v,i,c,k){return '<div class="st'+(c?' '+c:'')+(k?' '+k:'')+'">'+(i?ico(i):'')+'<span>'+l+'</span><b>'+v+'</b></div>'};
  $('stats').innerHTML=
- '<div class="skCard"><div class="skT">صافي المكسب في الفترة</div><div class="skNet"><button class="skLock" id="skEye" type="button" aria-label="اظهر المكسب">🔒</button><span class="skStars" id="skVal">★★★★</span></div><div class="skD">تم التسليم '+dn+' من '+cnt+' أوردر</div><div class="skBar"><i style="width:'+(cnt?Math.round(dn/cnt*100):0)+'%"></i></div></div>'+
+ '<div class="skCard"><div class="skT">صافي المكسب في الفترة</div><div class="skNet"><button class="skLock" id="skEye" type="button" aria-label="اظهر المكسب">🔒</button><span class="skStars" id="skVal">★★★★</span></div><div class="skD">اتسلّم '+dn+' / '+cnt+' أوردر</div><div class="skBar"><i style="width:'+(cnt?Math.round(dn/cnt*100):0)+'%"></i></div></div>'+
  '<div class="sk2"><div><div class="l">وقت الشفت</div><div class="v">'+hm(ms)+'</div></div><div><div class="l">متوسط وقت الأوردر</div><div class="v">'+(dn?Math.round(ms/60000/dn):0)+' دقيقة</div></div></div>'+
  '<h2 class="sg">الأوردرات</h2>'+
  T('عدد الأوردرات',cnt,'box','','k-o')+
- T('تم التسليم',dn+' من '+cnt,'box','','k-m')+
+ T('تم التسليم',dn+' / '+cnt,'box','','k-m')+
  (cc?T('أوردرات ملغية (مش داخلة في الحساب)',cc,'x','wide','k-x'):'')+
  (ccr?T('أوردرات مرتجعة (أجر المشوار محسوب)',ccr,'x','wide','k-x'):'')+
  '<h2 class="sg">الوقت</h2>'+
@@ -1125,7 +1125,7 @@ function render(){
 '';
  try{skPaint()}catch(e){}
  try{$('skEye').onclick=function(){if(netOpen){netMask();return}$('netPw').value='';$('netSh').classList.add('on')}}catch(e){}
- try{$('netD').textContent=dn+' من '+cnt;$('netBar').style.width=(cnt?Math.round(dn/cnt*100):0)+'%';netVal=String(net);netShow()}catch(e){}
+ try{$('netD').textContent=dn+' / '+cnt;$('netBar').style.width=(cnt?Math.round(dn/cnt*100):0)+'%';netVal=String(net);netShow()}catch(e){}
  $('vo').hidden=view!=='orders';$('vs').hidden=view!=='stats';
  [].forEach.call($('vt').children,function(b){b.classList.toggle('on',b.dataset.v===view)});
  var bars='',max=1,ds=[],now=new Date(),sat=new Date(now.getFullYear(),now.getMonth(),now.getDate()-((now.getDay()+1)%7));
