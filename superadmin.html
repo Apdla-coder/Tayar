@@ -605,6 +605,11 @@ function authMsg(m){m=String(m||'');
  if(/rate limit/i.test(m))return 'محاولات كتير، استنى شوية';
  return m}
 
+function resetUrl(host){
+ var dir=location.pathname.replace(/[^\/]*$/,'');
+ var page=/\.pages\.dev$/i.test(String(host||''))?'reset':'reset.html';
+ return location.origin+dir+page;
+}
 async function api(action,payload){
  var r=await sb.rpc('tayar_admin',{p_action:action,p_payload:payload||{}});
  if(r.error)throw new Error(r.error.message||String(r.error));
@@ -629,7 +634,7 @@ $('forgot').onclick=async function(){
  if(!e){$('lm').textContent='اكتب رقم موبايل صحيح أو إيميل الأول';return}
  this.disabled=true;
  try{
-  var to=location.origin+location.pathname.replace(/[^\/]*$/,'')+'reset.html';
+  var to=resetUrl(location.hostname);
   await sb.auth.resetPasswordForEmail(e,{redirectTo:to});
  }catch(err){}
  $('lm').textContent='لو البيانات دي مسجلة عندنا، هيوصلك رابط لتعيين كلمة سر جديدة.';
