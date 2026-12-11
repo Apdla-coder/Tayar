@@ -1735,6 +1735,30 @@ try{
  setTimeout(checkVersion,1500);
  document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(checkVersion,800)});
 }catch(e){}
+/* ==== فتح سريع: رسم فوري من آخر حالة محفوظة، وبعدها نداء واحد للسيرفر ==== */
+var BOOTC='tayar_boot_cache';
+function applyBoot(d){
+ try{
+  if(d&&d.profile){prof={name:d.profile.name||'',photo:d.profile.photo||'',logo:d.profile.logo||''};cfg=Object.assign({},DEF,d.profile.cfg||{})}
+  if(d&&Array.isArray(d.orders)&&d.orders.length)orders=dedupById(d.orders);
+  if(d&&d.shift)shifts=[d.shift];
+  if(d&&d.due!=null)DEBT=+d.due||0;
+  if(d&&Array.isArray(d.rest)){RMAP={};d.rest.forEach(function(x){if(x&&x.order_id)RMAP[x.order_id]={id:x.id,status:x.status,cap_id:x.cap_id||null,name:x.office_name||'',office_addr:x.office_addr||'',created_by:x.created_by||null,problem_reason:x.problem_reason||'',problem_note:x.problem_note||'',problem_ts:x.problem_ts||0,done_proof_url:x.done_proof_url||null}})}
+  applyProf();paintOffice();renderLight();render();
+ }catch(e){}
+}
+function bootCached(){
+ try{var d=JSON.parse(localStorage.getItem(BOOTC)||'null');if(!d||!d.ts)return false;applyBoot(d);var b=$('boot');if(b)b.classList.remove('on');return true}catch(e){return false}
+}
+async function bootFast(){
+ var painted=bootCached();
+ try{
+  var r=await withTimeout(sb.rpc('tayar_cap_boot'),9000,'boot');
+  var d=r&&r.data;
+  if(d&&d.ok){applyBoot(d);try{localStorage.setItem(BOOTC,JSON.stringify(d))}catch(e){};var b=$('boot');if(b)b.classList.remove('on');return true}
+ }catch(e){}
+ return painted;
+}
 async function boot(){
  var s;try{s=await sb.auth.getSession()}catch(e){s={data:{session:null}}}
  if(!s||!s.data||!s.data.session){showAuth();return}
@@ -1742,12 +1766,15 @@ async function boot(){
  if(lastId&&s.data.session.user.id!==lastId){try{localStorage.setItem('tayar_active_uid',s.data.session.user.id)}catch(e){}}
  if(window.Welcome&&Welcome.close)Welcome.close();
  uid=s.data.session.user.id;try{localStorage.setItem('tayar_active_uid',uid)}catch(e){}
- await loadData();
- await loadRestMap();
+ var __fast=false;
+ try{__fast=await bootFast()}catch(e){__fast=false}
+ if(!__fast){await loadData();await loadRestMap()}
  await loadOffice();
  try{if(modePick()&&String(cfg.mode||'rest')!=='indep'){cfg=Object.assign({},cfg,{mode:'indep'});try{localStorage.removeItem('tayar_mode_pick')}catch(e){};await saveProf()}}catch(e){}
  if(!/(^|[?&#])home(=1)?(&|$)/.test((location.search||'')+'&'+(location.hash||''))){if(office&&office.role==='admin'&&office.kind==='restaurant'){location.replace('restaurant.html');return}}
  paintOffice();applyProf();render();paintSync();kick();try{window.tayarLive&&window.tayarLive()}catch(e){}var b=$('boot');if(b)b.classList.remove('on');
+ /* بيانات الفترة والأرشيف بتتجاب في الخلفية بعد ما الشاشة تكون ظهرت */
+ if(__fast)setTimeout(function(){try{loadData().then(function(){try{loadRestMap().then(function(){try{render()}catch(e){}})}catch(e){}}) }catch(e){}},400);
  try{restoreUI()}catch(e){}
  setTimeout(function(){window.AppTour&&AppTour.maybeStart()},600)}
 var PH_DOMAIN='phone.tayar.app';
