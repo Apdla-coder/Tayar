@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-09-88 -->
+<!-- TYBU-2026-12-11-89 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -487,7 +487,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>صوت الطلبات الجديدة (مطعم / سريع)</label><select id="nt_snd"><option value="1">شغال</option><option value="0">موقوف</option></select>
 <div class="note">التنبيهات بتشتغل كاملة على تطبيق الأندرويد. على المتصفح بتوصلك تنبيهات محدودة وهو مفتوح.</div>
 <button class="btn" id="upd_now" type="button" style="margin-top:8px">تحديث النسخة</button>
-<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-09-88</div>
+<div class="note" id="bld" style="opacity:.55;font-size:11px;margin-top:10px">TYBU-2026-12-11-89</div>
 </div></div>
 <div class="grp" id="grpComm" style="display:none"><button type="button" class="gr" onclick="grpTog(this)">إعدادات العمولة<span>‹</span></button><div class="grb" hidden>
 <label>اسم الجهة (مطعم / مكتب)</label><input id="cname" placeholder="المطعم">
@@ -964,6 +964,7 @@ function missTag(o){
  var m=[];if(!(+o.price>0))m.push('السعر');if(!String(o.addr||'').trim())m.push('العنوان');if(!String(o.phone||'').trim())m.push('الرقم');
  if(!m.length)return '';
  return '<span title="ناقص: '+m.join(' · ')+'" style="align-self:center;font-size:11px;font-weight:800;color:#b45309;background:#fef3c7;border:1px solid #f3c9a8;border-radius:8px;padding:3px 7px">ناقص بيانات</span>'}
+function needData(o){var m=[];if(!(+o.price>0))m.push('سعر الطلب');if(!String(o.addr||'').trim())m.push('العنوان');if(!String(o.phone||'').trim())m.push('رقم العميل');return m}
 function reportBtn(o){return ''}
 async function reportOrder(id,btn){
  var rj=RMAP[id];if(!rj)return;
@@ -992,7 +993,8 @@ function cardHTML(o,PI,head){
  if(o.cancelled)fl.push('<span class="cb">ملغي</span>');
  if(PI[o.id])fl.push('<span class="usb'+(PI[o.id]===2?' bad':'')+'">'+(PI[o.id]===2?'ماتحفظش':'لسه ما اتحفظش')+'</span>');
  if(rj&&rj.problem_reason)fl.push('<span class="usb bad">⚠️ مشكلة</span>');
- var meta='شحن '+n(o.fee)+(+o.comm?' · عمولة '+n(o.comm):'')+' · '+tm(o.ts);
+ if(rj&&rj.status!=='done'&&!o.done&&!rj.done_proof_url)fl.push('<span class="usb">الريسيت مطلوب وقت التسليم</span>');
+ var meta='أوردر '+n(o.price)+' + شحن '+n(o.fee)+(+o.comm?' · عمولة '+n(o.comm):'')+' · '+tm(o.ts);
  var acts;
  if(o.cancelled){
   acts='<div class="cActs"><button class="dn" onclick="restoreOrder('+o.id+')">'+ico('undo')+'رجّع الأوردر</button></div>';
@@ -1008,6 +1010,7 @@ function cardHTML(o,PI,head){
  return (head||'')+'<div class="o'+(o.cancelled?' canc':(o.done?' done':''))+(o.__inf?' inf':'')+'" data-oid="'+o.id+'">'+
   '<div class="cTop"><div class="cId">'+badge+'<div class="cName">'+title+'</div></div><div class="tot">'+n(+o.price+ +o.fee)+' ج</div></div>'+
   '<div class="cAddr">'+ico('pin')+(nm?esc(ad||'بدون عنوان'):'<span class="cPh" dir="ltr">'+esc(o.phone)+(o.phone2?' · '+esc(o.phone2):'')+'</span>')+'</div>'+
+  ((o.phone&&String(ad||'').trim())?'<div class="cAddr">'+ico('phone')+'<span dir="ltr">'+esc(o.phone)+'</span><span style="font-size:11px;opacity:.7">العميل</span></div>':'')+
   ((rj&&rj.phone)?'<div class="cAddr"><a href="tel:'+esc(rj.phone)+'" style="color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:6px">'+ico('phone')+'<span dir="ltr">'+esc(rj.phone)+'</span><span style="font-size:11px;opacity:.7">المطعم</span></a></div>':'')+
   (fl.length?'<div class="cFl">'+fl.join('')+'</div>':'')+
   '<div class="cMeta">'+meta+'</div>'+
@@ -1149,7 +1152,7 @@ var RMAP={},RMAP_OK=false,ENDED={};
 async function loadRestMap(){
  RMAP={};RMAP_OK=false;if(!uid){RMAP_OK=true;return}
  try{
-  var r=await sb.from('rest_orders').select('id,order_id,status,cap_id,office_name,office_addr,created_by,problem_reason,problem_note,problem_ts').eq('cap_id',uid).in('status',['assigned','picked']);
+  var r=await sb.from('rest_orders').select('id,order_id,status,cap_id,office_name,office_addr,created_by,problem_reason,problem_note,problem_ts,done_proof_url').eq('cap_id',uid).in('status',['assigned','picked']);
   if(r&&!r.error){
    (r.data||[]).forEach(function(x){if(x.order_id)RMAP[x.order_id]={id:x.id,status:x.status,cap_id:x.cap_id||null,name:x.office_name||'',office_addr:x.office_addr||'',created_by:x.created_by||null,problem_reason:x.problem_reason||'',problem_note:x.problem_note||'',problem_ts:x.problem_ts||0};delete ENDED[x.order_id]});
    RMAP_OK=true;
@@ -1185,6 +1188,7 @@ function actBtn(o){
  if(o.done&&isRest(o))return '';
  if(!o.done&&puState(o.id)==='up')return '<button class="dn" disabled style="opacity:.6;cursor:default">'+ico('check')+'بنسجل التسليم…</button>';
  if(!o.done&&puState(o.id)==='bad')return '<button class="un" onclick="retryProof('+o.id+')">'+ico('undo')+'مش متسجل · صوّر تاني</button>';
+ if(!o.done&&!own&&needData(o).length)return '<button class="un" onclick="'+(rj?'editRest(':'editOwn(')+o.id+')">'+ico('edit')+'كمّل بيانات الأوردر</button>';
  return '<button class="'+(o.done?'un':'dn')+'" onclick="tg('+o.id+')">'+ico(o.done?'undo':'check')+(o.done?'تراجع':'تم التسليم')+'</button>';
 }
 function tailAct(o){
@@ -1229,6 +1233,7 @@ async function patch(o,f){var prev={};Object.keys(f).forEach(function(k){prev[k]
 var editId=null;
 async function tg(id){
  var o=find(id);if(!o||o.cancelled)return;
+ if(!o.done){var nd=needData(o);if(nd.length){TY.alert({icon:'⚠️',kind:'warn',title:'ناقص بيانات',text:'التسليم بيتفتح بعد '+nd.join(' و')+'. اكتبهم الأول.',ok:'تمام'});return}}
  if(o.done){
   var isR=String(o.notes||'').indexOf('توصيل مطعم')===0;
   var okc=await TY.confirm({icon:'↩️',kind:'warn',title:'ترجع الأوردر غير مسلّم؟',text:'الأوردر مش هيتحسب مسلّم، والشحن مش هيدخل في مكسبك.'+(isR?' وده أوردر مطعم، فالمطعم كمان لازم يشوف إنه رجع.':''),ok:'تراجع',cancel:'سيبها مسلّمة'});

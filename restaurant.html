@@ -179,8 +179,7 @@ header .st{font-size:11.5px;color:var(--mu);margin-top:1px}
    <label class="lbl">منطقة العميل</label>
    <select id="zones"></select>
    <div class="sum" style="margin-top:10px"><div><b id="fTotal">0 ج</b><div class="sub" style="text-align:right;font-size:11px;margin-top:2px" id="fBreak">توصيل</div></div><span>هيتحصل من العميل</span></div>
-   <button type="button" id="custTab" class="qtab"><span class="qm">؟</span>املا بيانات الأوردر؟</button>
-   <div id="custFields" hidden>
+   <div id="custFields">
     <label class="lbl">عنوان العميل</label>
     <input id="fAddr" placeholder="مثال: 15 شارع سعد زغلول، جنب صيدلية الحياة">
     <div style="display:flex;gap:8px">
@@ -237,11 +236,6 @@ header .st{font-size:11.5px;color:var(--mu);margin-top:1px}
    <div class="kv" style="align-items:center"><span>الوضع الليلي</span><button class="ico" id="th2">◐</button></div>
   </div>
   <div class="card">
-   <b style="font-size:14.5px">كباتن المطعم</b>
-   <div class="note" style="text-align:right;margin-top:5px">ضيف وشيل كباتنك وتابع الدور عليهم من تاب كباتني تحت.</div>
-   <button class="btn s" id="aCaps" style="margin-top:10px">افتح كباتني</button>
-  </div>
-  <div class="card">
    <b style="font-size:14.5px">سعر التوصيل</b>
    <div class="note" style="text-align:right;margin-top:5px">بيتحدد من إدارة طيّار بنها حسب المنطقة. لو محتاج تغييره كلّمنا.</div>
   </div>
@@ -253,7 +247,6 @@ header .st{font-size:11.5px;color:var(--mu);margin-top:1px}
  <nav>
   <button data-t="home" class="on"><b>＋</b>طلب جديد</button>
   <button data-t="orders"><b>☰</b>طلباتي</button>
-  <button data-t="caps"><b>◉</b>كباتني</button>
   <button data-t="acc"><b>◍</b>حسابي</button>
  </nav>
 </div>
@@ -494,7 +487,7 @@ async function sendQuick(){
  toast(em,'err',6000);
 }
 function feeOf(z){for(var i=0;i<zones.length;i++)if(zones[i].name===z)return +zones[i].fee;return 15}
-var CUST=false;
+var CUST=true;
 function calc(){
  var f=feeOf(zone);
  if(CUST){
@@ -641,8 +634,7 @@ function openOrder(id){
 $('sh').onclick=function(e){if(e.target===this)this.classList.remove('on')};
 function askv(o){return (window.TY&&TY.prompt)?TY.prompt(o):Promise.resolve(window.prompt(o.title))}
 
-$('fGo').onclick=function(){if(CUST)return createOrder();return sendQuick()};
-$('custTab').onclick=function(){setCust(!CUST)};
+$('fGo').onclick=function(){var a=($('fAddr')?$('fAddr').value:'').trim(),pr=+($('fPrice')?$('fPrice').value:0),ph=($('fPhone')?$('fPhone').value:'').trim();if(!a&&!(pr>0)&&!ph)return sendQuick();return createOrder()};
 async function createOrder(){
  var addr=$('fAddr').value.trim(),phone=normPh($('fPhone').value)||$('fPhone').value.trim(),price=+$('fPrice').value||0,note=$('fNote').value.trim();
  if(addr.length<5){toast('اكتب عنوان العميل','err');$('fAddr').focus();return}
