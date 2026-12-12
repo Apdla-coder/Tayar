@@ -1325,13 +1325,14 @@ document.addEventListener('click',function(e){
  if(t&&t.id==='ubwb'){if(SWREG&&SWREG.waiting){try{SWREG.waiting.postMessage({type:'SKIP_WAITING'})}catch(x){}}else{try{location.reload()}catch(x){}}return}
  if(t&&t.id==='ubwx'){ubShow('ubw',false)}
 });
+var ROUTED=false;
 (function(){
  try{
   if(/[?&#]home(=1)?(&|$)/.test((location.search||'')+'&'+(location.hash||'')))return;
   var cap=localStorage.getItem('tayar_sess_cap');
   if(cap&&/"access_token"/.test(cap))return;
   var m=[['tayar_sess_sa','superadmin.html'],['tayar_sess_admin','admin.html'],['tayar_sess_rest','restaurant.html'],['tayar_sess_quick','quick.html']];
-  for(var i=0;i<m.length;i++){var raw=localStorage.getItem(m[i][0]);if(raw&&/"access_token"/.test(raw)){location.replace(m[i][1]);return}}
+  for(var i=0;i<m.length;i++){var raw=localStorage.getItem(m[i][0]);if(raw&&/"access_token"/.test(raw)){ROUTED=true;location.replace(m[i][1]);return}}
  }catch(e){}
 })();
 async function routeByRole(){
@@ -1350,6 +1351,7 @@ async function routeByRole(){
  }catch(e){}
  return false}
 (async function start(){
+ if(ROUTED)return;
  var s=null;try{s=await sb.auth.getSession()}catch(e){}
  if(!s||!s.data||!s.data.session){try{location.replace('login.html');return}catch(e){}document.body.innerHTML='<div class="empty" style="margin:40px 16px">مش مسجل دخول على الجهاز ده · <a href="login.html">سجل دخول</a></div>';return}
  S.uid=s.data.session.user.id;
