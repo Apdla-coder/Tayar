@@ -392,6 +392,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <div id="vs" hidden><div class="stats" id="stats"></div>
 <div class="skCard"><div class="skHd" style="margin:0 0 10px"><b>أوردرات الأسبوع</b><span class="sub">السبت ← الجمعة</span></div><div class="bars" id="bars"></div></div><div class="skBest" id="skBest"></div>
 <div id="shl"></div></div>
+<div id="ptr" style="position:fixed;top:0;left:0;right:0;display:flex;justify-content:center;pointer-events:none;z-index:60;transform:translateY(-46px);transition:transform .18s"><span style="background:var(--card);border:1px solid var(--br);color:var(--mu);border-radius:999px;padding:7px 16px;font-size:12px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.12)">اسحب للتحديث</span></div>
 <div class="dev" style="padding:18px 16px 0">تم تطوير طيّار بنها بواسطة شركة العبد للبرمجيات</div>
 <button class="fab" id="add" style="display:none"></button>
 
@@ -1274,6 +1275,29 @@ function subscribe(){
  clearTimeout(CONNT);
  CONNT=setTimeout(function(){if(RT.state!=='متصل')startPoll()},8000);
 }
+var PTR={y0:null,dy:0,on:false,busy:false};
+function ptrShow(txt){var e=$('ptr');if(!e)return;e.firstChild.textContent=txt;e.style.transform='translateY(8px)'}
+function ptrHide(){var e=$('ptr');if(e)e.style.transform='translateY(-46px)'}
+function ptrRefresh(){
+ if(PTR.busy)return;PTR.busy=true;ptrShow('بنجدد…');
+ var t0=Date.now();
+ Promise.resolve(loadAvail()).then(function(){
+  return boot('pull')}).catch(function(){}).then(function(){
+  ptrShow('اتحدّث');setTimeout(function(){ptrHide();PTR.busy=false},450)})}
+document.addEventListener('touchstart',function(e){
+ if(document.querySelector('.sh.on'))return;
+ if(window.scrollY>4||!e.touches||!e.touches.length)return;
+ PTR.y0=e.touches[0].clientY;PTR.dy=0;PTR.on=true},{passive:true});
+document.addEventListener('touchmove',function(e){
+ if(!PTR.on||PTR.y0==null)return;
+ PTR.dy=e.touches[0].clientY-PTR.y0;
+ if(PTR.dy>8&&window.scrollY<=4)ptrShow(PTR.dy>70?'سيب عشان يحدّث':'اسحب للتحديث');
+},{passive:true});
+document.addEventListener('touchend',function(){
+ if(!PTR.on)return;PTR.on=false;
+ var d=PTR.dy;PTR.dy=0;PTR.y0=null;
+ if(d>70)ptrRefresh();else ptrHide()},{passive:true});
+
 document.addEventListener('visibilitychange',function(){
  if(document.hidden)return;
  loadAvail();
