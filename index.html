@@ -440,6 +440,13 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <div id="sdBody"></div>
 <button class="btn" id="sdOk" style="margin-top:12px">تمام</button>
 </div></div>
+<div class="sh" id="md"><div class="pn">
+<h3 id="mdT"></h3>
+<div class="note" id="mdM" style="margin:6px 0 10px"></div>
+<input id="mdI" style="display:none" dir="auto">
+<button class="btn" id="mdOk" style="margin-top:12px">تمام</button>
+<button class="btn s" id="mdNo" style="display:none">رجوع</button>
+</div></div>
 <script src="./supabase.js?v=2026-12-12-n"></script>
 <script>
 var SB_URL='https://kuzdbttvyoltjrwazfqh.supabase.co';
@@ -457,6 +464,54 @@ function toast(t,k,ms){var d=$('tst');if(!d){d=document.createElement('div');d.i
  d.className='ty-tst'+(k==='err'?' err':k==='ok'?' ok':'');d.innerHTML='<div>'+esc(t)+'</div>';d.style.display='';
  requestAnimationFrame(function(){d.classList.add('on')});
  clearTimeout(d._h);d._h=setTimeout(function(){d.classList.remove('on');d.style.display='none'},ms||3500)}
+
+/* ===== مودال بتصميم التطبيق (بدل نوافذ المتصفح) ===== */
+var MDCB=null;
+function modal(o){
+ o=o||{};MDCB=o.onOk||null;
+ $('mdT').textContent=o.title||'';
+ $('mdM').textContent=o.msg||'';
+ var inp=$('mdI');
+ if(o.input){inp.style.display='';inp.value=o.value||'';inp.placeholder=o.placeholder||'';inp.type=o.type||'text';inp.inputMode=o.inputMode||'text'}
+ else{inp.style.display='none';inp.value=''}
+ $('mdOk').textContent=o.ok||'تمام';
+ var no=$('mdNo');
+ if(o.cancel){no.style.display='';no.textContent=o.no||'رجوع'}else{no.style.display='none'}
+ $('md').classList.add('on');
+ setTimeout(function(){try{if(o.input)inp.focus()}catch(e){}},120)}
+function mdClose(){$('md').classList.remove('on')}
+if($('mdOk'))$('mdOk').onclick=function(){
+ var v=$('mdI').style.display==='none'?'':$('mdI').value,cb=MDCB;
+ mdClose();
+ if(cb){try{cb(v)}catch(e){}}
+};
+if($('mdNo'))$('mdNo').onclick=mdClose;
+if($('mdI'))$('mdI').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();$('mdOk').click()}};
+
+/* ===== زر الرجوع يقفل الشيت بدل ما يخرج من التطبيق ===== */
+var LAYERS=0,GUARD=false;
+function closeTop(el){
+ el.classList.remove('on');
+ if(el.id==='tr'){try{localStorage.setItem('tayar_tour2','1')}catch(e){}}
+}
+function syncLayers(){
+ var n=document.querySelectorAll('.sh.on').length;
+ if(n>0&&LAYERS===0){try{history.pushState({tayar:'sheet'},'')}catch(e){};GUARD=true}
+ else if(n===0&&GUARD){GUARD=false;try{history.back()}catch(e){}}
+ LAYERS=n}
+window.addEventListener('popstate',function(){
+ var open=document.querySelectorAll('.sh.on');
+ if(!open.length){GUARD=false;LAYERS=0;return}
+ closeTop(open[open.length-1]);
+ var n=document.querySelectorAll('.sh.on').length;
+ LAYERS=n;
+ if(n>0){try{history.pushState({tayar:'sheet'},'')}catch(e){};GUARD=true}else{GUARD=false}
+});
+(function(){
+ if(!window.MutationObserver)return;
+ var mo=new MutationObserver(function(){syncLayers()});
+ [].forEach.call(document.querySelectorAll('.sh'),function(el){mo.observe(el,{attributes:true,attributeFilter:['class']})});
+})();
 
 var S={uid:null,prof:{},cfg:{type:'pct',base:'fee',val:0},shift:null,orders:[],rest:{},avail:[],due:0,blocked:false,ok:false};
 var LOADING=false,AGAIN=false,BOOT_TS=Date.now(),HIDE={},REVQ=[],REVT=null,ALERTED={};
@@ -650,7 +705,11 @@ function deliver(oid,btn){
   if(o)o.done=true;renderMine();renderStats();toast('تم التسليم','ok',3000);
   await boot('after-done')}).catch(function(){})}
 function cancelOrReject(oid,mode){
- var why=prompt(mode==='cancel'?'سبب الإلغاء (اختياري)':'سبب الرفض (اختياري)')||'';
+ modal({title:mode==='cancel'?'إلغاء الأوردر':'رفض الأوردر',
+  msg:mode==='cancel'?'الأوردر هيتلغى نهائي. اكتب السبب لو حابب (اختياري).':'الأوردر هيرجع للتوزيع. اكتب السبب لو حابب (اختياري).',
+  input:true,placeholder:'السبب',ok:mode==='cancel'?'أيوه، الغيه':'أيوه، ارفضه',cancel:true,no:'رجوع',
+  onOk:function(v){doCancelReject(oid,mode,String(v||'').trim())}})}
+function doCancelReject(oid,mode,why){
  ser(async function(){
   var rid=ridFor(oid);
   if(!rid){toast('مش لاقي بيانات الأوردر على السيرفر، جرّب تحديث القايمة','err',6000);return}
@@ -664,6 +723,9 @@ function cancelOrReject(oid,mode){
   delete S.rest[String(oid)];
   await boot('after-cancel')}).catch(function(){})}
 function restore(oid){
+ modal({title:'ترجيع الأوردر',msg:'ترجع الأوردر ده تاني للقايمة؟',ok:'أيوه، رجّعه',cancel:true,no:'رجوع',
+  onOk:function(){doRestore(oid)}})}
+function doRestore(oid){
  ser(async function(){
   var o=S.orders.filter(function(x){return x.id===oid})[0];
   if(!o||!o.cancelled)return;
@@ -675,8 +737,12 @@ function restore(oid){
   o.cancelled=false;renderMine();renderStats();toast('رجّع الأوردر','ok',3000);
   await boot('after-restore')}).catch(function(){})}
 function problem(oid){
- var reason=prompt('سبب المشكلة (العميل مش بيرد / العنوان غلط / العميل رفض يستلم / مشكلة في الأوردر / حاجة تانية)')||'';
- if(!reason)return;
+ modal({title:'في مشكلة',msg:'اكتب سبب المشكلة: العميل مش بيرد / العنوان غلط / العميل رفض يستلم / مشكلة في الأوردر / حاجة تانية.',
+  input:true,placeholder:'السبب',ok:'إرسال',cancel:true,no:'رجوع',
+  onOk:function(v){var r=String(v||'').trim();
+   if(!r){modal({title:'ناقص',msg:'اكتب سبب المشكلة الأول',ok:'تمام'});return}
+   doProblem(oid,r)}})}
+function doProblem(oid,reason){
  ser(async function(){
   var rid=ridFor(oid);
   if(!rid){toast('مش لاقي بيانات الأوردر على السيرفر، جرّب تحديث القايمة','err',6000);return}
@@ -804,7 +870,9 @@ if($('stSave'))$('stSave').onclick=function(){
   S.prof.name=nm;renderAll();toast('اتحفظ','ok',2500);
  }).catch(function(){})};
 if($('stOut'))$('stOut').onclick=function(){
- ser(async function(){try{await sb.auth.signOut({scope:'local'})}catch(e){};location.replace('login.html')}).catch(function(){})};
+ modal({title:'تسجيل الخروج',msg:'تخرج من الحساب على الجهاز ده؟',ok:'أيوه، اخرج',cancel:true,no:'رجوع',
+  onOk:function(){$('cf').classList.remove('on');
+   ser(async function(){try{await sb.auth.signOut({scope:'local'})}catch(e){};location.replace('login.html')}).catch(function(){})}})};
 
 /* ===== تنبيهات النظام ===== */
 function notifyNew(o){
@@ -816,7 +884,7 @@ function notifyNew(o){
  }catch(e){}}
 
 /* ===== الجولة ===== */
-var TRS=[['شريط الشفت','من هنا تبدأ الشفت وتنهيه. لازم يكون فيه شفت شغال عشان تستلم أوردرات.'],
+var TRS=[['شريط الشفت','من هنا تبدأ الشفت وتنهيه. خلي فيه شفت شغال عشان تستلم أوردرات.'],
  ['متاح لك الآن','الأوردرات الجديدة بتنزل هنا لوحدها، وكل واحد له زرار استلام. اللي يوصل ورا بعضه بينزل بهدوء كل ١٠ ثواني.'],
  ['شغال عليه','الأوردرات اللي استلمتها. من الكارت تسلّم أو تعدّل البيانات أو تتصل أو تفتح الخريطة.']];
 var TRN=0;
