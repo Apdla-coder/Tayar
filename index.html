@@ -1167,7 +1167,11 @@ if($('stSave'))$('stSave').onclick=function(){
 if($('stOut'))$('stOut').onclick=function(){
  modal({title:'تسجيل الخروج',msg:'تخرج من الحساب على الجهاز ده؟',ok:'أيوه، اخرج',cancel:true,no:'رجوع',
   onOk:function(){$('cf').classList.remove('on');
-   ser(async function(){try{await sb.auth.signOut({scope:'local'})}catch(e){};location.replace('login.html')}).catch(function(){})}})};
+   ser(async function(){
+    try{if(window.TayarPush)await Promise.race([window.TayarPush.del(),new Promise(function(r){setTimeout(r,3000)})])}catch(e){}
+    try{await sb.auth.signOut({scope:'local'})}catch(e){}
+    try{if(window.TayarPush)window.TayarPush.reset()}catch(e){}
+    location.replace('login.html')}).catch(function(){})}})};
 
 /* ===== تنبيهات النظام ===== */
 function notifyNew(o){
@@ -1408,7 +1412,7 @@ async function routeByRole(){
  try{sb.auth.onAuthStateChange(function(ev,ss){try{if(ss&&ss.access_token&&sb.realtime&&sb.realtime.setAuth)sb.realtime.setAuth(ss.access_token);if(ev==='TOKEN_REFRESHED'&&RT.state!=='متصل'){RT.tries=0;subscribe()}}catch(e){}})}catch(e){}
 setInterval(function(){if(!document.hidden){boot('timer');if(!POLLT)loadAvail()}},60000)})();
 </script>
-<script src="push-register.js?v=h"></script>
+<script src="push-register.js?v=j"></script>
 <div class="ofv" id="ofv"></div>
 <script>
 /* ===== شاشة عرض الأوردر (الطيار) ===== */
