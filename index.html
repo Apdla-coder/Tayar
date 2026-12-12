@@ -696,25 +696,14 @@ function curShift(){return act()||shifts[0]}
 function dur(s){return (s.end_ts||Date.now())-s.start_ts}
 
 /* ==== طابور الحفظ + نسخة محفوظة + ترقيم الصفحات ==== */
-var Q=[],loadErr=false,staleAt=0,syncing=false;
-function QK(){return 'tayar_q_'+uid}function CK(){return 'tayar_c_'+uid}
-var persistFail=false,persistWarned=false;
+var loadErr=false,staleAt=0,sending=0;
+function CK(){return 'tayar_c_'+uid}
 function genId(){return Date.now()*1000+Math.floor(Math.random()*1000)}
-function qsave(){
- try{if(Q.length)localStorage.setItem(QK(),JSON.stringify(Q));else localStorage.removeItem(QK());persistFail=false;return true}catch(e){}
- try{localStorage.removeItem(CK());if(Q.length)localStorage.setItem(QK(),JSON.stringify(Q));persistFail=false;return true}catch(e){}
- persistFail=true;
- if(!persistWarned){persistWarned=true;try{TY.alert({icon:'⚠️',kind:'warn',title:'مساحة التخزين على الموبايل مليانة',text:'مش قادر أحفظ الأوردرات اللي لسه ما اتبعتتش على الموبايل. سيب التطبيق مفتوح لحد ما النت يرجع وتتبعت، وفضّي مساحة من الموبايل.',ok:'تمام'})}catch(e2){}}
- return false}
-function qload(){var raw=null;try{raw=localStorage.getItem(QK())}catch(e){}
- try{Q=JSON.parse(raw||'[]')||[];if(!Array.isArray(Q))throw 0}catch(e){
-  Q=[];try{localStorage.setItem('tayar_q_corrupt_'+uid+'_'+Date.now(),raw)}catch(e2){}
-  try{TY.alert({icon:'⚠️',kind:'warn',title:'في تغييرات محفوظة على الموبايل ماقدرتش أقراها',text:'اتحفظت نسخة منها على الموبايل. ابعت لي صورة الرسالة دي قبل ما تمسح بيانات التطبيق.',ok:'تمام'})}catch(e3){}}}
 function cacheSave(){try{localStorage.setItem(CK(),JSON.stringify({ts:Date.now(),o:orders,s:shifts,p:prof,c:cfg}))}catch(e){}}
 function cacheLoad(){try{var c=JSON.parse(localStorage.getItem(CK())||'null');if(c&&c.o&&c.s){orders=c.o;shifts=c.s;if(c.p)prof=c.p;if(c.c)cfg=Object.assign({},DEF,c.c);staleAt=c.ts||1;return true}}catch(e){}return false}
 function saved(m){TY.toast(navigator.onLine===false?'اتسجل عندك، هيتحفظ لما النت يرجع':m,'ok')}
 function transient(r){var e=r.error||{},m=String(e.message||e),st=r.status;
- return navigator.onLine===false||st===0||st===401||st===408||st===429||st>=500||/failed to fetch|networkerror|network request|load failed|timeout|abort|jwt expired/i.test(m)}
+ return st===0||st===401||st===408||st===429||st>=500||/failed to fetch|networkerror|network request|load failed|timeout|abort|jwt expired/i.test(m)}
 function errAr(m){var s=String(m||'');
  if(/[\u0600-\u06FF]/.test(s))return s;
  if(/already modified by an operation triggered|tuple to be updated|27000/i.test(s))return 'حصل تعارض في تحديث نفس الأوردر، جرّب تاني';
@@ -726,102 +715,45 @@ function errAr(m){var s=String(m||'');
  if(/failed to fetch|networkerror|network request|load failed|timeout|abort|\b408\b|\b429\b|\b5\d\d\b/i.test(s))return 'السيرفر مش راضي يستجيب';
  return 'حصلت مشكلة في الحفظ'}
 function arrOf(t){return t==='orders'?orders:shifts}
-function revertOp(x){if(x.op!=='update'||!x.prev)return false;var o=arrOf(x.t).filter(function(y){return y.id===x.id})[0];if(!o)return false;Object.assign(o,x.prev);return true}
-function pendIds(){var p={};Q.forEach(function(x){if(x.t==='orders')p[x.id]=x.bad?2:1});return p}
-function qop(t,op,id,f,prev){
- f=Object.assign({},f);
- var ex=Q.filter(function(x){return x.t===t&&x.id===id&&!x.bad&&!x.sent})[0];
- if(op==='update'&&ex){ex.f=Object.assign({},ex.f,f);if(ex.op==='update')ex.prev=Object.assign({},prev||{},ex.prev||{})}
- else Q.push({t:t,op:op,id:id,f:f,prev:prev||null});
- qsave();paintSync();return kick()}
-function sameVal(a,b){if(a===b||a==null&&b==null)return true;if(a==null||b==null)return false;var na=Number(a),nb=Number(b);if(typeof a!=='object'&&typeof b!=='object'&&a!==''&&b!==''&&!isNaN(na)&&!isNaN(nb))return na===nb;return String(a)===String(b)}
-async function ownsRow(x){
- try{var r=await Promise.race([sb.from(x.t).select('*').eq('id',x.id).eq('user_id',uid).maybeSingle(),new Promise(function(res){setTimeout(function(){res({error:{message:'timeout'}})},20000)})]);
-  if(r.error)return null;if(!r.data)return 'other';
-  var o=x.orig||x.f,same=true;Object.keys(o).forEach(function(k){if(k in r.data&&!sameVal(r.data[k],o[k]))same=false});
-  return same?'same':'other'}catch(e){return null}}
-function remapId(x){
- var old=x.id,nid=genId();
- if(nid===old)nid=old+1;
- x.sent=false;delete x.orig;
- Q.forEach(function(y){if(y.t===x.t&&y.id===old){y.id=nid;if(y.f&&y.op==='insert')y.f.id=nid}
-  if(x.t==='shifts'&&y.t==='orders'&&y.f&&y.f.shift_id===old)y.f.shift_id=nid});
- arrOf(x.t).forEach(function(y){if(y.id===old)y.id=nid});
- if(x.t==='shifts'){orders.forEach(function(y){if(y.shift_id===old)y.shift_id=nid});
-  if(typeof selShift!=='undefined'&&selShift==old)selShift=nid}}
-function runOp(x){
- var p=x.op==='insert'?sb.from(x.t).insert(x.f):sb.from(x.t).update(x.f).eq('id',x.id).select('id');
- return Promise.race([p,new Promise(function(res){setTimeout(function(){res({error:{message:'timeout'},status:408})},12000)})])}
-var syncSince=0;
-async function kick(){
- if(window.__bye)return;
- if(syncing){if(Date.now()-(syncSince||0)<90000)return;syncing=false}
- if(!uid)return;
- if(navigator.onLine===false){paintSync();return}
- syncing=true;syncSince=Date.now();var changed=false,reverted=false,newBad=[],touched={};
+function pendIds(){return {}}
+/* نداء واحد للسيرفر: نجاح، أو رسالة فشل فورية والقيم ترجع. مفيش طابور ومفيش إعادة محاولة. */
+async function qop(t,op,id,f,prev){
+ sending++;try{paintSync()}catch(e){}
+ var ok=false,msg='';
  try{
-  for(var i=0;i<Q.length;){
-   var x=Q[i],r;
-   if(x.bad){i++;continue}
-   if(x.t==='orders'&&x.op==='insert'&&Q.some(function(y){return y.t==='shifts'&&y.op==='insert'&&y.bad&&y.id===x.f.shift_id})){x.bad='الشفت بتاعه ماتحفظش، فالأوردر ده مستني';qsave();newBad.push(x.bad);i++;continue}
-   if(!x.firstAt)x.firstAt=Date.now();
-   if(Date.now()-x.firstAt>180000){
-    if(revertOp(x))reverted=true;
-    x.bad='ماتحفظش من أكتر من ٣ دقايق: '+errAr(x.lastErr);qsave();newBad.push(x.bad);i++;continue}
-   var first=!x.sent;if(!x.orig)x.orig=JSON.parse(JSON.stringify(x.f));x.sent=true;qsave();
-   try{r=await withTimeout(runOp(x),20000,'op')}catch(e){r={error:e,status:0}}
-   if(!r.error){
-    if(x.op==='update'&&x.t==='orders'&&Array.isArray(r.data)&&r.data.length===0){
-     var goneO=find(x.id);if(goneO){goneO.cancelled=true;ENDED[x.id]=1;try{PU=PU.filter(function(y){return y.oid!==x.id});puSave()}catch(e){}}
-     Q.splice(i,1);qsave();changed=true;reverted=true;
-     TY.toast('الأوردر ده مش موجود على السيرفر خلاص، شيلناه من قايمتك','warn',8000);
-     continue}
-    if(x.t==='orders'&&x.id!=null)touched[x.id]=1;Q.splice(i,1);qsave();changed=true;continue}
-   if(x.op==='insert'&&r.error.code==='23505'){
-    var own=first?'other':await ownsRow(x);
-    if(own==='same'){Q.splice(i,1);qsave();changed=true;continue}
-    if(own==='other'&&(x.tries||0)<5){x.tries=(x.tries||0)+1;remapId(x);qsave();changed=true;continue}
-    if(own===null){x.tries=(x.tries||0)+1;
-     if(x.tries>=6){if(revertOp(x))reverted=true;x.bad='مش قادر أتأكد إن العنصر اتحفظ';qsave();newBad.push(x.bad);i++;continue}
-     qsave();break}
-    if(revertOp(x))reverted=true;x.bad='تعذر حفظ العنصر بسبب تكرار الرقم';qsave();newBad.push(x.bad);i++;continue}
-   if(transient(r)){
-    x.lastErr=String((r.error&&(r.error.message||r.error))||'مفيش اتصال');
-    if(r.status===401||/jwt|token|401/i.test(x.lastErr)){try{await sb.auth.refreshSession()}catch(e){}}
-    if(navigator.onLine!==false){
-     x.tries=(x.tries||0)+1;
-     if(x.tries>=6){if(revertOp(x))reverted=true;x.bad='ماتحفظش: '+errAr(x.lastErr);qsave();newBad.push(x.bad);i++;continue}
-    }
-    qsave();break}
-   var msg=('cancelled' in x.f)?cErr(r.error):errAr(r.error&&(r.error.message||r.error));
-   if(x.op==='update'&&x.prev){
-    var o=arrOf(x.t).filter(function(y){return y.id===x.id})[0];if(o)Object.assign(o,x.prev);
-    Q.splice(i,1);qsave();reverted=true;newBad.push(msg);continue}
-   x.bad=msg;qsave();newBad.push(msg);i++}
- }finally{syncing=false}
- if(changed)cacheSave();
- paintSync();
- if(changed||reverted){
-  try{renderLight()}catch(e){}
-  var tk=Object.keys(touched);
-  if(tk.length&&tk.length<=6){tk.forEach(function(id){try{paintCard(+id)}catch(e){try{render();}catch(_){}}})}
-  else{try{render()}catch(e){}}
+  var q=op==='insert'?sb.from(t).insert(Object.assign({},f)).select('id'):sb.from(t).update(Object.assign({},f)).eq('id',id).select('id');
+  var r=await withTimeout(Promise.resolve(q),15000,'op');
+  if(r&&r.error)throw new Error(String((r.error&&(r.error.message||r.error.code))||r.error));
+  if(op==='update'&&Array.isArray(r&&r.data)&&r.data.length===0){
+   /* الصف مش موجود على السيرفر خلاص */
+   if(t==='orders'){var go=find(id);if(go){go.cancelled=true;ENDED[id]=1}try{PU=PU.filter(function(y){return y.oid!==id});puSave()}catch(e){}}
+   if(prev){var oo=arrOf(t).filter(function(y){return y.id===id})[0];if(oo)Object.assign(oo,prev)}
+   msg=(t==='orders')?'الأوردر ده مش موجود على السيرفر خلاص، شيلناه من قايمتك':'التغيير ده مش موجود على السيرفر خلاص';
+   try{TY.toast(msg,'warn',8000)}catch(e){}
+   ok=false;
+  }else{ok=true;try{cacheSave()}catch(e){}}
+ }catch(e){
+  if(op==='insert'){
+   if(t==='shifts')shifts=shifts.filter(function(y){return y.id!==id});
+   else if(t==='orders')orders=orders.filter(function(y){return y.id!==id});
+  }else if(prev){var pv=arrOf(t).filter(function(y){return y.id===id})[0];if(pv)Object.assign(pv,prev)}
+  msg=errAr(String((e&&(e.message||e))||''));
+  try{TY.toast(msg,'err',8000)}catch(e2){}
+  ok=false;
  }
- if(newBad.length)TY.alert({icon:'⚠️',kind:'warn',title:'مش كل التغييرات اتحفظت',text:newBad[0]+(newBad.length>1?'\n(و '+(newBad.length-1)+' تانيين)':''),ok:'تمام'})}
-function pendingN(){return Q.filter(function(x){return !x.bad}).length}
+ sending--;try{paintSync()}catch(e){}
+ try{render()}catch(e){}
+ if(!ok)try{cacheSave()}catch(e){}
+ return ok
+}
 function paintSync(){
  var b=$('ubs');if(!b)return;
- var p=pendingN(),bad=Q.length-p,l1='',l2='';
- if(bad){l1=bad+' تغيير ماتحفظش على السيرفر';l2='دوس إعادة المحاولة. لو فضل كده ابعتلي صورة الرسالة.'}
- else if(p){var le='';Q.forEach(function(x){if(!x.bad&&x.lastErr)le=errAr(x.lastErr)});
-  l1=p+' تغيير لسه ما اتحفظش على السيرفر';
-  l2=navigator.onLine===false?'مفيش نت دلوقتي. هيتحفظ لوحده لما النت يرجع.':(le?('آخر محاولة: '+le+' · بنعيد المحاولة كل شوية'):'بنحاول نحفظه.')}
+ var l1='',l2='';
+ if(sending>0){l1='بنحفظ على السيرفر…';l2='مستنيين رد السيرفر.'}
  else if(staleAt&&loadErr){l1='بتشوف نسخة محفوظة على الموبايل';l2='آخر تحديث '+new Date(staleAt).toLocaleString('ar-EG',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'. الأرقام ممكن تكون قديمة.'}
- if((bad||p)&&staleAt&&loadErr)l2+=' والأرقام من نسخة محفوظة (آخر تحديث '+new Date(staleAt).toLocaleString('ar-EG',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+').';
  var puUp=Object.keys(LIVE).length,puBad=PU.filter(function(x){return x.bad&&puLive(x.oid)}).length;
  if(!l1&&puUp){l1='بنسجل التسليم…';l2='بنحفظ التسليم على السيرفر.'}
  if(!l1&&puBad){var pwhy='';PU.forEach(function(x){if(!pwhy&&x.bad&&puLive(x.oid))pwhy=x.bad});l1=puBad+' تسليم ما اتسجلش';l2=(pwhy?('السبب: '+pwhy+' · '):'')+'افتح الأوردر ودوس «إعادة المحاولة».'}
- if(persistFail){l1=(l1?l1+' - ':'')+'التخزين على الموبايل مليان';l2='التغييرات اللي لسه ما اتبعتتش مش محفوظة على الموبايل. سيب التطبيق مفتوح لحد ما تتبعت.'}
  b.classList.toggle('on',!!l1);$('ubst').textContent=l1;$('ubss').textContent=l2}
 async function pageAll(t,col,b){
  var out=[],from=0;
@@ -832,12 +764,6 @@ async function pageAll(t,col,b){
   var r=await q.range(from,from+999);
   if(r.error)throw r.error;var d=r.data||[];if(!d.length)break;out=out.concat(d);from+=d.length}
  return out}
-function mergeQueue(){
- if(!persistFail)qload();
- if(!persistFail)puLoad();
- Q.forEach(function(x){var a=arrOf(x.t),o=a.filter(function(y){return y.id===x.id})[0];
-  if(x.op==='insert'){if(!o)a.push(Object.assign({},x.f))}else if(o&&!x.bad)Object.assign(o,x.f)});
- shifts.sort(function(a,b){return b.start_ts-a.start_ts})}
 async function loadDebt(){
  try{var r=await Promise.race([sb.rpc('tayar_cap_debt'),new Promise(function(res){setTimeout(function(){res({error:{message:'timeout'}})},12000)})]);
   if(r&&!r.error&&r.data){DEBT=+r.data.debt||0;DEBT_SINCE=r.data.since||0}else{DEBT=0}}catch(e){DEBT=0}
@@ -853,27 +779,25 @@ async function loadData(){
  try{
   var res=await Promise.all([loadProf(),pageAll('shifts','start_ts'),pageAll('orders','ts',dfBounds())]);
   if(my!==LD_SEQ)return false;
-  prof=res[0].p;cfg=res[0].c;shifts=res[1];orders=dedupById(res[2]);loadErr=false;staleAt=0;mergeQueue();cacheSave();try{await loadStl()}catch(e){}try{await loadDebt()}catch(e){}return true
+  prof=res[0].p;cfg=res[0].c;shifts=res[1];orders=dedupById(res[2]);loadErr=false;staleAt=0;cacheSave();try{await loadStl()}catch(e){}try{await loadDebt()}catch(e){}return true
  }catch(e){
   if(my!==LD_SEQ)return false;
-  loadErr=true;orders=[];shifts=[];prof={name:'',photo:'',logo:''};cfg=Object.assign({},DEF);cacheLoad();mergeQueue();return false}}
+  loadErr=true;orders=[];shifts=[];prof={name:'',photo:'',logo:''};cfg=Object.assign({},DEF);cacheLoad();return false}}
 async function reloadData(){
  LASTLOAD=Date.now();
  if(!uid||window.__bye)return;
- try{await withTimeout(kick(),8000,'kick')}catch(e){}
- if(pendingN()&&Date.now()-(Q[0]&&Q[0].firstAt||0)<45000){paintSync();return}
  var ok=false;
  try{ok=await withTimeout(loadData(),12000,'load')}catch(e){ok=false}
  try{await withTimeout(loadRestMap(),8000,'rest')}catch(e){}
  /* الرسم بيحصل مهما حصل، عشان الصفحة ما تعلّقش على تحميل */
  try{applyProf();paintOffice();render();paintSync()}catch(e){}
  if(!ok)TY.toast('لسه مفيش اتصال','err')}
-window.addEventListener('online',function(){Q.forEach(function(x){x.tries=0});reloadData()});
+window.addEventListener('online',function(){reloadData()});
 window.addEventListener('offline',function(){paintSync()});
-setInterval(function(){if(uid&&!document.hidden&&navigator.onLine!==false&&(pendingN()||loadErr)){try{TYBU.mute(8000)}catch(e){}reloadData()}},30000);
+setInterval(function(){if(uid&&!document.hidden&&loadErr){try{TYBU.mute(8000)}catch(e){}reloadData()}},30000);
 var LASTLOAD=Date.now();
-setInterval(function(){try{if(!uid||document.hidden||navigator.onLine===false||pendingN())return;if(Date.now()-LASTLOAD>180000){try{TYBU.mute(8000)}catch(e){}reloadData()}}catch(e){}},60000);
-$('ubsb').onclick=function(){Q.forEach(function(x){delete x.bad;x.tries=0;delete x.lastErr});qsave();reloadData()};
+setInterval(function(){try{if(!uid||document.hidden)return;if(Date.now()-LASTLOAD>180000){try{TYBU.mute(8000)}catch(e){}reloadData()}}catch(e){}},60000);
+$('ubsb').onclick=function(){reloadData()};
 function csvCell(v){v=v==null?'':String(v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}
 $('expb').onclick=async function(){
  if(loadErr&&!staleAt){TY.toast('مفيش بيانات محمّلة لسه','err');return}
@@ -1128,9 +1052,7 @@ function paintCard(id){
 }
 function renderHead(){
  var a=act();
- var pend=Q.filter(function(x){return x.t==='shifts'&&x.op==='update'&&!x.bad&&x.f&&('end_ts' in x.f)}).length;
  $('shb').className='shb'+(a?' on':'');
- if(!a&&pend){$('shb').innerHTML='<div><b>بنسجل إنهاء الشفت…</b><div class="sub">مستنيين السيرفر يرد. الشفت هيفضل مفتوح لحد ما الحفظ يتم.</div></div>';return}
  $('shb').innerHTML=a?'<div><b>الشفت شغال</b><div class="sub">من '+tm(a.start_ts)+' · مدة '+hm(dur(a))+(DEBT>0?' · <span style="color:#e35a00">عليك '+n(DEBT)+' ج عمولة</span>':'')+'</div></div><button class="end" onclick="toggleShift()">إنهاء الشفت</button>'
   :(DEBT>0?'<div><b>مفيش شفت شغال</b><div class="sub" style="color:#e35a00">عليك '+n(DEBT)+' ج عمولة لسه ماتصفّتش — لازم طيّار يصفّيها قبل ما تفتح شفت جديد</div></div><button disabled style="opacity:.45;cursor:default">ابدأ الشفت</button>'
      :'<div><b>مفيش شفت شغال</b><div class="sub">ابدأ الشفت عشان تسجل أوردرات</div></div><button onclick="toggleShift()">ابدأ الشفت</button>');
@@ -1858,6 +1780,7 @@ function paintDiag(){
   var d=new Date(x.t);
   return '<div style="font-size:11.5px;opacity:.85">'+d.getHours()+':'+('0'+d.getMinutes()).slice(-2)+' · '+esc(String(x.k))+' · '+esc(x.n)+(x.ms?' · '+x.ms+' مللي':'')+'</div>'}).join('');
 }
+function hideUpdBar(){try{var d=document.getElementById('updBar');if(d)d.remove()}catch(e){}}
 function showUpdBar(){
  if(document.getElementById('updBar'))return;
  var d=document.createElement('div');d.id='updBar';
@@ -1870,7 +1793,8 @@ function checkVersion(){
  try{
   fetch('build.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
    var v=String(t||'').trim();
-   if(v&&window.TAYAR_BUILD&&v!==window.TAYAR_BUILD)showUpdBar();
+   if(!v||!window.TAYAR_BUILD)return;
+   if(v===window.TAYAR_BUILD)hideUpdBar();else showUpdBar();
   }).catch(function(){});
  }catch(e){}
 }
@@ -1921,7 +1845,7 @@ async function boot(){
  await loadOffice();
  try{if(modePick()&&String(cfg.mode||'rest')!=='indep'){cfg=Object.assign({},cfg,{mode:'indep'});try{localStorage.removeItem('tayar_mode_pick')}catch(e){};await saveProf()}}catch(e){}
  if(!/(^|[?&#])home(=1)?(&|$)/.test((location.search||'')+'&'+(location.hash||''))){if(office&&office.role==='admin'&&office.kind==='restaurant'){location.replace('restaurant.html');return}}
- paintOffice();applyProf();render();paintSync();kick();try{window.tayarLive&&window.tayarLive()}catch(e){};try{loadAvail()}catch(e){}var b=$('boot');if(b)b.classList.remove('on');
+ paintOffice();applyProf();render();paintSync();try{window.tayarLive&&window.tayarLive()}catch(e){};try{loadAvail()}catch(e){}var b=$('boot');if(b)b.classList.remove('on');
  /* بيانات الفترة والأرشيف بتتجاب في الخلفية بعد ما الشاشة تكون ظهرت */
  if(__fast)setTimeout(function(){try{loadData().then(function(){try{loadRestMap().then(function(){try{render()}catch(e){}})}catch(e){}}) }catch(e){}},400);
  try{restoreUI()}catch(e){}
@@ -1981,10 +1905,10 @@ function lockStored(){try{return localStorage.getItem(pwKey())||''}catch(e){retu
   else{TY.toast(st?'كلمة السر غلط':'كلمة سر الحساب غلط، جرّب تاني','err',3500)}};
 }catch(e){}
 $('lo').onclick=function(){
- var left=Q.length;
- try{localStorage.removeItem(QK());localStorage.removeItem(CK())}catch(e){}
+ var left=0;
+ try{localStorage.removeItem(CK())}catch(e){}
  window.__bye=true;try{var so=sb.auth.signOut({scope:'local'});if(so&&so.catch)so.catch(function(){})}catch(e){}
- clearAuthStore();uid=null;Q=[];loadErr=false;staleAt=0;paintSync();orders=[];shifts=[];prof={name:'',photo:'',logo:''};cfg=Object.assign({},DEF);
+ clearAuthStore();uid=null;loadErr=false;staleAt=0;paintSync();orders=[];shifts=[];prof={name:'',photo:'',logo:''};cfg=Object.assign({},DEF);
  office=null;paintOffice();applyProf();render();$('cf').classList.remove('on');
  showAuth()
  if(left)try{TY.toast('خرجت — '+left+' تغيير لسه ما اتحفظش على السيرفر','warn',5000)}catch(e){}
@@ -2723,7 +2647,7 @@ async function check(){
   }catch(e){}
  }
  var softT=0;
- function soft(){clearTimeout(softT);softT=setTimeout(function(){try{if(document.hidden||pendingN())return;loadRestMap().then(function(){try{render()}catch(e){}}) }catch(e){}},1500)}
+ function soft(){clearTimeout(softT);softT=setTimeout(function(){try{if(document.hidden)return;loadRestMap().then(function(){try{render()}catch(e){}}) }catch(e){}},1500)}
  var watched=false,rsTry=0,chState='';
  function watch(){
   if(watched||!window.uid)return;watched=true;
@@ -2788,7 +2712,7 @@ async function check(){
 </script>
 <script>window.TAYAR_TN_KIND={cancelled:'err',released:'err',order_cancelled:'err',order_reassigned:'err',order_taken_back:'err',order_changed:'err',error:'err'};window.TAYAR_TN_TONE={order_cancelled:'cancelled',order_reassigned:'released',order_taken_back:'released',order_changed:'released',order_new:'order_new',offer_new:'order_new',office_new:'attention',captain_new:'attention'};</script>
 <script>/* حماية من إعادة تحميل الصفحة المتكررة: لو حصل تحميل كامل قبل ٢٠ ثانية، منعملوش تاني */
-window.TAYAR_BUILD='2026-12-12-x';
+window.TAYAR_BUILD='2026-12-12-aa';
 try{var _bnx=document.getElementById('buildNum');if(_bnx)_bnx.textContent=window.TAYAR_BUILD}catch(e){}
 window.tayarDiag=function(kind,name,ms){try{var a=JSON.parse(localStorage.getItem('tayar_diag')||'[]');a.push({k:kind,n:String(name||'').slice(0,40),ms:Math.round(ms||0),t:Date.now()});if(a.length>5)a=a.slice(-5);localStorage.setItem('tayar_diag',JSON.stringify(a))}catch(e){}};
 if(window.TAYAR_DIAG){try{if(window.PerformanceObserver){var __lt=new PerformanceObserver(function(l){l.getEntries().forEach(function(en){if(en.duration>=120&&window.tayarDiag)tayarDiag('longtask','main',en.duration)})});__lt.observe({entryTypes:['longtask']})}}catch(e){}}
