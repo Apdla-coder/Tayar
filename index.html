@@ -694,7 +694,6 @@ function card(o,kind){
  else{stTxt='مستلم';stCol='#0f766e'}
  var chip='<span class="ost" style="background:'+stCol+'14;color:'+stCol+';border:1px solid '+stCol+'40;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:800;white-space:nowrap">'+stTxt+'</span>';
  var fl=[];
- if(o.cancelled)fl.push('<span class="cb">ملغي</span>');
  if(rj&&rj.problem_reason)fl.push('<span class="usb bad">⚠️ مشكلة</span>');
  if(rj&&rj.status==='picked'&&!o.done)fl.push('<span class="usb">معاك من المطعم</span>');
  var meta='أوردر '+n(o.price)+' + شحن '+n(o.fee)+((!o.cancelled&&num(o.comm||commOf(o)))?' · عمولة '+n(o.comm||commOf(o)):'')+' · '+tm(o.ts);
@@ -718,7 +717,7 @@ function card(o,kind){
  }
  return '<div class="o'+(o.cancelled?' canc':(o.done?' done':''))+'" data-oid="'+o.id+'">'+
   '<div class="cTop"><div class="cId">'+badge+chip+'<div class="cName">'+title+'</div></div><div class="tot">'+n(num(o.price)+num(o.fee))+' ج</div></div>'+
-  '<div class="cAddr">'+ico('pin')+(nm?esc(ad||'بدون عنوان'):'<span class="cPh" dir="ltr">'+esc(o.phone||'')+(o.phone2?' · '+esc(o.phone2):'')+'</span>')+'</div>'+
+  '<div class="cAddr">'+ico('pin')+(nm?esc(String(ad||'').trim()||'بدون عنوان'):'<span class="cPh" dir="ltr">'+esc(o.phone||'')+(o.phone2?' · '+esc(o.phone2):'')+'</span>')+'</div>'+
   ((o.phone&&String(ad||'').trim())?'<div class="cAddr">'+ico('phone')+'<span dir="ltr">'+esc(o.phone)+'</span><span style="font-size:11px;opacity:.7">العميل</span></div>':'')+
   ((rj&&rj.phone)?'<div class="cAddr"><a href="tel:'+esc(rj.phone)+'" style="color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:6px">'+ico('phone')+'<span dir="ltr">'+esc(rj.phone)+'</span><span style="font-size:11px;opacity:.7">المطعم</span></a></div>':'')+
   (fl.length?'<div class="cFl">'+fl.join('')+'</div>':'')+
