@@ -70,30 +70,32 @@ jobs:
           if [ -f google-services.json ]; then cp google-services.json android/app/google-services.json; fi
           python3 - <<'PY'
           import io, os
-          b = 'android/build.gradle'
-          s = io.open(b, encoding='utf-8').read()
-          if 'com.google.gms:google-services' not in s:
-              s = s.replace('dependencies {', 'dependencies {\n        classpath "com.google.gms:google-services:4.4.2"', 1)
-              io.open(b, 'w', encoding='utf-8').write(s)
           g = 'android/app/build.gradle'
           s = io.open(g, encoding='utf-8').read()
-          if 'com.google.gms.google-services' not in s:
-              s = s.replace("apply plugin: 'com.android.application'", "apply plugin: 'com.android.application'\napply plugin: 'com.google.gms.google-services'", 1)
-              s = s.replace('dependencies {', 'dependencies {\n    implementation platform("com.google.firebase:firebase-bom:33.7.0")\n    implementation "com.google.firebase:firebase-messaging"', 1)
+          if 'firebase-messaging' not in s:
+              s = s + "\napply plugin: 'com.google.gms.google-services'\n\ndependencies {\n    implementation platform('com.google.firebase:firebase-bom:33.7.0')\n    implementation 'com.google.firebase:firebase-messaging'\n}\n"
               io.open(g, 'w', encoding='utf-8').write(s)
+          b = 'android/build.gradle'
+          t = io.open(b, encoding='utf-8').read()
+          if 'com.google.gms:google-services' not in t:
+              t = t.replace('classpath ', "classpath 'com.google.gms:google-services:4.4.2'\n        classpath ", 1)
+              io.open(b, 'w', encoding='utf-8').write(t)
           jd = 'android/app/src/main/java/com/apdla/tayar'
           os.makedirs(jd, exist_ok=True)
           for f in ['TayarFcmService.java', 'MainActivity.java']:
               io.open(os.path.join(jd, f), 'w', encoding='utf-8').write(io.open(f, encoding='utf-8').read())
           m = 'android/app/src/main/AndroidManifest.xml'
-          s = io.open(m, encoding='utf-8').read()
-          extra = '<uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/><uses-permission android:name="android.permission.WAKE_LOCK"/>'
-          if 'USE_FULL_SCREEN_INTENT' not in s:
-              s = s.replace('</manifest>', extra + '</manifest>')
-          svc = '<service android:name=".TayarFcmService" android:exported="false"><intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT"/></intent-filter></service>'
-          if 'TayarFcmService' not in s:
-              s = s.replace('</application>', svc + '</application>')
-          io.open(m, 'w', encoding='utf-8').write(s)
+          x = io.open(m, encoding='utf-8').read()
+          if 'USE_FULL_SCREEN_INTENT' not in x:
+              x = x.replace('</manifest>', '<uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/><uses-permission android:name="android.permission.WAKE_LOCK"/></manifest>')
+          if 'TayarFcmService' not in x:
+              x = x.replace('</application>', '<service android:name=".TayarFcmService" android:exported="false"><intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT"/></intent-filter></service></application>')
+          io.open(m, 'w', encoding='utf-8').write(x)
+          print('GMS-JSON:', os.path.exists('android/app/google-services.json'))
+          print('APP-GRADLE-HAS-FCM:', 'firebase-messaging' in io.open(g, encoding='utf-8').read())
+          print('ROOT-GRADLE-HAS-GMS:', 'com.google.gms:google-services' in io.open(b, encoding='utf-8').read())
+          print('MANIFEST-HAS-SERVICE:', 'TayarFcmService' in io.open(m, encoding='utf-8').read())
+          print('MANIFEST-HAS-FSI:', 'USE_FULL_SCREEN_INTENT' in io.open(m, encoding='utf-8').read())
           PY
           npx cap sync android
       - name: App icon
