@@ -699,7 +699,7 @@ function renderAvail(){
 }
 function renderMine(){
  var L=working(),D=delivered(),C=cancelledL();
- if($('myN')){$('myN').textContent=L.length;$('myN').hidden=!L.length}
+ if($('myN')){$('myN').textContent=L.length;$('myN').style.display=L.length?'':'none'}
  $('mine').innerHTML=L.length?L.map(function(o){return card(o,'work')}).join(''):listEmpty();
  var h='';
  if(DLOPEN){
