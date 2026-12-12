@@ -1,4 +1,4 @@
-const C='delivery-v140';
+const C='delivery-v141';
 const ASSETS=['./','./login.html','./reset.html','./index.html','./legacy.html','./restaurant.html','./quick.html','./admin.html','./superadmin.html','./about.html','./offline.html','./manifest.json','./app-tour.js','./autofill.js','./install.js','./native-notify.js','./tayar-map.js','./tayar-auth.js','./icon-192.png','./icon-512.png','./logo-orange.png','./logo-dark.png','./supabase.js','./tayar-notify.js','./tayar-bars.js'];
 const NET_MS=8000;
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(ASSETS.map(a=>fetch(new Request(a,{cache:'reload'})).then(r=>{if(r&&r.ok&&!r.redirected)return c.put(a,r)}).catch(()=>{}))))) });
@@ -37,7 +37,14 @@ self.addEventListener('fetch',e=>{
         const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),NET_MS);
         const r=await fetch(new Request(e.request.url,{cache:'no-store',credentials:'same-origin',signal:ctl.signal}));
         clearTimeout(t);
-        if(r&&r.ok){if(!r.redirected&&!isVer){const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp)).catch(()=>{})}return r}
+        if(r&&r.ok){
+          if(r.redirected){
+            try{const r2=await fetch(new Request(r.url,{cache:'no-store',credentials:'same-origin'}));if(r2&&r2.ok&&!r2.redirected)return r2}catch(_){}
+            return r;
+          }
+          if(!isVer){const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp)).catch(()=>{})}
+          return r
+        }
         if(r&&r.status<500)return r;
       }catch(_){}
       const m=await caches.match(e.request,{ignoreSearch:true});
