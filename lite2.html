@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>طيّار · قايمة الأوردرات · تحديث تلقائي</title>
+<style>
+html,body{margin:0;padding:0;background:#f4f5f7;color:#14181f;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body{padding:14px 12px 40px}
+h1{font-size:17px;margin:0 0 4px}
+.sub{font-size:12.5px;color:#5c6470;margin-bottom:12px}
+#st{font-size:13px;margin:10px 0;color:#5c6470}
+.o{background:#fff;border:1px solid #e3e6ea;border-radius:14px;padding:12px;margin-bottom:10px}
+.nm{font-weight:700;font-size:15px}
+.row{font-size:13px;color:#3b414c;margin-top:5px}
+.money{font-weight:700;color:#0b7a3b;font-size:15px;margin-top:6px}
+button{width:100%;margin-top:10px;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:700;font-size:15px;background:#ff5a1f;color:#fff}
+button:disabled{background:#c9ced6}
+button.ghost{background:#fff;color:#14181f;border:1px solid #d6dae0}
+.done{font-size:12.5px;color:#0b7a3b;margin-top:6px}
+a{color:#ff5a1f}
+</style>
+</head>
+<body>
+<h1>طيّار · قايمة الأوردرات</h1>
+<div class="sub">نسخة تشخيص ٢: نفس النسخة الخفيفة + التحديث التلقائي (realtime + مؤقت ٣٠ ثانية + تحديث كل ٦٠ ثانية). من غير صوت ومن غير كاش.</div>
+<div id="st">بنفتح…</div>
+<div id="rt" class="sub" style="margin:6px 0 0">قناة التحديث: بتوصل…</div>
+<div id="list"></div>
+<button class="ghost" id="reload">تحديث القايمة</button>
+<script src="./supabase.js?v=2026-12-12-n"></script>
+<script>
+var SB_URL='https://kuzdbttvyoltjrwazfqh.supabase.co';
+var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt1emRidHR2eW9sdGpyd2F6ZnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTM3NTUsImV4cCI6MjExMTI4OTc1NX0.aeVgGuzN9Wv9kA30mW8c_khEmVGWkS-6nBJtBWnYxlI';
+var sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{storageKey:'tayar_sess_cap',persistSession:true,autoRefreshToken:false,detectSessionInUrl:false}});
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function n(v){return (+v||0).toLocaleString('ar-EG')}
+function tm(t){try{return new Date(+t).toLocaleString('ar-EG',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'numeric'})}catch(e){return ''}}
+function card(o){
+ return '<div class="o" data-id="'+o.id+'">'+
+  '<div class="nm">'+esc(o.office_name||'مطعم')+'</div>'+
+  (o.office_addr?'<div class="row">من: '+esc(o.office_addr)+'</div>':'')+
+  (o.addr?'<div class="row">لـ: '+esc(o.addr)+(o.zone?' · '+esc(o.zone):'')+'</div>':'')+
+  '<div class="money">'+n(+o.price+ +o.fee)+' ج <span style="font-weight:400;color:#5c6470;font-size:12.5px">(أوردر '+n(o.price)+' + شحن '+n(o.fee)+')</span></div>'+
+  '<div class="row">'+tm(o.ts)+'</div>'+
+  '<button data-go="'+o.id+'">استلم الأوردر</button>'+
+ '</div>'
+}
+function paint(list){
+ if(!list.length){$('list').innerHTML='<div class="o"><div class="row">مفيش أوردرات متاحة دلوقتي.</div></div>';return}
+ var h='';for(var i=0;i<list.length;i++)h+=card(list[i]);
+ $('list').innerHTML=h
+}
+var UID=null,CH=null,TRY=0,DEB=null,POLL=null,SLOW=null;
+function setrt(t){$('rt').textContent='قناة التحديث: '+t}
+async function load(why){
+ var t0=Date.now();
+ if(!why)$('st').textContent='بنجيب القايمة…';
+ var r=null;
+ try{r=await sb.rpc('tayar_cap_available')}catch(e){r={error:{message:String((e&&e.message)||e)}}}
+ if(r&&r.error){$('st').textContent='السيرفر رد بخطأ: '+String(r.error.message||r.error);return}
+ var orders=(r&&r.data&&r.data.orders)||[];
+ paint(orders);
+ $('st').textContent='اتجابت '+orders.length+' أوردر في '+(Date.now()-t0)+' مللي ثانية'+(why?(' · '+why):'')
+}
+function later(why){clearTimeout(DEB);DEB=setTimeout(function(){load(why)},300)}
+async function subscribe(){
+ if(!UID)return;
+ try{if(CH){try{sb.removeChannel(CH)}catch(e){}CH=null}}catch(e){}
+ try{
+  var ch=sb.channel('lite-'+UID)
+   .on('postgres_changes',{event:'*',schema:'public',table:'rest_orders'},function(p){later('من القناة')})
+   .on('postgres_changes',{event:'*',schema:'public',table:'orders',filter:'user_id=eq.'+UID},function(p){later('من القناة')});
+  CH=ch;
+  ch.subscribe(function(st){
+   setrt(st);
+   if(st==='SUBSCRIBED'){TRY=0;return}
+   if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){
+    TRY++;
+    if(TRY>3){setrt('وقفت بعد ٣ محاولات');return}
+    var d=Math.min(60000,6000*Math.pow(2,TRY-1));
+    setTimeout(function(){subscribe()},d);
+   }
+  });
+ }catch(e){setrt('مش شغالة: '+String((e&&e.message)||e))}
+}
+async function boot(){
+ var s=null;
+ try{s=await sb.auth.getSession()}catch(e){}
+ if(!s||!s.data||!s.data.session){$('st').innerHTML='مش مسجل دخول على الجهاز ده · <a href="login.html">سجل دخول</a>';setrt('مش شغالة');return}
+ UID=s.data.session.user.id;
+ await load();
+ subscribe();
+ POLL=setInterval(function(){
+  sb.from('rest_orders').select('id').eq('status','new').limit(1).then(function(q){
+   if(q&&!q.error&&q.data&&q.data.length)later('من المؤقت');
+  },function(){});
+ },30000);
+ SLOW=setInterval(function(){later('تحديث دوري')},60000);
+}
+$('reload').onclick=function(){load('تحديث يدوي')};
+$('list').addEventListener('click',async function(ev){
+ var b=ev.target.closest?ev.target.closest('button[data-go]'):null;
+ if(!b)return;
+ var id=+b.getAttribute('data-go');
+ b.disabled=true;b.textContent='بنستلم…';
+ var r=null;
+ try{r=await sb.rpc('tayar_cap_accept',{p_id:id})}catch(e){r={error:{message:String((e&&e.message)||e)}}}
+ if(r&&r.error){b.disabled=false;b.textContent='استلم الأوردر';$('st').textContent='الاستلام ماحصلش: '+String(r.error.message||r.error);return}
+ var el=$('list').querySelector('[data-id="'+id+'"]');
+ if(el)el.remove();
+ $('st').textContent='تم استلام الأوردر رقم '+id+(r&&r.data&&r.data.order_id?(' · رقم '+r.data.order_id):'')
+});
+boot();
+</script>
+</body>
+</html>
