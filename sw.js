@@ -1,4 +1,4 @@
-const C='delivery-v123';
+const C='delivery-v124';
 const ASSETS=['./','./login.html','./reset.html','./index.html','./restaurant.html','./quick.html','./admin.html','./superadmin.html','./about.html','./offline.html','./manifest.json','./app-tour.js','./autofill.js','./install.js','./native-notify.js','./tayar-map.js','./tayar-auth.js','./icon-192.png','./icon-512.png','./logo-orange.png','./logo-dark.png','./supabase.js','./tayar-notify.js','./tayar-bars.js'];
 const NET_MS=8000;
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(ASSETS.map(a=>fetch(new Request(a,{cache:'reload'})).then(r=>{if(r&&r.ok&&!r.redirected)return c.put(a,r)}).catch(()=>{}))))) });
@@ -29,14 +29,15 @@ function retryPage(u){
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(e.request.method!=='GET'||!(u.origin===location.origin||u.hostname==='cdn.jsdelivr.net'))return;
-  const fresh=e.request.mode==='navigate'||(u.origin===location.origin&&/(\.html|\.js|\/)$/.test(u.pathname));
+  const isVer=u.origin===location.origin&&/\/build\.txt$/.test(u.pathname);
+  const fresh=e.request.mode==='navigate'||(u.origin===location.origin&&/(\.html|\.js|\/)$/.test(u.pathname))||isVer;
   if(fresh){
     e.respondWith((async()=>{
       try{
         const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),NET_MS);
         const r=await fetch(new Request(e.request.url,{cache:'no-store',credentials:'same-origin',signal:ctl.signal}));
         clearTimeout(t);
-        if(r&&r.ok){if(!r.redirected){const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp)).catch(()=>{})}return r}
+        if(r&&r.ok){if(!r.redirected&&!isVer){const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp)).catch(()=>{})}return r}
         if(r&&r.status<500)return r;
       }catch(_){}
       const m=await caches.match(e.request,{ignoreSearch:true});
