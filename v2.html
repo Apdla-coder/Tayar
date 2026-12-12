@@ -475,6 +475,11 @@ async function boot(why){
  S.shift=d.shift||null;S.orders=Array.isArray(d.orders)?d.orders:[];
  S.rest={};(Array.isArray(d.rest)?d.rest:[]).forEach(function(x){if(x&&x.order_id)S.rest[String(x.order_id)]={id:x.id,status:x.status,name:x.office_name||'',addr:x.office_addr||'',phone:x.office_phone||'',created_by:x.created_by||null}});
  S.due=num(d.due);S.blocked=!!d.blocked;S.ok=true;
+ try{
+  var q=await Promise.race([sb.from('orders').select('*').eq('user_id',S.uid).order('ts',{ascending:false}).limit(200),
+   new Promise(function(res){setTimeout(function(){res({error:{message:'timeout'}})},20000)})]);
+  if(q&&!q.error&&Array.isArray(q.data))S.orders=q.data;
+ }catch(e){}
  renderAll();
  if(AGAIN){AGAIN=false;setTimeout(function(){boot('again')},800)}
  return true}
