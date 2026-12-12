@@ -409,6 +409,32 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <button class="btn" id="rsave">حفظ</button>
 <button class="btn s" id="rcn">إلغاء</button>
 </div></div>
+<div class="sh" id="cf"><div class="pn">
+<h3>الإعدادات</h3>
+<label>اسم الكابتن</label><input id="stName" placeholder="اسمك">
+<label>المظهر</label><select id="stTheme"><option value="auto">تلقائي</option><option value="light">نهاري</option><option value="dark">ليلي</option></select>
+<label>الصوت والاهتزاز</label><select id="stSnd"><option value="1">شغال</option><option value="0">مقفول</option></select>
+<label>تنبيهات النظام</label><select id="stNt"><option value="1">شغالة</option><option value="0">موقوفة</option></select>
+<div class="note" id="stVer" style="margin:12px 0 4px"></div>
+<button class="btn" id="stSave">حفظ</button>
+<button class="btn s" id="stOut" style="color:#b91c1c">تسجيل الخروج</button>
+<button class="btn s" id="stX">رجوع</button>
+</div></div>
+<div class="sh" id="sh"><div class="pn">
+<h3>أوردر جديد</h3>
+<label>رقم العميل</label><input id="nPh" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx">
+<label>العنوان</label><input id="nAd" placeholder="الشارع والعمارة وعلامة مميزة">
+<div class="row"><div><label>سعر الطلب</label><input id="nPr" type="number" inputmode="decimal" placeholder="0"></div><div><label>الشحن</label><input id="nFe" type="number" inputmode="decimal" placeholder="0"></div></div>
+<label>ملاحظات (اختياري)</label><input id="nNt" placeholder="مثلاً الدور التالت">
+<button class="btn" id="nSave">حفظ الأوردر</button>
+<button class="btn s" id="nX">رجوع</button>
+</div></div>
+<div class="sh" id="tr"><div class="pn">
+<h3 id="trT">جولة سريعة</h3>
+<div class="note" id="trB"></div>
+<button class="btn" id="trNext">التالي</button>
+<button class="btn s" id="trSkip">تخطي</button>
+</div></div>
 <div class="sh" id="sd"><div class="pn">
 <h3>🏁 خلص الشفت</h3>
 <div id="sdBody"></div>
@@ -456,7 +482,7 @@ function tone(f,t0,d,v){var o=AC.createOscillator(),g=AC.createGain(),s=AC.curre
  g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.015);g.gain.setValueAtTime(v,s+d-.04);g.gain.exponentialRampToValueAtTime(.0001,s+d);
  o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+d+.02)}
 function alertNew(){try{navigator.vibrate([400,140,400,140,400])}catch(e){}
- try{unlock();if(AC&&AC.state==='running'){tone(880,0,.3,.9);tone(1175,.32,.3,.9)}}catch(e){}}
+ try{if(SND!==false){unlock();if(AC&&AC.state==='running'){tone(880,0,.3,.9);tone(1175,.32,.3,.9)}}}catch(e){}}
 
 async function boot(why){
  if(!S.uid)return false;
@@ -502,13 +528,13 @@ function queueReveal(ids){
  (ids||[]).forEach(function(k){if(HIDE[k]||REVQ.indexOf(k)>=0)return;if(ALERTED[k]&&Date.now()-ALERTED[k]<60000)return;ALERTED[k]=Date.now();q.push(k)});
  if(!q.length)return;
  var first=q.shift();
- if(first){delete HIDE[first];renderAvail();alertNew();toast(q.length?('طلب جديد · وفيه '+q.length+' كمان'):'طلب جديد في «متاح لك الآن»','ok',4200)}
+ if(first){delete HIDE[first];renderAvail();alertNew();notifyNew(S.avail.filter(function(x){return String(x.id)===first})[0]||{});toast(q.length?('طلب جديد · وفيه '+q.length+' كمان'):'طلب جديد في «متاح لك الآن»','ok',4200)}
  q.forEach(function(k){HIDE[k]=1;REVQ.push(k)});
  renderAvail();
  if(REVQ.length&&!REVT)REVT=setTimeout(reveal,10000)}
 function reveal(){
  REVT=null;var k=REVQ.shift();if(!k)return;
- delete HIDE[k];renderAvail();alertNew();
+ delete HIDE[k];renderAvail();alertNew();notifyNew(S.avail.filter(function(x){return String(x.id)===k})[0]||{});
  toast(REVQ.length?('طلب جديد · وفيه '+REVQ.length+' كمان'):'طلب جديد في «متاح لك الآن»','ok',4200);
  if(REVQ.length)REVT=setTimeout(reveal,10000)}
 
@@ -746,6 +772,84 @@ if($('vt_s'))$('vt_s').onclick=function(){VIEW='stats';$('vo').hidden=true;$('vs
 if($('gb'))$('gb').onclick=function(){toast('الإعدادات جاية في الخطوة الجاية','',3000)};
 if($('thb'))$('thb').onclick=function(){toast('المظهر جاي في الخطوة الجاية','',2500)};
 
+/* ===== المظهر ===== */
+var TH=localStorage.getItem('tayar_theme')||'auto';
+function applyTheme(m){try{document.documentElement.setAttribute('data-theme',m==='auto'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):m)}catch(e){}}
+applyTheme(TH);
+if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
+
+/* ===== الإعدادات ===== */
+var SND=localStorage.getItem('tayar_snd')!=='0';
+var NT=localStorage.getItem('tayar_nt')!=='0';
+function openSettings(){
+ $('stName').value=(S.prof&&S.prof.name)||'';
+ $('stTheme').value=TH;$('stSnd').value=SND?'1':'0';$('stNt').value=NT?'1':'0';
+ $('stVer').textContent='نسخة الصفحة: '+new Date().toISOString().slice(0,10);
+ $('cf').classList.add('on')}
+if($('gb'))$('gb').onclick=openSettings;
+if($('stX'))$('stX').onclick=function(){$('cf').classList.remove('on')};
+if($('stSave'))$('stSave').onclick=function(){
+ var nm=String($('stName').value||'').trim();
+ TH=$('stTheme').value;SND=$('stSnd').value==='1';NT=$('stNt').value==='1';
+ try{localStorage.setItem('tayar_theme',TH);localStorage.setItem('tayar_snd',SND?'1':'0');localStorage.setItem('tayar_nt',NT?'1':'0')}catch(e){}
+ applyTheme(TH);
+ if(NT&&'Notification' in window&&Notification.permission==='default'){try{Notification.requestPermission()}catch(e){}}
+ $('cf').classList.remove('on');
+ if(!nm){toast('الاسم اتشال','ok',2500);return}
+ ser(async function(){
+  var r=null;
+  try{r=await Promise.race([sb.from('profiles').upsert({user_id:S.uid,name:nm,updated_at:new Date().toISOString()}).select('user_id'),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])}
+  catch(e){r={error:{message:String((e&&e.message)||e)}}}
+  if(r&&r.error){toast('الاسم ماتحفظش: '+String(r.error.message||r.error),'err',7000);return}
+  S.prof.name=nm;renderAll();toast('اتحفظ','ok',2500);
+ }).catch(function(){})};
+if($('stOut'))$('stOut').onclick=function(){
+ ser(async function(){try{await sb.auth.signOut({scope:'local'})}catch(e){};location.replace('login.html')}).catch(function(){})};
+
+/* ===== تنبيهات النظام ===== */
+function notifyNew(o){
+ try{if(!NT||!('Notification' in window)||Notification.permission!=='granted')return;
+  var t='طلب توصيل جديد';
+  var b=((o.office_name||'مطعم')+' · '+(o.addr||''));
+  var n=new Notification(t,{body:b,tag:'offer'+o.id,dir:'rtl',lang:'ar'});
+  n.onclick=function(){try{window.focus();n.close()}catch(e){}};
+ }catch(e){}}
+
+/* ===== الجولة ===== */
+var TRS=[['شريط الشفت','من هنا تبدأ الشفت وتنهيه. لازم يكون فيه شفت شغال عشان تستلم أوردرات.'],
+ ['متاح لك الآن','الأوردرات الجديدة بتنزل هنا لوحدها، وكل واحد له زرار استلام. اللي يوصل ورا بعضه بينزل بهدوء كل ١٠ ثواني.'],
+ ['شغال عليه','الأوردرات اللي استلمتها. من الكارت تسلّم أو تعدّل البيانات أو تتصل أو تفتح الخريطة.']];
+var TRN=0;
+function tourStep(){
+ if(TRN>=TRS.length){$('tr').classList.remove('on');try{localStorage.setItem('tayar_tour2','1')}catch(e){};return}
+ $('trT').textContent=TRS[TRN][0];$('trB').textContent=TRS[TRN][1];$('trNext').textContent=TRN===TRS.length-1?'تمام':'التالي'}
+if($('trNext'))$('trNext').onclick=function(){TRN++;tourStep()};
+if($('trSkip'))$('trSkip').onclick=function(){try{localStorage.setItem('tayar_tour2','1')}catch(e){};$('tr').classList.remove('on')};
+
+/* ===== إضافة أوردر ===== */
+if($('add')){try{$('add').style.display='flex'}catch(e){}}
+if($('add'))$('add').onclick=function(){
+ if(!S.shift||S.shift.end_ts){toast('ابدأ الشفت الأول عشان تسجل أوردر','err',5000);return}
+ $('nPh').value='';$('nAd').value='';$('nPr').value='';$('nFe').value='';$('nNt').value='';
+ $('sh').classList.add('on')};
+if($('nX'))$('nX').onclick=function(){$('sh').classList.remove('on')};
+if($('nSave'))$('nSave').onclick=function(){
+ var ph=$('nPh').value.trim(),ad=$('nAd').value.trim(),pr=+$('nPr').value,fe=+$('nFe').value,nt=$('nNt').value.trim();
+ if(!/^0?1\d{9}$/.test(ph.replace(/\s/g,''))){toast('رقم العميل مش مظبوط','err',4000);return}
+ if(!ad){toast('اكتب العنوان','err',4000);return}
+ if(!(pr>0)){toast('اكتب سعر الطلب','err',4000);return}
+ $('sh').classList.remove('on');
+ var id=Date.now()*1000+Math.floor(Math.random()*1000);
+ ser(async function(){
+  var row={id:id,ts:Date.now(),price:pr,fee:fe,comm:commOf({price:pr,fee:fe}),addr:ad,phone:ph,zone:'',notes:nt,done:false,cancelled:false,user_id:S.uid,shift_id:S.shift.id};
+  var r=null;
+  try{r=await Promise.race([sb.from('orders').insert(row).select('id'),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])}
+  catch(e){r={error:{message:String((e&&e.message)||e)}}}
+  if(r&&r.error){toast('الأوردر ماتحفظش: '+String(r.error.message||r.error),'err',7000);return}
+  toast('اتحفظ الأوردر','ok',3000);
+  await boot('after-add');
+ }).catch(function(){})};
+
 var CH=null,TRY=0,DEB=null;
 function later(){clearTimeout(DEB);DEB=setTimeout(function(){boot('rt');loadAvail()},500)}
 function subscribe(){
@@ -762,6 +866,7 @@ try{if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js')
  S.uid=s.data.session.user.id;
  var b=$('boot');if(b)b.classList.remove('on');
  await boot('boot');await loadAvail();subscribe();
+ try{if(!localStorage.getItem('tayar_tour2')){TRN=0;tourStep();$('tr').classList.add('on')}}catch(e){}
  setInterval(function(){if(!document.hidden){boot('timer');loadAvail()}},60000)})();
 </script>
 </body></html>
