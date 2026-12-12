@@ -775,29 +775,46 @@ async function debtOk(){
  return true}
 function dedupById(a){var seen={},out=[];(a||[]).forEach(function(o){if(!o||o.id==null)return;if(seen[o.id])return;seen[o.id]=1;out.push(o)});return out}
 var LD_SEQ=0;
+var LOAD_TOKEN=0,LOAD_RUN=null,LOAD_AGAIN=false;
 async function loadData(){
- var my=++LD_SEQ;
- try{
-  var res=await Promise.all([loadProf(),pageAll('shifts','start_ts'),pageAll('orders','ts',dfBounds())]);
-  if(my!==LD_SEQ)return false;
-  prof=res[0].p;cfg=res[0].c;shifts=res[1];orders=dedupById(res[2]);loadErr=false;staleAt=0;cacheSave();try{await loadStl()}catch(e){}try{await loadDebt()}catch(e){}return true
- }catch(e){
-  if(my!==LD_SEQ)return false;
-  loadErr=true;orders=[];shifts=[];prof={name:'',photo:'',logo:''};cfg=Object.assign({},DEF);cacheLoad();return false}}
-async function reloadData(){
+ var my=++LOAD_TOKEN;
+ var res=await Promise.all([loadProf(),pageAll('shifts','start_ts'),pageAll('orders','ts',dfBounds())]);
+ if(my!==LOAD_TOKEN)return 'stale';
+ prof=res[0].p;cfg=res[0].c;shifts=res[1];orders=dedupById(res[2]);
+ loadErr=false;staleAt=0;cacheSave();
+ try{await loadStl()}catch(e){}try{await loadDebt()}catch(e){}
+ return true;
+}
+function reloadData(){
  LASTLOAD=Date.now();
- if(!uid||window.__bye)return;
- var ok=false;
- try{ok=await withTimeout(loadData(),12000,'load')}catch(e){ok=false}
- try{await withTimeout(loadRestMap(),8000,'rest')}catch(e){}
- /* الرسم بيحصل مهما حصل، عشان الصفحة ما تعلّقش على تحميل */
- try{applyProf();paintOffice();render();paintSync()}catch(e){}
- if(!ok)TY.toast('لسه مفيش اتصال','err')}
+ if(!uid||window.__bye)return Promise.resolve(false);
+ if(LOAD_RUN){LOAD_AGAIN=true;return LOAD_RUN}
+ LOAD_RUN=(async function(){
+  var ok=false,why='';
+  try{ok=await withTimeout(loadData(),25000,'load')}
+  catch(e){ok=false;why=String((e&&e.message)||e)}
+  try{await withTimeout(loadRestMap(),20000,'rest')}catch(e){}
+  try{applyProf();paintOffice();render();paintSync()}catch(e){}
+  if(ok===false){
+   if(/timeout/i.test(why)){
+    try{TY.toast('التحديث اتأخر، اللي على الشاشة زي ما هو','',4000)}catch(e){}
+   }else{
+    loadErr=true;
+    try{TY.toast('مفيش اتصال','err')}catch(e){}
+   }
+  }
+  return ok;
+ })();
+ return LOAD_RUN.then(function(v){return v},function(){return false}).then(function(v){
+  LOAD_RUN=null;
+  if(LOAD_AGAIN){LOAD_AGAIN=false;setTimeout(function(){try{reloadData()}catch(e){}},800)}
+  return v;
+ });
+}
 window.addEventListener('online',function(){reloadData()});
 window.addEventListener('offline',function(){paintSync()});
-setInterval(function(){if(uid&&!document.hidden&&loadErr){try{TYBU.mute(8000)}catch(e){}reloadData()}},30000);
 var LASTLOAD=Date.now();
-setInterval(function(){try{if(!uid||document.hidden)return;if(Date.now()-LASTLOAD>180000){try{TYBU.mute(8000)}catch(e){}reloadData()}}catch(e){}},60000);
+setInterval(function(){try{if(!uid||document.hidden)return;if(Date.now()-LASTLOAD>60000){try{TYBU.mute(8000)}catch(e){}reloadData()}}catch(e){}},60000);
 $('ubsb').onclick=function(){reloadData()};
 function csvCell(v){v=v==null?'':String(v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}
 $('expb').onclick=async function(){
@@ -2780,7 +2797,7 @@ async function checkOnce(){
 </script>
 <script>window.TAYAR_TN_KIND={cancelled:'err',released:'err',order_cancelled:'err',order_reassigned:'err',order_taken_back:'err',order_changed:'err',error:'err'};window.TAYAR_TN_TONE={order_cancelled:'cancelled',order_reassigned:'released',order_taken_back:'released',order_changed:'released',order_new:'order_new',offer_new:'order_new',office_new:'attention',captain_new:'attention'};</script>
 <script>/* حماية من إعادة تحميل الصفحة المتكررة: لو حصل تحميل كامل قبل ٢٠ ثانية، منعملوش تاني */
-window.TAYAR_BUILD='2026-12-12-ab';
+window.TAYAR_BUILD='2026-12-12-ac';
 try{var _bnx=document.getElementById('buildNum');if(_bnx)_bnx.textContent=window.TAYAR_BUILD}catch(e){}
 window.tayarDiag=function(kind,name,ms){try{var a=JSON.parse(localStorage.getItem('tayar_diag')||'[]');a.push({k:kind,n:String(name||'').slice(0,40),ms:Math.round(ms||0),t:Date.now()});if(a.length>5)a=a.slice(-5);localStorage.setItem('tayar_diag',JSON.stringify(a))}catch(e){}};
 if(window.TAYAR_DIAG){try{if(window.PerformanceObserver){var __lt=new PerformanceObserver(function(l){l.getEntries().forEach(function(en){if(en.duration>=120&&window.tayarDiag)tayarDiag('longtask','main',en.duration)})});__lt.observe({entryTypes:['longtask']})}}catch(e){}}
