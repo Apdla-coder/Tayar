@@ -410,7 +410,11 @@ function onRow(p){
 }
 function needTick(){
  var now=Date.now();
- for(var j=0;j<rows.length;j++){var r=rows[j];if(r.status==='new'&&r.offer_until&&+r.offer_until<=now)return true}
+ for(var j=0;j<rows.length;j++){var r=rows[j];
+  if(r.status!=='new')continue;
+  if(!r.offer_cap)return true;
+  if(r.offer_until&&+r.offer_until<=now)return true;
+ }
  return false;
 }
 async function boot(){
@@ -722,6 +726,7 @@ async function createOrder(){
  if(window.TN)TN.local();
  toast('الطلب اتبعت للتوزيع','ok');
  $('fAddr').value='';$('fPhone').value='';$('fPrice').value='';$('fNote').value='';
+ try{await sb.rpc('tayar_rest_tick')}catch(e){}
  await poll();go('home');
 }
 
