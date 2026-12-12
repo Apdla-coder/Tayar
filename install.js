@@ -56,9 +56,11 @@ animation:tiIn .45s cubic-bezier(.2,.8,.2,1) both;max-width:520px;margin-inline:
       if (a === 'go') install();
       else if (a === 'x') hide(true);
     });
-    var host=document.querySelector('#app header')||document.querySelector('header');
-    if(host&&host.parentNode)host.parentNode.insertBefore(bar,host.nextSibling);
-    else document.body.insertBefore(bar,document.body.firstChild);
+    var vo=document.querySelector('#vo');
+    if(vo){vo.appendChild(bar)}
+    else{var host=document.querySelector('#app header')||document.querySelector('header');
+     if(host&&host.parentNode)host.parentNode.insertBefore(bar,host.nextSibling);
+     else document.body.insertBefore(bar,document.body.firstChild)}
   }
 
   async function install() {
