@@ -322,8 +322,9 @@ a.btn{display:flex!important;align-items:center;justify-content:center;text-deco
 .cActs .ic2{flex:0 0 auto;width:48px;height:48px;border-radius:14px;border:1px solid var(--br);background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--pr);text-decoration:none}
 .cActs .ic2 .ic{width:20px;height:20px}
 .cActs .ic2.w{color:#25D366;border-color:rgba(37,211,102,.5)}
-.cSub{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
-.mini{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;background:transparent;border:1px solid var(--br);border-radius:10px;color:var(--mu);font:inherit;font-size:12.5px;font-weight:700;padding:7px 10px;text-decoration:none}
+.cSub{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+#mine,#dl{padding-bottom:84px}
+.mini{flex:1 1 auto;display:inline-flex;justify-content:center;align-items:center;gap:5px;background:transparent;border:1px solid var(--br);border-radius:10px;color:var(--mu);font:inherit;font-size:12.5px;font-weight:700;padding:7px 10px;text-decoration:none}
 .mini .ic{width:14px;height:14px}
 .cSub .x,.cSub .un{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;background:transparent;border:1px solid var(--br);border-radius:10px;font:inherit;font-size:12.5px;font-weight:700;padding:7px 10px}
 .cSub .x{color:#EF4444}
@@ -708,12 +709,13 @@ function card(o,kind){
    (o.phone?('<a class="ic2" href="tel:'+esc(o.phone)+'" aria-label="اتصال">'+ico('phone')+'</a>'):'')+
    (waLink(o.phone,o)?('<a class="ic2 w" target="_blank" rel="noopener" href="'+esc(waLink(o.phone,o))+'" aria-label="واتساب">'+wai()+'</a>'):'')+'</div>';
   if(kind!=='av'){
-   sub='<div class="cSub"><button class="mini" data-edit="'+o.id+'">'+ico('edit')+'ضيف باقي بيانات الأوردر</button>'+missTag(o)+
+   var subIn=(o.done?'':('<button class="mini" data-edit="'+o.id+'">'+ico('edit')+'ضيف باقي بيانات الأوردر</button>'+missTag(o)))+
     (o.phone2?('<a class="mini" href="tel:'+esc(o.phone2)+'">'+ico('phone')+'رقم ٢</a>'):'')+
     (o.addr?('<button class="mini" data-map="'+o.id+'">'+ico('pin')+'الخريطة</button>'):'')+
-    (rest?'<button class="mini" data-problem="'+o.id+'">⚠️ في مشكلة</button>':('<button class="mini x" data-cancel="'+o.id+'">'+ico('x')+'إلغاء</button>'))+
-    ((rj&&rj.status==='assigned'&&!(rj.created_by&&rj.created_by===S.uid))?'<button class="mini" data-reject="'+o.id+'">رفض</button>':'')+
-    '</div>'}
+    (o.done?'':(rest?'<button class="mini" data-problem="'+o.id+'">⚠️ في مشكلة</button>':('<button class="mini x" data-cancel="'+o.id+'">'+ico('x')+'إلغاء</button>'))+
+      ((rj&&rj.status==='assigned'&&!(rj.created_by&&rj.created_by===S.uid))?'<button class="mini" data-reject="'+o.id+'">رفض</button>':''));
+   sub=subIn?('<div class="cSub">'+subIn+'</div>'):''
+  }
  }
  return '<div class="o'+(o.cancelled?' canc':(o.done?' done':''))+'" data-oid="'+o.id+'">'+
   '<div class="cTop"><div class="cId">'+badge+chip+'<div class="cName">'+title+'</div></div><div class="tot">'+n(num(o.price)+num(o.fee))+' ج</div></div>'+
