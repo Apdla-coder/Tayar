@@ -36,7 +36,7 @@ jobs:
           RUN_NUMBER: ${{ github.run_number }}
         run: |
           npm init -y
-          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6 @capacitor/app@6 @capacitor/geolocation@6 capacitor-native-settings@^6.0.0
+          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6 @capacitor/push-notifications@6 @capacitor/app@6 @capacitor/geolocation@6 capacitor-native-settings@^6.0.0
           npx cap init "Tayar Banha" com.apdla.tayar --web-dir www
           cat > capacitor.config.json <<'JSON'
           {
@@ -44,7 +44,7 @@ jobs:
             "appName": "Tayar Banha",
             "webDir": "www",
             "server": {
-              "url": "https://apdla-coder.github.io/Tayar/",
+              "url": "https://tayarbanha.pages.dev/",
               "errorPath": "offline.html"
             },
             "plugins": {
@@ -67,6 +67,34 @@ jobs:
           open(p, 'w').write(s)
           PY
           sed -i 's#</manifest>#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.USE_EXACT_ALARM"/><uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/><uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/></manifest>#' android/app/src/main/AndroidManifest.xml
+          if [ -f google-services.json ]; then cp google-services.json android/app/google-services.json; fi
+          python3 - <<'PY'
+          import io, os
+          b = 'android/build.gradle'
+          s = io.open(b, encoding='utf-8').read()
+          if 'com.google.gms:google-services' not in s:
+              s = s.replace('dependencies {', 'dependencies {\n        classpath "com.google.gms:google-services:4.4.2"', 1)
+              io.open(b, 'w', encoding='utf-8').write(s)
+          g = 'android/app/build.gradle'
+          s = io.open(g, encoding='utf-8').read()
+          if 'com.google.gms.google-services' not in s:
+              s = s.replace("apply plugin: 'com.android.application'", "apply plugin: 'com.android.application'\napply plugin: 'com.google.gms.google-services'", 1)
+              s = s.replace('dependencies {', 'dependencies {\n    implementation platform("com.google.firebase:firebase-bom:33.7.0")\n    implementation "com.google.firebase:firebase-messaging"', 1)
+              io.open(g, 'w', encoding='utf-8').write(s)
+          jd = 'android/app/src/main/java/com/apdla/tayar'
+          os.makedirs(jd, exist_ok=True)
+          for f in ['TayarFcmService.java', 'MainActivity.java']:
+              io.open(os.path.join(jd, f), 'w', encoding='utf-8').write(io.open(f, encoding='utf-8').read())
+          m = 'android/app/src/main/AndroidManifest.xml'
+          s = io.open(m, encoding='utf-8').read()
+          extra = '<uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/><uses-permission android:name="android.permission.WAKE_LOCK"/>'
+          if 'USE_FULL_SCREEN_INTENT' not in s:
+              s = s.replace('</manifest>', extra + '</manifest>')
+          svc = '<service android:name=".TayarFcmService" android:exported="false"><intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT"/></intent-filter></service>'
+          if 'TayarFcmService' not in s:
+              s = s.replace('</application>', svc + '</application>')
+          io.open(m, 'w', encoding='utf-8').write(s)
+          PY
           npx cap sync android
       - name: App icon
         run: |
