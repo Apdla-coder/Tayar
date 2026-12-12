@@ -440,6 +440,15 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <div id="sdBody"></div>
 <button class="btn" id="sdOk" style="margin-top:12px">تمام</button>
 </div></div>
+<div class="sh" id="mp"><div class="pn">
+<h3>الخريطة</h3>
+<div class="note" id="mpAd" style="margin:6px 0 12px"></div>
+<label>العميل</label>
+<div id="mpPh" dir="ltr" style="font-weight:800;margin-bottom:12px"></div>
+<button class="btn" id="mpGo">افتح في جوجل مابس</button>
+<a class="btn s" id="mpCall" href="#" style="display:block;text-align:center;text-decoration:none">اتصل بالعميل</a>
+<button class="btn s" id="mpX">رجوع</button>
+</div></div>
 <div class="sh" id="md"><div class="pn">
 <h3 id="mdT"></h3>
 <div class="note" id="mdM" style="margin:6px 0 10px"></div>
@@ -610,6 +619,30 @@ function waLink(p,o){var d=waNum(p);if(!d)return '';var rj=S.rest[String(o.id)]|
  var t='أهلاً بحضرتك 👋\nمعاك '+(S.prof&&S.prof.name?('الكابتن '+S.prof.name):'الكابتن')+((rj&&rj.name)?(' من '+rj.name):'')+' 🛵\nطلبك معايا وجاي لحضرتك في الطريق.\n\n🧾 سعر الطلب: '+n(o.price)+' ج\n'+(num(o.fee)?('🚚 الشحن: '+n(o.fee)+' ج\n'):'')+'💰 الإجمالي: '+n(num(o.price)+num(o.fee))+' ج';
  return 'https://wa.me/'+d+'?text='+encodeURIComponent(t)}
 function mapLink(a){return a?('https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(a)):''}
+var MPU='';
+function openMaps(u){
+ if(/Android/i.test(navigator.userAgent)){
+  var p=u.indexOf('?');
+  var iv='intent://www.google.com/maps/dir/'+u.slice(p)+'#Intent;scheme=https;package=com.google.android.apps.maps;S.browser_fallback_url='+encodeURIComponent(u)+';end';
+  setTimeout(function(){try{if(document.visibilityState!=='hidden')location.href=u}catch(e){}},1800);
+  try{location.href=iv;return}catch(e){}
+ }
+ try{location.href=u}catch(e){}
+}
+function openMap(oid){
+ var o=S.orders.filter(function(x){return x.id===oid})[0];
+ if(!o){return}
+ var a=String(o.addr||'').trim();
+ if(!a){modal({title:'مفيش عنوان',msg:'الأوردر ده مالوش عنوان مسجل. اكتبه من «تعديل البيانات» الأول.',ok:'تمام'});return}
+ MPU=mapLink(a+'، بنها، القليوبية');
+ $('mpAd').textContent=a;
+ $('mpPh').textContent=o.phone||'';
+ var c=$('mpCall');if(c)c.href=o.phone?('tel:'+o.phone):'#';
+ if(c)c.style.display=o.phone?'':'none';
+ $('mp').classList.add('on');
+}
+if($('mpGo'))$('mpGo').onclick=function(){if(MPU)openMaps(MPU)};
+if($('mpX'))$('mpX').onclick=function(){$('mp').classList.remove('on')};
 
 function card(o,kind){
  var rj=S.rest[String(o.id)]||null;
@@ -621,7 +654,7 @@ function card(o,kind){
    (o.phone?('<a class="ic2" href="tel:'+esc(o.phone)+'">📞</a>'):'')+
    (waLink(o.phone,o)?('<a class="ic2 w" href="'+esc(waLink(o.phone,o))+'" target="_blank" rel="noopener">💬</a>'):'')+'</div>';
   sub='<div class="cSub"><button class="mini" data-edit="'+o.id+'">تعديل البيانات</button>'+
-   (mapLink(o.addr)?('<a class="mini" href="'+esc(mapLink(o.addr))+'" target="_blank" rel="noopener">الخريطة</a>'):'')+
+   (o.addr?'<button class="mini" data-map="'+o.id+'">الخريطة</button>':'')+
    '<button class="mini" data-problem="'+o.id+'">في مشكلة</button>'+
    ((rj&&rj.created_by&&rj.created_by===S.uid)?'<button class="mini" data-cancel="'+o.id+'">إلغاء</button>':'')+
    ((rj&&rj.status==='assigned'&&!(rj.created_by&&rj.created_by===S.uid))?'<button class="mini" data-reject="'+o.id+'">رفض</button>':'')+'</div>'}
@@ -660,14 +693,29 @@ function renderStats(){
   '<div class="netc" style="flex:1;min-width:110px"><div class="netcT">تم التسليم</div><div class="netcV">'+D.length+'</div></div>'+
   '<div class="netc" style="flex:1;min-width:110px"><div class="netcT">إجمالي الشحن</div><div class="netcV">'+n(fees)+'</div></div>'+
   '<div class="netc" style="flex:1;min-width:110px"><div class="netcT">صافي المكسب</div><div class="netcV">'+n(net)+'</div></div>'+
-  '</div><button class="btn" id="expb" style="margin-top:12px">تصدير CSV</button></div>';
+  '</div>'+barsHTML()+'<button class="btn" id="expb" style="margin-top:12px">تصدير CSV</button></div>';
  var e=$('expb');if(e)e.onclick=csv}
+function barsHTML(){
+ var now=new Date(),sat=new Date(now.getFullYear(),now.getMonth(),now.getDate()-((now.getDay()+1)%7));
+ var ds=[],i,d;
+ for(i=0;i<7;i++){d=new Date(sat.getFullYear(),sat.getMonth(),sat.getDate()+i);ds.push([d,0])}
+ delivered().forEach(function(o){
+  var t=new Date(num(o.ts));if(isNaN(t))return;
+  for(var j=0;j<7;j++){if(t.getFullYear()===ds[j][0].getFullYear()&&t.getMonth()===ds[j][0].getMonth()&&t.getDate()===ds[j][0].getDate()){ds[j][1]++;break}}
+ });
+ var max=1,bi=0;
+ ds.forEach(function(x,k){if(x[1]>max)max=x[1]});
+ ds.forEach(function(x,k){if(x[1]===max&&x[1]>0)bi=k});
+ var b='';
+ ds.forEach(function(x){b+='<div class="bar'+(x[1]===max&&x[1]>0?' top':'')+'">'+x[1]+'<i style="height:'+(x[1]/max*70)+'%"></i><small>'+x[0].toLocaleDateString('ar-EG',{weekday:'long'})+'</small></div>'});
+ var best=ds[bi][1]?('<div class="skBest" style="margin:0"><span>✓ أحسن يوم: <b>'+ds[bi][0].toLocaleDateString('ar-EG',{weekday:'long'})+'</b></span><span><b>'+ds[bi][1]+'</b> أوردرات</span></div>'):'';
+ return '<div class="skCard" style="margin-top:12px"><div class="skHd" style="margin:0 0 10px"><b>أوردرات الأسبوع</b><span class="sub">السبت ← الجمعة</span></div><div class="bars" id="bars">'+b+'</div>'+best+'</div>'}
 function renderShift(){
  var s=S.shift;
  if(s&&!s.end_ts){$('shb').className='shb on';
   $('shb').innerHTML='<div><b>الشفت شغال</b><div class="sub">من '+tm(s.start_ts)+' · مدة '+hm(Date.now()-s.start_ts)+'</div></div><button class="end" data-shift="end">إنهاء الشفت</button>'}
  else{$('shb').className='shb';
-  $('shb').innerHTML='<div><b>مفيش شفت شغال</b><div class="sub">'+(S.due>0?('عليك '+n(S.due)+' ج عمولة لسه ماتصفّتش — لازم طيّار يصفّيها قبل شفت جديد'):'ابدأ الشفت عشان تسجل أوردرات')+'</div></div>'+
+  $('shb').innerHTML='<div><b>مفيش شفت شغال</b><div class="sub">'+(S.due>0?('عليك '+n(S.due)+' ج عمولة لسه ماتصفّتش — يصفّيها طيّار قبل شفت جديد'):'ابدأ الشفت عشان تسجل أوردرات')+'</div></div>'+
    (S.due>0?'<button class="end" disabled style="opacity:.5">ابدأ الشفت</button>':'<button class="end" data-shift="start">ابدأ الشفت</button>')}}
 function renderAll(){renderShift();renderMine();renderAvail();renderStats();
  if($('h1'))$('h1').textContent=(S.prof&&S.prof.name)?S.prof.name:'طيّار بنها';
@@ -758,7 +806,7 @@ function shiftAction(a,btn){
  if(btn)btn.disabled=true;
  ser(async function(){
   if(a==='start'){
-   if(S.due>0){toast('عليك مبلغ لسه ماتصفّتش، لازم طيّار يصفّيه الأول','err',6000);return}
+   if(S.due>0){toast('عليك مبلغ لسه ماتصفّتش، يصفّيه طيّار الأول','err',6000);return}
    var id=Date.now()*1000+Math.floor(Math.random()*1000),r=null;
    try{r=await Promise.race([sb.from('shifts').insert({id:id,start_ts:Date.now(),end_ts:null,user_id:S.uid}).select('id'),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])}
    catch(e){r={error:{message:String((e&&e.message)||e)}}}
@@ -803,7 +851,7 @@ function saveEdit(){
   await boot('after-edit')}).catch(function(){})}
 
 document.addEventListener('click',function(ev){
- var t=ev.target.closest?ev.target.closest('[data-take],[data-done],[data-edit],[data-problem],[data-cancel],[data-reject],[data-restore],[data-shift],#dlRow,#sdOk,#rcn,#rsave'):null;
+ var t=ev.target.closest?ev.target.closest('[data-take],[data-done],[data-edit],[data-problem],[data-cancel],[data-reject],[data-restore],[data-shift],[data-map],#dlRow,#sdOk,#rcn,#rsave'):null;
  if(!t)return;
  var g=function(a){return t.getAttribute(a)};
  if(g('data-take'))take(+g('data-take'),t);
@@ -813,6 +861,7 @@ document.addEventListener('click',function(ev){
  else if(g('data-cancel'))cancelOrReject(+g('data-cancel'),'cancel');
  else if(g('data-reject'))cancelOrReject(+g('data-reject'),'reject');
  else if(g('data-restore'))restore(+g('data-restore'));
+ else if(g('data-map'))openMap(+g('data-map'));
  else if(g('data-shift'))shiftAction(g('data-shift'),t);
  else if(t.id==='dlRow'){DLOPEN=!DLOPEN;renderMine()}
  else if(t.id==='sdOk'){$('sd').classList.remove('on')}
