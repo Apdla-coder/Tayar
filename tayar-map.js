@@ -92,7 +92,9 @@ openMaps(gurl([st]),null)});
 var pn=b.parentNode;pn.appendChild(g)}
 }catch(e){}}
 var _mo=null;
-function watch(){if(_mo||!document.body)return;try{_mo=new MutationObserver(function(){inj()});_mo.observe(document.body,{childList:true,subtree:true})}catch(e){}inj()}
+var _injT=null;
+function injSoon(){if(_injT||document.hidden)return;_injT=setTimeout(function(){_injT=null;try{inj()}catch(e){}},350)}
+function watch(){if(_mo||!document.body)return;try{_mo=new MutationObserver(injSoon);_mo.observe(document.body,{childList:true,subtree:true})}catch(e){}inj()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);else watch();
 window.TMAP={gm:gm,open:gm,zones:ZONES};
 })();

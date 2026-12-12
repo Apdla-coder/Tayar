@@ -1710,7 +1710,7 @@ try{
  window.addEventListener('pagehide',saveUI);
  window.addEventListener('beforeunload',saveUI);
  document.addEventListener('click',function(){setTimeout(saveUI,80)});
- setInterval(saveUI,2000);
+
 }catch(e){}
 try{
  var __r0=render,__rBusy=false,__rSkip=0;
@@ -1718,7 +1718,12 @@ try{
  window.__renderSkip=function(){return __rSkip};
 }catch(e){}
 /* حارس مستقل تماماً: بيفحص كل ثانية أي سبينر أو توست أو ستارة فاتحين زيادة عن ٢٠ ثانية ويقفلهم بالعافية */
+var __tickN=0,__wdT=Date.now();
 setInterval(function(){
+ if(document.hidden)return;
+ __tickN++;
+ try{if(__tickN%2===0)saveUI()}catch(e){}
+ try{if(__tickN%5===0){var nn=Date.now(),gp=nn-__wdT;__wdT=nn;if(gp>45000)onReturn(gp)}}catch(e){}
  try{
   var now=Date.now();
   var sp=document.querySelectorAll('.tysp');
@@ -2624,7 +2629,7 @@ async function check(){
  /* لو القناة مش مفتوحة والتطبيق قدامه، نعيد الاشتراك من غير ما نستنى المستخدم */
  var __chBad=0;setInterval(function(){if(document.hidden||!window.uid)return;if(chState==='SUBSCRIBED'){__chBad=0;return}__chBad++;if(__chBad>=2){__chBad=0;relive()}},15000);
  /* لو التايمرات نفسها كانت موقوفة في الخلفية، أول نبضة بعد الرجوع تلاحظ الفرق */
- setInterval(function(){var nn=Date.now(),gap=nn-__wd;__wd=nn;if(gap>45000)onReturn(gap)},5000);
+
  var __ckBusy=false;setInterval(function(){if(document.hidden||__ckBusy)return;__ckBusy=true;try{check().then(function(){__ckBusy=false},function(){__ckBusy=false})}catch(e){__ckBusy=false}},20000);
  document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(check,1200)});
  setTimeout(check,6000);
@@ -2637,6 +2642,7 @@ async function check(){
 window.TAYAR_BUILD='2026-12-12-b';
 try{var _bnx=document.getElementById('buildNum');if(_bnx)_bnx.textContent=window.TAYAR_BUILD}catch(e){}
 window.tayarDiag=function(kind,name,ms){try{var a=JSON.parse(localStorage.getItem('tayar_diag')||'[]');a.push({k:kind,n:String(name||'').slice(0,40),ms:Math.round(ms||0),t:Date.now()});if(a.length>5)a=a.slice(-5);localStorage.setItem('tayar_diag',JSON.stringify(a))}catch(e){}};
+try{if(window.PerformanceObserver){var __lt=new PerformanceObserver(function(l){l.getEntries().forEach(function(en){if(en.duration>=120&&window.tayarDiag)tayarDiag('longtask','main',en.duration)})});__lt.observe({entryTypes:['longtask']})}}catch(e){}
 window.addEventListener('error',function(e){try{if(window.TY&&TY.toast)TY.toast('حصل خطأ غير متوقع: '+String((e&&e.message)||'').slice(0,50),'err',6000)}catch(_){}});
 window.withTimeout=function(p,ms,label){return new Promise(function(res,rej){var done=false;var t=setTimeout(function(){if(done)return;done=true;rej(new Error('timeout '+(label||'')))},ms);try{Promise.resolve(p).then(function(v){if(done)return;done=true;clearTimeout(t);res(v)},function(e){if(done)return;done=true;clearTimeout(t);rej(e)})}catch(e){if(!done){done=true;clearTimeout(t);rej(e)}}})};
 window.skipReload=function(why){try{var last=+localStorage.getItem('tayar_rl_ts')||0;if(Date.now()-last<20000)return true;localStorage.setItem('tayar_rl_ts',String(Date.now()));localStorage.setItem('tayar_rl_why',why)}catch(e){}return false};</script>
