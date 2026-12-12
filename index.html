@@ -2548,14 +2548,20 @@ if(isNative())apkCheck();
  }
 
  var LT=null,RN=0,RK='';
- function unlock(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
- ['touchstart','click','keydown'].forEach(function(e){document.addEventListener(e,unlock,{passive:true})});
- function tone(f,t0,d,ty,v){var o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t0;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.015);g.gain.setValueAtTime(v,s+d-.04);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+d+.02)}
- function burst(k){try{
-  unlock();
-  if(k==='quick'){[0,.22,.44,.66].forEach(function(t){tone(1568,t,.15,'sawtooth',.95)});try{navigator.vibrate([160,70,160,70,160,70,160])}catch(e){}}
-  else{tone(880,0,.32,'square',.9);tone(1175,.34,.32,'square',.9);tone(880,.68,.32,'square',.9);tone(1175,1.02,.32,'square',.9);try{navigator.vibrate([400,140,400,140,400])}catch(e){}}
+ function unlock(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+   if(!AC.__un){AC.__un=1;var b=AC.createBuffer(1,1,22050),src=AC.createBufferSource();src.buffer=b;src.connect(AC.destination);src.start(0)}
  }catch(e){}}
+ ['touchstart','touchend','pointerdown','click','keydown'].forEach(function(e){document.addEventListener(e,unlock,{passive:true})});
+ function tone(f,t0,d,ty,v){var o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t0;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.015);g.gain.setValueAtTime(v,s+d-.04);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+d+.02)}
+ function burst(k){
+  /* الاهتزاز الأول ومش مربوط بالصوت: لو الصوت مقفول أو المتصفح رافض يشغله، الإحساس بالتنبيه يفضل موجود */
+  try{navigator.vibrate(k==='quick'?[160,70,160,70,160,70,160]:[400,140,400,140,400])}catch(e){}
+  try{
+   unlock();
+   if(!AC||AC.state!=='running')return;
+   if(k==='quick'){[0,.22,.44,.66].forEach(function(t){tone(1568,t,.15,'sawtooth',.95)})}
+   else{tone(880,0,.32,'square',.9);tone(1175,.34,.32,'square',.9);tone(880,.68,.32,'square',.9);tone(1175,1.02,.32,'square',.9)}
+  }catch(e){}}
  function ring(k){
   if(!tayarNS().snd)return;
   stopRing();RK=k;RN=Date.now();burst(k);
@@ -2700,9 +2706,22 @@ async function check(){
   }
   o.rest_name=o.office_name||'مطعم';
   o.rest_addr=(o.office_addr||'')+(o.office_phone?' · '+o.office_phone:'');
-  offered=o;show(o);
+  /* مفيش شيت بيتفتح: الأوردر بينزل في «متاح لك الآن» والكابتن يستلمه من الكارت، ومعاه صوت واهتزاز */
+  try{loadAvail()}catch(e){}
+  alertNew(o);
  }
 
+ var ALERTED={};
+ function alertNew(o){
+  try{
+   var k=String(o&&o.id),last=ALERTED[k]||0;
+   if(Date.now()-last<45000)return;
+   ALERTED[k]=Date.now();
+   var sndOn=true;try{sndOn=!!tayarNS().snd}catch(e){}
+   if(sndOn)burst('rest');
+   try{TY.toast('طلب جديد في «متاح لك الآن» · '+((o&&o.rest_name)||'مطعم'),'ok',4000)}catch(e){}
+  }catch(e){}
+ }
  var softT=0;
  function soft(){clearTimeout(softT);softT=setTimeout(function(){try{if(document.hidden||pendingN())return;loadRestMap().then(function(){try{render()}catch(e){}}) }catch(e){}},1500)}
  var watched=false,rsTry=0,chState='';
