@@ -383,14 +383,10 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <div class="fltsh" id="fltSheet" hidden><div class="fltbox"><div class="flth">مدى تاريخي</div><div class="dfc"><input type="date" id="dfFrom"><span>←</span><input type="date" id="dfTo"><button id="dfGo">اعرض</button></div><button class="fch" id="dfMonth">الشهر ده</button><button id="fltX">إلغاء</button></div></div>
 <div class="fb" id="fb" hidden><input type="date" id="fd"><select id="fs"></select></div>
 <div id="vo"><div class="netc" id="qs"><div><div class="netcT">صافي المكسب</div><div class="netcV" id="netV">••••</div></div><div><div class="netcT">تم التسليم</div><div class="netcD" id="netD">0 من 0</div><div class="netcB"><i id="netBar"></i></div></div></div>
-<div class="sh" id="netSh"><div class="pn"><h3>اكتب كلمة السر</h3><div class="note" style="margin:0 0 10px">كلمة سر حسابك، عشان تشوف صافي مكسبك</div><input id="netPw" type="password" autocomplete="current-password" placeholder="كلمة السر"><label id="netLockWrap" style="display:none;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--mu)"><input type="checkbox" id="netLock" checked style="width:18px;height:18px;flex:none"><span>اعمل قفل سريع بكلمة السر دي عشان المرة الجاية تفتح على طول</span></label><button class="btn" id="netGo" style="margin-top:12px">اعرض المكسب</button><button class="btn s" id="netX" style="margin-top:8px">إلغاء</button></div></div><div id="list"></div><div class="secT">متاح لك الآن <span id="avN">0</span></div>
-<div id="avail"></div>
-<div class="secT">شغال عليه <span id="myN">0</span></div>
-<div id="mine"></div>
+<div class="sh" id="netSh"><div class="pn"><h3>اكتب كلمة السر</h3><div class="note" style="margin:0 0 10px">كلمة سر حسابك، عشان تشوف صافي مكسبك</div><input id="netPw" type="password" autocomplete="current-password" placeholder="كلمة السر"><label id="netLockWrap" style="display:none;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--mu)"><input type="checkbox" id="netLock" checked style="width:18px;height:18px;flex:none"><span>اعمل قفل سريع بكلمة السر دي عشان المرة الجاية تفتح على طول</span></label><button class="btn" id="netGo" style="margin-top:12px">اعرض المكسب</button><button class="btn s" id="netX" style="margin-top:8px">إلغاء</button></div></div><div id="mineWrap"><div class="sect"><b>شغال عليه</b><span class="scnt" id="myN" hidden>0</span></div><div id="mine"></div></div>
+<div id="avWrap" hidden><div class="sect"><b>متاح لك الآن</b><span class="scnt" id="avN">0</span></div><div id="avail"></div></div>
 <button class="dlRow" id="dlRow"></button>
 <div id="dl"></div>
-<div class="secT">ملغية <span id="ccN">0</span></div>
-<div id="canc"></div>
 </div>
 <div id="vs" hidden><div class="stats" id="stats"></div>
 <div class="skCard"><div class="skHd" style="margin:0 0 10px"><b>أوردرات الأسبوع</b><span class="sub">السبت ← الجمعة</span></div><div class="bars" id="bars"></div></div><div class="skBest" id="skBest"></div>
@@ -644,42 +640,78 @@ function openMap(oid){
 if($('mpGo'))$('mpGo').onclick=function(){if(MPU)openMaps(MPU)};
 if($('mpX'))$('mpX').onclick=function(){$('mp').classList.remove('on')};
 
+var IC={pin:'<path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/>',phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>',edit:'<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>',undo:'<path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',check:'<path d="M5 12l5 5 9-10"/>',box:'<path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/>',plus:'<path d="M12 5v14M5 12h14"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'};
+var WAP='M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z';
+function ico(n){return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+(IC[n]||'')+'</svg>'}
+function wai(){return '<svg class="ic wa-i" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="'+WAP+'"/></svg>'}
+function empty(ic,t,sub){return '<div class="empty"><div class="ei">'+ic+'</div><b>'+t+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</div>'}
+function listEmpty(){return empty('📦','لا توجد أوردرات هنا بعد','أوردرات المطاعم اللي تستلمها هتظهر هنا')}
+function missTag(o){
+ var m=[];if(!(num(o.price)>0))m.push('السعر');if(!String(o.addr||'').trim())m.push('العنوان');
+ if(!m.length)return '';
+ return '<span title="ناقص: '+m.join(' · ')+'" style="align-self:center;font-size:11px;font-weight:800;color:#b45309;background:#fef3c7;border:1px solid #f3c9a8;border-radius:8px;padding:3px 7px">ناقص بيانات</span>'}
 function card(o,kind){
  var rj=S.rest[String(o.id)]||null;
- var nm=(rj&&rj.name)||o.office_name||'مطعم';
+ var rest=String(o.notes||'').indexOf('توصيل مطعم')===0||!!rj;
+ var nm=(rj&&rj.name)||o.office_name||'';
+ var ad=o.addr||'';
+ var title=nm?esc(nm):esc(ad||'بدون عنوان');
+ var badge=rest?'<span class="bdg r">مطعم</span>':'<span class="bdg q">طلب سريع</span>';
+ var fl=[];
+ if(o.cancelled)fl.push('<span class="cb">ملغي</span>');
+ if(rj&&rj.problem_reason)fl.push('<span class="usb bad">⚠️ مشكلة</span>');
+ if(rj&&rj.status==='picked'&&!o.done)fl.push('<span class="usb">معاك من المطعم</span>');
+ var meta='أوردر '+n(o.price)+' + شحن '+n(o.fee)+(num(o.comm||commOf(o))?' · عمولة '+n(o.comm||commOf(o)):'')+' · '+tm(o.ts);
  var acts='',sub='';
- if(kind==='av'){acts='<div class="cActs"><button class="dn" data-take="'+o.id+'">استلم الأوردر</button></div>'}
- else if(kind==='work'){
-  acts='<div class="cActs"><button class="dn" data-done="'+o.id+'">تم التسليم</button>'+
-   (o.phone?('<a class="ic2" href="tel:'+esc(o.phone)+'">📞</a>'):'')+
-   (waLink(o.phone,o)?('<a class="ic2 w" href="'+esc(waLink(o.phone,o))+'" target="_blank" rel="noopener">💬</a>'):'')+'</div>';
-  sub='<div class="cSub"><button class="mini" data-edit="'+o.id+'">تعديل البيانات</button>'+
-   (o.addr?'<button class="mini" data-map="'+o.id+'">الخريطة</button>':'')+
-   '<button class="mini" data-problem="'+o.id+'">في مشكلة</button>'+
-   ((rj&&rj.created_by&&rj.created_by===S.uid)?'<button class="mini" data-cancel="'+o.id+'">إلغاء</button>':'')+
-   ((rj&&rj.status==='assigned'&&!(rj.created_by&&rj.created_by===S.uid))?'<button class="mini" data-reject="'+o.id+'">رفض</button>':'')+'</div>'}
- else if(kind==='canc'){
-  sub=String(o.notes||'').indexOf('توصيل مطعم')===0?'<div class="cMeta">أوردر مطعم — مينفعش يرجع</div>':'<div class="cSub"><button class="mini" data-restore="'+o.id+'">رجّع الأوردر</button></div>'}
+ if(o.cancelled){
+  sub=rest?'<div class="cMeta">أوردر مطعم — مينفعش يرجع</div>':'<div class="cSub"><button class="mini" data-restore="'+o.id+'">'+ico('undo')+'رجّع الأوردر</button></div>';
+ }else{
+  var main=kind==='av'?('<button class="dn" data-take="'+o.id+'">'+ico('check')+'استلم الأوردر</button>')
+   :(o.done?('<button class="un" data-undone="'+o.id+'">'+ico('undo')+'تراجع</button>')
+   :('<button class="dn" data-done="'+o.id+'">'+ico('check')+'تم التسليم</button>'));
+  acts='<div class="cActs">'+main+
+   (o.phone?('<a class="ic2" href="tel:'+esc(o.phone)+'" aria-label="اتصال">'+ico('phone')+'</a>'):'')+
+   (waLink(o.phone,o)?('<a class="ic2 w" target="_blank" rel="noopener" href="'+esc(waLink(o.phone,o))+'" aria-label="واتساب">'+wai()+'</a>'):'')+'</div>';
+  if(kind!=='av'){
+   sub='<div class="cSub"><button class="mini" data-edit="'+o.id+'">'+ico('edit')+'ضيف باقي بيانات الأوردر</button>'+missTag(o)+
+    (o.phone2?('<a class="mini" href="tel:'+esc(o.phone2)+'">'+ico('phone')+'رقم ٢</a>'):'')+
+    (o.addr?('<button class="mini" data-map="'+o.id+'">'+ico('pin')+'الخريطة</button>'):'')+
+    (rest?'<button class="mini" data-problem="'+o.id+'">⚠️ في مشكلة</button>':('<button class="mini x" data-cancel="'+o.id+'">'+ico('x')+'إلغاء</button>'))+
+    ((rj&&rj.status==='assigned'&&!(rj.created_by&&rj.created_by===S.uid))?'<button class="mini" data-reject="'+o.id+'">رفض</button>':'')+
+    '</div>'}
+ }
  return '<div class="o'+(o.cancelled?' canc':(o.done?' done':''))+'" data-oid="'+o.id+'">'+
-  '<div class="cTop"><div class="cId"><span class="bdg r">مطعم</span><div class="cName">'+esc(nm)+'</div></div><div class="tot">'+n(num(o.price)+num(o.fee))+' ج</div></div>'+
-  '<div class="cAddr">📍'+esc(o.addr||'بدون عنوان')+(o.zone?(' · '+esc(o.zone)):'')+'</div>'+
-  (o.phone?'<div class="cAddr">📞<span dir="ltr">'+esc(o.phone)+'</span><span style="font-size:11px;opacity:.7">العميل</span></div>':'<div class="cAddr" style="color:#b45309">مفيش رقم عميل</div>')+
-  ((rj&&rj.phone)?'<div class="cAddr">📞<span dir="ltr">'+esc(rj.phone)+'</span><span style="font-size:11px;opacity:.7">المطعم</span></div>':'')+
+  '<div class="cTop"><div class="cId">'+badge+'<div class="cName">'+title+'</div></div><div class="tot">'+n(num(o.price)+num(o.fee))+' ج</div></div>'+
+  '<div class="cAddr">'+ico('pin')+(nm?esc(ad||'بدون عنوان'):'<span class="cPh" dir="ltr">'+esc(o.phone||'')+(o.phone2?' · '+esc(o.phone2):'')+'</span>')+'</div>'+
+  ((o.phone&&String(ad||'').trim())?'<div class="cAddr">'+ico('phone')+'<span dir="ltr">'+esc(o.phone)+'</span><span style="font-size:11px;opacity:.7">العميل</span></div>':'')+
+  ((rj&&rj.phone)?'<div class="cAddr"><a href="tel:'+esc(rj.phone)+'" style="color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:6px">'+ico('phone')+'<span dir="ltr">'+esc(rj.phone)+'</span><span style="font-size:11px;opacity:.7">المطعم</span></a></div>':'')+
+  (fl.length?'<div class="cFl">'+fl.join('')+'</div>':'')+
+  '<div class="cMeta">'+meta+'</div>'+
   (o.notes&&String(o.notes).indexOf('توصيل مطعم')!==0?'<div class="cNote">ملاحظة: '+esc(o.notes)+'</div>':'')+
-  '<div class="cMeta">أوردر '+n(o.price)+' + شحن '+n(o.fee)+' · '+tm(o.ts)+'</div>'+acts+sub+'</div>'}
+  acts+sub+'</div>'}
 
 function renderAvail(){
  var L=shownAvail();
- $('avN').textContent=L.length;
+ if($('avN'))$('avN').textContent=L.length;
+ if($('avWrap'))$('avWrap').hidden=!L.length;
  if(S.blocked){$('avail').innerHTML='<div class="empty">استقبال الطلبات موقوف عندك مؤقتاً من إدارة طيّار بنها</div>';return}
- $('avail').innerHTML=L.length?L.map(function(x){return card(x,'av')}).join(''):'<div class="empty">مفيش أوردرات متاحة دلوقتي</div>'}
+ $('avail').innerHTML=L.length?L.map(function(x){return card(x,'av')}).join(''):''
+}
 function renderMine(){
  var L=working(),D=delivered(),C=cancelledL();
- $('myN').textContent=L.length;$('ccN').textContent=C.length;
- $('mine').innerHTML=L.length?L.map(function(o){return card(o,'work')}).join(''):'<div class="empty">مفيش أوردر شغال عليه</div>';
- $('dl').innerHTML=(DLOPEN&&D.length)?D.map(function(o){return card(o,'done')}).join(''):'';
- $('canc').innerHTML=C.length?C.map(function(o){return card(o,'canc')}).join(''):'';
- $('dlRow').innerHTML='<span>الأوردرات المسلّمة'+(D.length?' · '+D.length:'')+'</span><i class="cv">'+(DLOPEN?'▲':'▼')+'</i>'}
+ if($('myN')){$('myN').textContent=L.length;$('myN').hidden=!L.length}
+ $('mine').innerHTML=L.length?L.map(function(o){return card(o,'work')}).join(''):listEmpty();
+ var h='';
+ if(DLOPEN){
+  if(!D.length&&!C.length)h+=empty('📦','لسه مفيش أوردر اتسلّم','الأوردرات اللي تسلّمها هتظهر هنا');
+  else{
+   h+=D.map(function(o){return card(o,'done')}).join('');
+   if(C.length)h+='<h2 class="sg2">ملغية ('+C.length+')</h2>'+C.map(function(o){return card(o,'canc')}).join('');
+  }
+ }
+ if($('dl'))$('dl').innerHTML=h;
+ if($('dlRow')){$('dlRow').className='dlRow'+(DLOPEN?' op':'');$('dlRow').innerHTML='<span>الأوردرات المسلّمة'+(D.length?' · '+D.length:'')+'</span><i class="cv"></i>'}
+}
 function renderStats(){
  var D=delivered(),W=working(),fees=0,net=0;
  D.forEach(function(o){fees+=num(o.fee);net+=num(o.fee)-num(o.comm||commOf(o))});
@@ -772,6 +804,18 @@ function doCancelReject(oid,mode,why){
   toast(mode==='cancel'?'الأوردر اتلغى':'الأوردر اترفض ورجع للتوزيع','ok',4000);
   delete S.rest[String(oid)];
   await boot('after-cancel')}).catch(function(){})}
+function undone(oid){
+ modal({title:'تراجع عن التسليم',msg:'ترجع الأوردر ده من المسلّمة لشغال عليه؟',ok:'أيوه، ارجعه',cancel:true,no:'رجوع',
+  onOk:function(){
+   ser(async function(){
+    var o=S.orders.filter(function(x){return x.id===oid})[0];
+    if(!o)return;
+    var r=null;
+    try{r=await Promise.race([sb.from('orders').update({done:false}).eq('id',oid).select('id'),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])}
+    catch(e){r={error:{message:String((e&&e.message)||e)}}}
+    if(r&&r.error){toast('التراجع ماحصلش: '+String(r.error.message||r.error),'err',7000);return}
+    o.done=false;renderMine();renderStats();toast('رجع لشغال عليه','ok',3000);
+    await boot('after-undone')}).catch(function(){})}})}
 function restore(oid){
  modal({title:'ترجيع الأوردر',msg:'ترجع الأوردر ده تاني للقايمة؟',ok:'أيوه، رجّعه',cancel:true,no:'رجوع',
   onOk:function(){doRestore(oid)}})}
@@ -853,7 +897,7 @@ function saveEdit(){
   await boot('after-edit')}).catch(function(){})}
 
 document.addEventListener('click',function(ev){
- var t=ev.target.closest?ev.target.closest('[data-take],[data-done],[data-edit],[data-problem],[data-cancel],[data-reject],[data-restore],[data-shift],[data-map],#dlRow,#sdOk,#rcn,#rsave'):null;
+ var t=ev.target.closest?ev.target.closest('[data-take],[data-done],[data-edit],[data-problem],[data-cancel],[data-reject],[data-restore],[data-shift],[data-map],[data-undone],#dlRow,#sdOk,#rcn,#rsave'):null;
  if(!t)return;
  var g=function(a){return t.getAttribute(a)};
  if(g('data-take'))take(+g('data-take'),t);
@@ -864,6 +908,7 @@ document.addEventListener('click',function(ev){
  else if(g('data-reject'))cancelOrReject(+g('data-reject'),'reject');
  else if(g('data-restore'))restore(+g('data-restore'));
  else if(g('data-map'))openMap(+g('data-map'));
+ else if(g('data-undone'))undone(+g('data-undone'));
  else if(g('data-shift'))shiftAction(g('data-shift'),t);
  else if(t.id==='dlRow'){DLOPEN=!DLOPEN;renderMine()}
  else if(t.id==='sdOk'){$('sd').classList.remove('on')}
