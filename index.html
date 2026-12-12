@@ -1401,11 +1401,12 @@ async function uploadProof(file,onPct,capId){
  return {url:null,err:String((r&&r.err)||'الرفع فشل')};
 }
 /* ==== تسليم بصورة الريسيت: تصغير مرة واحدة، PUT واحد، وتسجيل التسليم بعده على طول ==== */
-var PU=[],UPG={},puBusy=false;
+var PU=[],UPG={},puBusy=false,LIVE={};
 function puState(oid){
  var j=PU.filter(function(x){return x.oid===oid})[0];
- if(j)return j.bad?'bad':'up';
- return (typeof UPG[oid]!=='undefined')?'up':''}
+ /* «بيتسجل» بس لو فيه رفع شغال فعلاً في اللحظة دي */
+ if(j)return (j.bad||!LIVE[oid])?'bad':'up';
+ return (typeof UPG[oid]!=='undefined'&&LIVE[oid])?'up':''}
 function puSave(){try{localStorage.setItem('tayar_pu_'+uid,JSON.stringify(PU.filter(function(j){return j.bad}).map(function(j){return {oid:j.oid,rid:j.rid,bad:j.bad}})))}catch(e){}}
 function puLoad(){try{
  var a=JSON.parse(localStorage.getItem('tayar_pu_'+uid)||'[]');
@@ -1437,7 +1438,7 @@ async function deliverNow(oid,rid,file){
  var o=find(oid);if(!o)return;
  if(!file){puFail(oid,rid,'صوّر الريسيت تاني عشان التسليم يتم');return}
  if(puBusy){puFail(oid,rid,'فيه تسليم تاني بيتسجل، دوس تاني بعد لحظة');return}
- puBusy=true;UPG[oid]=0;
+ puBusy=true;UPG[oid]=0;LIVE[oid]=1;
  try{render()}catch(e){}try{paintSync()}catch(e){}
  var er='';
  try{
@@ -1470,6 +1471,7 @@ async function deliverNow(oid,rid,file){
      return}}
   }
  }catch(e){er=errAr(String((e&&e.message)||e))}
+ finally{try{delete LIVE[oid]}catch(e){}}
  puBusy=false;
  puFail(oid,rid,er||'التسليم ما اتسجلش');
 }
@@ -1816,6 +1818,8 @@ async function boot(){
  /* بيانات الفترة والأرشيف بتتجاب في الخلفية بعد ما الشاشة تكون ظهرت */
  if(__fast)setTimeout(function(){try{loadData().then(function(){try{loadRestMap().then(function(){try{render()}catch(e){}})}catch(e){}}) }catch(e){}},400);
  try{restoreUI()}catch(e){}
+ /* أي تسليم معلّق من جلسة قديمة مش حقيقة: بنعرضه «راجع» بدل «بيتسجل» لحد ما يتأكد من السيرفر */
+ try{if(typeof PU!=='undefined'){var __ch=0;PU.forEach(function(j){if(!j.bad&&!LIVE[j.oid]){j.bad='مش متأكد إن التسليم اتسجل — افتح الأوردر وراجع';__ch++}});if(__ch){puSave();try{render()}catch(e){}}}}catch(e){}
  setTimeout(function(){window.AppTour&&AppTour.maybeStart()},600)}
 var PH_DOMAIN='phone.tayar.app';
 function normPh(x){var d=String(x||'').replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}).replace(/\D/g,'');
