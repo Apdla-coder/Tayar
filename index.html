@@ -694,7 +694,7 @@ function card(o,kind){
  if(o.cancelled)fl.push('<span class="cb">ملغي</span>');
  if(rj&&rj.problem_reason)fl.push('<span class="usb bad">⚠️ مشكلة</span>');
  if(rj&&rj.status==='picked'&&!o.done)fl.push('<span class="usb">معاك من المطعم</span>');
- var meta='أوردر '+n(o.price)+' + شحن '+n(o.fee)+(num(o.comm||commOf(o))?' · عمولة '+n(o.comm||commOf(o)):'')+' · '+tm(o.ts);
+ var meta='أوردر '+n(o.price)+' + شحن '+n(o.fee)+((!o.cancelled&&num(o.comm||commOf(o)))?' · عمولة '+n(o.comm||commOf(o)):'')+' · '+tm(o.ts);
  var acts='',sub='';
  if(o.cancelled){
   sub=rest?'<div class="cMeta">أوردر مطعم — مينفعش يرجع</div>':'<div class="cSub"><button class="mini" data-restore="'+o.id+'">'+ico('undo')+'رجّع الأوردر</button></div>';
@@ -1181,8 +1181,68 @@ function startPoll(){if(POLLT)return;POLLT=setInterval(function(){
  if(Date.now()-num(RT.lastBoot)>45000)boot('poll');else loadAvail();
 },15000);rtSet(RT.state)}
 function stopPoll(){if(POLLT){clearInterval(POLLT);POLLT=null;rtSet(RT.state)}}
+function cardKindOf(oid){
+ var el=document.querySelector('.o[data-oid="'+oid+'"]');
+ if(!el)return '';
+ if(el.closest('#avail'))return 'av';
+ if(el.closest('#mine'))return 'work';
+ if(el.closest('#dl'))return el.classList.contains('canc')?'canc':'done';
+ return 'work';
+}
+function paintCard(oid){
+ var el=document.querySelector('.o[data-oid="'+oid+'"]');
+ if(!el)return false;
+ var k=cardKindOf(oid),o=null;
+ if(k==='av'){o=S.avail.filter(function(x){return String(x.id)===String(oid)})[0]}
+ else{o=S.orders.filter(function(x){return String(x.id)===String(oid)})[0]}
+ if(!o){el.remove();return true}
+ el.outerHTML=card(o,k);
+ return true;
+}
+function rtPatch(p){
+ try{
+  var row=(p&&p.new)||{},t=p&&p.table;
+  if(t==='rest_orders'){
+   var rid=row.id,oid=row.order_id,i,k;
+   for(i=0;i<S.avail.length;i++){if(String(S.avail[i].id)===String(rid)){k=i;break}}
+   if(k!==undefined){
+    var st=String(row.status||'');
+    if(st&&st!=='new'&&st!=='pool'&&st!=='offer'){
+     S.avail.splice(k,1);
+     var el=document.querySelector('.o[data-oid="'+rid+'"]');if(el)el.remove();
+     renderAvail();return true}
+    S.avail[k]=Object.assign({},S.avail[k],row);
+    paintCard(rid);return true}
+   if(oid&&S.rest[String(oid)]){
+    var rj=S.rest[String(oid)];
+    if(row.status)rj.status=row.status;
+    if(row.problem_reason!==undefined)rj.problem_reason=row.problem_reason;
+    var o=S.orders.filter(function(x){return String(x.id)===String(oid)})[0];
+    if(o){
+     if(row.status==='cancelled'&&!o.cancelled){o.cancelled=true;renderMine();renderStats();return true}
+     if(row.status==='done'&&!o.done){o.done=true;renderMine();renderStats();return true}
+     if(row.problem_reason!==undefined){o.problem_reason=row.problem_reason;renderMine();return true}
+     paintCard(oid);return true}
+   }
+   return false}
+  if(t==='orders'){
+   var id=row.id;if(!id)return false;
+   var idx=-1;
+   for(var j=0;j<S.orders.length;j++){if(String(S.orders[j].id)===String(id)){idx=j;break}}
+   if(idx>=0){
+    var was=S.orders[idx];
+    var moved=(!!was.done!==!!row.done)||(!!was.cancelled!==!!row.cancelled)||(!!row.cap_id&&row.cap_id!==S.uid);
+    S.orders[idx]=Object.assign({},was,row);
+    if(moved){renderMine();renderStats()}else{paintCard(id)}
+    return true}
+   if(row.user_id&&row.user_id===S.uid){
+    S.orders.push(row);renderMine();renderStats();return true}
+   return false}
+ }catch(e){}
+ return false}
 function later(ev){
  RT.events++;RT.lastEv=Date.now();
+ if(rtPatch(ev))return;
  clearTimeout(DEB);
  DEB=setTimeout(function(){
   var t0=(window.performance&&performance.now)?performance.now():Date.now();
