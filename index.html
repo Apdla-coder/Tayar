@@ -1010,15 +1010,17 @@ function missTag(o){
  var m=[];if(!(+o.price>0))m.push('السعر');if(!String(o.addr||'').trim())m.push('العنوان');if(!String(o.phone||'').trim())m.push('الرقم (مش مانع التسليم)');
  if(!m.length)return '';
  return '<span title="ناقص: '+m.join(' · ')+'" style="align-self:center;font-size:11px;font-weight:800;color:#b45309;background:#fef3c7;border:1px solid #f3c9a8;border-radius:8px;padding:3px 7px">ناقص بيانات</span>'}
-function needData(o){var m=[];if(!String(o.addr||'').trim())m.push('عنوان العميل');if(!String(o.phone||'').trim())m.push('رقم العميل');return m}
+function needData(o){var m=[];if(!(+o.price>0))m.push('سعر الطلب');if(!String(o.addr||'').trim())m.push('عنوان العميل');if(!String(o.phone||'').trim())m.push('رقم العميل');return m}
 /* نفس شروط السيرفر بالحرف: العنوان ٥ حروف على الأقل، السعر أكبر من صفر، الرقم ٥ أرقام على الأقل */
 function missList(o){
  var m=[];
  if(String(o.addr||'').trim().length<5)m.push('عنوان العميل');
+ if(!(+o.price>0))m.push('سعر الطلب');
  return m}
 function missMsg(o){var m=missList(o);return m.length?('محتاج '+m.join(' و')):''}
 function missField(o,rest){
  if(String(o.addr||'').trim().length<5)return rest?'r_ad':'e_ad';
+ if(!(+o.price>0))return rest?'r_pr':'e_pr';
  return ''}
 /* بيفتح شيت بيانات الأوردر ويركّز على أول حقل ناقص */
 function openOrderData(id){
@@ -2726,14 +2728,14 @@ async function check(){
 </script>
 <script>window.TAYAR_TN_KIND={cancelled:'err',released:'err',order_cancelled:'err',order_reassigned:'err',order_taken_back:'err',order_changed:'err',error:'err'};window.TAYAR_TN_TONE={order_cancelled:'cancelled',order_reassigned:'released',order_taken_back:'released',order_changed:'released',order_new:'order_new',offer_new:'order_new',office_new:'attention',captain_new:'attention'};</script>
 <script>/* حماية من إعادة تحميل الصفحة المتكررة: لو حصل تحميل كامل قبل ٢٠ ثانية، منعملوش تاني */
-window.TAYAR_BUILD='2026-12-12-q';
+window.TAYAR_BUILD='2026-12-12-r';
 try{var _bnx=document.getElementById('buildNum');if(_bnx)_bnx.textContent=window.TAYAR_BUILD}catch(e){}
 window.tayarDiag=function(kind,name,ms){try{var a=JSON.parse(localStorage.getItem('tayar_diag')||'[]');a.push({k:kind,n:String(name||'').slice(0,40),ms:Math.round(ms||0),t:Date.now()});if(a.length>5)a=a.slice(-5);localStorage.setItem('tayar_diag',JSON.stringify(a))}catch(e){}};
 try{if(window.PerformanceObserver){var __lt=new PerformanceObserver(function(l){l.getEntries().forEach(function(en){if(en.duration>=120&&window.tayarDiag)tayarDiag('longtask','main',en.duration)})});__lt.observe({entryTypes:['longtask']})}}catch(e){}
 window.addEventListener('error',function(e){try{if(window.TY&&TY.toast)TY.toast('حصل خطأ غير متوقع: '+String((e&&e.message)||'').slice(0,50),'err',6000)}catch(_){}});
 window.withTimeout=function(p,ms,label){return new Promise(function(res,rej){var done=false;var t=setTimeout(function(){if(done)return;done=true;rej(new Error('timeout '+(label||'')))},ms);try{Promise.resolve(p).then(function(v){if(done)return;done=true;clearTimeout(t);res(v)},function(e){if(done)return;done=true;clearTimeout(t);rej(e)})}catch(e){if(!done){done=true;clearTimeout(t);rej(e)}}})};
 window.skipReload=function(why){try{var last=+localStorage.getItem('tayar_rl_ts')||0;if(Date.now()-last<20000)return true;localStorage.setItem('tayar_rl_ts',String(Date.now()));localStorage.setItem('tayar_rl_why',why)}catch(e){}return false};</script>
-<script src="tayar-notify.js?v=2026-12-12-q"></script>
+<script src="tayar-notify.js?v=2026-12-12-r"></script>
 <script>
 /* === إشعارات طيّار الموحّدة: حدث ثم رسالة ثم قنوات التوصيل === */
 /* محرّك الإشعارات TN اتنقل لملف tayar-notify.js */
@@ -2850,7 +2852,7 @@ try{document.addEventListener('visibilitychange',function(){if(document.hidden)r
 })();
 </script>
 <script>window.TAYAR_BARS={veilPe:false,markMs:8000};</script>
-<script src="tayar-bars.js?v=2026-12-12-q"></script>
+<script src="tayar-bars.js?v=2026-12-12-r"></script>
 <script>try{
  if(document.getElementById('lgHome'))document.getElementById('lgHome').onclick=function(){var u=(window.TayarMenu&&TayarMenu.home)?TayarMenu.home():'index.html?home=1';try{location.replace(u)}catch(e){location.href=u}};
  if(document.getElementById('homeGo'))document.getElementById('homeGo').onclick=function(){var u=(window.TayarMenu&&TayarMenu.home)?TayarMenu.home():'index.html?home=1';try{location.replace(u)}catch(e){location.href=u}};
