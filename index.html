@@ -1181,7 +1181,9 @@ async function rpick(oid,btn){
  var rj=RMAP[oid];if(!rj)return;
  var sp=TYBU.spin(btn);
  try{
-  var res=await withTimeout(sb.rpc('tayar_rest_pick',{p_id:rj.id}),15000,'pick');
+  var res=await withTimeout(sb.rpc('tayar_cap_pick',{p_id:rj.id}),15000,'pick');
+  /* لو الدالة الجديدة لسه ما اتنزلتش، منكسرش الاستلام: بنرجع للدالة القديمة */
+  try{if(res&&res.error&&/could not find the function|PGRST202|does not exist/i.test(String(res.error.message||res.error.code||'')))res=await withTimeout(sb.rpc('tayar_rest_pick',{p_id:rj.id}),15000,'pick-old')}catch(e){}
   if(res&&res.error){
    var em=String(res.error.message||'');
    if(/انتهى|اتسلّم|اتلغى|مش موجود/.test(em)){
@@ -1190,7 +1192,12 @@ async function rpick(oid,btn){
     try{await reloadData()}catch(e){}
     return}
    TY.toast(em||'مش قادر أسجل الاستلام','err');return}
-  rj.status='picked';render();TY.toast('تمام، الطلب في إيدك · المطعم شاف إنك استلمت','ok');
+  rj.status='picked';
+  try{if(res&&res.data&&res.data.rest){var nr=res.data.rest;rj.status=nr.status||'picked';rj.cap_id=nr.cap_id||uid}}
+  catch(e){}
+  try{if(res&&res.data&&res.data.order){var no=find(res.data.order.id);if(no)Object.assign(no,res.data.order)}}catch(e){}
+  try{renderLight()}catch(e){}try{paintCard(oid)}catch(e){try{render()}catch(_){}}
+  TY.toast('تمام، الطلب في إيدك · المطعم شاف إنك استلمت','ok');
  }catch(e){
   var tm=/timeout/i.test(String(e&&e.message||''));
   if(tm){
@@ -1443,32 +1450,25 @@ async function deliverNow(oid,rid,file){
  var er='';
  try{
   var rj=RMAP[oid],capId=(rj&&rj.cap_id)||uid;
-  var up=await withTimeout(uploadProof(file,function(p){UPG[oid]=p;try{paintCard(oid)}catch(e){}},capId),25000,'upload');
-  if(!up||!up.url)er=errAr((up&&up.err)||'الرفع فشل');
-  else{
+  /* الصورة بنحاول نرفعها، لكن التسليم نفسه بيتسجل في نداء واحد مهما كانت نتيجة الرفع */
+  var up=null;
+  try{up=await withTimeout(uploadProof(file,function(p){UPG[oid]=p;try{paintCard(oid)}catch(e){}},capId),25000,'upload')}catch(e){up=null}
+  var url=(up&&up.url)||'';
+  if(rid){
    var rr=null;
-   if(rid){
-    try{rr=await sb.rpc('tayar_rest_done',{p_id:rid,p_url:up.url})}
-    catch(e){rr={error:{message:String((e&&e.message)||e)}}}
-    if(rr&&rr.error)er=errAr(String(rr.error.message||''));
-   }
+   try{rr=await withTimeout(sb.rpc('tayar_cap_done',{p_rid:rid,p_url:url}),20000,'done')}
+   catch(e){rr={error:{message:String((e&&e.message)||e)}}}
+   try{if(rr&&rr.error&&/could not find the function|PGRST202|does not exist/i.test(String(rr.error.message||rr.error.code||'')))rr=await withTimeout(sb.rpc('tayar_rest_done',{p_id:rid,p_url:url}),20000,'done-old')}catch(e){}
+   if(rr&&rr.error)er=errAr(String(rr.error.message||''));
    if(!er){
     o.done=true;
     try{delete RMAP[oid]}catch(e){}
+    try{if(rr&&rr.data&&rr.data.order)Object.assign(o,rr.data.order)}catch(e){}
     puBusy=false;puDrop(oid);
+    if(!url){try{PHQ.push({oid:oid,rid:rid,file:file,tries:0})}catch(e){}
+     try{TY.toast('اتسجل التسليم · صورة الريسيت هتترفع لوحدها لما النت يظبط','ok',7000)}catch(e){}}
     try{saved('تم التسليم')}catch(e){}try{snd('done')}catch(e){}
     return}
-   /* الصورة مش راضية ترفع: بنسجل التسليم الأول (الحالة الأهم) وبعدها بنحاول نرفع الصورة في الخلفية */
-   if(rid){
-    var okNo=false;
-    try{var rn=await withTimeout(sb.rpc('tayar_rest_done',{p_id:rid,p_url:''}),12000,'done-nophoto');okNo=!(rn&&rn.error)}catch(e){okNo=false}
-    if(okNo){
-     o.done=true;try{delete RMAP[oid]}catch(e){}
-     puBusy=false;puDrop(oid);
-     try{PHQ.push({oid:oid,rid:rid,file:file,tries:0})}catch(e){}
-     try{TY.toast('اتسجل التسليم · صورة الريسيت هتترفع لوحدها لما النت يظبط','ok',7000)}catch(e){}
-     try{saved('تم التسليم')}catch(e){}
-     return}}
   }
  }catch(e){er=errAr(String((e&&e.message)||e))}
  finally{try{delete LIVE[oid]}catch(e){}}
