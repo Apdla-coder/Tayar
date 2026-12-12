@@ -681,6 +681,15 @@ function card(o,kind){
  var ad=o.addr||'';
  var title=nm?esc(nm):esc(ad||'بدون عنوان');
  var badge=rest?'<span class="bdg r">مطعم</span>':'<span class="bdg q">طلب سريع</span>';
+ var stTxt='',stCol='';
+ if(o.cancelled){stTxt='ملغي';stCol='#dc2626'}
+ else if(rj&&rj.problem_reason){stTxt='فيه مشكلة';stCol='#b45309'}
+ else if(o.done){stTxt='اتسلّم';stCol='#15803d'}
+ else if(kind==='av'){stTxt='متاح';stCol='#2563eb'}
+ else if(rj&&rj.status==='picked'){stTxt='معاك من المطعم';stCol='#7c3aed'}
+ else if(rj&&(rj.status==='assigned'||rj.status==='picked')){stTxt='مستلم';stCol='#0f766e'}
+ else{stTxt='مستلم';stCol='#0f766e'}
+ var chip='<span class="ost" style="background:'+stCol+'14;color:'+stCol+';border:1px solid '+stCol+'40;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:800;white-space:nowrap">'+stTxt+'</span>';
  var fl=[];
  if(o.cancelled)fl.push('<span class="cb">ملغي</span>');
  if(rj&&rj.problem_reason)fl.push('<span class="usb bad">⚠️ مشكلة</span>');
@@ -705,7 +714,7 @@ function card(o,kind){
     '</div>'}
  }
  return '<div class="o'+(o.cancelled?' canc':(o.done?' done':''))+'" data-oid="'+o.id+'">'+
-  '<div class="cTop"><div class="cId">'+badge+'<div class="cName">'+title+'</div></div><div class="tot">'+n(num(o.price)+num(o.fee))+' ج</div></div>'+
+  '<div class="cTop"><div class="cId">'+badge+chip+'<div class="cName">'+title+'</div></div><div class="tot">'+n(num(o.price)+num(o.fee))+' ج</div></div>'+
   '<div class="cAddr">'+ico('pin')+(nm?esc(ad||'بدون عنوان'):'<span class="cPh" dir="ltr">'+esc(o.phone||'')+(o.phone2?' · '+esc(o.phone2):'')+'</span>')+'</div>'+
   ((o.phone&&String(ad||'').trim())?'<div class="cAddr">'+ico('phone')+'<span dir="ltr">'+esc(o.phone)+'</span><span style="font-size:11px;opacity:.7">العميل</span></div>':'')+
   ((rj&&rj.phone)?'<div class="cAddr"><a href="tel:'+esc(rj.phone)+'" style="color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:6px">'+ico('phone')+'<span dir="ltr">'+esc(rj.phone)+'</span><span style="font-size:11px;opacity:.7">المطعم</span></a></div>':'')+
