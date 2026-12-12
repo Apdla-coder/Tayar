@@ -207,7 +207,21 @@ function normPh(x){var d=String(x||'').replace(/[٠-٩]/g,function(c){return c.c
  if(d.indexOf('0020')===0)d=d.slice(4);else if(d.indexOf('20')===0&&d.length===12)d=d.slice(2);
  if(d.length===10&&d.charAt(0)==='1')d='0'+d;return /^01[0125]\d{8}$/.test(d)?d:''}
 function idToEmail(v){v=String(v||'').trim();if(v.indexOf('@')>-1)return v.toLowerCase();var d=normPh(v);return d?d+'@'+PH_DOMAIN:''}
-function toast(m,k){var d=document.createElement('div');d.className='tst '+(k||'');d.textContent=m;$('ty').appendChild(d);setTimeout(function(){d.classList.add('on')},10);setTimeout(function(){d.classList.remove('on');setTimeout(function(){d.remove()},300)},3600)}
+/* أي خطأ من السيرفر بيتحول لعربي مفهوم قبل ما يظهر */
+function arMsg(m){
+ var s=String(m==null?'':m).trim();
+ if(!s)return 'حصلت مشكلة، جرّب تاني';
+ if(/[\u0600-\u06FF]/.test(s))return s;
+ if(/already modified by an operation triggered|tuple to be updated|27000/i.test(s))return 'حصل تعارض في تحديث نفس الأوردر، جرّب تاني';
+ if(/uuid|invalid input syntax|invalid text representation|22P02/i.test(s))return 'في بيانات مش مظبوطة، راجع البيانات وجرّب تاني';
+ if(/row-level security|permission denied|42501|\b403\b/i.test(s))return 'مش مسموح بالعملية دي';
+ if(/jwt|token|401|refresh/i.test(s))return 'الجلسة انتهت، سجّل دخول تاني';
+ if(/could not find the function|PGRST202|PGRST204|schema cache|does not exist/i.test(s))return 'في حاجة في السيرفر لسه ما اتنزلتش، كلّم الإدارة';
+ if(/failed to fetch|network|load failed|timeout|abort|\b408\b|\b429\b|\b5\d\d\b/i.test(s))return 'السيرفر مش راضي يستجيب، جرّب تاني';
+ if(/duplicate|unique|23505/i.test(s))return 'مكرر على السيرفر';
+ return 'حصلت مشكلة، جرّب تاني';
+}
+function toast(m,k){m=arMsg(m);var d=document.createElement('div');d.className='tst '+(k||'');d.textContent=m;$('ty').appendChild(d);setTimeout(function(){d.classList.add('on')},10);setTimeout(function(){d.classList.remove('on');setTimeout(function(){d.remove()},300)},3600)}
 function askv(o){return (window.TY&&TY.prompt)?TY.prompt(o):Promise.resolve(window.prompt(o.title))}
 function ask(msg){
  return new Promise(function(res){

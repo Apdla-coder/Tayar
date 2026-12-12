@@ -300,7 +300,22 @@ var TY=(function(){
     });
   }
   var tt=null,tl=null;
+/* أي خطأ من السيرفر بيتحول لعربي مفهوم قبل ما يظهر */
+function arMsg(m){
+ var s=String(m==null?'':m).trim();
+ if(!s)return 'حصلت مشكلة، جرّب تاني';
+ if(/[\u0600-\u06FF]/.test(s))return s;
+ if(/already modified by an operation triggered|tuple to be updated|27000/i.test(s))return 'حصل تعارض في تحديث نفس الأوردر، جرّب تاني';
+ if(/uuid|invalid input syntax|invalid text representation|22P02/i.test(s))return 'في بيانات مش مظبوطة، راجع البيانات وجرّب تاني';
+ if(/row-level security|permission denied|42501|\b403\b/i.test(s))return 'مش مسموح بالعملية دي';
+ if(/jwt|token|401|refresh/i.test(s))return 'الجلسة انتهت، سجّل دخول تاني';
+ if(/could not find the function|PGRST202|PGRST204|schema cache|does not exist/i.test(s))return 'في حاجة في السيرفر لسه ما اتنزلتش، كلّم الإدارة';
+ if(/failed to fetch|network|load failed|timeout|abort|\b408\b|\b429\b|\b5\d\d\b/i.test(s))return 'السيرفر مش راضي يستجيب، جرّب تاني';
+ if(/duplicate|unique|23505/i.test(s))return 'مكرر على السيرفر';
+ return 'حصلت مشكلة، جرّب تاني';
+}
   function toast(msg,kind,ms){
+    msg=arMsg(msg);
     css();
     if(!tt){tt=document.createElement('div');tt.className='ty-tst';tt.innerHTML='<div></div>';document.body.appendChild(tt);tl=tt.firstChild}
     tt.className='ty-tst'+(kind==='err'?' err':kind==='ok'?' ok':'');
