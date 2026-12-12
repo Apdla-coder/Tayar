@@ -416,6 +416,12 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>تنبيهات النظام</label><select id="stNt"><option value="1">شغالة</option><option value="0">موقوفة</option></select>
 <button class="btn s" id="stPush" style="margin-top:10px">شغّل إشعارات الموبايل</button>
 <div class="note" id="stPushS" style="margin:6px 0 0"></div>
+<button class="btn s" id="stPw" style="margin-top:10px">تغيير كلمة السر</button>
+<button class="btn s" id="stLink">ربط الحساب بمكتب</button>
+<button class="btn s" id="stCsv">تصدير أوردراتي CSV</button>
+<button class="btn s" id="stUpd">تحديث النسخة</button>
+<button class="btn s" id="stInst" style="display:none">ثبّت التطبيق على موبايلك</button>
+<a class="btn s" id="stWa" href="https://wa.me/201220200747" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">تواصل معنا واتساب</a>
 <div class="note" id="chState" style="margin:12px 0 4px"></div>
 <div class="note" id="stVer" style="margin:12px 0 4px"></div>
 <button class="btn" id="stSave">حفظ</button>
@@ -454,6 +460,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <div class="sh" id="md"><div class="pn">
 <h3 id="mdT"></h3>
 <div class="note" id="mdM" style="margin:6px 0 10px"></div>
+<div id="mdPick" style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px"></div>
 <input id="mdI" style="display:none" dir="auto">
 <button class="btn" id="mdOk" style="margin-top:12px">تمام</button>
 <button class="btn s" id="mdNo" style="display:none">رجوع</button>
@@ -478,9 +485,12 @@ function toast(t,k,ms){var d=$('tst');if(!d){d=document.createElement('div');d.i
  clearTimeout(d._h);d._h=setTimeout(function(){d.classList.remove('on');d.style.display='none'},ms||3500)}
 
 /* ===== مودال بتصميم التطبيق (بدل نوافذ المتصفح) ===== */
-var MDCB=null;
+var MDCB=null,MDPICK='',MDNEED=false;
 function modal(o){
- o=o||{};MDCB=o.onOk||null;
+ o=o||{};MDCB=o.onOk||null;MDPICK='';MDNEED=!!(o.pick&&o.pick.length);
+ var pk=$('mdPick');
+ if(MDNEED){pk.style.display='flex';pk.innerHTML=o.pick.map(function(x,i){return '<button type="button" class="fch" data-pk="'+i+'">'+esc(x)+'</button>'}).join('')}
+ else{pk.style.display='none';pk.innerHTML=''}
  $('mdT').textContent=o.title||'';
  $('mdM').textContent=o.msg||'';
  var inp=$('mdI');
@@ -492,8 +502,14 @@ function modal(o){
  $('md').classList.add('on');
  setTimeout(function(){try{if(o.input)inp.focus()}catch(e){}},120)}
 function mdClose(){$('md').classList.remove('on')}
+if($('mdPick'))$('mdPick').onclick=function(ev){
+ var b=ev.target.closest?ev.target.closest('[data-pk]'):null;if(!b)return;
+ [].forEach.call($('mdPick').children,function(x){x.classList.remove('on')});
+ b.classList.add('on');MDPICK=b.textContent};
 if($('mdOk'))$('mdOk').onclick=function(){
  var v=$('mdI').style.display==='none'?'':$('mdI').value,cb=MDCB;
+ if(MDNEED&&!MDPICK){toast('اختار من الاختيارات الأول','err',3000);return}
+ if(MDNEED)v={pick:MDPICK,note:v};
  mdClose();
  if(cb){try{cb(v)}catch(e){}}
 };
@@ -839,20 +855,22 @@ function doRestore(oid){
   o.cancelled=false;renderMine();renderStats();toast('رجّع الأوردر','ok',3000);
   await boot('after-restore')}).catch(function(){})}
 function problem(oid){
- modal({title:'في مشكلة',msg:'اكتب سبب المشكلة: العميل مش بيرد / العنوان غلط / العميل رفض يستلم / مشكلة في الأوردر / حاجة تانية.',
-  input:true,placeholder:'السبب',ok:'إرسال',cancel:true,no:'رجوع',
-  onOk:function(v){var r=String(v||'').trim();
-   if(!r){modal({title:'ناقص',msg:'اكتب سبب المشكلة الأول',ok:'تمام'});return}
-   doProblem(oid,r)}})}
-function doProblem(oid,reason){
+ modal({title:'في مشكلة في الأوردر؟',
+  msg:'الأوردر هيفضل معاك ومش هيتحسب تسليم، والإدارة هتشوف المشكلة وتقرر ترجّعه أو تحوّله.',
+  pick:['العميل مش بيرد','العنوان غلط','العميل رفض يستلم','مشكلة في الأوردر','حاجة تانية'],
+  input:true,placeholder:'ملاحظة (اختياري)',ok:'ابعت المشكلة',cancel:true,no:'رجوع',
+  onOk:function(v){var r=(v&&v.pick)||'';var note=(v&&v.note)||'';
+   if(!r)return;
+   doProblem(oid,r,note)}})}
+function doProblem(oid,reason,note){
  ser(async function(){
   var rid=ridFor(oid);
   if(!rid){toast('مش لاقي بيانات الأوردر على السيرفر، جرّب تحديث القايمة','err',6000);return}
   var r=null;
-  try{r=await Promise.race([sb.rpc('tayar_cap_problem',{p_rid:rid,p_reason:reason,p_note:'',p_url:''}),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},20000)})])}
+  try{r=await Promise.race([sb.rpc('tayar_cap_problem',{p_rid:rid,p_reason:reason,p_note:String(note||''),p_url:''}),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},20000)})])}
   catch(e){r={error:{message:String((e&&e.message)||e)}}}
   if(r&&r.error&&/could not find the function|PGRST202|does not exist/i.test(String(r.error.message||r.error.code||''))){
-   try{r=await Promise.race([sb.rpc('tayar_rest_problem',{p_id:rid,p_reason:reason,p_note:'',p_url:''}),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},20000)})])}catch(e){r={error:{message:String((e&&e.message)||e)}}}}
+   try{r=await Promise.race([sb.rpc('tayar_rest_problem',{p_id:rid,p_reason:reason,p_note:String(note||''),p_url:''}),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},20000)})])}catch(e){r={error:{message:String((e&&e.message)||e)}}}}
   if(r&&r.error){toast('المشكلة مابعتتش: '+String(r.error.message||r.error),'err',7000);return}
   toast('المشكلة وصلت للإدارة','ok',4000);
   await boot('after-problem')}).catch(function(){})}
@@ -1046,6 +1064,35 @@ if($('stPush'))$('stPush').onclick=function(){
   finally{b.disabled=false;b.textContent='شغّل إشعارات الموبايل'}
  }).catch(function(){b.disabled=false;b.textContent='شغّل إشعارات الموبايل'})};
 pushShow();
+if($('stPw'))$('stPw').onclick=function(){
+ modal({title:'تغيير كلمة السر',msg:'اكتب كلمة السر الجديدة (٦ حروف على الأقل).',input:true,type:'password',ok:'غيّرها',cancel:true,no:'رجوع',
+  onOk:function(v){var p=String(v||'');
+   if(p.length<6){toast('كلمة السر قصيرة','err');return}
+   ser(async function(){
+    var r=null;try{r=await sb.auth.updateUser({password:p})}catch(e){r={error:{message:String((e&&e.message)||e)}}}
+    if(r&&r.error){toast('ماتغيرتش: '+String(r.error.message||r.error),'err',7000);return}
+    toast('كلمة السر اتغيرت','ok',3000)})}})}
+if($('stLink'))$('stLink').onclick=function(){
+ modal({title:'ربط الحساب بمكتب',msg:'هات الكود من أدمن المكتب أو المطعم اللي بتشتغل معاه.',input:true,placeholder:'TYR-XXXXXX',ok:'ربط',cancel:true,no:'رجوع',
+  onOk:function(v){var c=String(v||'').trim().toUpperCase();
+   if(!c){toast('اكتب الكود','err');return}
+   ser(async function(){
+    var r=null;try{r=await sb.rpc('tayar_join_office',{p_code:c})}catch(e){r={error:{message:String((e&&e.message)||e)}}}
+    if(r&&r.error){toast('الربط ماحصلش: '+String(r.error.message||r.error),'err',7000);return}
+    toast('اتربط بالمكتب','ok',3000);
+    await boot('after-link')})}})}
+if($('stCsv'))$('stCsv').onclick=function(){csv()};
+if($('stUpd'))$('stUpd').onclick=function(){
+ var b=this;b.disabled=true;b.textContent='بنحدّث…';
+ ser(async function(){
+  try{if(navigator.serviceWorker){var rs=await navigator.serviceWorker.getRegistrations();for(var i=0;i<rs.length;i++){try{await rs[i].unregister()}catch(e){}}}}catch(e){}
+  try{if(window.caches){var ks=await caches.keys();for(var j=0;j<ks.length;j++){try{await caches.delete(ks[j])}catch(e){}}}}catch(e){}
+  try{location.replace(location.origin+location.pathname+'?v='+Date.now())}catch(e){location.reload()}}).catch(function(){b.disabled=false;b.textContent='تحديث النسخة'})};
+(function(){
+ if(!(window.TayarInstall&&$('stInst')))return;
+ $('stInst').style.display='';
+ $('stInst').onclick=function(){try{window.TayarInstall.install()}catch(e){toast('التثبيت مش متاح من هنا','err')}};
+})();
 if($('gb'))$('gb').onclick=openSettings;
 if($('stX'))$('stX').onclick=function(){$('cf').classList.remove('on')};
 if($('stSave'))$('stSave').onclick=function(){
