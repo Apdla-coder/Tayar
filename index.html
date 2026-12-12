@@ -416,6 +416,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <label>تنبيهات النظام</label><select id="stNt"><option value="1">شغالة</option><option value="0">موقوفة</option></select>
 <button class="btn s" id="stPush" style="margin-top:10px">شغّل إشعارات الموبايل</button>
 <div class="note" id="stPushS" style="margin:6px 0 0"></div>
+<div class="note" id="chState" style="margin:12px 0 4px"></div>
 <div class="note" id="stVer" style="margin:12px 0 4px"></div>
 <button class="btn" id="stSave">حفظ</button>
 <button class="btn s" id="stOut" style="color:#b91c1c">تسجيل الخروج</button>
@@ -584,6 +585,7 @@ async function loadAvail(){
  var next=r.data.orders,known={};
  S.avail.forEach(function(x){known[String(x.id)]=1});
  var fresh=next.filter(function(x){return !known[String(x.id)]});
+ fresh.forEach(function(x){var t=num(x.ts);if(t>1e12){var d=Date.now()-t;if(d>=0&&d<600000)RT.lat.push(d)}});
  S.avail=next;renderAvail();
  if(fresh.length&&Date.now()-BOOT_TS>25000)queueReveal(fresh.map(function(x){return String(x.id)}));
  return true}
@@ -967,6 +969,7 @@ function openSettings(){
  $('stName').value=(S.prof&&S.prof.name)||'';
  $('stTheme').value=TH;$('stSnd').value=SND?'1':'0';$('stNt').value=NT?'1':'0';
  $('stVer').textContent='نسخة الصفحة: '+new Date().toISOString().slice(0,10);
+ rtSet(RT.state);
  $('cf').classList.add('on')}
 
 /* ===== صورة الكابتن ===== */
@@ -1110,14 +1113,53 @@ if($('nSave'))$('nSave').onclick=function(){
  }).catch(function(){})};
 
 var CH=null,TRY=0,DEB=null;
-function later(){clearTimeout(DEB);DEB=setTimeout(function(){boot('rt');loadAvail()},500)}
+var RT={state:'—',tries:0,events:0,lastEv:0,paint:0,lat:[]},POLLT=null,RTT=null,DEB=null,CONNT=null;
+function rtSet(st){
+ RT.state=st;
+ var e=$('chState');
+ if(e)e.textContent='حالة التحديث: '+st+(RT.events?(' · أحداث '+RT.events):'')+(POLLT?' · بديل ١٥ ثانية':'');
+}
+window.tayarRT=function(){return {state:RT.state,tries:RT.tries,events:RT.events,lastEvent:RT.lastEv?new Date(RT.lastEv).toLocaleTimeString('ar-EG'):'',paintMs:RT.paint,arrivalMs:RT.lat.slice(-5),polling:!!POLLT}};
+function startPoll(){if(POLLT)return;POLLT=setInterval(function(){if(!document.hidden)loadAvail()},15000);rtSet(RT.state)}
+function stopPoll(){if(POLLT){clearInterval(POLLT);POLLT=null;rtSet(RT.state)}}
+function later(ev){
+ RT.events++;RT.lastEv=Date.now();
+ clearTimeout(DEB);
+ DEB=setTimeout(function(){
+  var t0=(window.performance&&performance.now)?performance.now():Date.now();
+  Promise.resolve(loadAvail()).then(function(){
+   RT.paint=Math.round(((window.performance&&performance.now)?performance.now():Date.now())-t0);
+   rtSet(RT.state)}).catch(function(){});
+  boot('rt');
+ },500);
+}
 function subscribe(){
  try{if(CH){try{sb.removeChannel(CH)}catch(e){}CH=null}}catch(e){}
- try{CH=sb.channel('cap-'+S.uid)
+ clearTimeout(RTT);
+ rtSet('بيتصل…');
+ try{
+  try{sb.auth.getSession().then(function(r){try{var t=r&&r.data&&r.data.session&&r.data.session.access_token;if(t&&sb.realtime&&sb.realtime.setAuth)sb.realtime.setAuth(t)}catch(e){}})}catch(e){}
+  CH=sb.channel('cap-'+S.uid)
    .on('postgres_changes',{event:'*',schema:'public',table:'rest_orders'},later)
    .on('postgres_changes',{event:'*',schema:'public',table:'orders',filter:'user_id=eq.'+S.uid},later)
    .on('postgres_changes',{event:'*',schema:'public',table:'shifts',filter:'user_id=eq.'+S.uid},later);
-  CH.subscribe(function(st){if(st==='SUBSCRIBED'){TRY=0;return}if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){TRY++;if(TRY>5)return;setTimeout(subscribe,Math.min(60000,5000*Math.pow(2,TRY-1)))}})}catch(e){}}
+  CH.subscribe(function(st){
+   if(st==='SUBSCRIBED'){RT.tries=0;rtSet('متصل');stopPoll();return}
+   if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){
+    rtSet(st==='CLOSED'?'مقفول':'مش متصل');
+    startPoll();
+    if(RT.tries<20){var d=Math.min(30000,2000*Math.pow(2,Math.min(RT.tries,4)));RT.tries++;RTT=setTimeout(subscribe,d)}
+   }
+  })
+ }catch(e){rtSet('مش متصل');startPoll()}
+ clearTimeout(CONNT);
+ CONNT=setTimeout(function(){if(RT.state!=='متصل')startPoll()},8000);
+}
+document.addEventListener('visibilitychange',function(){
+ if(document.hidden)return;
+ loadAvail();
+ if(RT.state!=='متصل'){RT.tries=0;subscribe()}
+});
 var SWREG=null;
 function ubShow(id,on){var e=document.getElementById(id);if(e)e.classList[on?'add':'remove']('on')}
 try{
@@ -1147,6 +1189,7 @@ document.addEventListener('click',function(e){
  var b=$('boot');if(b)b.classList.remove('on');
  await boot('boot');await loadAvail();subscribe();
  try{if(!localStorage.getItem('tayar_tour2')){TRN=0;tourStep();$('tr').classList.add('on')}}catch(e){}
- setInterval(function(){if(!document.hidden){boot('timer');loadAvail()}},60000)})();
+ try{sb.auth.onAuthStateChange(function(ev,ss){try{if(ss&&ss.access_token&&sb.realtime&&sb.realtime.setAuth)sb.realtime.setAuth(ss.access_token);if(ev==='TOKEN_REFRESHED'&&RT.state!=='متصل'){RT.tries=0;subscribe()}}catch(e){}})}catch(e){}
+setInterval(function(){if(!document.hidden){boot('timer');if(!POLLT)loadAvail()}},60000)})();
 </script>
 </body></html>
