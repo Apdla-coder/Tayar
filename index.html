@@ -278,7 +278,8 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 .nsum div+div{border-right:1px solid rgba(255,255,255,.4)}
 .xl{display:block;width:100%;background:transparent;border:0;color:var(--mu);font:inherit;font-size:13px;padding:8px 0 2px}
 #sh .pn{max-height:96%}
-.ub.web.on,.ub.apk.on{position:sticky;top:0;z-index:50;flex-wrap:wrap;margin:8px 16px 10px;padding:14px;border:0;border-radius:18px;background:linear-gradient(135deg,#FF8A3D,#FF5A1F);color:#fff;box-shadow:0 8px 22px rgba(255,90,31,.4)}
+.ti{position:fixed!important;left:8px!important;right:8px!important;bottom:calc(86px + env(safe-area-inset-bottom,0px))!important;margin:0!important;z-index:45!important}
+.ub.web.on,.ub.apk.on{position:relative;top:auto;z-index:5;flex-wrap:wrap;margin:8px 16px 10px;padding:14px;border:0;border-radius:18px;background:linear-gradient(135deg,#FF8A3D,#FF5A1F);color:#fff;box-shadow:0 8px 22px rgba(255,90,31,.4)}
 .ub.web.on .ubt,.ub.apk.on .ubt{flex:1 1 100%}
 .ub.web.on .ubt b,.ub.apk.on .ubt b{font-size:17px;margin-bottom:4px}
 .ub.web.on .ubt span,.ub.apk.on .ubt span{font-size:13px}
@@ -755,10 +756,10 @@ function renderStats(){
  if($('netBar'))$('netBar').style.width=(tot?Math.round(D.length/tot*100):0)+'%';
  var st=$('stats');
  if(st)st.innerHTML='<div class="skCard"><div class="skHd" style="margin:0 0 10px"><b>ملخص</b></div>'+
-  '<div style="display:flex;gap:10px;flex-wrap:wrap">'+
-  '<div class="netc" style="flex:1;min-width:110px"><div class="netcT">تم التسليم</div><div class="netcV">'+D.length+'</div></div>'+
-  '<div class="netc" style="flex:1;min-width:110px"><div class="netcT">إجمالي الشحن</div><div class="netcV">'+n(fees)+'</div></div>'+
-  '<div class="netc" style="flex:1;min-width:110px"><div class="netcT">صافي المكسب</div><div class="netcV">'+n(net)+'</div></div>'+
+  '<div style="display:flex;gap:8px">'+
+  '<div class="netc" style="flex:1 1 0;min-width:0;padding:8px 6px"><div class="netcT" style="font-size:11px">تم التسليم</div><div class="netcV" style="font-size:18px">'+D.length+'</div></div>'+
+  '<div class="netc" style="flex:1 1 0;min-width:0;padding:8px 6px"><div class="netcT" style="font-size:11px">إجمالي الشحن</div><div class="netcV" style="font-size:18px">'+n(fees)+'</div></div>'+
+  '<div class="netc" style="flex:1 1 0;min-width:0;padding:8px 6px"><div class="netcT" style="font-size:11px">صافي المكسب</div><div class="netcV" style="font-size:18px">'+n(net)+'</div></div>'+
   '</div><button class="btn" id="expb" style="margin-top:12px">تصدير CSV</button></div>';
  drawBars();
  var e=$('expb');if(e)e.onclick=csv}
