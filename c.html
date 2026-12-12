@@ -93,7 +93,7 @@ function hm(ms){var m=Math.max(0,Math.round(ms/60000));return Math.floor(m/60)+'
 function isPid(v){return v!=null&&String(v).length>6&&!isNaN(+v)}
 
 /* ---------- حالة واحدة، مفيش تفريغ عند أي فشل ---------- */
-var S={uid:null,prof:{},cfg:{type:'pct',base:'fee',val:0},shift:null,orders:[],rest:{},avail:[],due:0,ok:false,staleAt:0};
+var S={blocked:false,uid:null,prof:{},cfg:{type:'pct',base:'fee',val:0},shift:null,orders:[],rest:{},avail:[],due:0,ok:false,staleAt:0};
 var LOADING=false,AGAIN=false;
 var HIDE={},REVQ=[],REVT=null,BOOT=Date.now();
 
@@ -148,7 +148,7 @@ async function boot(why){
  S.shift=d.shift||null;S.orders=Array.isArray(d.orders)?d.orders:[];
  S.rest={};
  (Array.isArray(d.rest)?d.rest:[]).forEach(function(x){if(x&&x.order_id)S.rest[String(x.order_id)]={id:x.id,status:x.status,name:x.office_name||'',addr:x.office_addr||''}});
- S.due=num(d.due);
+ S.due=num(d.due);S.blocked=!!d.blocked;
  S.ok=true;S.staleAt=0;
  render();
  if(why!=='boot')mark();
@@ -206,6 +206,7 @@ function availCard(x){
 function renderAvail(){
  var L=shown();
  $('avN').textContent=L.length;
+ if(S.blocked){$('avail').innerHTML='<div class="empty" style="border-color:#f0b4b4;color:#b91c1c">استقبال الطلبات موقوف عندك مؤقتاً من إدارة طيّار بنها</div>';return}
  $('avail').innerHTML=L.length?L.map(availCard).join(''):'<div class="empty">مفيش أوردرات متاحة دلوقتي</div>';
 }
 
