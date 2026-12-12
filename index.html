@@ -1450,23 +1450,26 @@ async function deliverNow(oid,rid,file){
  var er='';
  try{
   var rj=RMAP[oid],capId=(rj&&rj.cap_id)||uid;
-  /* الصورة بنحاول نرفعها، لكن التسليم نفسه بيتسجل في نداء واحد مهما كانت نتيجة الرفع */
+  /* القاعدة: التسليم مبيتمش غير بصورة الريسيت مرفوعة فعلاً */
   var up=null;
-  try{up=await withTimeout(uploadProof(file,function(p){UPG[oid]=p;try{paintCard(oid)}catch(e){}},capId),25000,'upload')}catch(e){up=null}
-  var url=(up&&up.url)||'';
-  if(rid){
+  for(var at=0;at<2;at++){
+   try{up=await withTimeout(uploadProof(file,function(p){UPG[oid]=p;try{paintCard(oid)}catch(e){}},capId),25000,'upload')}catch(e){up=null}
+   if(up&&up.url)break;
+   if(at===0)await new Promise(function(z){setTimeout(z,1200)});
+  }
+  if(!up||!up.url){
+   er='الصورة مرفعتش، جرّب تاني';
+  }else if(rid){
    var rr=null;
-   try{rr=await withTimeout(sb.rpc('tayar_cap_done',{p_rid:rid,p_url:url}),20000,'done')}
+   try{rr=await withTimeout(sb.rpc('tayar_cap_done',{p_rid:rid,p_url:up.url}),20000,'done')}
    catch(e){rr={error:{message:String((e&&e.message)||e)}}}
-   try{if(rr&&rr.error&&/could not find the function|PGRST202|does not exist/i.test(String(rr.error.message||rr.error.code||'')))rr=await withTimeout(sb.rpc('tayar_rest_done',{p_id:rid,p_url:url}),20000,'done-old')}catch(e){}
+   try{if(rr&&rr.error&&/could not find the function|PGRST202|does not exist/i.test(String(rr.error.message||rr.error.code||'')))rr=await withTimeout(sb.rpc('tayar_rest_done',{p_id:rid,p_url:up.url}),20000,'done-old')}catch(e){}
    if(rr&&rr.error)er=errAr(String(rr.error.message||''));
    if(!er){
     o.done=true;
     try{delete RMAP[oid]}catch(e){}
     try{if(rr&&rr.data&&rr.data.order)Object.assign(o,rr.data.order)}catch(e){}
     puBusy=false;puDrop(oid);
-    if(!url){try{PHQ.push({oid:oid,rid:rid,file:file,tries:0})}catch(e){}
-     try{TY.toast('اتسجل التسليم · صورة الريسيت هتترفع لوحدها لما النت يظبط','ok',7000)}catch(e){}}
     try{saved('تم التسليم')}catch(e){}try{snd('done')}catch(e){}
     return}
   }
