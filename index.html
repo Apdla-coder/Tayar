@@ -573,6 +573,7 @@ function alertNew(){try{navigator.vibrate([400,140,400,140,400])}catch(e){}
 
 async function boot(why){
  if(!S.uid)return false;
+ try{sb.rpc('tayar_shifts_autoclose').then(function(){},function(){})}catch(e){}
  if(LOADING){AGAIN=true;return false}
  LOADING=true;
  var r=null;
