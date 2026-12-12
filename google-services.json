@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "261654065150",
+    "project_id": "tayarbanha",
+    "storage_bucket": "tayarbanha.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:261654065150:android:3167b05d351d2a32431aaf",
+        "android_client_info": {
+          "package_name": "com.apdla.tayar"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCbXzaDa5FQrecmfumaRfk4obsPi9S8tdY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
