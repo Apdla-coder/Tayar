@@ -44,6 +44,11 @@ button:disabled{opacity:.55}
 label{display:block;font-size:12.5px;color:#5c6470;margin:10px 0 4px}
 input{width:100%;padding:12px;border:1px solid #d6dae0;border-radius:11px;font:inherit;font-size:15px}
 input:read-only{background:#f2f3f5;color:#5c6470}
+.lnk{display:flex;align-items:center;justify-content:center;gap:6px;background:#eef0f3;color:#14181f;border-radius:12px;padding:11px;font-weight:700;font-size:13.5px;text-decoration:none;flex:1}
+.lnk.w{background:#e7f7ee;color:#0b7a3b}
+.lnk.p{background:#fff2e8;color:#b45309}
+.rs{display:block;background:#f4f5f7;border:1px solid #e3e6ea;border-radius:11px;padding:11px;margin-top:7px;font-size:13.5px;text-align:center;width:100%}
+.rs.on{background:#fff2e8;border-color:#ff8a3d;font-weight:700}
 .empty{background:#fff;border:1px dashed #d6dae0;border-radius:13px;padding:16px;text-align:center;font-size:13px;color:#5c6470}
 #load{position:fixed;top:0;left:0;right:0;height:3px;background:#ff5a1f;width:0;transition:none;z-index:70}
 </style>
@@ -62,6 +67,17 @@ input:read-only{background:#f2f3f5;color:#5c6470}
 <div id="mine"></div>
 <div id="msg"></div>
 
+<div class="sheet" id="pr">
+ <div class="in">
+  <h3>في مشكلة في الأوردر؟</h3>
+  <div class="row" style="margin-bottom:6px">الأوردر هيفضل معاك ومش هيتحسب تسليم، والإدارة هتشوف المشكلة وتقرر ترجّعه أو تحوّله.</div>
+  <div id="rsList"></div>
+  <label>ملاحظة (اختياري)</label>
+  <input id="pNote" type="text" placeholder="اكتب تفاصيل لو تحب">
+  <button class="b1" id="pSend">ابعت المشكلة</button>
+  <button class="b2" id="pCancel">رجوع</button>
+ </div>
+</div>
 <div class="sheet" id="sh">
  <div class="in">
   <h3>بيانات الأوردر</h3>
@@ -90,6 +106,30 @@ function n(v){return num(v).toLocaleString('ar-EG')}
 function tm(t){try{return new Date(+t).toLocaleString('ar-EG',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
 function dt(t){try{return new Date(+t).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
 function hm(ms){var m=Math.max(0,Math.round(ms/60000));return Math.floor(m/60)+'س '+('0'+(m%60)).slice(-2)+'د'}
+function waNum(p){var d=String(p||'').replace(/\D/g,'');if(!d)return '';if(d.indexOf('00')===0)d=d.slice(2);else if(d.charAt(0)==='0')d='20'+d.slice(1);return d}
+function waLink(p,o){
+ var d=waNum(p);if(!d)return '';
+ var price=n(num(o.price)),fee=n(num(o.fee));
+ var rj=S.rest[String(o.id)]||null;
+ var place=(rj&&rj.name)||o.office_name||'';
+ var cap=S.prof&&S.prof.name?('الكابتن '+S.prof.name):'الكابتن';
+ var t='أهلاً بحضرتك 👋\n'+'معاك '+cap+(place?' من '+place:'')+' 🛵\n'+'طلبك معايا وجاي لحضرتك في الطريق.\n\n'+
+  '🧾 سعر الطلب: '+price+' ج\n'+(num(o.fee)?('🚚 الشحن: '+fee+' ج\n'):'')+'💰 الإجمالي: '+n(num(o.price)+num(o.fee))+' ج\n\n'+
+  'لو جاتلك الرسالة دي يبقى غالباً معرفتش أوصلّك دلوقتي أو معايا أوردر تاني في الطريق وهكون عند حضرتك في أقرب وقت 🙏\n'+'شكراً لذوق حضرتك 🌷';
+ return 'https://wa.me/'+d+'?text='+encodeURIComponent(t)
+}
+async function ridFor(oid){
+ var rj=S.rest[String(oid)];
+ if(rj&&isPid(rj.id))return rj.id;
+ try{
+  var q=await Promise.race([sb.from('rest_orders').select('id,status,office_name,office_addr,office_phone').eq('order_id',oid).eq('cap_id',S.uid).in('status',['assigned','picked']).limit(1),
+   new Promise(function(res){setTimeout(function(){res({error:{message:'timeout'}})},15000)})]);
+  var x=q&&!q.error&&q.data&&q.data[0];
+  if(x&&isPid(x.id)){S.rest[String(oid)]={id:x.id,status:x.status,name:x.office_name||'',addr:x.office_addr||'',phone:x.office_phone||''};return x.id}
+ }catch(e){}
+ return null
+}
+function mapLink(addr){if(!addr)return '';return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(addr)}
 function isPid(v){return v!=null&&String(v).length>6&&!isNaN(+v)}
 
 /* ---------- حالة واحدة، مفيش تفريغ عند أي فشل ---------- */
@@ -147,7 +187,7 @@ async function boot(why){
  S.prof=d.profile||{};S.cfg=Object.assign({type:'pct',base:'fee',val:0},(d.profile&&d.profile.cfg)||{});
  S.shift=d.shift||null;S.orders=Array.isArray(d.orders)?d.orders:[];
  S.rest={};
- (Array.isArray(d.rest)?d.rest:[]).forEach(function(x){if(x&&x.order_id)S.rest[String(x.order_id)]={id:x.id,status:x.status,name:x.office_name||'',addr:x.office_addr||''}});
+ (Array.isArray(d.rest)?d.rest:[]).forEach(function(x){if(x&&x.order_id)S.rest[String(x.order_id)]={id:x.id,status:x.status,name:x.office_name||'',addr:x.office_addr||'',phone:x.office_phone||''}});
  S.due=num(d.due);S.blocked=!!d.blocked;
  S.ok=true;S.staleAt=0;
  render();
@@ -218,15 +258,29 @@ function commOf(o){var c=S.cfg||{};if(c.type==='fix')return num(c.val);var base=
 function mineCard(o){
  var rj=S.rest[String(o.id)]||S.rest[o.id]||null;
  var nm=(rj&&rj.name)||o.office_name||'مطعم';
+ var wa=waLink(o.phone,o),mp=mapLink(o.addr);
  return '<div class="card" data-my="'+o.id+'">'+
   '<div class="nm">'+esc(nm)+'</div>'+
   (o.addr?'<div class="row">لـ: '+esc(o.addr)+(o.zone?' · '+esc(o.zone):''):'')+
   (o.phone?'<div class="row">العميل: <span dir="ltr">'+esc(o.phone)+'</span></div>':'<div class="row" style="color:#b45309">مفيش رقم عميل</div>')+
+  ((rj&&rj.phone)?'<div class="row">المطعم: <a href="tel:'+esc(rj.phone)+'" style="color:inherit"><span dir="ltr">'+esc(rj.phone)+'</span></a></div>':'')+
+  (o.notes&&String(o.notes).indexOf('توصيل مطعم')!==0?'<div class="row">ملاحظة: '+esc(o.notes)+'</div>':'')+
+  ((rj&&rj.status==='picked')?'<div class="row" style="color:#0b7a3b;font-weight:700">معاك من المطعم</div>':'')+
+  ((rj&&rj.problem_reason)?'<div class="row" style="color:#b91c1c;font-weight:700">⚠️ مشكلة مسجلة: '+esc(rj.problem_reason)+'</div>':'')+
   '<div class="money">'+n(num(o.price)+num(o.fee))+' ج <span class="mut">(أوردر '+n(o.price)+' + شحن '+n(o.fee)+' · صافي التوصيل '+n(num(o.fee)-commOf(o))+' ج)</span></div>'+
   '<div class="row mut">'+dt(o.ts)+'</div>'+
   '<div class="acts">'+
    '<button class="b3" data-done="'+o.id+'">تم التسليم</button>'+
    '<button class="b4" data-edit="'+o.id+'">تعديل البيانات</button>'+
+  '</div>'+
+  '<div class="acts">'+
+   (o.phone?('<a class="lnk" href="tel:'+esc(o.phone)+'">📞 اتصال</a>'):'')+
+   (o.phone2?('<a class="lnk" href="tel:'+esc(o.phone2)+'">📞 رقم ٢</a>'):'')+
+   (wa?('<a class="lnk w" href="'+esc(wa)+'" target="_blank" rel="noopener">💬 واتساب</a>'):'')+
+  '</div>'+
+  '<div class="acts">'+
+   (mp?('<a class="lnk" href="'+esc(mp)+'" target="_blank" rel="noopener">🗺️ الخريطة</a>'):'')+
+   '<button class="lnk p" data-problem="'+o.id+'" style="border:0">⚠️ في مشكلة</button>'+
   '</div>'+
  '</div>'
 }
@@ -281,8 +335,7 @@ function done(oid,btn){
  var o=S.orders.filter(function(x){return x.id===oid})[0];
  if(o&&!(num(o.price)>0)){msg('اكتب سعر الطلب الأول من «تعديل البيانات»','err',6000);if(btn){btn.disabled=false;btn.textContent='تم التسليم'}return}
  one(async function(){
-  var rj=S.rest[String(oid)]||S.rest[oid]||null;
-  var rid=(rj&&isPid(rj.id))?rj.id:null;
+  var rid=await ridFor(oid);
   var ok=false;
   if(rid){
    var r=null;
@@ -338,6 +391,43 @@ $('save').onclick=function(){
  }).catch(function(){});
 };
 
+/* ---------- الإبلاغ عن مشكلة ---------- */
+var prId=null,prPick='';
+var REASONS=['العميل مش بيرد','العنوان غلط','العميل رفض يستلم','مشكلة في الأوردر','حاجة تانية'];
+function openProblem(oid){
+ prId=oid;prPick='';
+ $('rsList').innerHTML=REASONS.map(function(r,i){return '<button class="rs" data-rs="'+i+'">'+esc(r)+'</button>'}).join('');
+ $('pNote').value='';
+ $('pr').classList.add('on');
+}
+$('pCancel').onclick=function(){$('pr').classList.remove('on');prId=null};
+$('rsList').addEventListener('click',function(ev){
+ var b=ev.target.closest?ev.target.closest('[data-rs]'):null;if(!b)return;
+ prPick=REASONS[+b.getAttribute('data-rs')]||'';
+ [].forEach.call($('rsList').querySelectorAll('[data-rs]'),function(x){x.classList.remove('on')});
+ b.classList.add('on');
+});
+$('pSend').onclick=function(){
+ if(!prPick){msg('اختار سبب المشكلة','err',4000);return}
+ if(prId==null)return;
+ var oid=prId,reason=prPick,note=String($('pNote').value||'').trim();
+ $('pr').classList.remove('on');prId=null;
+ one(async function(){
+  var rid=await ridFor(oid);
+  if(!rid){msg('مش لاقي بيانات الأوردر على السيرفر، جرّب تحديث القايمة','err',6000);return false}
+  var r=null;
+  try{r=await Promise.race([sb.rpc('tayar_cap_problem',{p_rid:rid,p_reason:reason,p_note:note,p_url:''}),
+   new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])}catch(e){r={error:{message:String((e&&e.message)||e)}}}
+  if(r&&r.error&&/could not find the function|PGRST202|does not exist/i.test(String(r.error.message||r.error.code||''))){
+   try{r=await sb.rpc('tayar_rest_problem',{p_id:rid,p_reason:reason,p_note:note,p_url:''})}catch(e){r={error:{message:String((e&&e.message)||e)}}}
+  }
+  if(r&&r.error){msg('المشكلة مابعتتش: '+String(r.error.message||r.error),'err',7000);return false}
+  msg('المشكلة وصلت للإدارة','ok',4000);
+  await boot('after-problem');
+  return true;
+ }).catch(function(){});
+};
+
 /* ---------- الشفت ---------- */
 function shift(action,btn){
  if(btn)btn.disabled=true;
@@ -371,6 +461,7 @@ document.addEventListener('click',function(ev){
  if(t.hasAttribute('data-accept'))take(+t.getAttribute('data-accept'),t);
  else if(t.hasAttribute('data-done'))done(+t.getAttribute('data-done'),t);
  else if(t.hasAttribute('data-edit'))openEdit(+t.getAttribute('data-edit'));
+ else if(t.hasAttribute('data-problem'))openProblem(+t.getAttribute('data-problem'));
  else if(t.getAttribute('data-shift')==='start')shift('start',t);
  else if(t.getAttribute('data-shift')==='end')shift('end',t);
 });
