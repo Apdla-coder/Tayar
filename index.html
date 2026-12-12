@@ -409,9 +409,13 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <div class="sh" id="cf"><div class="pn">
 <h3>الإعدادات</h3>
 <label>اسم الكابتن</label><input id="stName" placeholder="اسمك">
+<div class="row" style="align-items:center;gap:10px;margin-top:10px"><div class="av" id="stAv" style="width:52px;height:52px;flex:none">👤</div><button class="btn s" id="stPhoto" style="margin:0;flex:1">غيّر الصورة</button></div>
+<input type="file" id="stFile" accept="image/*" hidden>
 <label>المظهر</label><select id="stTheme"><option value="auto">تلقائي</option><option value="light">نهاري</option><option value="dark">ليلي</option></select>
 <label>الصوت والاهتزاز</label><select id="stSnd"><option value="1">شغال</option><option value="0">مقفول</option></select>
 <label>تنبيهات النظام</label><select id="stNt"><option value="1">شغالة</option><option value="0">موقوفة</option></select>
+<button class="btn s" id="stPush" style="margin-top:10px">شغّل إشعارات الموبايل</button>
+<div class="note" id="stPushS" style="margin:6px 0 0"></div>
 <div class="note" id="stVer" style="margin:12px 0 4px"></div>
 <button class="btn" id="stSave">حفظ</button>
 <button class="btn s" id="stOut" style="color:#b91c1c">تسجيل الخروج</button>
@@ -964,6 +968,81 @@ function openSettings(){
  $('stTheme').value=TH;$('stSnd').value=SND?'1':'0';$('stNt').value=NT?'1':'0';
  $('stVer').textContent='نسخة الصفحة: '+new Date().toISOString().slice(0,10);
  $('cf').classList.add('on')}
+
+/* ===== صورة الكابتن ===== */
+function paintAv(u){
+ var h=u?('<img src="'+esc(u)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">'):'👤';
+ if($('av'))$('av').innerHTML=h;
+ if($('stAv'))$('stAv').innerHTML=h}
+paintAv((S.prof&&S.prof.photo)||'');
+if($('stPhoto'))$('stPhoto').onclick=function(){if($('stFile'))$('stFile').click()};
+if($('stFile'))$('stFile').onchange=function(){
+ var f=this.files&&this.files[0];this.value='';
+ if(!f)return;
+ if(!/^image\//.test(f.type)){toast('اختار صورة','err');return}
+ var fr=new FileReader();
+ fr.onload=function(){
+  var img=new Image();
+  img.onload=function(){
+   var m=Math.max(img.width,img.height),sc=Math.min(1,420/m);
+   var w=Math.max(1,Math.round(img.width*sc)),h=Math.max(1,Math.round(img.height*sc));
+   var c=document.createElement('canvas');c.width=w;c.height=h;
+   c.getContext('2d').drawImage(img,0,0,w,h);
+   c.toBlob(function(b){if(b)savePhoto(b);else toast('الصورة ماتجهزتش','err')},'image/jpeg',0.85)};
+  img.onerror=function(){toast('الصورة مش مقروءة','err')};
+  img.src=fr.result};
+ fr.readAsDataURL(f)};
+function savePhoto(blob){
+ var btn=$('stPhoto');if(btn){btn.disabled=true;btn.textContent='بنرفع…'}
+ ser(async function(){
+  var path='cap/'+S.uid+'.jpg',r=null;
+  try{r=await Promise.race([sb.storage.from('tayar').upload(path,blob,{upsert:true,contentType:'image/jpeg'}),new Promise(function(res){setTimeout(function(){res({error:{message:'الرفع اتأخر'}})},30000)})])}
+  catch(e){r={error:{message:String((e&&e.message)||e)}}}
+  if(r&&r.error){toast('الصورة ماترفعتش: '+String(r.error.message||r.error),'err',7000);
+   if(btn){btn.disabled=false;btn.textContent='غيّر الصورة'}return}
+  var u=sb.storage.from('tayar').getPublicUrl(path).data.publicUrl+'?t='+Date.now();
+  var q=null;
+  try{q=await Promise.race([sb.from('profiles').upsert({user_id:S.uid,photo:u,updated_at:new Date().toISOString()}),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])}
+  catch(e){q={error:{message:String((e&&e.message)||e)}}}
+  if(q&&q.error){toast('الصورة اترفعت بس ماتسجلتش: '+String(q.error.message||q.error),'err',7000);
+   if(btn){btn.disabled=false;btn.textContent='غيّر الصورة'}return}
+  S.prof.photo=u;paintAv(u);
+  if(btn){btn.disabled=false;btn.textContent='غيّر الصورة'}
+  toast('الصورة اتغيرت','ok',2500)})}
+
+/* ===== إشعارات الموبايل (push) ===== */
+function b64u8(s){var b=atob(String(s).replace(/-/g,'+').replace(/_/g,'/'));var a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+function pushState(t){var e=$('stPushS');if(e)e.textContent=t||''}
+function pushShow(){
+ try{
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)){pushState('الإشعارات دي بتشتغل من المتصفح بس، مش من التطبيق');return}
+  if(typeof Notification==='undefined'){pushState('');return}
+  if(Notification.permission==='granted'){pushState('الإشعارات شغالة على الجهاز ده ✓');return}
+  if(Notification.permission==='denied'){pushState('الإشعارات مرفوضة من إعدادات الموبايل');return}
+  pushState('');
+ }catch(e){}}
+if($('stPush'))$('stPush').onclick=function(){
+ var b=this;
+ if(!('serviceWorker' in navigator)||!('PushManager' in window)){toast('الإشعارات دي بتشتغل من المتصفح بس','err',6000);return}
+ b.disabled=true;b.textContent='بنشغّل…';
+ ser(async function(){
+  try{
+   var p=await Notification.requestPermission();
+   if(p!=='granted'){pushState('الإشعارات مقفولة — افتحها من إعدادات الموبايل');toast('الإشعارات مرفوضة','err',6000);return}
+   var kr=await sb.rpc('tayar_push_pub');
+   if(kr.error||!kr.data){toast('مفتاح الإشعارات مش متظبط على السيرفر','err',7000);return}
+   var reg=await navigator.serviceWorker.ready;
+   var sub=await reg.pushManager.getSubscription();
+   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u8(kr.data)});
+   var j=sub.toJSON();
+   var r=await sb.from('push_subs').upsert({endpoint:j.endpoint,user_id:S.uid,p256dh:j.keys.p256dh,auth:j.keys.auth,ua:(navigator.userAgent||'').slice(0,180)},{onConflict:'endpoint'});
+   if(r&&r.error){toast('التسجيل ماحصلش: '+String(r.error.message||r.error),'err',7000);return}
+   pushState('الإشعارات شغالة على الجهاز ده ✓');
+   toast('تم تشغيل الإشعارات ✓','ok',3000)
+  }catch(e){toast('مش قادر أشغل الإشعارات: '+String((e&&e.message)||e),'err',7000)}
+  finally{b.disabled=false;b.textContent='شغّل إشعارات الموبايل'}
+ }).catch(function(){b.disabled=false;b.textContent='شغّل إشعارات الموبايل'})};
+pushShow();
 if($('gb'))$('gb').onclick=openSettings;
 if($('stX'))$('stX').onclick=function(){$('cf').classList.remove('on')};
 if($('stSave'))$('stSave').onclick=function(){
