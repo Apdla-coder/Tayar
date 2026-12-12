@@ -649,7 +649,7 @@ var TY=(function(){
     tt.className='ty-tst'+(kind==='err'?' err':kind==='ok'?' ok':'');
     tl.innerHTML=(kind==='err'?'<span class="i">⚠️</span>':kind==='ok'?'<span class="i">✅</span>':'')+'<span>'+esc(msg)+'</span>';
     tt.style.display='';
-    tt._shown=Date.now();
+    tt._shown=Date.now();tt._until=Date.now()+(ms||2600)+700;
     requestAnimationFrame(function(){tt.classList.add('on')});
     clearTimeout(tt._h);tt._h=setTimeout(function(){tt.classList.remove('on')},ms||2600);
     /* شبكة أمان: لو الشريط فضل ظاهر لأي سبب بيتشال بالعافية */
@@ -1842,12 +1842,15 @@ setInterval(function(){
     try{if(window.TY&&TY.toast)TY.toast('العملية اتأخرت أكتر من ٢٠ ثانية، جرّب تاني','warn',6000)}catch(e){}}
   }
   var t=document.querySelector('.ty-tst');
-  if(t&&t.classList.contains('on')&&t._shown&&now-t._shown>20000){if(window.tayarDiag)tayarDiag('stuck','toast',now-t._shown);try{t.classList.remove('on');t.style.display='none'}catch(e){}}
+  /* أي شريط عدّى وقته بيتشال بالعافية، حتى لو التايمر اتأخر أو الشاشة كانت واقفة */
+  if(t&&t.classList.contains('on')&&t._until&&now>t._until){try{t.classList.remove('on');t.style.display='none'}catch(e){}}
+  else if(t&&t.classList.contains('on')&&!t._until&&t._shown&&now-t._shown>6000){try{t.classList.remove('on');t.style.display='none'}catch(e){}}
   var v=document.querySelector('.tybw');
   if(v&&v._t0&&now-v._t0>20000){if(window.tayarDiag)tayarDiag('stuck','veil',now-v._t0);try{v.remove()}catch(e){}}
  }catch(e){}
 },1000);
 function paintDiag(){
+ if(!window.TAYAR_DIAG)return;
  var box=document.getElementById('diagBox');if(!box)return;
  var a=[];try{a=JSON.parse(localStorage.getItem('tayar_diag')||'[]')}catch(e){}
  if(!a.length){box.textContent='مفيش أخطاء أو تعليقات مسجلة';return}
@@ -2210,7 +2213,7 @@ $('nt_push').onclick=pushOn;
 $('nt_help_b').onclick=function(){var x=$('nt_help');x.hidden=!x.hidden};
 if(window.TayarPush){setTimeout(function(){try{window.TayarPush.state().then(function(s){if(s==='granted')ntPst('الإشعارات شغالة على التطبيق ✓');else if(s==='denied')ntPst('الإشعارات مرفوضة من إعدادات الموبايل')},function(){})}catch(e){}},1800)}
 
-var _gb0=$('gb').onclick;$('gb').onclick=function(){ntfInit();try{if(!document.getElementById('diagBox')&&$('cf'))$('cf').insertAdjacentHTML('beforeend','<div class="note" id="diagBox" style="margin-top:10px"></div>');paintDiag()}catch(e){};return _gb0.apply(this,arguments)};
+var _gb0=$('gb').onclick;$('gb').onclick=function(){ntfInit();return _gb0.apply(this,arguments)};
 function ntf(t,b,tag){try{
   if(!tayarNS().on)return;
   if(!('Notification' in window)||Notification.permission!=='granted')return;
@@ -2769,7 +2772,7 @@ async function check(){
 window.TAYAR_BUILD='2026-12-12-x';
 try{var _bnx=document.getElementById('buildNum');if(_bnx)_bnx.textContent=window.TAYAR_BUILD}catch(e){}
 window.tayarDiag=function(kind,name,ms){try{var a=JSON.parse(localStorage.getItem('tayar_diag')||'[]');a.push({k:kind,n:String(name||'').slice(0,40),ms:Math.round(ms||0),t:Date.now()});if(a.length>5)a=a.slice(-5);localStorage.setItem('tayar_diag',JSON.stringify(a))}catch(e){}};
-try{if(window.PerformanceObserver){var __lt=new PerformanceObserver(function(l){l.getEntries().forEach(function(en){if(en.duration>=120&&window.tayarDiag)tayarDiag('longtask','main',en.duration)})});__lt.observe({entryTypes:['longtask']})}}catch(e){}
+if(window.TAYAR_DIAG){try{if(window.PerformanceObserver){var __lt=new PerformanceObserver(function(l){l.getEntries().forEach(function(en){if(en.duration>=120&&window.tayarDiag)tayarDiag('longtask','main',en.duration)})});__lt.observe({entryTypes:['longtask']})}}catch(e){}}
 window.addEventListener('error',function(e){try{if(window.TY&&TY.toast)TY.toast('حصل خطأ غير متوقع: '+String((e&&e.message)||'').slice(0,50),'err',6000)}catch(_){}});
 window.withTimeout=function(p,ms,label){return new Promise(function(res,rej){var done=false;var t=setTimeout(function(){if(done)return;done=true;rej(new Error('timeout '+(label||'')))},ms);try{Promise.resolve(p).then(function(v){if(done)return;done=true;clearTimeout(t);res(v)},function(e){if(done)return;done=true;clearTimeout(t);rej(e)})}catch(e){if(!done){done=true;clearTimeout(t);rej(e)}}})};
 window.skipReload=function(why){try{var last=+localStorage.getItem('tayar_rl_ts')||0;if(Date.now()-last<20000)return true;localStorage.setItem('tayar_rl_ts',String(Date.now()));localStorage.setItem('tayar_rl_why',why)}catch(e){}return false};</script>
@@ -2885,7 +2888,7 @@ try{document.addEventListener('visibilitychange',function(){if(document.hidden)r
  (function(){var y0=null,d=0;
   document.addEventListener('touchstart',function(e){try{if(window.scrollY>0||document.querySelector('.sh.on')){y0=null;return}y0=e.touches[0].clientY;d=0}catch(_){}},{passive:true});
   document.addEventListener('touchmove',function(e){try{if(y0===null)return;d=e.touches[0].clientY-y0;if(d<0)y0=null}catch(_){}},{passive:true});
-  document.addEventListener('touchend',function(){try{if(y0!==null&&d>70){try{TY.toast('بنجدد الأوردرات…','ok',900)}catch(e){};window.fastCheck&&window.fastCheck()}}catch(_){}y0=null;d=0},{passive:true});
+  document.addEventListener('touchend',function(){try{if(y0!==null&&d>70){window.fastCheck&&window.fastCheck()}}catch(_){}y0=null;d=0},{passive:true});
  })();
 })();
 </script>
