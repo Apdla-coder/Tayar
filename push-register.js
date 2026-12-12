@@ -60,22 +60,9 @@
  function delFast(){
   return Promise.race([del(),new Promise(function(r){setTimeout(function(){r(false)},4000)})]);
  }
- function hookAuth(){
-  try{
-   if(HOOKED||typeof sb==='undefined'||!sb||!sb.auth||typeof sb.auth.signOut!=='function')return;
-   HOOKED=true;
-   var orig=sb.auth.signOut.bind(sb.auth);
-   sb.auth.signOut=function(o){
-    var go=function(){SENT.tok=null;SENT.uid=null;return orig(o)};
-    var p;
-    try{p=delFast()}catch(e){p=Promise.resolve(false)}
-    return p.then(go,go);
-   };
-   log('signout_hook','');
-  }catch(e){log('hook_fail',String((e&&e.message)||e))}
- }
-
- function init(){
+ function reset(){SENT.tok=null;SENT.uid=null}
+function hookAuth(){}
+function init(){
   var PN=plugin();
   if(!PN){log('no_plugin','');return}
   log('plugin_ok','');
@@ -99,6 +86,7 @@
  }
 
  hookAuth();
+ try{window.TayarPush={del:function(){return delFast()},reset:function(){reset()}}}catch(e){}
  setInterval(save,8000);
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',save);else save();
 
