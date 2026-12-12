@@ -717,7 +717,8 @@ function errAr(m){var s=String(m||'');
 function arrOf(t){return t==='orders'?orders:shifts}
 function pendIds(){return {}}
 /* نداء واحد للسيرفر: نجاح، أو رسالة فشل فورية والقيم ترجع. مفيش طابور ومفيش إعادة محاولة. */
-async function qop(t,op,id,f,prev){
+function qop(t,op,id,f,prev){return ser(function(){return qopRaw(t,op,id,f,prev)})}
+async function qopRaw(t,op,id,f,prev){
  sending++;try{paintSync()}catch(e){}
  var ok=false,msg='';
  try{
@@ -749,7 +750,7 @@ async function qop(t,op,id,f,prev){
 function paintSync(){
  var b=$('ubs');if(!b)return;
  var l1='',l2='';
- if(sending>0){l1='بنحفظ على السيرفر…';l2='مستنيين رد السيرفر.'}
+ if(SER_BUSY>0||sending>0){l1='بنحفظ على السيرفر…';l2='مستنيين رد السيرفر.'}
  else if(staleAt&&loadErr){l1='بتشوف نسخة محفوظة على الموبايل';l2='آخر تحديث '+new Date(staleAt).toLocaleString('ar-EG',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'. الأرقام ممكن تكون قديمة.'}
  var puUp=Object.keys(LIVE).length,puBad=PU.filter(function(x){return x.bad&&puLive(x.oid)}).length;
  if(!l1&&puUp){l1='بنسجل التسليم…';l2='بنحفظ التسليم على السيرفر.'}
@@ -1013,9 +1014,11 @@ function paintList(){
   for(var i=0;i<end;i++)h.push(cardHTML(A[i],PI,''));
   if(A.length>end)h.push('<button class="btn" id="moreb" data-from="'+end+'" onclick="moreList()" style="margin:6px 0 4px">عرض '+Math.min(PAGE,A.length-end)+' أوردر كمان ('+(A.length-end)+' فاضل)</button>');
  }
- if(AVAIL.length){
-  h.push('<div class="sect"><b>متاح لك الآن</b><span class="scnt">'+AVAIL.length+'</span></div>');
-  for(var v=0;v<AVAIL.length;v++)h.push(availHTML(AVAIL[v]));
+ var AVS=avShown();
+ if(AVS.length){
+  h.push('<div id="avSec"><div class="sect"><b>متاح لك الآن</b><span class="scnt">'+AVS.length+'</span></div>');
+  for(var v=0;v<AVS.length;v++)h.push(availHTML(AVS[v]));
+  h.push('</div>');
  }
  h.push('<button class="dlRow'+(dlOpen?' op':'')+'" onclick="dlToggle()"><span>الأوردرات المسلّمة'+(D.length?' · '+D.length:'')+'</span><i class="cv"></i></button>');
  if(dlOpen){
@@ -1353,13 +1356,79 @@ function pickPhoto(){return new Promise(function(res){try{
  i.click();
 }catch(e){res(null)}})}
 /* ==== أوردرات المطاعم المتاحة للكابتن دلوقتي ==== */
-var AVAIL=[];
+var AVAIL=[],BASE_DONE=false;
+
+/* قفل تنفيذ متسلسل في الذاكرة: نداء واحد في المرة، واللي بعده مايبدأش غير لما اللي قبله يخلص. مش بيتخزن ومش بيعيد المحاولة. */
+var SER_CHAIN=Promise.resolve(),SER_BUSY=0;
+function ser(fn){
+ SER_BUSY++;try{paintSync()}catch(e){}
+ var run=SER_CHAIN.then(function(){return fn()},function(){return fn()});
+ SER_CHAIN=run.then(function(){return null},function(){return null});
+ return run.then(function(v){SER_BUSY--;try{paintSync()}catch(e){};return v},function(e){SER_BUSY--;try{paintSync()}catch(e){};throw e});
+}
+ var ALERTED={},HIDE={},REV_Q=[],REV_T=null,BOOT_TS=Date.now();
+ function avShown(){return AVAIL.filter(function(x){return !HIDE[String(x.id)]})}
+ /* العرض بالهدوء: أول أوردر يظهر فورًا، واللي بعده كل ١٠ ثواني، وكل واحد بصوته.
+    ده تنظيم للعرض بس — الأوردر على السيرفر من أول لحظة ومش مستني حاجة. */
+ function revealNext(){
+  var id=REV_Q.shift();
+  if(id==null){REV_T=null;return}
+  delete HIDE[id];
+  try{paintAvail()}catch(e){}
+  var sndOn=true;try{sndOn=!!tayarNS().snd}catch(e){}
+  if(sndOn)try{window.__burst&&window.__burst('rest')}catch(e){}
+  try{TY.toast(REV_Q.length?('طلب جديد · وفيه '+REV_Q.length+' كمان'):'طلب جديد في «متاح لك الآن»','ok',4200)}catch(e){}
+  REV_T=setTimeout(revealNext,10000);
+ }
+ function queueReveal(ids){
+  try{
+   var now=Date.now(),q=[];
+   (ids||[]).forEach(function(id){
+    if(id==null)return;var k=String(id);
+    if(HIDE[k]||REV_Q.indexOf(k)>=0)return;
+    if(ALERTED[k]&&now-ALERTED[k]<60000)return;
+    ALERTED[k]=now;q.push(k)});
+   if(!q.length)return;
+   /* أول ٢٠ ثانية بعد الفتح: مفيش داعي للتقطير، دي أوردرات موجودة أصلاً */
+   if(Date.now()-BOOT_TS<20000){q.forEach(function(k){delete HIDE[k]});try{paintAvail()}catch(e){};try{window.__burst&&window.__burst('rest')}catch(e){};return}
+   q.forEach(function(k){HIDE[k]=1;REV_Q.push(k)});
+   try{paintAvail()}catch(e){}
+   if(!REV_T)revealNext();
+  }catch(e){}
+ }
+ /* الوصول بيتجمع في نافذة قصيرة: تحديث واحد ورسم واحد للدفعة كلها */
+ var ARR_T=null,ARR_IDS={},ARR_N=0;
+ function schedArrive(id){
+  if(id!=null)ARR_IDS[id]=1;ARR_N++;
+  if(ARR_T)return;
+  ARR_T=setTimeout(function(){
+   ARR_T=null;var ids=Object.keys(ARR_IDS);ARR_IDS={};ARR_N=0;
+   (async function(){
+    try{await check()}catch(e){}
+    try{paintAvail()}catch(e){}
+    try{queueReveal(ids)}catch(e){}
+   })();
+  },400);
+ }
+/* رسم قسم «متاح لك الآن» لوحده، من غير إعادة بناء الشاشة */
+ function paintAvail(){
+  var box=document.getElementById('avSec');
+  if(!box){try{paintList()}catch(e){};return}
+  var AV=avShown(),h='';
+  if(AV.length){
+   h='<div class="sect"><b>متاح لك الآن</b><span class="scnt">'+AV.length+'</span></div>';
+   for(var v=0;v<AV.length;v++)h+=availHTML(AV[v]);
+  }
+  box.innerHTML=h;
+ }
 async function loadAvail(){
  if(!uid)return;
  var before=AVAIL.length+':'+AVAIL.map(function(x){return x.id}).join(',');
  try{
   var r=await sb.rpc('tayar_cap_available');
-  if(r&&!r.error&&r.data&&Array.isArray(r.data.orders))AVAIL=r.data.orders;
+  if(r&&!r.error&&r.data&&Array.isArray(r.data.orders)){AVAIL=r.data.orders;
+   /* الأوردرات اللي كانت موجودة وقت الفتح مش «واصلة دلوقتي»: تتعرض على طول من غير تقطير */
+   if(!BASE_DONE){BASE_DONE=true;AVAIL.forEach(function(x){try{ALERTED[String(x.id)]=Date.now()}catch(e){}})}}
   else if(r&&r.error&&/could not find the function|PGRST202|does not exist/i.test(String(r.error.message||r.error.code||'')))AVAIL=[];
  }catch(e){}
  var after=AVAIL.length+':'+AVAIL.map(function(x){return x.id}).join(',');
@@ -1392,12 +1461,13 @@ async function availTake(rid,btn){
  var tmpId='t'+rid;
  /* الكارت بيتحرك في نفس اللحظة: من المتاح لشغال عليه، قبل أي نداء للسيرفر */
  AVAIL=AVAIL.filter(function(x){return x.id!==rid});
+ try{delete HIDE[String(rid)]}catch(e){}
  var loc={id:tmpId,ts:av.ts||Date.now(),price:+av.price||0,fee:+av.fee||0,comm:+av.cap_cut||0,addr:av.addr||'',phone:av.phone||'',zone:av.zone||'',notes:'توصيل مطعم',done:false,cancelled:false,user_id:uid,shift_id:(act()&&act().id)||null,__tmp:1,__rid:rid};
  orders.push(loc);
  try{paintList()}catch(e){};try{render()}catch(e){}
  var sp=TYBU.spin(btn);
  try{
-  var r=await sb.rpc('tayar_cap_accept',{p_id:rid});
+  var r=await ser(function(){return sb.rpc('tayar_cap_accept',{p_id:rid})});
   if(r&&r.error){
    var em=String(r.error.message||'');
    orders=orders.filter(function(o){return o.id!==tmpId});
@@ -1465,7 +1535,8 @@ function puFail(oid,rid,msg){
  else PU.push({oid:oid,rid:rid,bad:msg||'التسليم ما اتسجلش'});
  puSave();try{render()}catch(e){}try{paintSync()}catch(e){}}
 /* تسجيل التسليم على السيرفر: نداء واحد. بترجع true لو اتسجل. */
-async function recordDelivery(oid,rid){
+function recordDelivery(oid,rid){return ser(function(){return recordDeliveryRaw(oid,rid)})}
+async function recordDeliveryRaw(oid,rid){
  var o=find(oid);if(!o)return false;
  if(!isPid(rid))rid=await ridFor(oid);
  if(!isPid(rid)){puFail(oid,rid,'مش لاقي بيانات الأوردر على السيرفر، بنحدّث القايمة، جرّب تاني');return false}
@@ -2492,6 +2563,7 @@ if(isNative())apkCheck();
   LT=setInterval(function(){if(document.hidden||Date.now()-RN>180000){stopRing();return}burst(k)},k==='quick'?1300:2400);
  }
  function stopRing(){if(LT){clearInterval(LT);LT=null}try{navigator.vibrate(0)}catch(e){}}
+ try{window.__burst=burst}catch(e){}
  var VT=null;
  function stillLive(){
   var o=offered;if(!o)return;
@@ -2598,7 +2670,13 @@ function chkArm(){
   })();
  },30000);
 }
+var CHK_RUN=null,CHK_AGAIN=false;
 async function check(){
+  if(CHK_RUN){CHK_AGAIN=true;return CHK_RUN}
+  CHK_RUN=checkOnce();
+  try{await CHK_RUN}finally{CHK_RUN=null;if(CHK_AGAIN){CHK_AGAIN=false;try{check()}catch(e){}}}
+}
+async function checkOnce(){
   if(!window.uid)return;
   try{loadAvail()}catch(e){}
   watch();
@@ -2632,20 +2710,10 @@ async function check(){
   o.rest_addr=(o.office_addr||'')+(o.office_phone?' · '+o.office_phone:'');
   /* مفيش شيت بيتفتح: الأوردر بينزل في «متاح لك الآن» والكابتن يستلمه من الكارت، ومعاه صوت واهتزاز */
   try{loadAvail()}catch(e){}
-  alertNew(o);
+  queueReveal(fresh.map(function(x){return x.id}));
  }
 
- var ALERTED={};
- function alertNew(o){
-  try{
-   var k=String(o&&o.id),last=ALERTED[k]||0;
-   if(Date.now()-last<45000)return;
-   ALERTED[k]=Date.now();
-   var sndOn=true;try{sndOn=!!tayarNS().snd}catch(e){}
-   if(sndOn)burst('rest');
-   try{TY.toast('طلب جديد في «متاح لك الآن» · '+((o&&o.rest_name)||'مطعم'),'ok',4000)}catch(e){}
-  }catch(e){}
- }
+
  var softT=0;
  function soft(){clearTimeout(softT);softT=setTimeout(function(){try{if(document.hidden)return;loadRestMap().then(function(){try{render()}catch(e){}}) }catch(e){}},1500)}
  var watched=false,rsTry=0,chState='';
@@ -2654,10 +2722,10 @@ async function check(){
   try{if(window.__capCh){try{sb.removeChannel(window.__capCh)}catch(e){}window.__capCh=null}}catch(e){}
   try{
    var ch=sb.channel('rest-offers-'+uid)
-    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'rest_orders',filter:'offer_cap=eq.'+uid},function(){try{soft()}catch(e){}check()})
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'rest_orders',filter:'offer_cap=eq.'+uid},function(p){schedArrive(p&&p.new&&p.new.id)})
     .on('postgres_changes',{event:'UPDATE',schema:'public',table:'rest_orders',filter:'cap_id=eq.'+uid},function(p){try{capAssign(p)}catch(e){try{capCheck()}catch(_){}}})
-    .on('postgres_changes',{event:'INSERT',schema:'public',table:'rest_orders'},function(p){try{var n=p&&p.new;if(n&&n.cap_id&&n.cap_id===uid)soft()}catch(e){}check()})
-    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'rest_orders',filter:'pool=eq.open'},function(){try{soft()}catch(e){}check()})
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'rest_orders'},function(p){schedArrive(p&&p.new&&p.new.id)})
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'rest_orders',filter:'pool=eq.open'},function(p){schedArrive(p&&p.new&&p.new.id)})
     .on('postgres_changes',{event:'*',schema:'public',table:'orders',filter:'user_id=eq.'+uid},function(p){try{var id=p&&p.new&&p.new.id;if(id)syncOne(id);else soft()}catch(e){soft()}})
     .on('postgres_changes',{event:'*',schema:'public',table:'rest_orders',filter:'cap_id=eq.'+uid},function(p){try{capAssign(p)}catch(e){try{capCheck()}catch(_){}}})
     .on('postgres_changes',{event:'*',schema:'public',table:'shifts',filter:'user_id=eq.'+uid},function(){try{soft()}catch(e){}})
@@ -2712,7 +2780,7 @@ async function check(){
 </script>
 <script>window.TAYAR_TN_KIND={cancelled:'err',released:'err',order_cancelled:'err',order_reassigned:'err',order_taken_back:'err',order_changed:'err',error:'err'};window.TAYAR_TN_TONE={order_cancelled:'cancelled',order_reassigned:'released',order_taken_back:'released',order_changed:'released',order_new:'order_new',offer_new:'order_new',office_new:'attention',captain_new:'attention'};</script>
 <script>/* حماية من إعادة تحميل الصفحة المتكررة: لو حصل تحميل كامل قبل ٢٠ ثانية، منعملوش تاني */
-window.TAYAR_BUILD='2026-12-12-aa';
+window.TAYAR_BUILD='2026-12-12-ab';
 try{var _bnx=document.getElementById('buildNum');if(_bnx)_bnx.textContent=window.TAYAR_BUILD}catch(e){}
 window.tayarDiag=function(kind,name,ms){try{var a=JSON.parse(localStorage.getItem('tayar_diag')||'[]');a.push({k:kind,n:String(name||'').slice(0,40),ms:Math.round(ms||0),t:Date.now()});if(a.length>5)a=a.slice(-5);localStorage.setItem('tayar_diag',JSON.stringify(a))}catch(e){}};
 if(window.TAYAR_DIAG){try{if(window.PerformanceObserver){var __lt=new PerformanceObserver(function(l){l.getEntries().forEach(function(en){if(en.duration>=120&&window.tayarDiag)tayarDiag('longtask','main',en.duration)})});__lt.observe({entryTypes:['longtask']})}}catch(e){}}
