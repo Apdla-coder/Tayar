@@ -573,7 +573,7 @@ async function boot(why){
    new Promise(function(res){setTimeout(function(){res({error:{message:'timeout'}})},20000)})]);
   if(q&&!q.error&&Array.isArray(q.data))S.orders=q.data;
  }catch(e){}
- renderAll();
+ renderAll();RT.lastBoot=Date.now();
  if(AGAIN){AGAIN=false;setTimeout(function(){boot('again')},800)}
  return true}
 
@@ -1113,14 +1113,17 @@ if($('nSave'))$('nSave').onclick=function(){
  }).catch(function(){})};
 
 var CH=null,TRY=0,DEB=null;
-var RT={state:'—',tries:0,events:0,lastEv:0,paint:0,lat:[]},POLLT=null,RTT=null,DEB=null,CONNT=null;
+var RT={state:'—',tries:0,events:0,lastEv:0,paint:0,lat:[],lastBoot:0},POLLT=null,RTT=null,DEB=null,CONNT=null;
 function rtSet(st){
  RT.state=st;
  var e=$('chState');
  if(e)e.textContent='حالة التحديث: '+st+(RT.events?(' · أحداث '+RT.events):'')+(POLLT?' · بديل ١٥ ثانية':'');
 }
 window.tayarRT=function(){return {state:RT.state,tries:RT.tries,events:RT.events,lastEvent:RT.lastEv?new Date(RT.lastEv).toLocaleTimeString('ar-EG'):'',paintMs:RT.paint,arrivalMs:RT.lat.slice(-5),polling:!!POLLT}};
-function startPoll(){if(POLLT)return;POLLT=setInterval(function(){if(!document.hidden)loadAvail()},15000);rtSet(RT.state)}
+function startPoll(){if(POLLT)return;POLLT=setInterval(function(){
+ if(document.hidden)return;
+ if(Date.now()-num(RT.lastBoot)>45000)boot('poll');else loadAvail();
+},15000);rtSet(RT.state)}
 function stopPoll(){if(POLLT){clearInterval(POLLT);POLLT=null;rtSet(RT.state)}}
 function later(ev){
  RT.events++;RT.lastEv=Date.now();
