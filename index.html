@@ -1367,4 +1367,5 @@ async function routeByRole(){
  try{sb.auth.onAuthStateChange(function(ev,ss){try{if(ss&&ss.access_token&&sb.realtime&&sb.realtime.setAuth)sb.realtime.setAuth(ss.access_token);if(ev==='TOKEN_REFRESHED'&&RT.state!=='متصل'){RT.tries=0;subscribe()}}catch(e){}})}catch(e){}
 setInterval(function(){if(!document.hidden){boot('timer');if(!POLLT)loadAvail()}},60000)})();
 </script>
+<script src="push-register.js"></script>
 </body></html>
