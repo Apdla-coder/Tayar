@@ -1,26 +1,66 @@
 (function(){
- var C=window.Capacitor;
- if(!C||!C.isNativePlatform||!C.isNativePlatform())return;
- var PN=C.Plugins&&C.Plugins.PushNotifications;
- if(!PN)return;
- var sent=false;
- async function go(){
-  if(sent)return;
+ var SENT={tok:null,uid:null};
+ function log(kind,detail){
   try{
-   var p=await PN.requestPermissions();
-   if(!p||p.receive!=='granted')return;
-   await PN.addListener('registration',async function(t){
-    try{
-     var uid=(typeof S!=='undefined'&&S&&S.uid)?S.uid:null;
-     if(!uid||!t||!t.value)return;
-     await sb.from('push_tokens').upsert({token:t.value,user_id:uid,platform:'android',updated_at:new Date().toISOString()});
-    }catch(e){}
-   });
-   await PN.register();
-   sent=true;
+   if(typeof sb==='undefined'||!sb)return;
+   var uid=(typeof S!=='undefined'&&S&&S.uid)?S.uid:null;
+   sb.from('app_debug').insert({user_id:uid,kind:kind,detail:String(detail||'').slice(0,500),ua:String(navigator.userAgent||'').slice(0,200)}).then(function(){},function(){});
   }catch(e){}
  }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);
- else go();
- setInterval(function(){try{if(typeof S!=='undefined'&&S&&S.uid)go()}catch(e){}},20000);
+ function native(){
+  try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}
+ }
+ function plugin(){
+  try{var C=window.Capacitor;return (C&&C.Plugins&&C.Plugins.PushNotifications)||null}catch(e){return null}
+ }
+ var TOK=null;
+ try{TOK=localStorage.getItem('tayar_ptok')||null}catch(e){}
+
+ function save(){
+  if(!TOK||typeof sb==='undefined'||!sb)return;
+  var uid=(typeof S!=='undefined'&&S&&S.uid)?S.uid:null;
+  if(!uid)return;
+  if(SENT.tok===TOK&&SENT.uid===uid)return;
+  SENT.tok=TOK;SENT.uid=uid;
+  try{
+   sb.from('push_tokens').upsert({token:TOK,user_id:uid,platform:'android',updated_at:new Date().toISOString()}).then(function(r){
+    if(r&&r.error){SENT.tok=null;log('token_save_error',r.error.message||String(r.error))}
+    else log('token_saved',String(TOK).slice(-8));
+   },function(e){SENT.tok=null;log('token_save_throw',String((e&&e.message)||e))});
+  }catch(e){SENT.tok=null;log('token_save_catch',String((e&&e.message)||e))}
+ }
+
+ function init(){
+  var PN=plugin();
+  if(!PN){log('no_plugin','');return}
+  log('plugin_ok','');
+  try{
+   PN.addListener('registration',function(t){
+    TOK=(t&&t.value)||null;
+    try{if(TOK)localStorage.setItem('tayar_ptok',TOK)}catch(e){}
+    log('token_got',String(TOK||'').slice(-8));
+    save();
+   });
+   PN.addListener('registrationError',function(e){
+    log('reg_error',JSON.stringify(e||{}).slice(0,300));
+   });
+   PN.requestPermissions().then(function(p){
+    log('perm',JSON.stringify(p||{}));
+    if(p&&p.receive==='granted'){
+     PN.register().then(function(){log('register_called','')},function(e){log('register_fail',String((e&&e.message)||e))});
+    }
+   },function(e){log('perm_fail',String((e&&e.message)||e))});
+  }catch(e){log('init_throw',String((e&&e.message)||e))}
+ }
+
+ setInterval(save,8000);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',save);else save();
+
+ var tries=0;
+ (function wait(){
+  if(!native()){ if(++tries>12){log('not_native','');return} setTimeout(wait,1500); return }
+  if(plugin()){init();return}
+  if(++tries>20){log('no_capacitor','tries='+tries);return}
+  setTimeout(wait,1500);
+ })();
 })();
