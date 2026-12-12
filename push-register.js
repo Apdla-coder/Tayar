@@ -1,5 +1,6 @@
 (function(){
  var SENT={tok:null,uid:null};
+ var HOOKED=false;
  function log(kind,detail){
   try{
    if(typeof sb==='undefined'||!sb)return;
@@ -39,6 +40,41 @@
   }catch(e){SENT.tok=null;log('save_catch',String((e&&e.message)||e))}
  }
 
+ /* الخروج: امسح توكن الجهاز من push_tokens وهو لسه معاه جلسة */
+ function tableDel(t){
+  try{
+   return sb.from('push_tokens').delete().eq('token',t).then(function(r){return !(r&&r.error)},function(){return false});
+  }catch(e){return Promise.resolve(false)}
+ }
+ function del(){
+  var t=TOK||'';
+  if(!t||typeof sb==='undefined'||!sb)return Promise.resolve(false);
+  try{
+   return sb.rpc('tayar_push_token_del',{p_token:t}).then(function(r){
+    if(r&&r.error){log('del_rpc_error',r.error.message||String(r.error));return tableDel(t)}
+    log('token_deleted',String(t).slice(-8));
+    return true;
+   },function(e){log('del_rpc_throw',String((e&&e.message)||e));return tableDel(t)});
+  }catch(e){return tableDel(t)}
+ }
+ function delFast(){
+  return Promise.race([del(),new Promise(function(r){setTimeout(function(){r(false)},4000)})]);
+ }
+ function hookAuth(){
+  try{
+   if(HOOKED||typeof sb==='undefined'||!sb||!sb.auth||typeof sb.auth.signOut!=='function')return;
+   HOOKED=true;
+   var orig=sb.auth.signOut.bind(sb.auth);
+   sb.auth.signOut=function(o){
+    var go=function(){SENT.tok=null;SENT.uid=null;return orig(o)};
+    var p;
+    try{p=delFast()}catch(e){p=Promise.resolve(false)}
+    return p.then(go,go);
+   };
+   log('signout_hook','');
+  }catch(e){log('hook_fail',String((e&&e.message)||e))}
+ }
+
  function init(){
   var PN=plugin();
   if(!PN){log('no_plugin','');return}
@@ -62,11 +98,13 @@
   }catch(e){log('init_throw',String((e&&e.message)||e))}
  }
 
+ hookAuth();
  setInterval(save,8000);
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',save);else save();
 
  var tries=0;
  (function wait(){
+  hookAuth();
   if(!native()){ if(++tries>12){log('not_native','');return} setTimeout(wait,1500); return }
   if(plugin()){init();return}
   if(++tries>20){log('no_capacitor','tries='+tries);return}
