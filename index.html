@@ -1318,29 +1318,36 @@ async function proofFirst(what){var f=await pickProof(what);if(!f)return null;
  if(!uu||!uu.url){TY.alert({icon:'\u26a0\ufe0f',kind:'warn',title:'الصورة ماترفعتش',text:(uu&&uu.err)||'مفيش اتصال، جرّب تاني. الإجراء مايتمش من غير صورة محفوظة على السيرفر.',ok:'تمام'})
  return null}
  return uu.url}
-function shrinkProof(file){return new Promise(function(res){
- var done=false;function fin(b){if(done)return;done=true;res(b||file)}
- function mk(b){try{return new File([b],'proof-'+Date.now()+'.jpg',{type:'image/jpeg'})}catch(e){try{b.name='proof-'+Date.now()+'.jpg'}catch(e2){}return b}}
- try{
-  var ty=String((file&&file.type)||'').toLowerCase();
-  if(ty&&ty.indexOf('image/')!==0){fin(file);return}
-  var u=URL.createObjectURL(file),img=new Image();
-  img.onload=function(){try{
-   var w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
-   if(!w||!h){fin(file);return}
-   var MAX=1600,sc=Math.min(1,MAX/Math.max(w,h));
-   var nw=Math.max(1,Math.round(w*sc)),nh=Math.max(1,Math.round(h*sc));
-   var cv=document.createElement('canvas');cv.width=nw;cv.height=nh;
-   var cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,nw,nh);cx.drawImage(img,0,0,nw,nh);
-   cv.toBlob(function(b){
-    try{URL.revokeObjectURL(u)}catch(e){}
-    if(b&&b.size<file.size)fin(mk(b));else fin(file);
-   },'image/jpeg',0.8);
-  }catch(e){try{URL.revokeObjectURL(u)}catch(e2){}fin(file)}};
-  img.onerror=function(){try{URL.revokeObjectURL(u)}catch(e){}fin(file)};
-  img.src=u;
- }catch(e){fin(file)}
-})}
+/* ضغط الصورة بيحصل بره الـ main thread. لو الجهاز مش قادر، بنرفع الأصل زي ما هو. */
+function shrinkProof(file){
+ return new Promise(function(res){
+  var done=false;function fin(f){if(done)return;done=true;res(f||file)}
+  try{
+   if(!file||!file.size||file.size<=500*1024){fin(file);return}
+   if(!(window.Worker&&window.createImageBitmap&&window.OffscreenCanvas)){fin(file);return}
+var s=
+'self.onmessage=async function(e){var d=e.data;try{'
++'var bmp=await createImageBitmap(d.file);'
++'var w=bmp.width,h=bmp.height,mx=1600;'
++'var sc=Math.min(1,mx/Math.max(w,h));'
++'var W=Math.max(1,Math.round(w*sc)),H=Math.max(1,Math.round(h*sc));'
++'var c=new OffscreenCanvas(W,H);var g=c.getContext(\'2d\');'
++'g.drawImage(bmp,0,0,W,H);if(bmp.close)bmp.close();'
++'var q=0.75,blob=null;'
++'for(var i=0;i<4;i++){blob=await c.convertToBlob({type:\'image/jpeg\',quality:q});if(blob.size<=450*1024)break;q-=0.15;if(q<0.4)q=0.4}'
++'self.postMessage({ok:true,blob:blob})}catch(err){self.postMessage({ok:false,err:String((err&&err.message)||err)})}};';
+   var url=URL.createObjectURL(new Blob([s],{type:'text/javascript'}));
+   var w=new Worker(url);var t0=Date.now();
+   var tm=setTimeout(function(){try{w.terminate()}catch(e){}try{URL.revokeObjectURL(url)}catch(e){}try{tayarDiag('img','compress-timeout',Date.now()-t0)}catch(e){}fin(file)},8000);
+   w.onmessage=function(e){clearTimeout(tm);try{w.terminate()}catch(x){}try{URL.revokeObjectURL(url)}catch(x){}var d=e.data||{};
+    if(d.ok&&d.blob){try{tayarDiag('img','compress',Date.now()-t0)}catch(x){}var out=null;try{out=new File([d.blob],'proof-'+Date.now()+'.jpg',{type:'image/jpeg'})}catch(x){}fin(out||file)}
+    else{try{tayarDiag('img','compress-fail',Date.now()-t0)}catch(x){}fin(file)}};
+   w.onerror=function(){clearTimeout(tm);try{w.terminate()}catch(x){}try{URL.revokeObjectURL(url)}catch(x){}try{tayarDiag('img','compress-error',Date.now()-t0)}catch(e){}fin(file)};
+   w.postMessage({file:file});
+  }catch(e){fin(file)}
+ });
+}
+
 function sbBase(){try{if(typeof SB_URL==='string'&&SB_URL)return SB_URL.replace(/\/+$/,'')}catch(e){}
  try{if(sb&&sb.supabaseUrl)return String(sb.supabaseUrl).replace(/\/+$/,'')}catch(e){}
  return 'https://kuzdbttvyoltjrwazfqh.supabase.co'}
@@ -1369,6 +1376,7 @@ function putBlob(path,blob,ct,onPct){return new Promise(function(res){
  },function(){res(null)});
 })}
 async function uploadProof(file,onPct,capId){
+ try{window.__upT0=Date.now()}catch(e){}
  var f=file;
  try{f=await shrinkProof(file)}catch(e){f=file}
  var ty=String((f&&f.type)||'image/jpeg').toLowerCase();
@@ -1377,7 +1385,7 @@ async function uploadProof(file,onPct,capId){
  var path=(capId||uid||'cap')+'/'+Date.now()+'-'+Math.floor(Math.random()*1e6)+'.'+ext;
  var r=null;
  try{r=await putBlob(path,f,ct,onPct)}catch(e){r={ok:false,err:String((e&&e.message)||e)}}
- if(r&&r.ok)return {url:path,path:path,err:''};
+ if(r&&r.ok){try{tayarDiag('img','upload',(window.__upT0?Date.now()-window.__upT0:0))}catch(e){}return {url:path,path:path,err:''}};
  if(r===null){
   var up=null;
   try{up=await sb.storage.from('returns').upload(path,f,{upsert:false,contentType:ct})}
