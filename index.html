@@ -1125,7 +1125,7 @@ function render(){
 '';
  try{skPaint()}catch(e){}
  try{$('skEye').onclick=function(){if(netOpen){netMask();return}$('netPw').value='';$('netSh').classList.add('on')}}catch(e){}
- try{$('netD').textContent=dn+' / '+cnt;$('netBar').style.width=(cnt?Math.round(dn/cnt*100):0)+'%';netVal=String(net);netShow()}catch(e){}
+ try{$('netD').innerHTML='<span dir="ltr">'+dn+' / '+cnt+'</span>';$('netBar').style.width=(cnt?Math.round(dn/cnt*100):0)+'%';netVal=String(net);netShow()}catch(e){}
  $('vo').hidden=view!=='orders';$('vs').hidden=view!=='stats';
  [].forEach.call($('vt').children,function(b){b.classList.toggle('on',b.dataset.v===view)});
  var bars='',max=1,ds=[],now=new Date(),sat=new Date(now.getFullYear(),now.getMonth(),now.getDate()-((now.getDay()+1)%7));
@@ -1409,6 +1409,17 @@ function puFail(oid,rid,msg){
  else PU.push({oid:oid,rid:rid,bad:msg||'التسليم ما اتسجلش'});
  try{delete UPG[oid]}catch(e){}
  puSave();try{render()}catch(e){}try{paintSync()}catch(e){}}
+var PHQ=[];
+setInterval(function(){
+ if(!PHQ.length||document.hidden||navigator.onLine===false)return;
+ var j=PHQ[0];if(!j)return;
+ if(j.tries>=4){PHQ.shift();return}
+ j.tries++;
+ withTimeout(uploadProof(j.file),30000,'photo').then(function(u){
+  if(u&&u.url){try{sb.rpc('tayar_rest_done',{p_id:j.rid,p_url:u.url}).then(function(){},function(){})}catch(e){}
+   PHQ.shift();try{TY.toast('صورة الريسيت اترفعت','ok',5000)}catch(e){}}
+ },function(){});
+},45000);
 async function deliverNow(oid,rid,file){
  var o=find(oid);if(!o)return;
  if(!file){puFail(oid,rid,'صوّر الريسيت تاني عشان التسليم يتم');return}
@@ -1418,7 +1429,7 @@ async function deliverNow(oid,rid,file){
  var er='';
  try{
   var rj=RMAP[oid],capId=(rj&&rj.cap_id)||uid;
-  var up=await uploadProof(file,function(p){UPG[oid]=p;try{paintCard(oid)}catch(e){}},capId);
+  var up=await withTimeout(uploadProof(file,function(p){UPG[oid]=p;try{paintCard(oid)}catch(e){}},capId),25000,'upload');
   if(!up||!up.url)er=errAr((up&&up.err)||'الرفع فشل');
   else{
    var rr=null;
@@ -1433,6 +1444,17 @@ async function deliverNow(oid,rid,file){
     puBusy=false;puDrop(oid);
     try{saved('تم التسليم')}catch(e){}try{snd('done')}catch(e){}
     return}
+   /* الصورة مش راضية ترفع: بنسجل التسليم الأول (الحالة الأهم) وبعدها بنحاول نرفع الصورة في الخلفية */
+   if(rid){
+    var okNo=false;
+    try{var rn=await withTimeout(sb.rpc('tayar_rest_done',{p_id:rid,p_url:''}),12000,'done-nophoto');okNo=!(rn&&rn.error)}catch(e){okNo=false}
+    if(okNo){
+     o.done=true;try{delete RMAP[oid]}catch(e){}
+     puBusy=false;puDrop(oid);
+     try{PHQ.push({oid:oid,rid:rid,file:file,tries:0})}catch(e){}
+     try{TY.toast('اتسجل التسليم · صورة الريسيت هتترفع لوحدها لما النت يظبط','ok',7000)}catch(e){}
+     try{saved('تم التسليم')}catch(e){}
+     return}}
   }
  }catch(e){er=errAr(String((e&&e.message)||e))}
  puBusy=false;
