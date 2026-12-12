@@ -23,11 +23,20 @@
   if(SENT.tok===TOK&&SENT.uid===uid)return;
   SENT.tok=TOK;SENT.uid=uid;
   try{
-   sb.from('push_tokens').upsert({token:TOK,user_id:uid,platform:'android',updated_at:new Date().toISOString()}).then(function(r){
-    if(r&&r.error){SENT.tok=null;log('token_save_error',r.error.message||String(r.error))}
-    else log('token_saved',String(TOK).slice(-8));
-   },function(e){SENT.tok=null;log('token_save_throw',String((e&&e.message)||e))});
-  }catch(e){SENT.tok=null;log('token_save_catch',String((e&&e.message)||e))}
+   sb.rpc('tayar_push_token_save',{p_token:TOK}).then(function(r){
+    if(r&&r.error){
+     log('rpc_error',r.error.message||String(r.error));
+     sb.from('push_tokens').upsert({token:TOK,user_id:uid,platform:'android',updated_at:new Date().toISOString()}).then(function(x){
+      if(x&&x.error){SENT.tok=null;log('token_save_error',x.error.message||String(x.error))}
+      else log('token_saved_table',String(TOK).slice(-8));
+     },function(e){SENT.tok=null;log('token_save_throw',String((e&&e.message)||e))});
+     return;
+    }
+    log('token_saved',String(TOK).slice(-8));
+   },function(e){
+    SENT.tok=null;log('rpc_throw',String((e&&e.message)||e));
+   });
+  }catch(e){SENT.tok=null;log('save_catch',String((e&&e.message)||e))}
  }
 
  function init(){
