@@ -263,7 +263,8 @@ function chStart(){
  chStop();
  if(!uid||!office)return;
  try{
-  ch=sb.channel('rest-'+office.id)
+  ch=try{(async function(){try{var s0=await sb.auth.getSession();var t0=s0&&s0.data&&s0.data.session&&s0.data.session.access_token;if(t0&&sb.realtime&&sb.realtime.setAuth)sb.realtime.setAuth(t0);sb.auth.onAuthStateChange(function(e,ss){try{if(ss&&ss.access_token&&sb.realtime&&sb.realtime.setAuth)sb.realtime.setAuth(ss.access_token)}catch(x){}})}catch(e){}})()}catch(e){}
+sb.channel('rest-'+office.id)
    .on('postgres_changes',{event:'*',schema:'public',table:'rest_orders',filter:'office_id=eq.'+office.id},onRow)
    .subscribe(function(st){
     if(st==='SUBSCRIBED'){fbStop();resync()}

@@ -1849,6 +1849,7 @@ saRestLoop();
  var w=TN.watchRows(function(){return REST},function(){return null},{route:'superadmin.html'});
  var lr=loadRest;loadRest=async function(){var x=await lr.apply(this,arguments);try{w()}catch(e){}return x};
  try{
+try{(async function(){try{var s0=await sb.auth.getSession();var t0=s0&&s0.data&&s0.data.session&&s0.data.session.access_token;if(t0&&sb.realtime&&sb.realtime.setAuth)sb.realtime.setAuth(t0);sb.auth.onAuthStateChange(function(e,ss){try{if(ss&&ss.access_token&&sb.realtime&&sb.realtime.setAuth)sb.realtime.setAuth(ss.access_token)}catch(x){}})}catch(e){}})()}catch(e){}
   sb.channel('sa-live')
    .on('postgres_changes',{event:'*',schema:'public',table:'rest_orders'},function(p){try{saTouch('rest',p)}catch(e){}})
    .on('postgres_changes',{event:'*',schema:'public',table:'orders'},function(p){try{saTouch('ord',p)}catch(e){}})

@@ -793,6 +793,7 @@ setTimeout(function(){var b=document.getElementById('boot');if(b)b.classList.rem
  document.getElementById('ordCl').onclick=function(){document.getElementById('ordSh').style.display='none'};
  document.getElementById('ordSh').onclick=function(ev){if(ev.target===this)this.style.display='none'};
  try{
+try{(async function(){try{var s0=await sb.auth.getSession();var t0=s0&&s0.data&&s0.data.session&&s0.data.session.access_token;if(t0&&sb.realtime&&sb.realtime.setAuth)sb.realtime.setAuth(t0);sb.auth.onAuthStateChange(function(e,ss){try{if(ss&&ss.access_token&&sb.realtime&&sb.realtime.setAuth)sb.realtime.setAuth(ss.access_token)}catch(x){}})}catch(e){}})()}catch(e){}
   sb.channel('admin-rest-live')
    .on('postgres_changes',{event:'*',schema:'public',table:'rest_orders'},function(){clearTimeout(window._adT);window._adT=setTimeout(function(){try{if(window.office&&office.id){loadAll();var s=document.getElementById('ordSh');if(s&&s.style.display==='flex')load()}}catch(e){}},2500)})
    .subscribe();
