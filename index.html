@@ -1475,13 +1475,16 @@ function ofvShow(row){
  if(d.until&&d.until<=Date.now())return false;
  var el=ofvEl();if(!el)return false;
  OFV.open=true;OFV.rid=d.rid;OFV.row=row||{};OFV.until=d.until||0;OFV.total=Math.max(1,(d.until?d.until-Date.now():1));
- el.innerHTML=ofvPaint(d);el.classList.add('on');
+ el.innerHTML=ofvPaint(d);
+ el.style.cssText='position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;z-index:2147483000;display:flex;flex-direction:column;background:#FDF4EC;color:#1F2430;direction:rtl;overflow:hidden;visibility:visible;opacity:1';
+ el.classList.add('on');
+ try{var _t=document.getElementById('tst');if(_t){_t.classList.remove('on');_t.style.display='none'}}catch(e){}
  try{if(window.TayarPush&&TayarPush.clearTray)TayarPush.clearTray()}catch(e){}
  try{document.body.style.overflow='hidden'}catch(e){}
  try{alertNew()}catch(e){}
- var ok=document.getElementById('ofvOk'),no=document.getElementById('ofvNo');
- if(ok)ok.onclick=function(){var b=this;ofvHide();take(OFV.rid,b)};
- if(no)no.onclick=function(){ofvReject(OFV.rid,this)};
+ var ok=document.getElementById('ofvOk'),no=document.getElementById('ofvNo'),RID=OFV.rid;
+ if(ok)ok.onclick=function(){var b=this;ofvHide();if(RID)take(RID,b)};
+ if(no)no.onclick=function(){var R2=RID;ofvHide();if(R2)ofvReject(R2,null)};
  ofvTick();clearInterval(OFV.t);OFV.t=setInterval(ofvTick,300);
  return true;
 }
@@ -1496,7 +1499,7 @@ function ofvTick(){
 }
 function ofvHide(){
  clearInterval(OFV.t);OFV.t=null;OFV.open=false;OFV.rid=null;OFV.until=0;
- var el=ofvEl();if(el){el.classList.remove('on');el.innerHTML=''}
+ var el=ofvEl();if(el){el.classList.remove('on');el.style.cssText='';el.innerHTML=''}
  try{document.body.style.overflow=''}catch(e){}
 }
 function ofvReject(rid,btn){
