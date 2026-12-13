@@ -1368,6 +1368,7 @@ try{
   }).catch(function(){});
   navigator.serviceWorker.addEventListener('controllerchange',function(){
    if(window.__ubReloaded)return;window.__ubReloaded=true;
+   if(document.hidden){try{ubShow('ubw',true)}catch(e){}return}
    try{location.reload()}catch(e){}});
  }
 }catch(e){}
