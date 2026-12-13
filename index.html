@@ -1483,8 +1483,8 @@ function ofvShow(row){
  try{document.body.style.overflow='hidden'}catch(e){}
  try{alertNew()}catch(e){}
  var ok=document.getElementById('ofvOk'),no=document.getElementById('ofvNo'),RID=OFV.rid;
- if(ok)ok.onclick=function(){var b=this;ofvHide();if(RID)take(RID,b)};
- if(no)no.onclick=function(){var R2=RID;ofvHide();if(R2)ofvReject(R2,null)};
+ if(ok)ok.onclick=function(){ofvAccept(RID,this)};
+ if(no)no.onclick=function(){ofvReject(RID,this)};
  ofvTick();clearInterval(OFV.t);OFV.t=setInterval(ofvTick,300);
  return true;
 }
@@ -1502,17 +1502,42 @@ function ofvHide(){
  var el=ofvEl();if(el){el.classList.remove('on');el.style.cssText='';el.innerHTML=''}
  try{document.body.style.overflow=''}catch(e){}
 }
-function ofvReject(rid,btn){
- if(btn){btn.disabled=true;btn.textContent='بنرفض…'}
+function ofvBusy(btn,txt){if(btn){btn.disabled=true;btn.textContent=txt}}
+function ofvAccept(rid,btn){
+ if(!rid){ofvHide();return}
+ ofvBusy(btn,'بنستلم…')
  ser(async function(){
   var r=null;
-  try{r=await Promise.race([sb.rpc('tayar_cap_reject',{p_rid:rid,p_reason:''}),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])}
+  try{r=await Promise.race([sb.rpc('tayar_cap_accept',{p_id:rid}),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])}
   catch(e){r={error:{message:String((e&&e.message)||e)}}}
-  if(r&&r.error&&/could not find the function|PGRST202|does not exist/i.test(String((r.error&&r.error.message)||r.error))){
-   try{r=await Promise.race([sb.rpc('tayar_rest_cap_reject',{p_id:rid,p_reason:''}),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])}
-   catch(e){r={error:{message:String((e&&e.message)||e)}}}}
-  if(r&&r.error){toast('الرفض ماحصلش: '+String((r.error&&r.error.message)||r.error),'err',7000);if(btn){btn.disabled=false;btn.textContent='رفض'}return}
-  ofvHide();toast('الأوردر اترفض','ok',3000);try{await boot('after-offer-reject')}catch(e){}
+  if(r&&r.error){
+   toast('الاستلام ماحصلش: '+String((r.error&&r.error.message)||r.error),'err',6000);
+   var b=document.getElementById('ofvOk');if(b){b.disabled=false;b.textContent='اقبل الأوردر'}
+   return
+  }
+  ofvHide();
+  try{delete HIDE[String(rid)]}catch(e){}
+  S.avail=S.avail.filter(function(x){return x.id!==rid});renderAvail();
+  toast('الطلب بقى معاك · استلمه من المطعم','ok',4000);
+  try{await boot('after-accept')}catch(e){}
+ }).catch(function(){})
+}
+function ofvReject(rid,btn){
+ if(!rid){ofvHide();return}
+ ofvBusy(btn,'بنرفض…')
+ ser(async function(){
+  var r=null;
+  try{r=await Promise.race([sb.rpc('tayar_cap_offer_skip',{p_id:rid}),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])}
+  catch(e){r={error:{message:String((e&&e.message)||e)}}}
+  if(r&&r.error&&/could not find the function|PGRST202|does not exist|schema cache/i.test(String((r.error&&r.error.message)||r.error)))r=null;
+  if(r&&r.error){
+   toast('الرفض ماحصلش: '+String((r.error&&r.error.message)||r.error),'err',6000);
+   var b2=document.getElementById('ofvNo');if(b2){b2.disabled=false;b2.textContent='رفض'}
+   return
+  }
+  ofvHide();
+  toast('شيلت العرض · هيروح لكابتن تاني','ok',3500);
+  try{await boot('after-offer-reject')}catch(e){}
  }).catch(function(){})
 }
 function ofvOffer(x){return !!(x&&x.offer_cap&&x.offer_cap===S.uid&&(!num(x.offer_until)||num(x.offer_until)>Date.now()))}
