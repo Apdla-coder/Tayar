@@ -1562,26 +1562,11 @@ function ofvCheck(){
   return false
  })
 }
-var LINKEDREST=null;
-function addBtnApply(){
+function addBtnMode(){
  var b=document.getElementById('add');if(!b)return;
- if(LINKEDREST===true){b.style.display='none'}
- else if(LINKEDREST===false){b.style.display='flex'}
-}
-function checkLinked(){
- if(!S.uid)return Promise.resolve(null);
- if(LINKEDREST!==null){addBtnApply();return Promise.resolve(LINKEDREST)}
- function done(v){LINKEDREST=v;addBtnApply();return v}
- function viaTable(){
-  return Promise.race([sb.from('rest_captains').select('office_id').eq('cap_id',S.uid).limit(1),new Promise(function(r){setTimeout(function(){r({error:{message:'timeout'}})},12000)})]).then(function(q){
-   if(q&&!q.error&&Array.isArray(q.data))return done(q.data.length>0);
-   return null
-  },function(){return null})
- }
- return Promise.race([sb.rpc('tayar_cap_linked'),new Promise(function(r){setTimeout(function(){r({error:{message:'timeout'}})},12000)})]).then(function(r){
-  if(r&&!r.error&&r.data!==null&&r.data!==undefined){var v=r.data;if(typeof v==='object')v=(v.linked===true);return done(v===true)}
-  return viaTable()
- },function(){return viaTable()})
+ var m='';try{m=(S&&S.cfg&&S.cfg.mode)?String(S.cfg.mode):''}catch(e){}
+ if(m&&m!=='indep'){b.style.display='none';return}
+ b.style.display='flex'
 }
 (function(){
  try{
@@ -1598,7 +1583,7 @@ function checkLinked(){
   var _boot=boot;
   boot=async function(why){
    var v=await _boot(why);
-   try{if(v){setTimeout(ofvCheck,300);setTimeout(ofvCheck,1500);setTimeout(ofvCheck,4000);setTimeout(ofvCheck,8000);checkLinked()}}catch(e){}
+   try{if(v){setTimeout(ofvCheck,300);setTimeout(ofvCheck,1500);setTimeout(ofvCheck,4000);setTimeout(ofvCheck,8000);addBtnMode()}}catch(e){}
    return v
   };
  }catch(e){}
@@ -1610,7 +1595,7 @@ function checkLinked(){
    return v
   };
  }catch(e){}
- setTimeout(function(){try{ofvCheck()}catch(e){};try{checkLinked()}catch(e){}},2500);
+ setTimeout(function(){try{ofvCheck()}catch(e){};try{addBtnMode()}catch(e){}},2500);
 })();
 </script>
 
