@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-11-104 -->
+<!-- TYBU-2026-12-14-105 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -218,13 +218,18 @@ body{padding-bottom:86px}
   <div id="topList"></div>
   <div style="padding:0 16px 24px" class="mini">
     <button class="p" id="qOf">＋ مكتب جديد</button>
+    <button class="b" id="qRest">＋ مطعم جديد</button>
     <button class="b" id="qAcc">＋ حساب جديد</button>
   </div>
 </div>
 
 <div id="vOf" hidden>
   <div class="seg" id="ofSeg"><button data-p="all" class="on">الكل</button><button data-p="active">شغال</button><button data-p="trial">تجريبي</button><button data-p="paused">موقوف</button></div>
-  <div class="search"><input id="qOf2" placeholder="دوّر باسم المكتب أو التليفون أو المالك"><button class="btn" style="margin:0;width:auto;padding:12px 16px;font-size:14px" id="newOf">＋</button></div>
+  <div class="search"><input id="qOf2" placeholder="دوّر باسم المكتب أو المطعم أو التليفون أو المالك"><button class="btn" style="margin:0;width:auto;padding:12px 16px;font-size:14px" id="newOf">＋</button></div>
+  <div class="mini" style="padding:0 16px 10px">
+    <button class="p" id="addOf">＋ مكتب جديد</button>
+    <button class="b" id="addRest">＋ مطعم جديد</button>
+  </div>
   <div id="ofList"></div>
 </div>
 
@@ -301,7 +306,7 @@ body{padding-bottom:86px}
   <div class="note" style="margin-top:4px">الكامل بيدخل من لوحة المطعم. الخارجي بيدخل من صفحة الطلب السريع. كل واحد مش هيعرف يدخل من صفحة التاني.</div>
 </div>
 <div id="ownerBox">
-  <h3 style="margin:20px 0 0;font-size:15px">👤 حساب صاحب المكتب</h3>
+  <h3 id="ownTtl" style="margin:20px 0 0;font-size:15px">👤 حساب صاحب المكتب</h3>
   <div class="note" style="margin-top:4px">لو الرقم ده مسجل قبل كده، الحساب القديم هو اللي هيبقى مالك المكتب. ولو الحساب ده كان مش متسجل على دور، المكتب أو المطعم اللي هتعمله هنا بيربطه على طول وبيبقى له دور يدخل بيه.</div>
   <label>اسم صاحب المكتب</label>
   <input id="fOwner" placeholder="اسم صاحب المكتب">
@@ -331,10 +336,10 @@ body{padding-bottom:86px}
 <label>كلمة السر</label>
 <input id="uPw" dir="ltr" type="text" placeholder="٦ حروف على الأقل">
 <div class="row">
-  <div><label>الدور</label><select id="uRole"><option value="admin">صاحب مكتب</option><option value="captain">كابتن</option></select></div>
-  <div><label>المكتب</label><select id="uOffice"><option value="">بدون مكتب</option></select></div>
+  <div><label>الدور</label><select id="uRole"><option value="admin">صاحب مكتب</option><option value="rest_owner">صاحب مطعم</option><option value="captain">كابتن</option></select></div>
+  <div><label>المكتب أو المطعم</label><select id="uOffice"><option value="">بدون مكتب</option></select></div>
 </div>
-<div class="note">صاحب المكتب بيدخل من لوحة المكتب (admin.html)، والكابتن بيدخل من تطبيق الكابتن (index.html).</div>
+<div class="note">صاحب المكتب بيدخل من لوحة المكتب (admin.html)، وصاحب المطعم بيدخل من لوحة المطعم (restaurant.html)، والكابتن بيدخل من تطبيق الكابتن (index.html).</div>
 <button class="btn" id="uSave">إنشاء الحساب</button>
 <button class="btn s" id="uClose">إلغاء</button>
 </div></div>
@@ -555,7 +560,8 @@ function arMsg(m){
  if(/could not find the function|PGRST202|PGRST204|schema cache|does not exist/i.test(s))return 'في حاجة في السيرفر لسه ما اتنزلتش، كلّم الإدارة';
  if(/failed to fetch|network|load failed|timeout|abort|\b408\b|\b429\b|\b5\d\d\b/i.test(s))return 'السيرفر مش راضي يستجيب، جرّب تاني';
  if(/duplicate|unique|23505/i.test(s))return 'مكرر على السيرفر';
- return 'حصلت مشكلة، جرّب تاني';
+ if(/violates|check constraint|not-null|null value in column|23[0-9]{3}/i.test(s))return 'السيرفر رفض البيانات: '+s;
+ return s.length>220?s.slice(0,220):s;
 }
   function toast(msg,kind,ms){
     msg=arMsg(msg);
@@ -626,8 +632,19 @@ function resetUrl(host){
  var page=/\.pages\.dev$/i.test(String(host||''))?'reset':'reset.html';
  return location.origin+dir+page;
 }
+function withTimeout(p,ms,label){
+ return new Promise(function(res,rej){
+  var done=false;
+  var t=setTimeout(function(){
+   if(done)return;done=true;
+   rej(new Error('«'+label+'» ماردّش في '+Math.round(ms/1000)+' ثانية. الطلب ممكن يكون اتنفّذ — راجع القايمة قبل ما تعيده.'));
+  },ms);
+  Promise.resolve(p).then(function(v){if(done)return;done=true;clearTimeout(t);res(v)},
+   function(e){if(done)return;done=true;clearTimeout(t);rej(e)});
+ });
+}
 async function api(action,payload){
- var r=await sb.rpc('tayar_admin',{p_action:action,p_payload:payload||{}});
+ var r=await withTimeout(sb.rpc('tayar_admin',{p_action:action,p_payload:payload||{}}),25000,'tayar_admin:'+action);
  if(r.error)throw new Error(r.error.message||String(r.error));
  return r.data||{};
 }
@@ -691,7 +708,7 @@ async function boot(){
 
 async function refresh(){
  try{
-  var res=await Promise.all([api('overview'),api('offices',{q:qOf}),api('accounts',{q:qAcc}),sb.rpc('tayar_rest_modes')]);
+  var res=await withTimeout(Promise.all([api('overview'),api('offices',{q:qOf}),api('accounts',{q:qAcc}),withTimeout(sb.rpc('tayar_rest_modes'),15000,'tayar_rest_modes')]),40000,'تحديث اللوحة');
   OV=res[0];OF=res[1].offices||[];ACC=res[2].accounts||[];
   MODES={};
   if(!res[3].error){var mm=res[3].data||[];if(!Array.isArray(mm))mm=mm.modes||[];mm.forEach(function(x){MODES[x.id]=x.mode})}
@@ -874,7 +891,7 @@ function renderOf(){
    '<div class="sub">👤 صاحب المكتب: '+esc(o.owner_name||'بدون اسم')+' · <span dir="ltr">'+esc(phOf(o.owner_email))+'</span></div>'+
    '<div class="sub">🧑‍🔧 كباتن '+nn(o.captains)+' من '+nn(o.max_captains)+' · 📦 النهاردة '+nn(o.orders_today)+' · 💰 صافي '+n(nn(o.net_today))+' ج · ٧ أيام '+nn(o.orders_7d)+' أوردر</div>'+
    '<div class="mini"><button class="b" data-det="'+esc(o.id)+'">إدارة</button><button data-edit="'+esc(o.id)+'">تعديل</button></div></div>'}).join('')
-  :empty('🏪',qOf?'مفيش نتايج للبحث':'لسه مفيش مكاتب',qOf?'جرّب كلمة تانية':'اضغط ＋ وابدأ أول مكتب');
+  :empty('🏪',qOf?'مفيش نتايج للبحث':'لسه مفيش مكاتب ولا مطاعم',qOf?'جرّب كلمة تانية':'اضغط ＋ مكتب جديد أو ＋ مطعم جديد');
 }
 
 /* ---------------- الحسابات ---------------- */
@@ -1026,29 +1043,38 @@ function renderOrd(){
 }
 
 /* ---------------- شيت المكتب ---------------- */
-function openOf(id){
+function openOf(id,preset){
  editId=id||null;
  var o=id?OF.filter(function(x){return x.id===id})[0]:null;
- $('ofTtl').textContent=o?'✏️ تعديل '+o.name:'🏪 مكتب جديد';
- $('fName').value=o?o.name:'';$('fKind').value=o?o.kind:'office';$('fPhone').value=o&&o.phone?o.phone:'';
+ var kd=o?(o.kind||'office'):(preset==='restaurant'?'restaurant':'office');
+ $('ofTtl').textContent=o?'✏️ تعديل '+o.name:(kd==='restaurant'?'🍽️ مطعم جديد':'🏪 مكتب جديد');
+ $('fName').placeholder=kd==='restaurant'?'مثلاً: مطعم البركة':'مثلاً: مكتب النور للشحن';
+ $('fName').value=o?o.name:'';$('fKind').value=kd;$('fPhone').value=o&&o.phone?o.phone:'';
  $('fMode').value=(o&&MODES[o.id])||'full';modeRow();
  $('fPlan').value=o?o.plan:'trial';$('fDays').value=o?(o.days_left||0):14;$('fMax').value=o?o.max_captains:10;
  $('ownerBox').hidden=!!o;
  $('fOwner').value='';$('fOwnerPh').value='';$('fOwnerPw').value='';
  $('shOf').classList.add('on');
 }
-function modeRow(){$('modeRow').hidden=$('fKind').value!=='restaurant'}
+function modeRow(){
+ var r=$('fKind').value==='restaurant';
+ $('modeRow').hidden=!r;
+ if($('ownTtl'))$('ownTtl').textContent=r?'👤 حساب صاحب المطعم':'👤 حساب صاحب المكتب';
+}
 $('fKind').onchange=modeRow;
 async function saveMode(id){
  if(!id||$('fKind').value!=='restaurant')return;
  var m=$('fMode').value;
- var r=await sb.rpc('tayar_rest_mode_set',{p_office:id,p_mode:m});
- if(r.error){toast('المكتب اتحفظ بس نوع المطعم ما اتحفظش: '+r.error.message);return}
+ var r=await withTimeout(sb.rpc('tayar_rest_mode_set',{p_office:id,p_mode:m}),20000,'tayar_rest_mode_set');
+ if(r.error)throw new Error(r.error.message||String(r.error));
  MODES[id]=m;
 }
+var createdId=null;
 $('ofSave').onclick=async function(){
  var name=$('fName').value.trim();
- if(name.length<2){toast('اكتب اسم المكتب');return}
+ createdId=null;
+ var isR=$('fKind').value==='restaurant';
+ if(name.length<2){toast(isR?'اكتب اسم المطعم':'اكتب اسم المكتب');return}
  var p={name:name,kind:$('fKind').value,phone:$('fPhone').value.trim(),
         plan:$('fPlan').value,max_captains:+$('fMax').value||10,rest_mode:$('fMode').value};
  var dd=+$('fDays').value||0;
@@ -1060,39 +1086,76 @@ $('ofSave').onclick=async function(){
    p.owner_phone=$('fOwnerPh').value.trim();
    p.owner_name=$('fOwner').value.trim();
    p.owner_password=$('fOwnerPw').value;
+   var who=isR?'المطعم':'المكتب';
+   if(!normPh(p.owner_phone)&&p.owner_phone.indexOf('@')<0){sp();this.disabled=false;toast('اكتب رقم موبايل صاحب '+who+' صح (مثال 01012345678)','err',6000);return}
+   if(!p.owner_name){sp();this.disabled=false;toast('اكتب اسم صاحب '+who,'err',6000);return}
+   if(p.owner_password.length<6){sp();this.disabled=false;toast('اكتب كلمة سر لصاحب '+who+' ٦ حروف على الأقل','err',6000);return}
    var r=await api('create_office',p);
-   toast(r.created_user?'اتعمل المكتب والحساب ✅':'اتعمل المكتب على الحساب الموجود ✅');
-   await saveMode(r.office_id);
-   await refresh();
+   createdId=r.office_id||null;
+   toast(r.created_user?'اتعمل '+who+' والحساب ✅':'اتعمل '+who+' على الحساب الموجود ✅');
+   try{await saveMode(r.office_id)}
+   catch(e2){toast('اتعمل '+who+' ✅ بس نوع المطعم ما اتحفظش: '+((e2&&e2.message)||e2),'err',9000)}
+   try{await refresh()}catch(e3){}
    $('shOf').classList.remove('on');
-   openDet(r.office_id);
+   var made=OF.filter(function(x){return x.id===r.office_id})[0];
+   if(isR&&made&&made.kind!=='restaurant'){
+    toast('اتعمل السجل بس السيرفر رجّعه مكتب مش مطعم. ابعتلي الرسالة دي: kind='+made.kind,'err',9000);
+   }
+   if(r.office_id)openDet(r.office_id);
   }
   $('shOf').classList.remove('on');
   await refresh();
- }catch(e){fail(e)}
+ }catch(e){
+  fail(e);
+  if(createdId){
+   $('shOf').classList.remove('on');
+   toast('اتعمل '+(who||'السجل')+' ✅ وده رقمه، بس حصلت مشكلة بعده: '+((e&&e.message)||e),'err',10000);
+   try{await refresh()}catch(e4){}
+   try{openDet(createdId)}catch(e5){}
+  }
+ }
  sp();this.disabled=false;
 };
 $('ofClose').onclick=function(){$('shOf').classList.remove('on')};
 
 /* ---------------- شيت الحساب ---------------- */
+function usrRole(){
+ var r=$('uRole').value;
+ var kind=r==='rest_owner'?'restaurant':(r==='admin'?'office':null);
+ var head=r==='rest_owner'?'اختار المطعم':(r==='admin'?'اختار المكتب (اختياري)':'بدون مكتب');
+ $('uOffice').innerHTML='<option value="">'+head+'</option>'+OF.filter(function(o){
+   return !kind||o.kind===kind}).map(function(o){
+   return '<option value="'+esc(o.id)+'">'+esc(o.name)+(o.kind==='restaurant'?' · مطعم':' · مكتب')+'</option>'}).join('');
+ if(r==='rest_owner'&&!OF.filter(function(o){return o.kind==='restaurant'}).length){
+  toast('لسه مفيش مطعم متسجل. اعمل مطعم جديد الأول من تاب المكاتب.','err',7000);
+ }
+}
 function openUsr(){
  $('uName').value='';$('uPh').value='';$('uPw').value='';$('uRole').value='admin';
- $('uOffice').innerHTML='<option value="">بدون مكتب</option>'+OF.map(function(o){
-   return '<option value="'+esc(o.id)+'">'+esc(o.name)+'</option>'}).join('');
+ usrRole();
  $('shUsr').classList.add('on');
 }
+$('uRole').onchange=usrRole;
 $('uSave').onclick=async function(){
- var ph=$('uPh').value.trim(),pw=$('uPw').value;
+ var ph=$('uPh').value.trim(),pw=$('uPw').value,r=$('uRole').value,ofid=$('uOffice').value;
  if(!normPh(ph)&&ph.indexOf('@')<0){toast('اكتب رقم موبايل صحيح');return}
  if(pw.length<6){toast('كلمة السر ٦ حروف على الأقل');return}
+ if(r==='rest_owner'){
+  if(!ofid){toast('اختار المطعم اللي الحساب هيتفتح عليه','err');return}
+  var ro=OF.filter(function(o){return o.id===ofid})[0];
+  if(!ro||ro.kind!=='restaurant'){toast('اللي اخترته مش مطعم. اعمل مطعم جديد الأول.','err',7000);return}
+  r='admin';
+ }else if(r==='admin'&&!ofid){
+  if(!(await TY.confirm({icon:'🏪',kind:'warn',title:'من غير مكتب؟',text:'حساب صاحب مكتب من غير ربط بمكتب مش هيعرف يدخل لوحة المكتب. نكمّل؟',ok:'كمّل',cancel:'رجوع'})))return;
+ }
  this.disabled=true;var sp=spinOn(this);
  try{
-  var r=await api('create_user',{phone:ph,name:$('uName').value.trim(),password:pw,role:$('uRole').value,office_id:$('uOffice').value});
-  toast('اتعمل الحساب ✅ · '+phOf(r.email));
+  var res=await api('create_user',{phone:ph,name:$('uName').value.trim(),password:pw,role:r,office_id:ofid});
+  toast('اتعمل الحساب ✅ · '+phOf(res.email));
   $('shUsr').classList.remove('on');
-  await refresh();
+  try{await refresh()}catch(e2){}
  }catch(e){fail(e)}
- sp();this.disabled=false;
+ finally{sp();this.disabled=false}
 };
 $('uClose').onclick=function(){$('shUsr').classList.remove('on')};
 
@@ -1465,9 +1528,12 @@ $('mePwSave').onclick=async function(){
 };
 $('setOut').onclick=function(){window.__bye=true;try{var so=sb.auth.signOut({scope:'local'});if(so&&so.catch)so.catch(function(){})}catch(e){}clearAuthStore();try{var so2=sb.auth.signOut();if(so2&&so2.catch)so2.catch(function(){})}catch(e){}$('shSet').classList.remove('on');showLogin()};
 $('setCopy').onclick=function(){copy($('setSql').textContent)};
-$('fab').onclick=function(){openOf(null)};
-$('newOf').onclick=function(){openOf(null)};
-$('qOf').onclick=function(){openOf(null)};
+$('fab').onclick=function(){openOf(null,'office')};
+$('newOf').onclick=function(){openOf(null,'office')};
+$('addOf').onclick=function(){openOf(null,'office')};
+$('addRest').onclick=function(){openOf(null,'restaurant')};
+$('qOf').onclick=function(){openOf(null,'office')};
+$('qRest').onclick=function(){openOf(null,'restaurant')};
 $('newAcc').onclick=openUsr;
 $('qAcc').onclick=openUsr;
 $('qOf2').oninput=function(){qOf=this.value;clearTimeout(this._h);var v=this;this._h=setTimeout(function(){api('offices',{q:qOf}).then(function(r){OF=r.offices||[];renderOf()}).catch(fail)},350)};
