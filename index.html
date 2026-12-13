@@ -1475,6 +1475,7 @@ function ofvShow(row){
  var el=ofvEl();if(!el)return false;
  OFV.open=true;OFV.rid=d.rid;OFV.row=row||{};OFV.until=d.until||0;OFV.total=Math.max(1,(d.until?d.until-Date.now():1));
  el.innerHTML=ofvPaint(d);el.classList.add('on');
+ try{if(window.TayarPush&&TayarPush.clearTray)TayarPush.clearTray()}catch(e){}
  try{document.body.style.overflow='hidden'}catch(e){}
  try{alertNew()}catch(e){}
  var ok=document.getElementById('ofvOk'),no=document.getElementById('ofvNo');

@@ -62,7 +62,13 @@
  }
  function reset(){SENT.tok=null;SENT.uid=null}
 function hookAuth(){}
+ function clearTray(){
+  var PN=plugin();
+  if(!PN||!PN.removeAllDeliveredNotifications)return;
+  try{PN.removeAllDeliveredNotifications().then(function(){},function(){})}catch(e){}
+ }
 function init(){
+  clearTray();setTimeout(clearTray,1200);setTimeout(clearTray,3500);
   var PN=plugin();
   if(!PN){log('no_plugin','');return}
   log('plugin_ok','');
@@ -86,7 +92,8 @@ function init(){
  }
 
  hookAuth();
- try{window.TayarPush={del:function(){return delFast()},reset:function(){reset()}}}catch(e){}
+ try{window.TayarPush={del:function(){return delFast()},reset:function(){reset()},clearTray:function(){clearTray()}}}catch(e){}
+ try{document.addEventListener('visibilitychange',function(){if(!document.hidden)clearTray()})}catch(e){}
  setInterval(save,8000);
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',save);else save();
 
