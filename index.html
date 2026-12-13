@@ -514,6 +514,9 @@ a.btn{display:flex!important;align-items:center;justify-content:center;text-deco
 <script>
 var SB_URL='https://kuzdbttvyoltjrwazfqh.supabase.co';
 var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt1emRidHR2eW9sdGpyd2F6ZnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTM3NTUsImV4cCI6MjExMTI4OTc1NX0.aeVgGuzN9Wv9kA30mW8c_khEmVGWkS-6nBJtBWnYxlI';
+/* لو الجلسة محفوظة باسم المستقل، انقلها لمفتاح الكابتن قبل ما العميل يتفتح */
+try{var _c=localStorage.getItem('tayar_sess_cap'),_i=localStorage.getItem('tayar_sess_indep');
+ if((!_c||!/"access_token"/.test(_c))&&_i&&/"access_token"/.test(_i)){localStorage.setItem('tayar_sess_cap',_i);localStorage.removeItem('tayar_sess_indep')}}catch(e){}
 var sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{storageKey:'tayar_sess_cap',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}

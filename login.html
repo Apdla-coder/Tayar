@@ -112,7 +112,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:Tajawal,"Segoe UI
   }
   try{
    var raw=localStorage.getItem(TMP);
-   if(raw)localStorage.setItem('tayar_sess_'+got,raw);
+   if(raw)localStorage.setItem('tayar_sess_'+(got==='indep'?'cap':got),raw);
    localStorage.removeItem(TMP);
   }catch(e){}
   var dest=HOME[got]||'index.html';
