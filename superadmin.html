@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-14-105 -->
+<!-- TYBU-2026-12-14-106 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -308,11 +308,11 @@ body{padding-bottom:86px}
 <div id="ownerBox">
   <h3 id="ownTtl" style="margin:20px 0 0;font-size:15px">👤 حساب صاحب المكتب</h3>
   <div class="note" style="margin-top:4px">لو الرقم ده مسجل قبل كده، الحساب القديم هو اللي هيبقى مالك المكتب. ولو الحساب ده كان مش متسجل على دور، المكتب أو المطعم اللي هتعمله هنا بيربطه على طول وبيبقى له دور يدخل بيه.</div>
-  <label>اسم صاحب المكتب</label>
+  <label id="ownL1">اسم صاحب المكتب</label>
   <input id="fOwner" placeholder="اسم صاحب المكتب">
-  <label>رقم موبايل صاحب المكتب</label>
+  <label id="ownL2">رقم موبايل صاحب المكتب</label>
   <input id="fOwnerPh" dir="ltr" type="tel" inputmode="tel" placeholder="01xxxxxxxxx">
-  <label>كلمة السر اللي هتديهاله</label>
+  <label id="ownL3">كلمة السر اللي هتديهاله</label>
   <input id="fOwnerPw" dir="ltr" type="text" placeholder="٦ حروف على الأقل">
 </div>
 <div class="row" id="planRow">
@@ -1059,7 +1059,12 @@ function openOf(id,preset){
 function modeRow(){
  var r=$('fKind').value==='restaurant';
  $('modeRow').hidden=!r;
- if($('ownTtl'))$('ownTtl').textContent=r?'👤 حساب صاحب المطعم':'👤 حساب صاحب المكتب';
+ var w=r?'المطعم':'المكتب';
+ if($('ownTtl'))$('ownTtl').textContent='👤 حساب صاحب '+w;
+ if($('ownL1'))$('ownL1').textContent='اسم صاحب '+w;
+ if($('ownL2'))$('ownL2').textContent='رقم موبايل صاحب '+w;
+ if($('ownL3'))$('ownL3').textContent='كلمة السر اللي هتديهاله';
+ if($('fOwner'))$('fOwner').placeholder='اسم صاحب '+w;
 }
 $('fKind').onchange=modeRow;
 async function saveMode(id){
