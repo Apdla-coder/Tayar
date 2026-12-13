@@ -1512,9 +1512,17 @@ function ofvReject(rid,btn){
   ofvHide();toast('الأوردر اترفض','ok',3000);try{await boot('after-offer-reject')}catch(e){}
  }).catch(function(){})
 }
+function ofvOffer(x){return !!(x&&x.offer_cap&&x.offer_cap===S.uid&&(!num(x.offer_until)||num(x.offer_until)>Date.now()))}
+function ofvAvail(){
+ if(!S.uid||OFV.open)return false;
+ for(var i=0;i<S.avail.length;i++){if(ofvOffer(S.avail[i]))return ofvShow(S.avail[i])}
+ return false
+}
 function ofvCheck(){
  return Promise.resolve().then(async function(){
   if(!S.uid||OFV.open)return false;
+  if(ofvAvail())return true;
+  if(!S.avail.length){try{await loadAvail()}catch(e){};if(ofvAvail())return true}
   var row=null,r=null;
   try{r=await Promise.race([sb.rpc('tayar_cap_offer'),new Promise(function(res){setTimeout(function(){res({error:{message:'timeout'}})},12000)})])}catch(e){r={error:{message:String((e&&e.message)||e)}}}
   if(r&&!r.error&&r.data&&r.data.id)row=r.data;
@@ -1532,7 +1540,7 @@ function ofvCheck(){
   rtPatch=function(p){
    try{
     var row=(p&&p.new)||{},t=p&&p.table;
-    if(t==='rest_orders'&&row.offer_cap&&row.offer_cap===S.uid&&num(row.offer_until)>Date.now()&&!OFV.open)ofvShow(row);
+    if(t==='rest_orders'&&ofvOffer(row)&&!OFV.open)ofvShow(row);
    }catch(e){}
    return _rt(p)
   };
@@ -1541,7 +1549,7 @@ function ofvCheck(){
   var _boot=boot;
   boot=async function(why){
    var v=await _boot(why);
-   try{if(v)setTimeout(ofvCheck,600)}catch(e){}
+   try{if(v){setTimeout(ofvCheck,300);setTimeout(ofvCheck,1500);setTimeout(ofvCheck,4000);setTimeout(ofvCheck,8000)}}catch(e){}
    return v
   };
  }catch(e){}
@@ -1549,7 +1557,7 @@ function ofvCheck(){
   var _la=loadAvail;
   loadAvail=async function(){
    var v=await _la();
-   try{for(var i=0;i<S.avail.length;i++){var a=S.avail[i];if(a&&a.offer_cap&&a.offer_cap===S.uid&&num(a.offer_until)>Date.now()&&!OFV.open){ofvShow(a);break}}}catch(e){}
+   try{ofvAvail()}catch(e){}
    return v
   };
  }catch(e){}
