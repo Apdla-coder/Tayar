@@ -760,6 +760,7 @@ async function boot(why){
   return false}
  var d=r.data;
  S.prof=d.profile||{};S.cfg=Object.assign({type:'pct',base:'fee',val:0},(d.profile&&d.profile.cfg)||{});
+ try{paintAv((S.prof&&S.prof.photo)||'')}catch(e){}
  S.shift=d.shift||null;S.orders=Array.isArray(d.orders)?d.orders:[];
  S.rest={};(Array.isArray(d.rest)?d.rest:[]).forEach(function(x){if(x&&x.order_id)S.rest[String(x.order_id)]={id:x.id,status:x.status,name:x.office_name||'',addr:x.office_addr||'',phone:x.office_phone||'',created_by:x.created_by||null}});
  S.due=num(d.due);S.blocked=!!d.blocked;S.ok=true;
@@ -1244,7 +1245,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-14-109';
+var BUILD='TYBU-2026-12-14-110';
 var SND=localStorage.getItem('tayar_snd')!=='0';
 var NT=localStorage.getItem('tayar_nt')!=='0';
 function openSettings(){
@@ -1287,11 +1288,13 @@ function savePhoto(blob){
    if(btn){btn.disabled=false;btn.textContent='غيّر الصورة'}return}
   var u=sb.storage.from('tayar').getPublicUrl(path).data.publicUrl+'?t='+Date.now();
   var q=null;
-  try{q=await Promise.race([sb.from('profiles').upsert({user_id:S.uid,photo:u,updated_at:new Date().toISOString()}),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])}
+  try{q=await Promise.race([sb.from('profiles').update({photo:u,updated_at:new Date().toISOString()}).eq('user_id',S.uid).select('photo'),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])}
   catch(e){q={error:{message:String((e&&e.message)||e)}}}
   if(q&&q.error){toast('الصورة اترفعت بس ماتسجلتش: '+String(q.error.message||q.error),'err',7000);
    if(btn){btn.disabled=false;btn.textContent='غيّر الصورة'}return}
+  var saved=(q&&Array.isArray(q.data)&&q.data[0]&&q.data[0].photo)?String(q.data[0].photo):'';
   S.prof.photo=u;paintAv(u);
+  if(!saved){toast('الصورة اترفعت بس السيرفر مردّش إنها اتسجلت في البروفايل','err',7000)}
   if(btn){btn.disabled=false;btn.textContent='غيّر الصورة'}
   toast('الصورة اتغيرت','ok',2500)})}
 
