@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-14-124 -->
+<!-- TYBU-2026-12-14-128 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
@@ -628,7 +628,7 @@ header small{font-size:10.5px}
 </div>
 <div class="sgrp"><div class="sgt">الحساب</div>
 <div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v4"/></svg></div><div class="stx"><b>تغيير كلمة السر</b></div><button class="btn s sbtn" id="stPw">تغيير</button></div>
-<div class="srow" id="stLinkRow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6.5 8-6.5S20 17 20 21"/></svg></div><div class="stx"><b>نوع الحساب</b><small>—</small></div></div>
+<div class="srow" id="stLinkRow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6.5 8-6.5S20 17 20 21"/></svg></div><div class="stx"><b>نوع الحساب</b><small>—</small></div><button class="btn s sbtn" id="stMode">تبديل</button></div>
 <div class="srow" id="stRests" style="display:none"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l2-5h14l2 5"/><path d="M4.5 9v11h15V9"/><path d="M9.5 20v-6h5v6"/></svg></div><div class="stx"><b>مطاعمك</b><small>—</small></div></div>
 </div>
 <div class="sgrp"><div class="sgt">الأوردرات والتطبيق</div>
@@ -852,6 +852,7 @@ async function boot(why){
  return true}
 
 async function loadAvail(){
+ if(MODE==='indep'){S.avail=[];return}
  var r=null;
  try{r=await Promise.race([sb.rpc('tayar_cap_available'),new Promise(function(res){setTimeout(function(){res({error:{message:'timeout'}})},20000)})])}
  catch(e){r={error:{message:String((e&&e.message)||e)}}}
@@ -893,6 +894,9 @@ function delivered(){return S.orders.filter(function(o){return o.done&&!o.cancel
 function cancelledL(){return S.orders.filter(function(o){return o.cancelled&&inRange(o)})}
 var MODE='',RESTS=[];
 function modeSet(m){MODE=(m==='indep')?'indep':'captain';applyMode()}
+function modeKey(){return 'tayar_mode_'+String(S.uid||'')}
+function modeRead(){try{var v=String(localStorage.getItem(modeKey())||'').toLowerCase();if(v==='indep'||v==='captain')return v}catch(e){}return ''}
+function modeWrite(m){try{localStorage.setItem(modeKey(),m==='indep'?'indep':'captain')}catch(e){}}
 function cfgMode(){
  var m='';try{m=String((S.cfg&&S.cfg.mode)||'').toLowerCase()}catch(e){}
  if(m==='indep'||m==='independent'||m==='alone')return 'indep';
@@ -900,16 +904,19 @@ function cfgMode(){
  return ''
 }
 function modeResolve(){
- function fail(){modeSet(cfgMode()||'captain')}
- if(!S.uid){modeSet(cfgMode()||'indep');return}
+ var stored=modeRead();
+ modeSet(stored||cfgMode()||'captain');
+ restLoad();
+}
+function restLoad(){
+ if(!S.uid)return;
  try{
   sb.from('rest_captains').select('*').eq('user_id',S.uid).limit(3).then(function(q){
-   if(!q||q.error||!Array.isArray(q.data)){fail();return}
-   if(!q.data.length){modeSet(cfgMode()||'indep');return}
+   if(!q||q.error||!Array.isArray(q.data))return;
    try{RESTS=[];for(var i=0;i<q.data.length;i++){var nm=String((q.data[i]&&(q.data[i].office_name||q.data[i].name))||'').trim();if(nm&&RESTS.indexOf(nm)<0)RESTS.push(nm)}}catch(e){}
-   modeSet('captain')
-  },fail);
- }catch(e){fail()}
+   try{applyMode()}catch(e){}
+  },function(){});
+ }catch(e){}
 }
 function restNames(){
  var out=[],seen={};
@@ -941,7 +948,20 @@ function applyMode(){
    else{rr.style.display='none'}
   }
  }catch(e){}
+ try{paintHero()}catch(e){}
+ try{renderShift()}catch(e){}
  try{renderStats()}catch(e){}
+}
+function paintHero(){
+ var cap=MODE==='captain',qs=$('qs');
+ if(qs){var t=qs.querySelector('.netcT');if(t)t.textContent=cap?'صافي المكسب':'الفلوس معاك'}
+ if(!$('netV'))return;
+ var all=S.orders.filter(function(o){return !o.cancelled&&inRange(o)}),dn=all.filter(function(o){return o.done});
+ if($('netD'))$('netD').textContent=dn.length+' من '+all.length;
+ if($('netBar'))$('netBar').style.width=(all.length?Math.round(dn.length/all.length*100):0)+'%';
+ if(cap){if(MODE)$('netV').textContent='••••';$('netV').classList.remove('open');return}
+ var f=0;dn.forEach(function(o){f+=num(o.fee)});
+ $('netV').textContent=n(f)+' ج';$('netV').classList.add('open')
 }
 function commOf(o){if(MODE==='indep')return 0;var c=S.cfg||{};if(c.type==='fix')return num(c.val);var base=(c.base==='price')?num(o.price):num(o.fee);return Math.round(base*num(c.val)/100)}
 function waNum(p){var d=String(p||'').replace(/\D/g,'');if(!d)return '';if(d.indexOf('00')===0)d=d.slice(2);else if(d.charAt(0)==='0')d='20'+d.slice(1);return d}
@@ -1035,6 +1055,7 @@ function card(o,kind){
   acts+sub+'</div>'}
 
 function renderAvail(){
+ if(MODE==='indep'){if($('avWrap'))$('avWrap').hidden=true;return}
  var L=shownAvail();
  if($('avN'))$('avN').textContent=L.length;
  if($('avWrap'))$('avWrap').hidden=!L.length;
@@ -1148,13 +1169,13 @@ function drawBars(){
  if($('skBest'))$('skBest').innerHTML=ds[bi][1]?('<span>✓ أحسن يوم: <b>'+ds[bi][0].toLocaleDateString('ar-EG',{weekday:'long'})+'</b></span><span><b>'+ds[bi][1]+'</b> أوردرات</span>'):'';
 }
 function renderShift(){
- var s=S.shift;
+ var s=S.shift,indep=MODE==='indep',due=indep?0:S.due;
  if(s&&!s.end_ts){$('shb').className='shb on';
   $('shb').innerHTML='<div><b>الشفت شغال</b><div class="sub">من '+tm(s.start_ts)+' · مدة '+hm(Date.now()-s.start_ts)+'</div></div><button class="end" data-shift="end">إنهاء الشفت</button>'}
  else{$('shb').className='shb';
-  $('shb').innerHTML='<div><b>مفيش شفت شغال</b><div class="sub">'+(S.due>0?('عليك '+n(S.due)+' ج عمولة لسه ماتصفّتش — يصفّيها طيّار قبل شفت جديد'):'ابدأ الشفت عشان تسجل أوردرات')+'</div></div>'+
-   (S.due>0?'<button class="end" disabled style="opacity:.5">ابدأ الشفت</button>':'<button class="end" data-shift="start">ابدأ الشفت</button>')}}
-function renderAll(){renderShift();renderMine();renderAvail();renderStats();renderAnn();
+  $('shb').innerHTML='<div><b>مفيش شفت شغال</b><div class="sub">'+(due>0?('عليك '+n(due)+' ج عمولة لسه ماتصفّتش — يصفّيها طيّار قبل شفت جديد'):'ابدأ الشفت عشان تسجل أوردرات')+'</div></div>'+
+   (due>0?'<button class="end" disabled style="opacity:.5">ابدأ الشفت</button>':'<button class="end" data-shift="start">ابدأ الشفت</button>')}}
+function renderAll(){renderShift();renderMine();renderAvail();renderStats();renderAnn();try{paintHero()}catch(e){};
  if($('h1'))$('h1').textContent=(S.prof&&S.prof.name)?S.prof.name:'طيّار بنها';
  if($('dt'))$('dt').textContent=dtm(Date.now())}
 function renderAnn(){
@@ -1269,7 +1290,7 @@ function shiftAction(a,btn){
  if(btn)btn.disabled=true;
  ser(async function(){
   if(a==='start'){
-   if(S.due>0){toast('عليك مبلغ لسه ماتصفّتش، يصفّيه طيّار الأول','err',6000);return}
+   if(S.due>0&&MODE!=='indep'){toast('عليك مبلغ لسه ماتصفّتش، يصفّيه طيّار الأول','err',6000);return}
    var id=Date.now()*1000+Math.floor(Math.random()*1000),r=null;
    try{r=await Promise.race([sb.from('shifts').insert({id:id,start_ts:Date.now(),end_ts:null,user_id:S.uid}).select('id'),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])}
    catch(e){r={error:{message:String((e&&e.message)||e)}}}
@@ -1289,7 +1310,7 @@ function showSummary(s,endTs){
  $('sdBody').innerHTML='<div class="note">المدة: '+hm((endTs||Date.now())-s.start_ts)+'</div>'+
   '<div class="note">أوردرات اتسلّمت: '+D.length+'</div>'+
   '<div class="note">إجمالي الشحن: '+money(fees)+'</div>'+
-  '<div class="note">صافي مكسبك: '+money(net)+'</div>';
+  (MODE==='indep'?'':'<div class="note">صافي مكسبك: '+money(net)+'</div>');
  $('sd').classList.add('on')}
 function openEdit(oid){
  var o=S.orders.filter(function(x){return x.id===oid})[0];if(!o)return;
@@ -1388,7 +1409,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-14-124';
+var BUILD='TYBU-2026-12-14-128';
 var SND=localStorage.getItem('tayar_snd')!=='0';
 var NT=localStorage.getItem('tayar_nt')!=='0';
 function openSettings(){
@@ -1498,6 +1519,13 @@ if($('stPw'))$('stPw').onclick=function(){
     var r=null;try{r=await sb.auth.updateUser({password:p})}catch(e){r={error:{message:String((e&&e.message)||e)}}}
     if(r&&r.error){toast('ماتغيرتش: '+String(r.error.message||r.error),'err',7000);return}
     toast('كلمة السر اتغيرت','ok',3000)})}})}
+if($('stMode'))$('stMode').onclick=function(){
+ modal({title:'تبديل المود',msg:'كابتن مطاعم: أوردرات بتيجي من المطاعم والإدارة من السوبر أدمن. مستقل: بتضيف أوردراتك بنفسك ومفيش عمولة.',pick:['كابتن مطاعم','مستقل'],ok:'بدّل',cancel:true,no:'رجوع',
+  onOk:function(v){
+   var m=/مستقل/.test(String((v&&v.pick)||''))?'indep':'captain';
+   modeWrite(m);MODE=m;applyMode();
+   toast(m==='indep'?'بقيت مستقل':'بقيت كابتن مطاعم','ok',2500);
+   setTimeout(function(){try{location.reload()}catch(e){}},700)}})};
 if($('stCsv'))$('stCsv').onclick=function(){csv()};
 if($('stUpd'))$('stUpd').onclick=function(){
  var b=this;b.disabled=true;b.textContent='بنحدّث…';
@@ -1968,7 +1996,7 @@ function ofvAvail(){
 }
 function ofvCheck(){
  return Promise.resolve().then(async function(){
-  if(!S.uid||OFV.open)return false;
+  if(!S.uid||OFV.open||MODE==='indep')return false;
   if(ofvAvail())return true;
   if(!S.avail.length){try{await loadAvail()}catch(e){};if(ofvAvail())return true}
   var row=null,r=null;
@@ -2030,9 +2058,7 @@ function ofvFsiNotice(){
 setTimeout(ofvFsiNotice,4000);setTimeout(ofvFsiNotice,9000);
 function addBtnMode(){
  var b=document.getElementById('add');if(!b)return;
- var m='';try{m=(S&&S.cfg&&S.cfg.mode)?String(S.cfg.mode):''}catch(e){}
- if(m&&m!=='indep'){b.style.display='none';return}
- if(m==='indep'){b.style.display='flex';return}
+ if(MODE){b.style.display=(MODE==='indep')?'flex':'none';return}
  /* مش معروف من البروفايل: «أوردر جديد» للكابتن المستقل بس، يعني مش موجود في rest_captains */
  b.style.display='none';
  try{
@@ -2047,7 +2073,7 @@ function addBtnMode(){
   rtPatch=function(p){
    try{
     var row=(p&&p.new)||{},t=p&&p.table;
-    if(t==='rest_orders'&&ofvOffer(row)&&!OFV.open)ofvShow(row);
+    if(t==='rest_orders'&&MODE!=='indep'&&ofvOffer(row)&&!OFV.open)ofvShow(row);
    }catch(e){}
    return _rt(p)
   };

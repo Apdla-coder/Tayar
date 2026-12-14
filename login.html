@@ -111,12 +111,9 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:Tajawal,"Segoe UI
    else msg('الحساب ده مش حساب '+LBL[tab]+' — ده حساب '+LBL[got]+'. سجّل دخول بحساب '+LBL[tab]+'.');
    wipeTemp();return;
   }
-  if(tab==='indep'){
+  if(tab==='cap'||tab==='indep'){
    var uu=(r&&r.data&&r.data.user&&r.data.user.id)||'';
-   var pr=null;try{pr=await sb.from('profiles').select('cfg').eq('user_id',uu).maybeSingle()}catch(e){}
-   var cf=Object.assign({},((pr&&pr.data&&pr.data.cfg)||{}),{mode:'indep'});
-   var wr=null;try{wr=await sb.from('profiles').upsert({user_id:uu,cfg:cf})}catch(e){wr={error:{message:'مفيش اتصال'}}}
-   if(wr&&wr.error){b.disabled=false;b.textContent='دخول';msg('مش قادر أحفظ وضع المستقل على حسابك: '+((wr.error&&wr.error.message)||wr.error));wipeTemp();return}
+   if(uu){try{localStorage.setItem('tayar_mode_'+uu,tab==='indep'?'indep':'captain')}catch(e){}}
   }
   try{
    var raw=localStorage.getItem(TMP);
