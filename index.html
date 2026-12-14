@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-14-110 -->
+<!-- TYBU-2026-12-14-111 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
@@ -588,6 +588,10 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h3l5 4V5L7 9z"/><path d="M17 8a5 5 0 0 1 0 8"/></svg></div><div class="stx"><b>الصوت والاهتزاز</b></div><select id="stSnd" class="ssel"><option value="1">شغال</option><option value="0">مقفول</option></select></div>
 <div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg></div><div class="stx"><b>تنبيهات النظام</b></div><select id="stNt" class="ssel"><option value="1">شغالة</option><option value="0">موقوفة</option></select></div>
 <div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></div><div class="stx"><b>أوقات هادية</b><small>مفيش صوت ولا اهتزاز في الوقت ده</small></div><div class="stq"><input type="time" id="stQFrom" value="00:00"><span>←</span><input type="time" id="stQTo" value="07:00"></div></div>
+</div>
+<div class="sgrp" id="stPerm" style="display:none"><div class="sgt">الأذونات</div>
+<div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="12" height="12" rx="2"/><path d="M9 21h12V9"/></svg></div><div class="stx"><b>الظهور فوق التطبيقات</b><small id="stOvS">—</small></div><button class="btn s sbtn" id="stOvB">فتح</button></div>
+<div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h3l5 4V5L7 9z"/><path d="M17 8a5 5 0 0 1 0 8"/></svg></div><div class="stx"><b>الإشعارات بملء الشاشة</b><small id="stFsS">—</small></div><button class="btn s sbtn" id="stFsB">فتح</button></div>
 </div>
 <div class="sgrp"><div class="sgt">الحساب</div>
 <div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v4"/></svg></div><div class="stx"><b>تغيير كلمة السر</b></div><button class="btn s sbtn" id="stPw">تغيير</button></div>
@@ -1245,7 +1249,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-14-110';
+var BUILD='TYBU-2026-12-14-111';
 var SND=localStorage.getItem('tayar_snd')!=='0';
 var NT=localStorage.getItem('tayar_nt')!=='0';
 function openSettings(){
@@ -1253,7 +1257,23 @@ function openSettings(){
  $('stTheme').value=TH;$('stSnd').value=SND?'1':'0';$('stNt').value=NT?'1':'0';
  $('stVer').textContent='نسخة الصفحة: '+BUILD;
  rtSet(RT.state);
+ permRefresh();
  $('cf').classList.add('on')}
+function permRefresh(){
+ var g=$('stPerm');if(!g)return;
+ var N=window.TayarNative;
+ if(!N||typeof N.overlay!=='function'){g.style.display='none';return}
+ g.style.display='';
+ var o=true,f=true;
+ try{o=N.overlay()!==false}catch(e){}
+ try{f=(typeof N.fsi==='function')?N.fsi()!==false:(window.TAYAR_FSI!==false)}catch(e){}
+ if($('stOvS'))$('stOvS').textContent=o?'مفعّل ✓':'مش مفعّل — دوس فتح واسمح';
+ if($('stOvB'))$('stOvB').textContent=o?'تم':'فتح';
+ if($('stFsS'))$('stFsS').textContent=f?'مفعّل ✓':'مش مفعّل — دوس فتح واسمح';
+ if($('stFsB'))$('stFsB').textContent=f?'تم':'فتح'}
+try{if($('stOvB'))$('stOvB').onclick=function(){try{window.TayarNative.overlaySettings()}catch(e){}};
+ if($('stFsB'))$('stFsB').onclick=function(){try{window.TayarNative.fsiSettings()}catch(e){}};
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(permRefresh,400)})}catch(e){}
 
 /* ===== صورة الكابتن ===== */
 function paintAv(u){

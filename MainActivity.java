@@ -43,6 +43,51 @@ public class MainActivity extends BridgeActivity {
         public void clearOrder() {
             pendingOrder = null;
         }
+
+        /* صلاحية «الظهور فوق التطبيقات»: بنقراها وبنفتح شاشتها من الإعدادات */
+        @JavascriptInterface
+        public boolean overlay() {
+            try {
+                if (Build.VERSION.SDK_INT < 23) return true;
+                return Settings.canDrawOverlays(MainActivity.this);
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public void overlaySettings() {
+            try {
+                startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        Uri.parse("package:" + getPackageName())));
+            } catch (Exception e) {
+                try {
+                    startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION));
+                } catch (Exception ignored) {
+                }
+            }
+        }
+
+        /* إذن «الإشعارات بملء الشاشة» (أندرويد ١٤+): الحالة + شاشتها */
+        @JavascriptInterface
+        public boolean fsi() {
+            return canFullScreen();
+        }
+
+        @JavascriptInterface
+        public void fsiSettings() {
+            try {
+                if (Build.VERSION.SDK_INT >= 34) {
+                    startActivity(new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
+                            Uri.parse("package:" + getPackageName())));
+                } else {
+                    Intent i = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+                    i.putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+                    startActivity(i);
+                }
+            } catch (Exception ignored) {
+            }
+        }
     }
 
     @Override
