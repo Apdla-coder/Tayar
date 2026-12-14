@@ -507,6 +507,21 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .sect #fltBtn{margin-inline-start:auto;width:auto;height:28px;border-radius:999px;padding:0 11px;font-size:11px;font-weight:800;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--br);background:var(--card);color:var(--tx)}
 .sect #fltBtn span{font-size:12px;line-height:1}
 #cf .pn{max-height:88vh;overflow:auto;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.sg2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.scard{background:var(--bg);border:1px solid var(--br);border-radius:14px;padding:10px 12px}
+.scard span{display:block;font-size:11px;color:var(--mu);font-weight:700}
+.scard b{display:block;font-size:20px;font-weight:900;margin-top:2px}
+.scard i{display:block;font-style:normal;font-size:10px;color:var(--mu);margin-top:2px}
+.scard.big{grid-column:1/-1;background:linear-gradient(135deg,#FF8A3D,#FF5A1F);border-color:transparent}
+.scard.big span{color:#ffe6d6}.scard.big b{color:#fff;font-size:26px}
+.sline{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--br);font-size:12.5px}
+.sline:first-of-type{border-top:0}
+.sline b{font-weight:800}
+.sline span{color:var(--mu);font-weight:700}
+.sline.tot{border-top:1px solid var(--pr)}
+.sline.tot b,.sline.tot span{color:var(--pr)}
+.smut{color:var(--mu);font-size:12px;padding:4px 0}
+#expb{display:block!important;width:calc(100% - 32px)!important;margin:0 16px 12px!important}
 .sgrp{background:var(--card);border:1px solid var(--br);border-radius:16px;margin:0 0 12px;overflow:hidden}
 .sgt{font-size:11px;font-weight:800;color:var(--mu);padding:10px 14px 2px}
 .srow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--br)}
@@ -545,7 +560,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <div id="dl"></div>
 </div>
 <div id="vs" hidden><div class="stats" id="stats"></div>
-<div class="skCard"><div class="skHd" style="margin:0 0 10px"><b>أوردرات الأسبوع</b><span class="sub">السبت ← الجمعة</span></div><div class="bars" id="bars"></div></div><div class="skBest" id="skBest"></div>
+
 <div id="shl"></div></div>
 <div id="ptr" style="position:fixed;top:0;left:0;right:0;display:flex;justify-content:center;pointer-events:none;z-index:60;transform:translateY(-46px);transition:transform .18s"><span style="background:var(--card);border:1px solid var(--br);color:var(--mu);border-radius:999px;padding:7px 16px;font-size:12px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.12)">اسحب للتحديث</span></div>
 <div class="dev" style="padding:18px 16px 0">تم تطوير طيّار بنها بواسطة شركة العبد للبرمجيات</div>
@@ -909,22 +924,82 @@ function renderMine(){
  if($('dl'))$('dl').innerHTML=h;
  if($('dlRow')){$('dlRow').className='dlRow'+(DLOPEN?' op':'');$('dlRow').innerHTML='<span>الأوردرات المسلّمة'+(D.length?' · '+D.length:'')+'</span><i class="cv"></i>'}
 }
+function setStatsRange(r){
+ RANGE=r;
+ try{['cur','today','7','30','all'].forEach(function(k){var b=document.querySelector('.fch[data-p="'+k+'"]');if(b)b.classList.toggle('on',k===r)})}catch(e){}
+ try{if($('fltRow'))$('fltRow').hidden=true}catch(e){}
+ try{renderAll()}catch(e){}
+ try{renderStats()}catch(e){}
+}
+function statsBuckets(){
+ var out=[],i,now=new Date();
+ function add(l,from,to){out.push({l:l,v:0,from:from,to:to})}
+ if(RANGE==='today'){
+  for(i=0;i<6;i++){add(String(i*4),new Date(now.getFullYear(),now.getMonth(),now.getDate(),i*4).getTime(),new Date(now.getFullYear(),now.getMonth(),now.getDate(),i*4+4).getTime())}
+ }else if(RANGE==='30'){
+  for(i=3;i>=1;i--){var e=Date.now()-i*7*864e5;add('أسبوع '+(4-i),e-7*864e5,e)}
+ }else{
+  for(i=6;i>=0;i--){var dd=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);add(dd.toLocaleDateString('ar-EG',{weekday:'short'}),dd.getTime(),dd.getTime()+864e5)}
+ }
+ delivered().forEach(function(o){var t=num(o.ts);out.forEach(function(b){if(t>=b.from&&t<b.to)b.v++})});
+ return out;
+}
 function renderStats(){
- var D=delivered(),W=working(),fees=0,net=0;
- D.forEach(function(o){fees+=num(o.fee);net+=num(o.fee)-num(o.comm||commOf(o))});
- $('netV').textContent=n(net)+' ج';
- $('netD').textContent=D.length+' من '+(D.length+W.length);
- var tot=D.length+W.length;
- if($('netBar'))$('netBar').style.width=(tot?Math.round(D.length/tot*100):0)+'%';
- var st=$('stats');
- if(st)st.innerHTML='<div class="skCard"><div class="skHd" style="margin:0 0 10px"><b>ملخص</b></div>'+
-  '<div style="display:flex;gap:8px">'+
-  '<div class="netc" style="flex:1 1 0;min-width:0;padding:8px 6px"><div class="netcT" style="font-size:11px">تم التسليم</div><div class="netcV" style="font-size:18px">'+D.length+'</div></div>'+
-  '<div class="netc" style="flex:1 1 0;min-width:0;padding:8px 6px"><div class="netcT" style="font-size:11px">إجمالي الشحن</div><div class="netcV" style="font-size:18px">'+n(fees)+'</div></div>'+
-  '<div class="netc" style="flex:1 1 0;min-width:0;padding:8px 6px"><div class="netcT" style="font-size:11px">صافي المكسب</div><div class="netcV" style="font-size:18px">'+n(net)+'</div></div>'+
-  '</div><button class="btn" id="expb" style="margin-top:12px">تصدير CSV</button></div>';
- drawBars();
- var e=$('expb');if(e)e.onclick=csv}
+ var D=delivered(),W=working(),C=cancelledL();
+ var fees=0,comm=0;
+ D.forEach(function(o){fees+=num(o.fee);comm+=num(o.comm||commOf(o))});
+ var net=fees-comm,cnt=D.length,avg=cnt?Math.round(net/cnt):0;
+ var tot=cnt+W.length+C.length,rate=tot?Math.round(cnt/tot*100):0;
+ var shops={},zones={};
+ D.forEach(function(o){
+  var nm=((S.rest||{})[String(o.order_id)]||{}).name||'';if(nm)shops[nm]=(shops[nm]||0)+1;
+  var z=String(o.zone||'');if(z)zones[z]=(zones[z]||0)+1});
+ function top3(m){var a=[],k;for(k in m)a.push([k,m[k]]);a.sort(function(x,y){return y[1]-x[1]});return a.slice(0,3)}
+ function rows(a){
+  if(!a.length)return '<div class="smut">مفيش داتا في الفترة دي</div>';
+  return a.map(function(x){return '<div class="sline"><b>'+esc(x[0])+'</b><span>'+n(x[1])+' أوردر</span></div>'}).join('')}
+ var per=RANGE==='today'?'النهارده':(RANGE==='7'?'آخر ٧ أيام':(RANGE==='30'?'آخر ٣٠ يوم':'الشفت الحالي'));
+ var h='';
+ h+='<div class="skCard" style="padding:8px;margin:0 16px 10px"><div style="display:flex;gap:6px">';
+ [['today','النهارده'],['7','الأسبوع'],['30','الشهر']].forEach(function(p){
+  h+='<button type="button" class="fch'+(RANGE===p[0]?' on':'')+'" onclick="setStatsRange(\''+p[0]+'\')" style="flex:1;padding:9px 0;font-size:12.5px">'+p[1]+'</button>'});
+ h+='</div></div>';
+ h+='<div class="skCard"><div class="skHd" style="margin:0 0 8px"><b>الأرقام الأساسية</b><span class="sub">'+per+'</span></div><div class="sg2">';
+ h+='<div class="scard big"><span>صافي المكسب</span><b>'+n(net)+' ج</b></div>';
+ h+='<div class="scard"><span>عدد الأوردرات</span><b>'+n(cnt)+'</b></div>';
+ h+='<div class="scard"><span>متوسط الأوردر</span><b>'+n(avg)+' ج</b></div>';
+ h+='<div class="scard"><span>نسبة التسليم</span><b>'+n(rate)+'%</b><i>'+n(cnt)+' من '+n(tot)+'</i></div>';
+ h+='<div class="scard"><span>ساعات الشفت</span><b id="shH">—</b><i id="shN"></i></div>';
+ h+='</div></div>';
+ h+='<div class="skCard"><div class="skHd" style="margin:0 0 8px"><b>الفلوس</b></div>';
+ h+='<div class="sline"><b>الشحن المحصل</b><span>'+n(fees)+' ج</span></div>';
+ h+='<div class="sline"><b>عمولة طيار</b><span>'+n(comm)+' ج</span></div>';
+ h+='<div class="sline tot"><b>المتبقي معاك</b><span>'+n(net)+' ج</span></div></div>';
+ h+='<div class="skCard"><div class="skHd" style="margin:0 0 10px"><b>الأوردرات في الفترة</b><span class="sub">'+(RANGE==='today'?'كل ٤ ساعات':(RANGE==='30'?'أسبوع بأسبوع':'يوم بيوم'))+'</span></div><div class="bars" id="statsBars"></div></div>';
+ h+='<div class="skCard"><div class="skHd" style="margin:0 0 8px"><b>أفضل المطاعم</b></div>'+rows(top3(shops))+'</div>';
+ h+='<div class="skCard"><div class="skHd" style="margin:0 0 8px"><b>أكتر المناطق</b></div>'+rows(top3(zones))+'</div>';
+ h+='<button class="btn" id="expb" style="display:block!important;margin:0 16px 12px;width:calc(100% - 32px)">تصدير CSV للفترة</button>';
+ h+='<div class="note" id="statsNote" style="margin:0 16px 10px"></div>';
+ var st=$('stats');if(st)st.innerHTML=h;
+ try{
+  var ds=statsBuckets(),mx=1,bb='';
+  ds.forEach(function(x){if(x.v>mx)mx=x.v});
+  ds.forEach(function(x){bb+='<div class="bar">'+x.v+'<i style="height:'+(x.v/mx*70)+'%"></i><small>'+x.l+'</small></div>'});
+  if($('statsBars'))$('statsBars').innerHTML=bb;
+ }catch(e){}
+ try{
+  if(S.shift&&num(S.shift.start_ts)){
+   var hrs=Math.max(0,Math.round((Date.now()-num(S.shift.start_ts))/36e5*10)/10);
+   if($('shH'))$('shH').textContent=n(hrs)+' س';
+   if($('shN'))$('shN').textContent='الشفت الحالي';
+  }else{
+   if($('shH'))$('shH').textContent='—';
+   if($('shN'))$('shN').textContent='مفيش شفت مفتوح';
+  }
+  if($('statsNote'))$('statsNote').textContent='ساعات الشفت بتحسب للشفت المفتوح بس، لأن سجل الشفتات القديمة مش بيتحمّل في التطبيق. باقي الأرقام كلها من الأوردرات الحقيقية للفترة المختارة.';
+ }catch(e){}
+ var e2=$('expb');if(e2)e2.onclick=csv;
+}
 function drawBars(){
  var now=new Date(),sat=new Date(now.getFullYear(),now.getMonth(),now.getDate()-((now.getDay()+1)%7));
  var ds=[],i,d;
