@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-14-130 -->
+<!-- TYBU-2026-12-14-131 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
@@ -896,7 +896,20 @@ var MODE='',RESTS=[];
 function modeSet(m){MODE=(m==='indep')?'indep':'captain';applyMode()}
 function modeKey(){return 'tayar_mode_'+String(S.uid||'')}
 function modeRead(){try{var v=String(localStorage.getItem(modeKey())||'').toLowerCase();if(v==='indep'||v==='captain')return v}catch(e){}return ''}
-function modeWrite(m){try{localStorage.setItem(modeKey(),m==='indep'?'indep':'captain')}catch(e){}}
+function modeWrite(m){
+ var v=(m==='indep')?'indep':'captain';
+ try{localStorage.setItem(modeKey(),v)}catch(e){}
+ modeSaveServer(v)
+}
+function modeSaveServer(v){
+ if(!S.uid)return;
+ try{
+  sb.from('profiles').select('cfg').eq('user_id',S.uid).maybeSingle().then(function(q){
+   var cf=Object.assign({},((q&&q.data&&q.data.cfg)||{}));cf.mode=v;
+   sb.from('profiles').update({cfg:cf,updated_at:new Date().toISOString()}).eq('user_id',S.uid).then(function(){},function(){});
+  },function(){});
+ }catch(e){}
+}
 function cfgMode(){
  var m='';try{m=String((S.cfg&&S.cfg.mode)||'').toLowerCase()}catch(e){}
  if(m==='indep'||m==='independent'||m==='alone')return 'indep';
@@ -1410,7 +1423,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-14-130';
+var BUILD='TYBU-2026-12-14-131';
 var SND=localStorage.getItem('tayar_snd')!=='0';
 var NT=localStorage.getItem('tayar_nt')!=='0';
 function openSettings(){
@@ -1649,10 +1662,15 @@ if($('nSave'))$('nSave').onclick=function(){
  $('sh').classList.remove('on');
  var id=Date.now()*1000+Math.floor(Math.random()*1000);
  ser(async function(){
-  var row={id:id,ts:Date.now(),price:pr,fee:fe,comm:commOf({price:pr,fee:fe}),addr:ad,phone:ph,zone:'',notes:nt,done:false,cancelled:false,user_id:S.uid,shift_id:S.shift.id};
+  var row={id:id,ts:Date.now(),price:pr,fee:fe,comm:commOf({price:pr,fee:fe}),addr:ad,phone:ph,zone:'',notes:nt,done:false,cancelled:false,user_id:S.uid,shift_id:S.shift.id,mode:(MODE==='indep'?'indep':'captain')};
   var r=null;
   try{r=await Promise.race([sb.from('orders').insert(row).select('id'),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])}
   catch(e){r={error:{message:String((e&&e.message)||e)}}}
+  if(r&&r.error&&/mode/i.test(String(r.error.message||''))){
+   delete row.mode;r=null;
+   try{r=await Promise.race([sb.from('orders').insert(row).select('id'),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])}
+   catch(e){r={error:{message:String((e&&e.message)||e)}}}
+  }
   if(r&&r.error){toast('الأوردر ماتحفظش: '+String(r.error.message||r.error),'err',7000);return}
   toast('اتحفظ الأوردر','ok',3000);
   await boot('after-add');
