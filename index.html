@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-14-131 -->
+<!-- TYBU-2026-12-14-132 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
@@ -629,7 +629,7 @@ header small{font-size:10.5px}
 <div class="sgrp"><div class="sgt">الحساب</div>
 <div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v4"/></svg></div><div class="stx"><b>تغيير كلمة السر</b></div><button class="btn s sbtn" id="stPw">تغيير</button></div>
 <div class="srow" id="stLinkRow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6.5 8-6.5S20 17 20 21"/></svg></div><div class="stx"><b>نوع الحساب</b><small>—</small></div><button class="btn s sbtn" id="stMode">تبديل</button></div>
-<div class="srow" id="stRests" style="display:none"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l2-5h14l2 5"/><path d="M4.5 9v11h15V9"/><path d="M9.5 20v-6h5v6"/></svg></div><div class="stx"><b>مطاعمك</b><small>—</small></div></div>
+<div class="srow" id="stRests" style="display:none"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l2-5h14l2 5"/><path d="M4.5 9v11h15V9"/><path d="M9.5 20v-6h5v6"/></svg></div><div class="stx"><b>بتستلم من مطاعم طيّار</b><small>—</small></div></div>
 </div>
 <div class="sgrp"><div class="sgt">الأوردرات والتطبيق</div>
 <div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/></svg></div><div class="stx"><b>تصدير أورداتي CSV</b></div><button class="btn s sbtn" id="stCsv">تصدير</button></div>
@@ -892,7 +892,7 @@ function inRange(o){
 function working(){return S.orders.filter(function(o){return !o.done&&!o.cancelled&&inRange(o)})}
 function delivered(){return S.orders.filter(function(o){return o.done&&!o.cancelled&&inRange(o)})}
 function cancelledL(){return S.orders.filter(function(o){return o.cancelled&&inRange(o)})}
-var MODE='',RESTS=[];
+var MODE='';
 function modeSet(m){MODE=(m==='indep')?'indep':'captain';applyMode()}
 function modeKey(){return 'tayar_mode_'+String(S.uid||'')}
 function modeRead(){try{var v=String(localStorage.getItem(modeKey())||'').toLowerCase();if(v==='indep'||v==='captain')return v}catch(e){}return ''}
@@ -919,23 +919,7 @@ function cfgMode(){
 function modeResolve(){
  var stored=modeRead();
  modeSet(stored||cfgMode()||'captain');
- restLoad();
 }
-function restLoad(){
- if(!S.uid)return;
- try{
-  sb.from('rest_captains').select('*').eq('user_id',S.uid).limit(3).then(function(q){
-   if(!q||q.error||!Array.isArray(q.data))return;
-   try{RESTS=[];for(var i=0;i<q.data.length;i++){var nm=String((q.data[i]&&(q.data[i].office_name||q.data[i].name))||'').trim();if(nm&&RESTS.indexOf(nm)<0)RESTS.push(nm)}}catch(e){}
-   try{applyMode()}catch(e){}
-  },function(){});
- }catch(e){}
-}
-function restNames(){
- var out=[],seen={};
- try{for(var i=0;i<RESTS.length;i++){var a=String(RESTS[i]||'').trim();if(a&&!seen[a]){seen[a]=1;out.push(a)}}}catch(e){}
- try{for(var k in S.rest){var r=S.rest[k];var nm=r&&String(r.name||'').trim();if(nm&&!seen[nm]){seen[nm]=1;out.push(nm)}}}catch(e){}
- return out}
 function applyMode(){
  var cap=MODE==='captain';
  try{
@@ -956,9 +940,11 @@ function applyMode(){
  try{
   var rr=$('stRests');
   if(rr&&MODE){
-   var L=restNames();
-   if(cap&&L.length){rr.style.display='';var s2=rr.querySelector('.stx small');if(s2)s2.textContent=L.join(' · ')}
-   else{rr.style.display='none'}
+   if(cap){
+    rr.style.display='';
+    var s2=rr.querySelector('.stx small');
+    if(s2)s2.textContent='أوردرات أي مطعم في طيّار بتوصلك — مفيش ربط بمطعم معيّن';
+   }else{rr.style.display='none'}
   }
  }catch(e){}
  try{paintHero()}catch(e){}
@@ -1423,7 +1409,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-14-131';
+var BUILD='TYBU-2026-12-14-132';
 var SND=localStorage.getItem('tayar_snd')!=='0';
 var NT=localStorage.getItem('tayar_nt')!=='0';
 function openSettings(){
@@ -2078,13 +2064,7 @@ setTimeout(ofvFsiNotice,4000);setTimeout(ofvFsiNotice,9000);
 function addBtnMode(){
  var b=document.getElementById('add');if(!b)return;
  if(MODE){b.style.display=(MODE==='indep')?'flex':'none';return}
- /* مش معروف من البروفايل: «أوردر جديد» للكابتن المستقل بس، يعني مش موجود في rest_captains */
  b.style.display='none';
- try{
-  Promise.race([sb.from('rest_captains').select('user_id').eq('user_id',S.uid).limit(1),new Promise(function(r){setTimeout(function(){r({error:{message:'timeout'}})},8000)})]).then(function(q){
-   if(q&&!q.error&&Array.isArray(q.data)){b.style.display=q.data.length?'none':'flex'}
-  },function(){});
- }catch(e){}
 }
 (function(){
  try{
