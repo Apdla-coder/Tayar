@@ -20,7 +20,7 @@
 
  var refreshing=null,kicked=false,checking=false,lastCheck=0;
 
- function tok(){try{return localStorage.getItem(TKEY)||''}catch(e){return ''}}
+ function tok(){try{return localStorage.getItem('tayar_ptok')||localStorage.getItem(TKEY)||''}catch(e){return ''}}
  function wipe(){
   try{localStorage.removeItem(SK)}catch(e){}
   try{localStorage.removeItem(TKEY)}catch(e){}
@@ -64,9 +64,33 @@
   }catch(e){return false}
  }
  var refused='';
+ function roleOf(sess){
+  return Promise.resolve().then(function(){
+   if(!sess||!sess.user||!sess.user.id)return '';
+   var errs=0;
+   return client.from('platform_admins').select('user_id').eq('user_id',sess.user.id).limit(1).then(function(pa){
+    if(pa&&!pa.error&&(pa.data||[]).length)return 'sa';
+    if(pa&&pa.error)errs++;
+    return client.from('office_members').select('office_id,role,status,offices(kind)').eq('user_id',sess.user.id).eq('status','active').limit(5).then(function(om){
+     if(om&&om.error)errs++;
+     var rows=(om&&!om.error&&om.data)||[];
+     for(var i=0;i<rows.length;i++){var k=(rows[i].offices&&rows[i].offices.kind)||'';if(k==='restaurant')return 'rest'}
+     if(rows.length)return 'admin';
+     return errs>=2?'':'cap';
+    },function(){return errs>=1?'':'cap'});
+   },function(){return ''});
+  }).catch(function(){return ''});
+ }
  function checkRole(sess){
-  /* الدالة القديمة كانت بتنادي دالة مش موجودة؛ التعطيل مقفول لحد ما تتعمل صح */
-  return;
+  if(!sess||kicked)return Promise.resolve(false);
+  var now=Date.now();if(now-lastCheck<8000)return Promise.resolve(false);lastCheck=now;
+  return roleOf(sess).then(function(got){
+   if(!got)return false;
+   if(got===ROLE||got==='sa'||ROLE==='quick')return false;
+   var h=HOME[got];
+   if(!h)return false;
+   return goHome(got,sess);
+  }).catch(function(){return false});
  }
 
  var _f=window.fetch;

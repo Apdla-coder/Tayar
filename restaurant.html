@@ -298,9 +298,9 @@ function arMsg(m){
  return 'حصلت مشكلة، جرّب تاني';
 }
 function toast(m,k,onTap){m=arMsg(m);var d=document.createElement('div');d.className='tst '+(k||'');d.textContent=m;if(onTap){d.style.cursor='pointer';d.onclick=function(){try{onTap()}catch(e){};try{d.remove()}catch(e){}}}$('ty').appendChild(d);setTimeout(function(){d.classList.add('on')},10);setTimeout(function(){d.classList.remove('on');setTimeout(function(){d.remove()},300)},onTap?6000:3600)}
-function theme(){var m=localStorage.getItem('tayar_rest_theme')||'auto';
+function theme(){var m=localStorage.getItem('tayar_rest_theme')||localStorage.getItem('tayar_theme')||'auto';
  if(m==='auto')document.documentElement.removeAttribute('data-t');else document.documentElement.setAttribute('data-t',m)}
-function flipTheme(){var cur=localStorage.getItem('tayar_rest_theme')||'auto';var nxt=cur==='dark'?'light':'dark';localStorage.setItem('tayar_rest_theme',nxt);theme();toast(nxt==='dark'?'الوضع الليلي':'الوضع النهاري','ok')}
+function flipTheme(){var cur=localStorage.getItem('tayar_rest_theme')||localStorage.getItem('tayar_theme')||'auto';var nxt=cur==='dark'?'light':'dark';localStorage.setItem('tayar_rest_theme',nxt);try{localStorage.setItem('tayar_theme',nxt)}catch(e){}theme();toast(nxt==='dark'?'الوضع الليلي':'الوضع النهاري','ok')}
 theme();
 
 var ST={new:{t:'بندور على كابتن',c:'pw'},assigned:{t:'الكابتن جاي يستلم',c:'pw'},picked:{t:'في الطريق للعميل',c:'pw'},done:{t:'اتسلّم',c:'pg'},cancelled:{t:'ملغي',c:'pd'}};
@@ -880,5 +880,6 @@ TN.audience=function(t,r){return (TN.EVENTS[t]&&TN.EVENTS[t].indexOf('restaurant
 <script>window.TAYAR_BARS={veilPe:true,markMs:3000,clearOnOff:true};</script>
 <script src="tayar-bars.js?v=2026-12-12-b"></script>
 
+<script src="push-register.js?v=roles"></script>
 </body>
 </html>

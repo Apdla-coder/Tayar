@@ -1,10 +1,16 @@
 (function(){
  var SENT={tok:null,uid:null};
  var HOOKED=false;
+ function uidOf(){
+  try{if(typeof S!=='undefined'&&S&&S.uid)return S.uid}catch(e){}
+  try{if(typeof uid!=='undefined'&&uid)return uid}catch(e){}
+  try{if(window.ME&&(ME.user_id||ME.id))return ME.user_id||ME.id}catch(e){}
+  return null;
+ }
  function log(kind,detail){
   try{
    if(typeof sb==='undefined'||!sb)return;
-   var uid=(typeof S!=='undefined'&&S&&S.uid)?S.uid:null;
+   var uid=uidOf();
    sb.from('app_debug').insert({user_id:uid,kind:kind,detail:String(detail||'').slice(0,500),ua:String(navigator.userAgent||'').slice(0,200)}).then(function(){},function(){});
   }catch(e){}
  }
@@ -20,7 +26,7 @@
  function save(){
   if(window.TAYAR_OFF)return;
   if(!TOK||typeof sb==='undefined'||!sb)return;
-  var uid=(typeof S!=='undefined'&&S&&S.uid)?S.uid:null;
+  var uid=uidOf();
   if(!uid)return;
   if(SENT.tok===TOK&&SENT.uid===uid)return;
   SENT.tok=TOK;SENT.uid=uid;
