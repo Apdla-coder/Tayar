@@ -521,7 +521,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .sline.tot{border-top:1px solid var(--pr)}
 .sline.tot b,.sline.tot span{color:var(--pr)}
 .smut{color:var(--mu);font-size:12px;padding:4px 0}
-#expb{display:block!important;width:calc(100% - 32px)!important;margin:0 16px 12px!important}
+#expb{display:block!important;grid-column:1/-1!important;width:100%!important;margin:0 0 14px!important;box-sizing:border-box}
 .sgrp{background:var(--card);border:1px solid var(--br);border-radius:16px;margin:0 0 12px;overflow:hidden}
 .sgt{font-size:11px;font-weight:800;color:var(--mu);padding:10px 14px 2px}
 .srow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--br)}
@@ -970,7 +970,7 @@ function renderStats(){
  h+='<div class="scard"><span>متوسط الأوردر</span><b>'+n(avg)+' ج</b></div>';
  h+='<div class="scard"><span>نسبة التسليم</span><b>'+n(rate)+'%</b><i>'+n(cnt)+' من '+n(tot)+'</i></div>';
  h+='<div class="scard"><span>ساعات الشفت</span><b id="shH">—</b><i id="shN"></i></div>';
- h+='</div></div>';
+ h+='</div><div class="smut" style="margin-top:9px;font-size:11px;line-height:1.55">ساعات الشفت بتحسب للشفت المفتوح بس، لأن سجل الشفتات القديمة مش بيتحمّل في التطبيق. باقي الأرقام كلها من الأوردرات الحقيقية للفترة المختارة.</div></div>';
  h+='<div class="skCard"><div class="skHd" style="margin:0 0 8px"><b>الفلوس</b></div>';
  h+='<div class="sline"><b>الشحن المحصل</b><span>'+n(fees)+' ج</span></div>';
  h+='<div class="sline"><b>عمولة طيار</b><span>'+n(comm)+' ج</span></div>';
@@ -978,8 +978,8 @@ function renderStats(){
  h+='<div class="skCard"><div class="skHd" style="margin:0 0 10px"><b>الأوردرات في الفترة</b><span class="sub">'+(RANGE==='today'?'كل ٤ ساعات':(RANGE==='30'?'أسبوع بأسبوع':'يوم بيوم'))+'</span></div><div class="bars" id="statsBars"></div></div>';
  h+='<div class="skCard"><div class="skHd" style="margin:0 0 8px"><b>أفضل المطاعم</b></div>'+rows(top3(shops))+'</div>';
  h+='<div class="skCard"><div class="skHd" style="margin:0 0 8px"><b>أكتر المناطق</b></div>'+rows(top3(zones))+'</div>';
- h+='<button class="btn" id="expb" style="display:block!important;margin:0 16px 12px;width:calc(100% - 32px)">تصدير CSV للفترة</button>';
- h+='<div class="note" id="statsNote" style="margin:0 16px 10px"></div>';
+ h+='<button class="btn" id="expb" style="display:block!important;grid-column:1/-1!important;margin:0 0 14px;width:100%;box-sizing:border-box">تصدير CSV للفترة</button>';
+
  var st=$('stats');if(st)st.innerHTML=h;
  try{
   var ds=statsBuckets(),mx=1,bb='';
@@ -996,7 +996,6 @@ function renderStats(){
    if($('shH'))$('shH').textContent='—';
    if($('shN'))$('shN').textContent='مفيش شفت مفتوح';
   }
-  if($('statsNote'))$('statsNote').textContent='ساعات الشفت بتحسب للشفت المفتوح بس، لأن سجل الشفتات القديمة مش بيتحمّل في التطبيق. باقي الأرقام كلها من الأوردرات الحقيقية للفترة المختارة.';
  }catch(e){}
  var e2=$('expb');if(e2)e2.onclick=csv;
 }
