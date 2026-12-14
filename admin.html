@@ -119,7 +119,7 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <!-- دخول -->
 <div class="sh on" id="lg"><div class="pn">
 <h3>🏪 لوحة المكتب</h3>
-<div class="note" style="margin:0 0 6px">الصفحة دي لصاحب المكتب اللي بيدير كباتنه وأوردراتهم. لو انت كابتن، ادخل من تطبيق الكابتن. ولو صاحب مطعم، ادخل من صفحة المطعم.</div>
+<div class="note" style="margin:0 0 6px">الصفحة دي لحساب المكتب: فريقه وأوردراته. الكباتن بيدخلوا من تطبيق الكابتن، وكل كابتن طيّار بيستلم من أي مطعم مشترك.</div>
 <label>رقم الموبايل (أو الإيميل لو حسابك قديم)</label>
 <input id="em" type="text" dir="ltr" autocomplete="username" placeholder="01xxxxxxxxx">
 <label>كلمة السر</label>
@@ -188,13 +188,13 @@ button,a,input,select,label,.tabs,.vt{touch-action:manipulation}
 <div id="vCaptains" hidden>
   <h2 id="capH">الكباتن</h2>
   <div id="capList"></div>
-  <div style="padding:0 16px"><button class="btn" id="quickInvite">➕ اعمل كود دعوة لكابتن</button></div>
+  <div style="padding:0 16px"><button class="btn" id="quickInvite">➕ اعمل كود دعوة لفريق المكتب</button></div>
 </div>
 <div id="vCodes" hidden>
   <div style="padding:0 16px 4px">
     <h2 style="margin-inline:0">كود دعوة جديد</h2>
     <div class="row">
-      <div><label>نوع الحساب</label><select id="cRole"><option value="captain">كابتن</option><option value="admin">أدمن مساعد</option></select></div>
+      <div><label>نوع الحساب</label><select id="cRole"><option value="admin">أدمن مساعد</option></select></div>
       <div><label>عدد الاستخدامات</label><input id="cUses" type="number" inputmode="numeric" placeholder="بلا حد"></div>
     </div>
     <label>صلاحية الكود (أيام)</label>
@@ -404,7 +404,7 @@ async function start(){
  if(!adm){
    $('app').hidden=true;$('setup').classList.add('on');
    $('setupNote').textContent=rows.length
-     ? 'حسابك مسجل كابتن في '+(rows[0].offices&&rows[0].offices.name?rows[0].offices.name:'مكتب')+'. تقدر تدخل بكود دعوة أدمن، أو تفتح تطبيق الكابتن.'
+     ? 'الحساب ده حساب كابتن — افتح تطبيق الكابتن. لو انت من فريق المكتب، ادخل بكود دعوة الأدمن.'
      : 'حسابك لسه مش مربوط بمكتب. المكاتب والمطاعم بتتعمل من إدارة طيّار بنها. لو معاك كود دعوة أدمن ادخله هنا، أو كلّمنا على واتساب.';
    return;
  }
@@ -669,7 +669,7 @@ async function paintCodes(){
  }).join(''):empty('🎟️','مفيش أكواد لسه','اعمل كود من فوق وابعته للكابتن');
 }
 async function createCode(role,maxUses,days){
- var row={code:newCode(),office_id:office.id,role:role||'captain',active:true};
+ var row={code:newCode(),office_id:office.id,role:role||'admin',active:true};
  if(maxUses)row.max_uses=+maxUses;
  if(days)row.expires_at=new Date(Date.now()+(+days)*864e5).toISOString();
  var r=await sb.from('office_invites').insert(row).select().single();
@@ -680,17 +680,17 @@ $('cNew').onclick=async function(){
  $('cMsg').textContent='بنعمل الكود...';
  var sp=spinOn($('cNew')),res;try{res=await createCode($('cRole').value,$('cUses').value,$('cDays').value)}finally{sp()}
  if(res.error){$('cMsg').textContent='مش عارف أعمل الكود: '+res.error;return}
- $('cMsg').innerHTML='الكود: <b dir="ltr">'+esc(res.code)+'</b> — ابعته للكابتن يدخله من ⚙️ → "اربط حسابي بمكتب".';
+ $('cMsg').innerHTML='الكود: <b dir="ltr">'+esc(res.code)+'</b> — ابعته لفريق مكتبك، ويدخل بيه من صفحة دخول المكتب.';
  $('cUses').value='';$('cDays').value='';
  await paintCodes();
 };
 $('quickInvite').onclick=async function(){
  var sp=spinOn(this);this.disabled=true;
- var res;try{res=await createCode('captain','','')}finally{sp();this.disabled=false}
+ var res;try{res=await createCode('admin','','')}finally{sp();this.disabled=false}
  if(res.error){TY.toast('مش عارف أعمل الكود: '+res.error,'err',4000);return}
  tab='codes';paint();
  try{await navigator.clipboard.writeText(res.code)}catch(e){}
- TY.alert({icon:'🎟️',kind:'info',title:'كود الدعوة جاهز',code:res.code,text:'ابعته للكابتن، وهو يدخله من تطبيق الكابتن: ⚙️ → «اربط حسابي بمكتب».',ok:'تم'});
+ TY.alert({icon:'🎟️',kind:'info',title:'كود الدعوة جاهز',code:res.code,text:'ابعته لفريق مكتبك، ويدخل بيه من صفحة دخول المكتب بالكود.',ok:'تم'});
 };
 document.addEventListener('click',async function(e){
  var cp=e.target.getAttribute&&e.target.getAttribute('data-cp');

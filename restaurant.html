@@ -707,7 +707,7 @@ function openOrder(id){
  }
  var cap=r.cap_name?'<div class="card"><div style="display:flex;align-items:center;gap:10px"><div style="width:42px;height:42px;border-radius:50%;font-size:19px;background:linear-gradient(135deg,#FF8A3D,#FF5A1F);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900">'+esc(r.cap_name.charAt(0))+'</div><div><b>'+esc(r.cap_name)+'</b><div class="sub" style="text-align:right">كابتن طيّار</div></div></div>'+
   '<div class="mini"><a class="bl" href="tel:'+esc(r.cap_phone)+'">اتصال</a><a class="wa" href="https://wa.me/2'+esc(r.cap_phone)+'" target="_blank" rel="noopener">واتساب</a></div></div>':'';
- var note='<div class="note" style="margin:0 0 12px">الشاشة دي للحالة بس. أي تعديل أو مشكلة في الطلب بيتعملوا من مكتب طيّار.</div>';
+ var note='<div class="note" style="margin:0 0 12px">الشاشة دي للحالة بس. أي تعديل أو مشكلة في الطلب بيتعملوا من إدارة طيّار.</div>';
  $('shBody').innerHTML='<h3>طلب '+r.id+' · '+esc(r.zone||'')+'</h3>'+
   '<div class="hero"><h2>'+head+'</h2><p>'+sub+'</p></div>'+
   note+'<div class="card">'+steps(r)+'</div>'+rotBox(r)+why+cap+

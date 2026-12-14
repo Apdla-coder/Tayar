@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-14-133 -->
+<!-- TYBU-2026-12-14-134 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
@@ -1183,7 +1183,7 @@ function renderAnn(){
  var t='';
  try{
   var open=S.orders.filter(function(o){return !o.done&&!o.cancelled}).length;
-  if(S.blocked){t='حسابك موقوف — كلم المكتب'}
+  if(S.blocked){t='حسابك موقوف — كلم إدارة طيّار'}
   else if(open>0){t='عندك '+n(open)+' أوردر لسه مفتوح — كمّل عليه'}
   else if(S.shift&&num(S.shift.start_ts)){t='الشفت شغال من '+tm(S.shift.start_ts)+' — مستنيين أوردر جديد'}
  }catch(e){}
@@ -1409,7 +1409,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-14-133';
+var BUILD='TYBU-2026-12-14-134';
 var SND=localStorage.getItem('tayar_snd')!=='0';
 var NT=localStorage.getItem('tayar_nt')!=='0';
 function openSettings(){
