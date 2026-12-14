@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-14-114 -->
+<!-- TYBU-2026-12-14-115 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
@@ -541,7 +541,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 </style>
 <style>
 /* ===== announcement strip above the header + a bigger header ===== */
-#ann{display:none;align-items:center;justify-content:center;gap:7px;min-height:calc(34px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 14px 0;background:linear-gradient(90deg,#ff6b1a,#ff9350);color:#fff;font-size:12px;font-weight:800;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 10px rgba(255,107,26,.28)}
+#ann{display:none;align-items:center;justify-content:center;gap:7px;min-height:34px;height:34px;padding:0 14px;background:linear-gradient(90deg,#ff6b1a,#ff9350);color:#fff;font-size:12px;font-weight:800;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 10px rgba(255,107,26,.28)}
 #ann.on{display:flex}
 body.noann{padding-top:env(safe-area-inset-top,0px)}
 #ann .adot{width:6px;height:6px;border-radius:50%;background:#fff;flex:none;animation:adot 1.5s ease-in-out infinite}
@@ -1308,7 +1308,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-14-114';
+var BUILD='TYBU-2026-12-14-115';
 var SND=localStorage.getItem('tayar_snd')!=='0';
 var NT=localStorage.getItem('tayar_nt')!=='0';
 function openSettings(){
