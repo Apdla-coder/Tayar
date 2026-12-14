@@ -517,7 +517,8 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .stx b{display:block;font-size:13px;font-weight:800}
 .stx small{display:block;font-size:10.5px;color:var(--mu);margin-top:2px}
 .sbtn{margin:0!important;width:auto!important;flex:0 0 auto;padding:8px 12px!important;font-size:11.5px!important;border-radius:10px!important;text-decoration:none;text-align:center;border:1px solid var(--br)!important;background:var(--bg)!important;color:var(--tx)!important;font-weight:800!important}
-.sInp{margin:4px 0 0!important;padding:6px 10px!important;font-size:13px!important;border-radius:10px!important}
+.sInp{margin:0!important;padding:7px 10px!important;font-size:13px!important;border-radius:10px!important;color:var(--tx)!important;background:var(--bg)!important;border:1px solid var(--br)!important}
+.sName{width:128px;flex:0 0 auto;text-align:right}
 .ssel{margin:0!important;width:auto!important;max-width:130px;padding:7px 10px!important;font-size:12px!important;border-radius:10px!important}
 .stq{display:flex;align-items:center;gap:4px;flex:none}
 .stq input{margin:0!important;width:74px;padding:6px 5px!important;font-size:11.5px!important;border-radius:9px!important;direction:ltr}
@@ -563,8 +564,8 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <div class="sh" id="cf"><div class="pn">
 <h3>الإعدادات</h3>
 <div class="sgrp">
-<div class="srow"><div class="av" id="stAv" style="width:40px;height:40px;flex:none">👤</div><div class="stx"><b>اسم الكابتن</b><input id="stName" class="sInp" placeholder="اسمك"></div></div>
-<div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="12" cy="12" r="3.2"/></svg></div><div class="stx"><b>صورة البروفايل</b><small>بتظهر للكابتن في شاشته</small></div><button class="btn s sbtn" id="stPhoto">غيّر الصورة</button></div>
+<div class="srow"><div class="sic">✎</div><div class="stx"><b>اسم الكابتن</b></div><input id="stName" class="sInp sName" placeholder="اسمك"></div>
+<div class="srow"><div class="av" id="stAv" style="width:40px;height:40px;flex:none">👤</div><div class="stx"><b>صورة البروفايل</b><small>بتظهر للكابتن في شاشته</small></div><button class="btn s sbtn" id="stPhoto">غيّر الصورة</button></div>
 <input type="file" id="stFile" accept="image/*" hidden>
 </div>
 <div class="sgrp"><div class="sgt">الشكل والتنبيهات</div>
@@ -1750,7 +1751,14 @@ function addBtnMode(){
  var b=document.getElementById('add');if(!b)return;
  var m='';try{m=(S&&S.cfg&&S.cfg.mode)?String(S.cfg.mode):''}catch(e){}
  if(m&&m!=='indep'){b.style.display='none';return}
- b.style.display='flex'
+ if(m==='indep'){b.style.display='flex';return}
+ /* مش معروف من البروفايل: «أوردر جديد» للكابتن المستقل بس، يعني مش موجود في rest_captains */
+ b.style.display='none';
+ try{
+  Promise.race([sb.from('rest_captains').select('user_id').eq('user_id',S.uid).limit(1),new Promise(function(r){setTimeout(function(){r({error:{message:'timeout'}})},8000)})]).then(function(q){
+   if(q&&!q.error&&Array.isArray(q.data)){b.style.display=q.data.length?'none':'flex'}
+  },function(){});
+ }catch(e){}
 }
 (function(){
  try{
