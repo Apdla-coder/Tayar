@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-14-123 -->
+<!-- TYBU-2026-12-14-124 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
@@ -893,19 +893,23 @@ function delivered(){return S.orders.filter(function(o){return o.done&&!o.cancel
 function cancelledL(){return S.orders.filter(function(o){return o.cancelled&&inRange(o)})}
 var MODE='',RESTS=[];
 function modeSet(m){MODE=(m==='indep')?'indep':'captain';applyMode()}
-function modeResolve(){
+function cfgMode(){
  var m='';try{m=String((S.cfg&&S.cfg.mode)||'').toLowerCase()}catch(e){}
- if(m==='indep'||m==='independent'||m==='alone'){modeSet('indep');return}
- if(m==='captain'||m==='rest'||m==='restaurant'||m==='office'||m==='linked'){modeSet('captain');return}
- /* مش معروف: كابتن مطاعم لو له صف في rest_captains، غير كده مستقل — والافتراضي وقت أي عطل كابتن مطاعم (العمولة زي ما هي) */
- if(!S.uid){modeSet('captain');return}
+ if(m==='indep'||m==='independent'||m==='alone')return 'indep';
+ if(m==='captain'||m==='rest'||m==='restaurant'||m==='office'||m==='linked')return 'captain';
+ return ''
+}
+function modeResolve(){
+ function fail(){modeSet(cfgMode()||'captain')}
+ if(!S.uid){modeSet(cfgMode()||'indep');return}
  try{
   sb.from('rest_captains').select('*').eq('user_id',S.uid).limit(3).then(function(q){
-   if(!q||q.error||!Array.isArray(q.data)){modeSet('captain');return}
+   if(!q||q.error||!Array.isArray(q.data)){fail();return}
+   if(!q.data.length){modeSet(cfgMode()||'indep');return}
    try{RESTS=[];for(var i=0;i<q.data.length;i++){var nm=String((q.data[i]&&(q.data[i].office_name||q.data[i].name))||'').trim();if(nm&&RESTS.indexOf(nm)<0)RESTS.push(nm)}}catch(e){}
-   modeSet(q.data.length?'captain':'indep')
-  },function(){modeSet('captain')});
- }catch(e){modeSet('captain')}
+   modeSet('captain')
+  },fail);
+ }catch(e){fail()}
 }
 function restNames(){
  var out=[],seen={};
@@ -1384,7 +1388,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-14-123';
+var BUILD='TYBU-2026-12-14-124';
 var SND=localStorage.getItem('tayar_snd')!=='0';
 var NT=localStorage.getItem('tayar_nt')!=='0';
 function openSettings(){
