@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-14-134 -->
+<!-- TYBU-2026-12-14-135 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
@@ -896,19 +896,24 @@ var MODE='';
 function modeSet(m){MODE=(m==='indep')?'indep':'captain';applyMode()}
 function modeKey(){return 'tayar_mode_'+String(S.uid||'')}
 function modeRead(){try{var v=String(localStorage.getItem(modeKey())||'').toLowerCase();if(v==='indep'||v==='captain')return v}catch(e){}return ''}
-function modeWrite(m){
+function modeWrite(m,quiet){
  var v=(m==='indep')?'indep':'captain';
  try{localStorage.setItem(modeKey(),v)}catch(e){}
- modeSaveServer(v)
+ return modeSetServer(v,quiet)
 }
-function modeSaveServer(v){
- if(!S.uid)return;
- try{
-  sb.from('profiles').select('cfg').eq('user_id',S.uid).maybeSingle().then(function(q){
-   var cf=Object.assign({},((q&&q.data&&q.data.cfg)||{}));cf.mode=v;
-   sb.from('profiles').update({cfg:cf,updated_at:new Date().toISOString()}).eq('user_id',S.uid).then(function(){},function(){});
-  },function(){});
- }catch(e){}
+function modeSetServer(v,quiet){
+ if(!S.uid)return Promise.resolve(false);
+ function call(a){try{return sb.rpc('tayar_set_mode',a)}catch(e){return Promise.reject(e)}}
+ function ok(r){return !!(r&&!r.error)}
+ return call({p_mode:v}).then(function(r){
+  if(ok(r))return true;
+  return call({mode:v}).then(ok,function(){return false});
+ },function(){
+  return call({mode:v}).then(ok,function(){return false});
+ }).then(function(good){
+  if(!good&&!quiet){try{toast('المود اتغيّر على الجهاز بس — السيرفر ماردّش، جرّب تبديل تاني','err',6000)}catch(e){}}
+  return good;
+ });
 }
 function cfgMode(){
  var m='';try{m=String((S.cfg&&S.cfg.mode)||'').toLowerCase()}catch(e){}
@@ -918,7 +923,17 @@ function cfgMode(){
 }
 function modeResolve(){
  var stored=modeRead();
- modeSet(stored||cfgMode()||'captain');
+ if(stored){modeSet(stored);return}
+ if(!S.uid){modeSet(cfgMode()||'captain');return}
+ try{
+  sb.rpc('tayar_my_mode').then(function(r){
+   var d=(r&&!r.error)?r.data:null;
+   var m=(typeof d==='string')?d:String((d&&(d.mode||d.my_mode))||'');
+   m=String(m||'').toLowerCase();
+   if(m==='indep'||m==='captain'){modeSet(m);return}
+   modeSet(cfgMode()||'captain');
+  },function(){modeSet(cfgMode()||'captain')});
+ }catch(e){modeSet(cfgMode()||'captain')}
 }
 function applyMode(){
  var cap=MODE==='captain';
@@ -1409,7 +1424,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-14-134';
+var BUILD='TYBU-2026-12-14-135';
 var SND=localStorage.getItem('tayar_snd')!=='0';
 var NT=localStorage.getItem('tayar_nt')!=='0';
 function openSettings(){
@@ -1523,9 +1538,11 @@ if($('stMode'))$('stMode').onclick=function(){
  modal({title:'تبديل المود',msg:'كابتن مطاعم: أوردرات بتيجي من المطاعم والإدارة من السوبر أدمن. مستقل: بتضيف أوردراتك بنفسك ومفيش عمولة.',pick:['كابتن مطاعم','مستقل'],ok:'بدّل',cancel:true,no:'رجوع',
   onOk:function(v){
    var m=/مستقل/.test(String((v&&v.pick)||''))?'indep':'captain';
-   modeWrite(m);MODE=m;applyMode();
-   toast(m==='indep'?'بقيت مستقل':'بقيت كابتن مطاعم','ok',2500);
-   setTimeout(function(){try{location.reload()}catch(e){}},700)}})};
+   modeWrite(m).then(function(){
+    MODE=m;applyMode();
+    toast(m==='indep'?'بقيت مستقل':'بقيت كابتن مطاعم','ok',2500);
+    setTimeout(function(){try{location.reload()}catch(e){}},700)
+   })}})};
 if($('stCsv'))$('stCsv').onclick=function(){csv()};
 if($('stUpd'))$('stUpd').onclick=function(){
  var b=this;b.disabled=true;b.textContent='بنحدّث…';

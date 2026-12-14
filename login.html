@@ -115,11 +115,9 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:Tajawal,"Segoe UI
    var uu=(r&&r.data&&r.data.user&&r.data.user.id)||'';
    var mv=(tab==='indep')?'indep':'captain';
    if(uu){try{localStorage.setItem('tayar_mode_'+uu,mv)}catch(e){}}
-   try{
-    var pr=null;try{pr=await sb.from('profiles').select('cfg').eq('user_id',uu).maybeSingle()}catch(e){}
-    var cf=Object.assign({},((pr&&pr.data&&pr.data.cfg)||{}));cf.mode=mv;
-    try{await sb.from('profiles').update({cfg:cf,updated_at:new Date().toISOString()}).eq('user_id',uu)}catch(e){}
-   }catch(e){}
+   var mok=false;
+   try{var mr=await sb.rpc('tayar_set_mode',{p_mode:mv});mok=!!(mr&&!mr.error)}catch(e){}
+   if(!mok){try{var mr2=await sb.rpc('tayar_set_mode',{mode:mv});mok=!!(mr2&&!mr2.error)}catch(e){}}
   }
   try{
    var raw=localStorage.getItem(TMP);
