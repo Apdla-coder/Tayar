@@ -6,8 +6,11 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.media.AudioAttributes;
+import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Build;
+import android.provider.Settings;
 
 import androidx.core.app.NotificationCompat;
 
@@ -34,7 +37,25 @@ public class TayarFcmService extends FirebaseMessagingService {
             ch.setBypassDnd(false);
             ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
             ch.setShowBadge(true);
+            try {
+                AudioAttributes aa = new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build();
+                ch.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION), aa);
+            } catch (Exception ignored) {
+            }
             nm.createNotificationChannel(ch);
+        }
+    }
+
+    /* صلاحية «الظهور فوق التطبيقات الأخرى» — لو موجودة بنفتح الشاشة على طول حتى والتطبيق في الخلفية */
+    public static boolean canOverlay(Context c) {
+        try {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return false;
+            return Settings.canDrawOverlays(c);
+        } catch (Exception e) {
+            return false;
         }
     }
 
@@ -58,20 +79,32 @@ public class TayarFcmService extends FirebaseMessagingService {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= PendingIntent.FLAG_IMMUTABLE;
         PendingIntent pi = PendingIntent.getActivity(this, oid == null ? 0 : oid.hashCode(), open, flags);
 
+        boolean cancelled = "order_cancelled".equals(kind);
+
+        /* لو معاه صلاحية الظهور فوق التطبيقات: الشاشة تفتح على طول بدل ما تستنى النظام */
+        if (!cancelled && !MainActivity.visible && canOverlay(this)) {
+            try {
+                startActivity(open);
+                return;
+            } catch (Exception ignored) {
+            }
+        }
+
         NotificationCompat.Builder b = new NotificationCompat.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_tayar)
                 .setContentTitle(title)
                 .setContentText(body)
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
                 .setPriority(NotificationCompat.PRIORITY_MAX)
-                .setCategory("order_cancelled".equals(kind) ? NotificationCompat.CATEGORY_STATUS : NotificationCompat.CATEGORY_CALL)
+                .setCategory(cancelled ? NotificationCompat.CATEGORY_STATUS : NotificationCompat.CATEGORY_CALL)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setAutoCancel(true)
                 .setWhen(System.currentTimeMillis())
                 .setShowWhen(true)
                 .setContentIntent(pi);
 
-        if (!"order_cancelled".equals(kind)) {
+        /* الإشعار اللي بيغطي الشاشة: النظام بيستخدمه لما الشاشة مقفولة أو التطبيق مش قدام المستخدم */
+        if (!cancelled) {
             b.setFullScreenIntent(pi, true);
         }
 

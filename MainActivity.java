@@ -1,6 +1,5 @@
 package com.apdla.tayar;
 
-import android.app.KeyguardManager;
 import android.app.NotificationManager;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -8,7 +7,9 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.view.View;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 
 import com.getcapacitor.BridgeActivity;
 
@@ -17,49 +18,145 @@ public class MainActivity extends BridgeActivity {
     private static final String PREF = "tayar_prefs";
     private static final String ASKED = "fsi_asked";
 
+    /* التطبيق قدام المستخدم ولا لأ — خدمة الإشعارات بتقراها */
+    public static volatile boolean visible = false;
+
+    private String pendingOrder = null;
+
+    /* الجسر بين الصفحة وأندرويد: ملء الشاشة + رقم الأوردر اللي جاي من الإشعار */
+    public class TayarBridge {
+        @JavascriptInterface
+        public void fullscreen(final int on) {
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    applyFullscreen(on == 1);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public String order() {
+            return pendingOrder == null ? "" : pendingOrder;
+        }
+
+        @JavascriptInterface
+        public void clearOrder() {
+            pendingOrder = null;
+        }
+    }
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        if (Build.VERSION.SDK_INT >= 27) {
-            setShowWhenLocked(true);
-            setTurnScreenOn(true);
-        } else {
-            getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
-                    | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
-                    | WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD);
-        }
+        showOverLock();
         super.onCreate(savedInstanceState);
         TayarFcmService.ensureChannel(this);
+        pendingOrder = orderFrom(getIntent());
+        try {
+            if (getBridge() != null && getBridge().getWebView() != null) {
+                getBridge().getWebView().addJavascriptInterface(new TayarBridge(), "TayarNative");
+            }
+        } catch (Exception ignored) {
+        }
         checkFullScreen(true);
-        openOverKeyguard();
+        pushOrder();
     }
 
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
-        openOverKeyguard();
+        showOverLock();
+        String o = orderFrom(intent);
+        if (o != null && o.length() > 0) pendingOrder = o;
+        pushOrder();
     }
 
     @Override
     public void onResume() {
         super.onResume();
+        visible = true;
         checkFullScreen(false);
     }
 
-    private void openOverKeyguard() {
+    @Override
+    public void onPause() {
+        visible = false;
+        super.onPause();
+    }
+
+    /* الشاشة تظهر فوق شاشة القفل وتصحّي الشاشة لو كانت مقفولة */
+    private void showOverLock() {
         try {
-            Intent it = getIntent();
-            if (it == null || it.getData() == null) return;
-            if (String.valueOf(it.getData()).indexOf("order=") < 0) return;
-            KeyguardManager km = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
-            if (km != null && km.isKeyguardLocked()) {
-                if (Build.VERSION.SDK_INT >= 26) {
-                    km.requestDismissKeyguard(this, null);
-                } else {
-                    getWindow().addFlags(WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD);
-                }
+            if (Build.VERSION.SDK_INT >= 27) {
+                setShowWhenLocked(true);
+                setTurnScreenOn(true);
+            } else {
+                getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
+                        | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+                        | WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD);
             }
         } catch (Exception ignored) {
+        }
+    }
+
+    /* شاشة عرض الأوردر بتملى الشاشة كلها: شريط الحالة وشريط التنقل بيختفوا وهي مفتوحة */
+    private void applyFullscreen(boolean on) {
+        try {
+            View dv = getWindow().getDecorView();
+            if (on) {
+                getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+                dv.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+            } else {
+                getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+                dv.setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    /* رقم الأوردر من الإشعار: https://tayarbanha.pages.dev/?order=123 */
+    private String orderFrom(Intent it) {
+        try {
+            if (it == null) return null;
+            Uri u = it.getData();
+            if (u == null) return null;
+            String s = String.valueOf(u);
+            int i = s.indexOf("order=");
+            if (i < 0) return null;
+            String v = s.substring(i + 6);
+            int j = v.indexOf('&');
+            if (j >= 0) v = v.substring(0, j);
+            return v.replace("'", "").replace("\"", "").trim();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /* بنبعت رقم الأوردر للصفحة كذا مرة لحد ما الصفحة تكون جاهزة */
+    private void pushOrder() {
+        final String o = pendingOrder;
+        if (o == null || o.length() == 0) return;
+        final String js = "window.TAYAR_ORDER='" + o + "';(function(){try{if(window.ofvFromPush)window.ofvFromPush(window.TAYAR_ORDER)}catch(e){}})();";
+        int[] delays = new int[]{600, 1500, 3000, 6000, 10000, 16000};
+        for (int k = 0; k < delays.length; k++) {
+            try {
+                if (getBridge() != null && getBridge().getWebView() != null) {
+                    getBridge().getWebView().postDelayed(new Runnable() {
+                        public void run() {
+                            try {
+                                getBridge().getWebView().evaluateJavascript(js, null);
+                            } catch (Exception ignored) {
+                            }
+                        }
+                    }, delays[k]);
+                }
+            } catch (Exception ignored) {
+            }
         }
     }
 
