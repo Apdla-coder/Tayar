@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-14-111 -->
+<!-- TYBU-2026-12-14-112 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
@@ -539,10 +539,28 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .stq input{margin:0!important;width:74px;padding:6px 5px!important;font-size:11.5px!important;border-radius:9px!important;direction:ltr}
 .stq span{color:var(--mu);font-size:11px}
 </style>
+<style>
+/* ===== announcement strip above the header + a bigger header ===== */
+#ann{display:none;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:2px 14px;background:linear-gradient(90deg,#ff6b1a,#ff9350);color:#fff;font-size:12px;font-weight:800;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 10px rgba(255,107,26,.28)}
+#ann.on{display:flex}
+#ann .adot{width:6px;height:6px;border-radius:50%;background:#fff;flex:none;animation:adot 1.5s ease-in-out infinite}
+#ann b{font-weight:900;overflow:hidden;text-overflow:ellipsis}
+@keyframes adot{0%,100%{opacity:.35}50%{opacity:1}}
+header{padding:6px 12px 8px}
+.tlg,.tlg img{width:40px;height:40px}
+.tlg img{border-radius:11px}
+h1{font-size:17px}
+header small{font-size:10.5px}
+.gear,.thb{width:42px;height:42px;border-radius:13px}
+.gear svg,.thb svg{width:20px;height:20px}
+.av{width:42px;height:42px;font-size:16px}
+.logo{width:48px;height:48px}
+</style>
 </head>
 <body>
 
 <div class="boot on" id="boot"><span class="bsp"></span><b>بنجهز حسابك...</b></div>
+<div id="ann" role="status"></div>
 <header><div class="hd"><span class="tlg"><img class="to" src="logo-orange.png" alt="" width="40" height="40"><img class="td" src="logo-dark.png" alt="" width="40" height="40"></span><img id="logo" class="logo" alt="" hidden><div><h1 id="h1">طيّار بنها</h1><small id="dt"></small></div></div><div class="hr"><div class="av" id="av">👤</div><button class="thb gear" id="thb" aria-label="نهاري / ليلي" onclick="toggleTheme()"></button><button class="gear" id="gb" aria-label="الإعدادات"></button></div></header>
 <div class="shb" id="shb"></div>
 <div class="ub web" id="ubw"><div class="ubt"><b>فيه تحديث جديد جاهز</b><span id="ubwt">تحديث خفيف، بياخد ثواني ومش هيمسح حاجة.</span></div><button id="ubwb">حدّث دلوقتي</button><button class="ubx" id="ubwx" type="button" aria-label="بعدين">✕</button></div>
@@ -1027,9 +1045,20 @@ function renderShift(){
  else{$('shb').className='shb';
   $('shb').innerHTML='<div><b>مفيش شفت شغال</b><div class="sub">'+(S.due>0?('عليك '+n(S.due)+' ج عمولة لسه ماتصفّتش — يصفّيها طيّار قبل شفت جديد'):'ابدأ الشفت عشان تسجل أوردرات')+'</div></div>'+
    (S.due>0?'<button class="end" disabled style="opacity:.5">ابدأ الشفت</button>':'<button class="end" data-shift="start">ابدأ الشفت</button>')}}
-function renderAll(){renderShift();renderMine();renderAvail();renderStats();
+function renderAll(){renderShift();renderMine();renderAvail();renderStats();renderAnn();
  if($('h1'))$('h1').textContent=(S.prof&&S.prof.name)?S.prof.name:'طيّار بنها';
  if($('dt'))$('dt').textContent=dtm(Date.now())}
+function renderAnn(){
+ var e=$('ann');if(!e)return;
+ var t='';
+ try{
+  var open=S.orders.filter(function(o){return !o.done&&!o.cancelled}).length;
+  if(S.blocked){t='حسابك موقوف — كلم المكتب'}
+  else if(open>0){t='عندك '+n(open)+' أوردر لسه مفتوح — كمّل عليه'}
+  else if(S.shift&&num(S.shift.start_ts)){t='الشفت شغال من '+tm(S.shift.start_ts)+' — مستنيين أوردر جديد'}
+ }catch(e){}
+ if(t){e.className='on';e.innerHTML='<span class="adot"></span><b>'+esc(t)+'</b>'}
+ else{e.className='';e.innerHTML=''}}
 function csv(){
  var H=['التاريخ','الوقت','رقم العميل','العنوان','سعر الطلب','الشحن','العمولة','صافي المكسب','الحالة'],rows=[H];
  S.orders.filter(inRange).sort(function(a,b){return num(a.ts)-num(b.ts)}).forEach(function(o){
@@ -1249,7 +1278,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-14-111';
+var BUILD='TYBU-2026-12-14-112';
 var SND=localStorage.getItem('tayar_snd')!=='0';
 var NT=localStorage.getItem('tayar_nt')!=='0';
 function openSettings(){
