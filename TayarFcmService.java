@@ -59,6 +59,15 @@ public class TayarFcmService extends FirebaseMessagingService {
         }
     }
 
+    /* الجلسة: إشعارات الأوردرات متتفتحش ولا تظهر لو الجهاز مش مسجل دخول */
+    public static boolean signedIn(Context c) {
+        try {
+            return c.getSharedPreferences("tayar_prefs", Context.MODE_PRIVATE).getBoolean("signed_in", true);
+        } catch (Exception e) {
+            return true;
+        }
+    }
+
     @Override
     public void onMessageReceived(RemoteMessage msg) {
         Map<String, String> d = msg.getData();
@@ -66,6 +75,8 @@ public class TayarFcmService extends FirebaseMessagingService {
         String body = d.get("body");
         String oid = d.get("order_id");
         String kind = d.get("kind");
+        boolean promo = "marketing".equals(kind) || "promo".equals(kind) || "news".equals(kind);
+        if (!promo && !signedIn(this)) return;
         if (title == null || title.isEmpty()) title = "أوردر جديد";
         if (body == null) body = "";
         ensureChannel(this);

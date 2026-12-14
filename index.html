@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-14-119 -->
+<!-- TYBU-2026-12-14-120 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
@@ -951,8 +951,9 @@ function card(o,kind){
  if(o.cancelled){
   sub=rest?'<div class="cMeta">أوردر مطعم — مينفعش يرجع</div>':'<div class="cSub"><button class="mini" data-restore="'+o.id+'">'+ico('undo')+'رجّع الأوردر</button></div>';
  }else{
+  var shut=!!o.done||!!(rj&&(rj.status==='done'||rj.status==='delivered'||rj.status==='closed'||rj.status==='cancelled'));
   var main=kind==='av'?('<button class="dn" data-take="'+o.id+'">'+ico('check')+'استلم الأوردر</button>')
-   :(o.done?(rest?'':('<button class="un" data-undone="'+o.id+'">'+ico('undo')+'تراجع</button>'))
+   :(shut?(rest?'':('<button class="un" data-undone="'+o.id+'">'+ico('undo')+'تراجع</button>'))
    :('<button class="dn" data-done="'+o.id+'">'+ico('check')+'تم التسليم</button>'));
   acts='<div class="cActs">'+main+
    (o.phone?('<a class="ic2" href="tel:'+esc(o.phone)+'" aria-label="اتصال">'+ico('phone')+'</a>'):'')+
@@ -1330,7 +1331,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-14-119';
+var BUILD='TYBU-2026-12-14-120';
 var SND=localStorage.getItem('tayar_snd')!=='0';
 var NT=localStorage.getItem('tayar_nt')!=='0';
 function openSettings(){
@@ -1526,6 +1527,12 @@ if($('stOut'))$('stOut').onclick=function(){
   onOk:function(){$('cf').classList.remove('on');
    ser(async function(){
     try{if(window.TayarPush)await Promise.race([window.TayarPush.del(),new Promise(function(r){setTimeout(r,3000)})])}catch(e){}
+    try{if(window.TayarPush&&window.TayarPush.del)await window.TayarPush.del()}catch(e){}
+    try{if(window.TayarPush&&window.TayarPush.reset)window.TayarPush.reset();if(window.TayarPush&&window.TayarPush.clearTray)window.TayarPush.clearTray()}catch(e){}
+    try{window.TAYAR_OFF=true}catch(e){}
+    try{localStorage.removeItem('tayar_ptok')}catch(e){}
+    try{if(sb&&sb.removeAllChannels)sb.removeAllChannels()}catch(e){}
+    try{if(window.TayarNative&&window.TayarNative.setSignedIn)window.TayarNative.setSignedIn(0)}catch(e){}
     try{await sb.auth.signOut({scope:'local'})}catch(e){}
     try{if(window.TayarPush)window.TayarPush.reset()}catch(e){}
     location.replace('login.html')}).catch(function(){})}})};
@@ -1766,6 +1773,7 @@ async function routeByRole(){
  }
  var b=$('boot');if(b)b.classList.remove('on');
  sessCheck();sessWatch(S.uid);
+ try{if(window.TayarNative&&window.TayarNative.setSignedIn)window.TayarNative.setSignedIn(1)}catch(e){}
  await boot('boot');await loadAvail();subscribe();
  try{if(!localStorage.getItem('tayar_tour2')){TRN=0;tourStep();$('tr').classList.add('on')}}catch(e){}
  try{sb.auth.onAuthStateChange(function(ev,ss){try{if(ss&&ss.access_token&&sb.realtime&&sb.realtime.setAuth)sb.realtime.setAuth(ss.access_token);if(ev==='TOKEN_REFRESHED'&&RT.state!=='متصل'){RT.tries=0;subscribe()}}catch(e){}})}catch(e){}

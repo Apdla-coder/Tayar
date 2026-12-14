@@ -46,6 +46,30 @@ public class MainActivity extends BridgeActivity {
 
         /* صلاحية «الظهور فوق التطبيقات»: بنقراها وبنفتح شاشتها من الإعدادات */
         @JavascriptInterface
+        public void setSignedIn(final int on) {
+            try {
+                getSharedPreferences(PREF, MODE_PRIVATE).edit().putBoolean("signed_in", on == 1).apply();
+            } catch (Exception ignored) {
+            }
+            if (on == 0) {
+                try {
+                    NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                    if (nm != null) nm.cancelAll();
+                } catch (Exception ignored) {
+                }
+            }
+        }
+
+        @JavascriptInterface
+        public boolean signedIn() {
+            try {
+                return getSharedPreferences(PREF, MODE_PRIVATE).getBoolean("signed_in", true);
+            } catch (Exception e) {
+                return true;
+            }
+        }
+
+        @JavascriptInterface
         public void share(final String txt) {
             runOnUiThread(new Runnable() {
                 public void run() {
@@ -201,6 +225,13 @@ public class MainActivity extends BridgeActivity {
     private void pushOrder() {
         final String o = pendingOrder;
         if (o == null || o.length() == 0) return;
+        try {
+            if (!getSharedPreferences(PREF, MODE_PRIVATE).getBoolean("signed_in", true)) {
+                pendingOrder = null;
+                return;
+            }
+        } catch (Exception ignored) {
+        }
         final String js = "window.TAYAR_ORDER='" + o + "';(function(){try{if(window.ofvFromPush)window.ofvFromPush(window.TAYAR_ORDER)}catch(e){}})();";
         int[] delays = new int[]{600, 1500, 3000, 6000, 10000, 16000};
         for (int k = 0; k < delays.length; k++) {

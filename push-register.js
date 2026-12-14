@@ -18,6 +18,7 @@
  try{TOK=localStorage.getItem('tayar_ptok')||null}catch(e){}
 
  function save(){
+  if(window.TAYAR_OFF)return;
   if(!TOK||typeof sb==='undefined'||!sb)return;
   var uid=(typeof S!=='undefined'&&S&&S.uid)?S.uid:null;
   if(!uid)return;
