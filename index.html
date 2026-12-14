@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-14-117 -->
+<!-- TYBU-2026-12-14-119 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
@@ -674,11 +674,6 @@ header small{font-size:10.5px}
 <button class="btn" id="mdOk" style="margin-top:12px">تمام</button>
 <button class="btn s" id="mdNo" style="display:none">رجوع</button>
 </div></div>
-<div class="sh" id="kickSh"><div class="pn">
-<h3>الحساب اتفتح على جهاز تاني</h3>
-<div class="note" style="margin:6px 0 4px">الحساب بيشتغل على جهاز واحد بس. عشان تكمّل على الجهاز ده، سجّل دخول تاني.</div>
-<a class="btn" href="login.html" style="display:block;text-align:center;text-decoration:none">سجّل دخول تاني</a>
-</div></div>
 <div class="sh" id="apkSh"><div class="pn">
 <h3>ثبّت تطبيق طيّار</h3>
 <div class="note" style="margin:6px 0 4px">التطبيق أسرع، وبيوصلك الأوردر على شاشة الموبايل حتى لو الجهاز مقفول.</div>
@@ -1335,7 +1330,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-14-117';
+var BUILD='TYBU-2026-12-14-119';
 var SND=localStorage.getItem('tayar_snd')!=='0';
 var NT=localStorage.getItem('tayar_nt')!=='0';
 function openSettings(){
@@ -1465,11 +1460,12 @@ var DEVICE=(function(){try{var d=localStorage.getItem('tayar_dev');if(!d){d='d'+
 var KICKED=false;
 function sessKick(){
  if(KICKED)return;KICKED=true;
+ var gone=false;
+ function out(){if(gone)return;gone=true;try{location.replace('login.html?kicked=1')}catch(e){}}
  try{localStorage.removeItem('tayar_sess_cap')}catch(e){}
- try{sb.auth.signOut({scope:'local'})}catch(e){}
- try{var a=$('apkSh');if(a)a.classList.remove('on')}catch(e){}
- try{var k=$('kickSh');if(k)k.classList.add('on')}catch(e){}
- setTimeout(function(){try{location.replace('login.html')}catch(e){}},9000)}
+ try{localStorage.setItem('tayar_kicked','1')}catch(e){}
+ try{sb.auth.signOut({scope:'local'}).then(out,out)}catch(e){out()}
+ setTimeout(out,1500)}
 function sessClaim(){
  try{sb.rpc('tayar_sess_claim',{p_device:DEVICE}).then(function(){},function(){})}catch(e){}}
 function sessCheck(){
@@ -1481,7 +1477,16 @@ function sessCheck(){
    if(d.ok===false&&d.state==='other'){sessKick()}
   },function(){});
  }catch(e){}}
-try{document.addEventListener('visibilitychange',function(){if(!document.hidden)sessCheck()})}catch(e){}
+var SESSCH=null;
+function sessWatch(uid){
+ if(SESSCH||!uid)return;
+ try{
+  SESSCH=sb.channel('sess-'+uid).on('postgres_changes',{event:'UPDATE',schema:'public',table:'tayar_sessions',filter:'user_id=eq.'+uid},function(p){
+   try{var d=p&&p.new&&p.new.device;if(d&&d!==DEVICE)sessKick()}catch(e){}
+  }).subscribe();
+ }catch(e){}}
+try{document.addEventListener('visibilitychange',function(){if(!document.hidden){sessCheck();sessWatch(S.uid)}})}catch(e){}
+try{window.addEventListener('focus',function(){sessCheck()})}catch(e){}
 var SHARE_URL='https://tayarbanha.pages.dev/';
 var SHARE_TXT='حمّل تطبيق طيّار بنها وشوف أوردراتك من الموبايل: ';
 function copyText(t,ok){
@@ -1491,9 +1496,14 @@ function taCopy(t,ok){
  try{var a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.top='-1000px';document.body.appendChild(a);a.select();document.execCommand('copy');document.body.removeChild(a);toast(ok||'اتنسخ','ok',2000)}
  catch(e){toast('مش قادر أنسخ، ده اللينك: '+t,'err',7000)}}
 if($('stShare'))$('stShare').onclick=function(){
- var msg=SHARE_TXT+SHARE_URL;
- try{if(navigator.share){navigator.share({title:'تطبيق طيّار بنها',text:SHARE_TXT,url:SHARE_URL}).catch(function(){});return}}catch(e){}
- copyText(SHARE_URL,'اتنسخ لينك التطبيق')};
+ var txt=SHARE_TXT+SHARE_URL,done=false;
+ function viaApp(){try{if(window.TayarNative&&typeof window.TayarNative.share==='function'){window.TayarNative.share(txt);return true}}catch(e){}return false}
+ function viaWeb(cb){try{if(navigator.share){navigator.share({title:'تطبيق طيّار بنها',text:SHARE_TXT,url:SHARE_URL}).then(function(){},function(){cb()});return true}}catch(e){}return false}
+ function copy(){if(done)return;done=true;copyText(SHARE_URL,'اتنسخ لينك التطبيق')}
+ if(window.TayarNative){if(viaApp())return}
+ if(viaWeb(copy))return;
+ if(viaApp())return;
+ copy()};
 if($('gb'))$('gb').onclick=openSettings;
 if($('stX'))$('stX').onclick=function(){$('cf').classList.remove('on')};
 if($('stSave'))$('stSave').onclick=function(){
@@ -1755,11 +1765,12 @@ async function routeByRole(){
   try{if(await routeByRole())return}catch(e){}
  }
  var b=$('boot');if(b)b.classList.remove('on');
- sessCheck();
+ sessCheck();sessWatch(S.uid);
  await boot('boot');await loadAvail();subscribe();
  try{if(!localStorage.getItem('tayar_tour2')){TRN=0;tourStep();$('tr').classList.add('on')}}catch(e){}
  try{sb.auth.onAuthStateChange(function(ev,ss){try{if(ss&&ss.access_token&&sb.realtime&&sb.realtime.setAuth)sb.realtime.setAuth(ss.access_token);if(ev==='TOKEN_REFRESHED'&&RT.state!=='متصل'){RT.tries=0;subscribe()}}catch(e){}})}catch(e){}
-setInterval(function(){if(!document.hidden&&!KICKED){sessCheck();boot('timer');if(!POLLT)loadAvail()}},60000)})();
+setInterval(function(){if(!document.hidden&&!KICKED)sessCheck()},12000)
+setInterval(function(){if(!document.hidden&&!KICKED){boot('timer');if(!POLLT)loadAvail()}},60000)})();
 </script>
 <script src="push-register.js?v=j"></script>
 <div class="ofv" id="ofv"></div>

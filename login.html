@@ -56,6 +56,12 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:Tajawal,"Segoe UI
  var sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{storageKey:TMP,persistSession:true,autoRefreshToken:false,detectSessionInUrl:false}});
  function $(i){return document.getElementById(i)}
  function msg(t){var m=$('msg');m.textContent=t||'';m.className=t?'msg on':'msg'}
+ try{
+  if(/[?&]kicked=1/.test(location.search)){
+   setTimeout(function(){msg('الحساب اتفتح على جهاز تاني، سجّل دخول تاني من هنا.')},150);
+   try{history.replaceState(null,'',location.pathname)}catch(e){}
+  }
+ }catch(e){}
  function homeURL(){try{return location.origin+location.pathname.replace(/[^\/]*$/,'')+'index.html?home=1'}catch(e){return 'index.html?home=1'}}
  function normPh(x){var d=String(x||'').replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}).replace(/\D/g,'');
   if(d.indexOf('0020')===0)d=d.slice(4);else if(d.indexOf('20')===0&&d.length===12)d=d.slice(2);

@@ -46,6 +46,21 @@ public class MainActivity extends BridgeActivity {
 
         /* صلاحية «الظهور فوق التطبيقات»: بنقراها وبنفتح شاشتها من الإعدادات */
         @JavascriptInterface
+        public void share(final String txt) {
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    try {
+                        Intent i = new Intent(Intent.ACTION_SEND);
+                        i.setType("text/plain");
+                        i.putExtra(Intent.EXTRA_TEXT, txt == null ? "" : txt);
+                        startActivity(Intent.createChooser(i, "مشاركة التطبيق"));
+                    } catch (Exception ignored) {
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
         public boolean overlay() {
             try {
                 if (Build.VERSION.SDK_INT < 23) return true;
