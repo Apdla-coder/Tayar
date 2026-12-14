@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-14-116 -->
+<!-- TYBU-2026-12-14-117 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
@@ -560,6 +560,7 @@ header small{font-size:10.5px}
 <style>
 /* ===== sheets: always above the bottom nav, always scrollable, actions pinned ===== */
 .sh{z-index:120!important}
+#kickSh{z-index:140!important}
 .sh .pn{display:flex!important;flex-direction:column!important;max-height:min(92vh,92dvh)!important;overflow:hidden!important;padding:0!important}
 .sh .pnb{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:18px 16px calc(10px + env(safe-area-inset-bottom,0px))}
 .sh .pnft{flex:none;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--br);box-shadow:0 -6px 18px rgba(0,0,0,.10)}
@@ -673,6 +674,11 @@ header small{font-size:10.5px}
 <button class="btn" id="mdOk" style="margin-top:12px">تمام</button>
 <button class="btn s" id="mdNo" style="display:none">رجوع</button>
 </div></div>
+<div class="sh" id="kickSh"><div class="pn">
+<h3>الحساب اتفتح على جهاز تاني</h3>
+<div class="note" style="margin:6px 0 4px">الحساب بيشتغل على جهاز واحد بس. عشان تكمّل على الجهاز ده، سجّل دخول تاني.</div>
+<a class="btn" href="login.html" style="display:block;text-align:center;text-decoration:none">سجّل دخول تاني</a>
+</div></div>
 <div class="sh" id="apkSh"><div class="pn">
 <h3>ثبّت تطبيق طيّار</h3>
 <div class="note" style="margin:6px 0 4px">التطبيق أسرع، وبيوصلك الأوردر على شاشة الموبايل حتى لو الجهاز مقفول.</div>
@@ -708,10 +714,11 @@ function apkMark(){try{localStorage.setItem('tayar_apk_seen','1')}catch(e){}}
 function apkClose(){if($('apkSh'))$('apkSh').classList.remove('on');apkMark()}
 function apkPromo(){
  try{
+  if(KICKED)return;
   if(window.TayarNative)return;
   if((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone)return;
   if(apkSeen())return;
-  setTimeout(function(){try{if($('apkSh'))$('apkSh').classList.add('on')}catch(e){}},2200)
+  setTimeout(function(){try{if(KICKED)return;if($('apkSh'))$('apkSh').classList.add('on')}catch(e){}},2200)
  }catch(e){}}
 try{if($('apkLater'))$('apkLater').onclick=apkClose;
  if($('apkDl'))$('apkDl').onclick=function(){apkMark();setTimeout(function(){if($('apkSh'))$('apkSh').classList.remove('on')},400)};
@@ -1328,7 +1335,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-14-116';
+var BUILD='TYBU-2026-12-14-117';
 var SND=localStorage.getItem('tayar_snd')!=='0';
 var NT=localStorage.getItem('tayar_nt')!=='0';
 function openSettings(){
@@ -1454,6 +1461,27 @@ if($('stUpd'))$('stUpd').onclick=function(){
   try{if(navigator.serviceWorker){var rs=await navigator.serviceWorker.getRegistrations();for(var i=0;i<rs.length;i++){try{await rs[i].unregister()}catch(e){}}}}catch(e){}
   try{if(window.caches){var ks=await caches.keys();for(var j=0;j<ks.length;j++){try{await caches.delete(ks[j])}catch(e){}}}}catch(e){}
   try{location.replace(location.origin+location.pathname+'?v='+Date.now())}catch(e){location.reload()}}).catch(function(){b.disabled=false;b.textContent='تحديث النسخة'})};
+var DEVICE=(function(){try{var d=localStorage.getItem('tayar_dev');if(!d){d='d'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('tayar_dev',d)}return d}catch(e){return 'nodev'}})();
+var KICKED=false;
+function sessKick(){
+ if(KICKED)return;KICKED=true;
+ try{localStorage.removeItem('tayar_sess_cap')}catch(e){}
+ try{sb.auth.signOut({scope:'local'})}catch(e){}
+ try{var a=$('apkSh');if(a)a.classList.remove('on')}catch(e){}
+ try{var k=$('kickSh');if(k)k.classList.add('on')}catch(e){}
+ setTimeout(function(){try{location.replace('login.html')}catch(e){}},9000)}
+function sessClaim(){
+ try{sb.rpc('tayar_sess_claim',{p_device:DEVICE}).then(function(){},function(){})}catch(e){}}
+function sessCheck(){
+ if(KICKED)return;
+ try{
+  sb.rpc('tayar_sess_check',{p_device:DEVICE}).then(function(r){
+   var d=r&&r.data;if(!d||KICKED)return;
+   if(d.state==='none'){sessClaim();return}
+   if(d.ok===false&&d.state==='other'){sessKick()}
+  },function(){});
+ }catch(e){}}
+try{document.addEventListener('visibilitychange',function(){if(!document.hidden)sessCheck()})}catch(e){}
 var SHARE_URL='https://tayarbanha.pages.dev/';
 var SHARE_TXT='حمّل تطبيق طيّار بنها وشوف أوردراتك من الموبايل: ';
 function copyText(t,ok){
@@ -1727,10 +1755,11 @@ async function routeByRole(){
   try{if(await routeByRole())return}catch(e){}
  }
  var b=$('boot');if(b)b.classList.remove('on');
+ sessCheck();
  await boot('boot');await loadAvail();subscribe();
  try{if(!localStorage.getItem('tayar_tour2')){TRN=0;tourStep();$('tr').classList.add('on')}}catch(e){}
  try{sb.auth.onAuthStateChange(function(ev,ss){try{if(ss&&ss.access_token&&sb.realtime&&sb.realtime.setAuth)sb.realtime.setAuth(ss.access_token);if(ev==='TOKEN_REFRESHED'&&RT.state!=='متصل'){RT.tries=0;subscribe()}}catch(e){}})}catch(e){}
-setInterval(function(){if(!document.hidden){boot('timer');if(!POLLT)loadAvail()}},60000)})();
+setInterval(function(){if(!document.hidden&&!KICKED){sessCheck();boot('timer');if(!POLLT)loadAvail()}},60000)})();
 </script>
 <script src="push-register.js?v=j"></script>
 <div class="ofv" id="ofv"></div>

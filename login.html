@@ -95,6 +95,8 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:Tajawal,"Segoe UI
    else msg(t||'مش قادر أدخلك دلوقتي');
    return;
   }
+  try{var dv=localStorage.getItem('tayar_dev');if(!dv){dv='d'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('tayar_dev',dv)}
+   await sb.rpc('tayar_sess_claim',{p_device:dv})}catch(e){}
   var got=await roleOf();
   var ok=(got===tab)||TOPROLE[got]===1||(CAPROLE[tab]===1&&CAPROLE[got]===1);
   if(!ok){
