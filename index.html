@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-14-122 -->
+<!-- TYBU-2026-12-14-123 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
@@ -628,7 +628,8 @@ header small{font-size:10.5px}
 </div>
 <div class="sgrp"><div class="sgt">الحساب</div>
 <div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v4"/></svg></div><div class="stx"><b>تغيير كلمة السر</b></div><button class="btn s sbtn" id="stPw">تغيير</button></div>
-<div class="srow" id="stLinkRow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V6l8-3 8 3v15"/><path d="M9 21v-6h6v6"/></svg></div><div class="stx"><b>ربط الحساب بمكتب</b><small>للكابتن المستقل</small></div><button class="btn s sbtn" id="stLink">ربط</button></div>
+<div class="srow" id="stLinkRow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6.5 8-6.5S20 17 20 21"/></svg></div><div class="stx"><b>نوع الحساب</b><small>—</small></div></div>
+<div class="srow" id="stRests" style="display:none"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l2-5h14l2 5"/><path d="M4.5 9v11h15V9"/><path d="M9.5 20v-6h5v6"/></svg></div><div class="stx"><b>مطاعمك</b><small>—</small></div></div>
 </div>
 <div class="sgrp"><div class="sgt">الأوردرات والتطبيق</div>
 <div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/></svg></div><div class="stx"><b>تصدير أورداتي CSV</b></div><button class="btn s sbtn" id="stCsv">تصدير</button></div>
@@ -890,53 +891,50 @@ function inRange(o){
 function working(){return S.orders.filter(function(o){return !o.done&&!o.cancelled&&inRange(o)})}
 function delivered(){return S.orders.filter(function(o){return o.done&&!o.cancelled&&inRange(o)})}
 function cancelledL(){return S.orders.filter(function(o){return o.cancelled&&inRange(o)})}
-var MODE='',MODE_OFFICE='';
-function modeSet(m,office){
- MODE=m==='indep'?'indep':(m==='linked'?'linked':'');
- MODE_OFFICE=office||'';
- applyMode()}
+var MODE='',RESTS=[];
+function modeSet(m){MODE=(m==='indep')?'indep':'captain';applyMode()}
 function modeResolve(){
  var m='';try{m=String((S.cfg&&S.cfg.mode)||'').toLowerCase()}catch(e){}
- if(m==='indep'||m==='independent'){modeSet('indep');return}
- if(m==='linked'||m==='office'||m==='rest'||m==='captain'){modeSet('linked');return}
- if(!S.uid){modeSet('indep');return}
- /* 2) عضو مكتب نشط => كابتن مكتب */
- sb.from('office_members').select('role,status,offices(name)').eq('user_id',S.uid).eq('status','active').limit(3).then(function(q){
-  var rows=(q&&!q.error&&Array.isArray(q.data))?q.data:[];
-  for(var i=0;i<rows.length;i++){
-   var o=rows[i].offices||null;
-   if(o&&String(o.name||'')){modeSet('linked',o.name);return}
-  }
-  if(rows.length){modeSet('linked','');return}
-  /* 3) صف في rest_captains => مربوط بمكتب برضه */
-  return sb.from('rest_captains').select('*').eq('user_id',S.uid).limit(1).then(function(q2){
-   var row=(q2&&!q2.error&&Array.isArray(q2.data)&&q2.data[0])||null;
-   if(row){modeSet('linked',row.office_name||row.name||(row.offices&&row.offices.name)||'')}
-   else{modeSet('indep')}
-  },function(){modeSet('indep')});
- },function(){modeSet('indep')});
+ if(m==='indep'||m==='independent'||m==='alone'){modeSet('indep');return}
+ if(m==='captain'||m==='rest'||m==='restaurant'||m==='office'||m==='linked'){modeSet('captain');return}
+ /* مش معروف: كابتن مطاعم لو له صف في rest_captains، غير كده مستقل — والافتراضي وقت أي عطل كابتن مطاعم (العمولة زي ما هي) */
+ if(!S.uid){modeSet('captain');return}
+ try{
+  sb.from('rest_captains').select('*').eq('user_id',S.uid).limit(3).then(function(q){
+   if(!q||q.error||!Array.isArray(q.data)){modeSet('captain');return}
+   try{RESTS=[];for(var i=0;i<q.data.length;i++){var nm=String((q.data[i]&&(q.data[i].office_name||q.data[i].name))||'').trim();if(nm&&RESTS.indexOf(nm)<0)RESTS.push(nm)}}catch(e){}
+   modeSet(q.data.length?'captain':'indep')
+  },function(){modeSet('captain')});
+ }catch(e){modeSet('captain')}
 }
+function restNames(){
+ var out=[],seen={};
+ try{for(var i=0;i<RESTS.length;i++){var a=String(RESTS[i]||'').trim();if(a&&!seen[a]){seen[a]=1;out.push(a)}}}catch(e){}
+ try{for(var k in S.rest){var r=S.rest[k];var nm=r&&String(r.name||'').trim();if(nm&&!seen[nm]){seen[nm]=1;out.push(nm)}}}catch(e){}
+ return out}
 function applyMode(){
- var indep=MODE==='indep';
+ var cap=MODE==='captain';
  try{
   if($('mdChip')){
-   var t=indep?'مستقل':(MODE_OFFICE?('مكتب '+MODE_OFFICE):'كابتن مكتب');
-   $('mdChip').textContent=t;
+   $('mdChip').textContent=cap?'كابتن مطاعم':'مستقل';
    $('mdChip').style.display=MODE?'':'none';
   }
  }catch(e){}
- try{if(MODE&&$('add'))$('add').style.display=indep?'flex':'none'}catch(e){}
+ try{if(MODE&&$('add'))$('add').style.display=cap?'none':'flex'}catch(e){}
  try{
   var row=$('stLinkRow');
-  if(row){
-   if(indep){row.style.display='';if($('stLink'))$('stLink').style.display=''}
-   else if(MODE==='linked'){
-    row.style.display='';
-    var b=row.querySelector('.stx b'),sm=row.querySelector('.stx small');
-    if(b)b.textContent='مربوط بمكتب';
-    if(sm)sm.textContent=MODE_OFFICE||'الحساب تابع لمكتب';
-    if($('stLink'))$('stLink').style.display='none';
-   }
+  if(row&&MODE){
+   var b=row.querySelector('.stx b'),sm=row.querySelector('.stx small');
+   if(b)b.textContent='نوع الحساب';
+   if(sm)sm.textContent=cap?'كابتن مطاعم · أوردرات من المطاعم وإدارة من السوبر أدمن':'مستقل · بتضيف أوردراتك بنفسك ومفيش عمولة';
+  }
+ }catch(e){}
+ try{
+  var rr=$('stRests');
+  if(rr&&MODE){
+   var L=restNames();
+   if(cap&&L.length){rr.style.display='';var s2=rr.querySelector('.stx small');if(s2)s2.textContent=L.join(' · ')}
+   else{rr.style.display='none'}
   }
  }catch(e){}
  try{renderStats()}catch(e){}
@@ -1386,7 +1384,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-14-122';
+var BUILD='TYBU-2026-12-14-123';
 var SND=localStorage.getItem('tayar_snd')!=='0';
 var NT=localStorage.getItem('tayar_nt')!=='0';
 function openSettings(){
@@ -1496,15 +1494,6 @@ if($('stPw'))$('stPw').onclick=function(){
     var r=null;try{r=await sb.auth.updateUser({password:p})}catch(e){r={error:{message:String((e&&e.message)||e)}}}
     if(r&&r.error){toast('ماتغيرتش: '+String(r.error.message||r.error),'err',7000);return}
     toast('كلمة السر اتغيرت','ok',3000)})}})}
-if($('stLink'))$('stLink').onclick=function(){
- modal({title:'ربط الحساب بمكتب',msg:'هات الكود من أدمن المكتب أو المطعم اللي بتشتغل معاه.',input:true,placeholder:'TYR-XXXXXX',ok:'ربط',cancel:true,no:'رجوع',
-  onOk:function(v){var c=String(v||'').trim().toUpperCase();
-   if(!c){toast('اكتب الكود','err');return}
-   ser(async function(){
-    var r=null;try{r=await sb.rpc('tayar_join_office',{p_code:c})}catch(e){r={error:{message:String((e&&e.message)||e)}}}
-    if(r&&r.error){toast('الربط ماحصلش: '+String(r.error.message||r.error),'err',7000);return}
-    toast('اتربط بالمكتب','ok',3000);
-    await boot('after-link')})}})}
 if($('stCsv'))$('stCsv').onclick=function(){csv()};
 if($('stUpd'))$('stUpd').onclick=function(){
  var b=this;b.disabled=true;b.textContent='بنحدّث…';
@@ -1774,14 +1763,16 @@ var SWREG=null;
 function ubShow(id,on){var e=document.getElementById(id);if(e)e.classList[on?'add':'remove']('on')}
 try{
  if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('./sw.js').then(function(reg){
+  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(function(reg){
    SWREG=reg;
+   try{setTimeout(function(){try{reg.update()}catch(e){}},2500);setInterval(function(){try{reg.update()}catch(e){}},60000)}catch(e){}
    if(reg.waiting&&navigator.serviceWorker.controller)ubShow('ubw',true);
    reg.addEventListener('updatefound',function(){
     var w=reg.installing;if(!w)return;
     w.addEventListener('statechange',function(){
      if(w.state==='installed'&&navigator.serviceWorker.controller)ubShow('ubw',true)})});
   }).catch(function(){});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden&&SWREG){try{SWREG.update()}catch(e){}}});
   navigator.serviceWorker.addEventListener('controllerchange',function(){
    if(window.__ubReloaded)return;window.__ubReloaded=true;
    if(document.hidden){try{ubShow('ubw',true)}catch(e){}return}
@@ -2061,7 +2052,7 @@ function addBtnMode(){
   var _boot=boot;
   boot=async function(why){
    var v=await _boot(why);
-   try{if(v){setTimeout(ofvCheck,300);setTimeout(ofvCheck,1500);setTimeout(ofvCheck,4000);setTimeout(ofvCheck,8000);addBtnMode();ofvKick()}}catch(e){}
+   try{if(v){setTimeout(ofvCheck,300);setTimeout(ofvCheck,1500);setTimeout(ofvCheck,4000);setTimeout(ofvCheck,8000);addBtnMode();try{applyMode()}catch(e){};ofvKick()}}catch(e){}
    return v
   };
  }catch(e){}
