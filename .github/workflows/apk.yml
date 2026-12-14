@@ -66,7 +66,7 @@ jobs:
           assert a == 1 and b == 1, 'versionCode/versionName not found'
           open(p, 'w').write(s)
           PY
-          sed -i 's#</manifest>#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.USE_EXACT_ALARM"/><uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/><uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/></manifest>#' android/app/src/main/AndroidManifest.xml
+          sed -i 's#</manifest>#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.USE_EXACT_ALARM"/><uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/><uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/><uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/></manifest>#' android/app/src/main/AndroidManifest.xml
           if [ -f google-services.json ]; then cp google-services.json android/app/google-services.json; fi
           python3 - <<'PY'
           import io, os
