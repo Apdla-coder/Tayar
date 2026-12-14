@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-14-108 -->
+<!-- TYBU-2026-12-14-109 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
@@ -483,6 +483,46 @@ a.btn{display:flex!important;align-items:center;justify-content:center;text-deco
 }
 
 </style>
+<style>
+/* ===== واجهة 2026-12-14-109: هيدر مضغوط + ناف بار سفلي + إعدادات بصفوف ===== */
+header{padding:8px 14px 10px}
+.hd{gap:9px}
+.tlg,.tlg img{width:34px;height:34px}
+.tlg img{border-radius:10px}
+h1{font-size:15px;font-weight:800;line-height:1.15}
+header small{font-size:10.5px;display:block;margin-top:2px;color:var(--mu)}
+.hr{gap:7px}
+.gear,.thb{width:34px;height:34px;border-radius:11px;border:1px solid var(--br);background:var(--card);padding:0;display:flex;align-items:center;justify-content:center}
+.gear svg,.thb svg{width:17px;height:17px}
+.av{width:34px;height:34px;border-width:2px;font-size:14px}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+#shl,#vo{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+#bnav{position:fixed;left:0;right:0;bottom:0;z-index:70;height:calc(66px + env(safe-area-inset-bottom,0px));padding:0 12px env(safe-area-inset-bottom,0px);display:flex;align-items:center;justify-content:space-around;background:var(--card);border-top:1px solid var(--br);box-shadow:0 -8px 24px rgba(0,0,0,.14);margin:0}
+#bnav>button{flex:1;border:0;background:transparent;color:var(--mu);font:inherit;font-size:10.5px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 0;border-radius:12px;height:100%;width:auto;box-shadow:none}
+#bnav>button svg{width:21px;height:21px}
+#bnav>button.on{color:var(--pr);background:transparent;box-shadow:none}
+#bnav #add{flex:0 0 56px;width:56px;height:56px;min-height:56px;margin-top:-18px;border-radius:50%;background:linear-gradient(135deg,#FF8A3D,#FF5A1F);color:#fff;box-shadow:0 8px 20px rgba(255,90,31,.38);padding:0;position:static}
+#bnav #add svg{width:24px;height:24px}
+#bnav #add span{display:none}
+.sect #fltBtn{margin-inline-start:auto;width:auto;height:28px;border-radius:999px;padding:0 11px;font-size:11px;font-weight:800;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--br);background:var(--card);color:var(--tx)}
+.sect #fltBtn span{font-size:12px;line-height:1}
+#cf .pn{max-height:88vh;overflow:auto;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.sgrp{background:var(--card);border:1px solid var(--br);border-radius:16px;margin:0 0 12px;overflow:hidden}
+.sgt{font-size:11px;font-weight:800;color:var(--mu);padding:10px 14px 2px}
+.srow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--br)}
+.sgt + .srow{border-top:0}
+.sic{width:32px;height:32px;border-radius:10px;background:rgba(255,107,26,.13);color:var(--pr);display:flex;align-items:center;justify-content:center;flex:none}
+.sic svg{width:16px;height:16px}
+.stx{flex:1;min-width:0}
+.stx b{display:block;font-size:13px;font-weight:800}
+.stx small{display:block;font-size:10.5px;color:var(--mu);margin-top:2px}
+.sbtn{margin:0!important;width:auto!important;flex:0 0 auto;padding:8px 12px!important;font-size:11.5px!important;border-radius:10px!important;text-decoration:none;text-align:center}
+.sInp{margin:4px 0 0!important;padding:6px 10px!important;font-size:13px!important;border-radius:10px!important}
+.ssel{margin:0!important;width:auto!important;max-width:130px;padding:7px 10px!important;font-size:12px!important;border-radius:10px!important}
+.stq{display:flex;align-items:center;gap:4px;flex:none}
+.stq input{margin:0!important;width:74px;padding:6px 5px!important;font-size:11.5px!important;border-radius:9px!important;direction:ltr}
+.stq span{color:var(--mu);font-size:11px}
+</style>
 </head>
 <body>
 
@@ -493,7 +533,7 @@ a.btn{display:flex!important;align-items:center;justify-content:center;text-deco
 <div class="ub web" id="ubw"><div class="ubt"><b>فيه تحديث جديد جاهز</b><span id="ubwt">تحديث خفيف، بياخد ثواني ومش هيمسح حاجة.</span></div><button id="ubwb">حدّث دلوقتي</button><button class="ubx" id="ubwx" type="button" aria-label="بعدين">✕</button></div>
 <div class="ub apk" id="uba"><div class="ubt"><b>فيه نسخة جديدة من طيّار</b><span id="ubat"></span></div><a class="ubb" id="ubab" href="#" target="_blank" rel="noopener">حمّل التحديث</a><button class="ubx" id="ubax" type="button" aria-label="بعدين">✕</button></div>
 <div class="ub sync" id="ubs"><div class="ubt"><b id="ubst"></b><span id="ubss"></span></div><button id="ubsb">إعادة المحاولة</button></div>
-<div class="vtw"><div class="vt" id="vt"><button data-v="orders" class="on" id="vt_o"></button><button data-v="stats" id="vt_s"></button></div><button id="fltBtn" aria-label="الفلاتر"><span>⏷</span></button></div>
+<nav class="vtw" id="bnav"><button data-v="orders" class="on" id="vt_o"></button><button class="fab" id="add" style="display:none"></button><button data-v="stats" id="vt_s"></button></nav>
 <div class="flt" id="fltRow" hidden><button id="fltCal" aria-label="مدى تاريخي"><span>📅</span></button><button class="fch" data-p="cur">الشفت</button><button class="fch on" data-p="today">النهارده</button><button class="fch" data-p="7">٧ أيام</button><button class="fch" data-p="30">٣٠ يوم</button><button class="fch" data-p="all">الكل</button></div>
 <div class="fltsh" id="fltSheet" hidden><div class="fltbox"><div class="flth">مدى تاريخي</div><div class="dfc"><input type="date" id="dfFrom"><span>←</span><input type="date" id="dfTo"><button id="dfGo">اعرض</button></div><button class="fch" id="dfMonth">الشهر ده</button><button id="fltX">إلغاء</button></div></div>
 <div class="fb" id="fb" hidden><input type="date" id="fd"><select id="fs"></select></div>
@@ -508,7 +548,6 @@ a.btn{display:flex!important;align-items:center;justify-content:center;text-deco
 <div id="shl"></div></div>
 <div id="ptr" style="position:fixed;top:0;left:0;right:0;display:flex;justify-content:center;pointer-events:none;z-index:60;transform:translateY(-46px);transition:transform .18s"><span style="background:var(--card);border:1px solid var(--br);color:var(--mu);border-radius:999px;padding:7px 16px;font-size:12px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.12)">اسحب للتحديث</span></div>
 <div class="dev" style="padding:18px 16px 0">تم تطوير طيّار بنها بواسطة شركة العبد للبرمجيات</div>
-<button class="fab" id="add" style="display:none"></button>
 
 <div class="sh" id="edr"><div class="pn">
 <h3>بيانات أوردر المطعم</h3>
@@ -523,23 +562,28 @@ a.btn{display:flex!important;align-items:center;justify-content:center;text-deco
 </div></div>
 <div class="sh" id="cf"><div class="pn">
 <h3>الإعدادات</h3>
-<label>اسم الكابتن</label><input id="stName" placeholder="اسمك">
-<div class="row" style="align-items:center;gap:10px;margin-top:10px"><div class="av" id="stAv" style="width:52px;height:52px;flex:none">👤</div><button class="btn s" id="stPhoto" style="margin:0;flex:1">غيّر الصورة</button></div>
+<div class="sgrp">
+<div class="srow"><div class="av" id="stAv" style="width:40px;height:40px;flex:none">👤</div><div class="stx"><b>اسم الكابتن</b><input id="stName" class="sInp" placeholder="اسمك"></div></div>
+<div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="12" cy="12" r="3.2"/></svg></div><div class="stx"><b>صورة البروفايل</b><small>بتظهر للكابتن في شاشته</small></div><button class="btn s sbtn" id="stPhoto">غيّر الصورة</button></div>
 <input type="file" id="stFile" accept="image/*" hidden>
-<label>المظهر</label><select id="stTheme"><option value="auto">تلقائي</option><option value="light">نهاري</option><option value="dark">ليلي</option></select>
-<label>الصوت والاهتزاز</label><select id="stSnd"><option value="1">شغال</option><option value="0">مقفول</option></select>
-<label>تنبيهات النظام</label><select id="stNt"><option value="1">شغالة</option><option value="0">موقوفة</option></select>
-<button class="btn s" id="stPush" style="margin-top:10px">شغّل إشعارات الموبايل</button>
-<div class="note" id="stPushS" style="margin:6px 0 0"></div>
-<button class="btn s" id="stPw" style="margin-top:10px">تغيير كلمة السر</button>
-<button class="btn s" id="stLink">ربط الحساب بمكتب</button>
-<button class="btn s" id="stCsv">تصدير أوردراتي CSV</button>
-<button class="btn s" id="stUpd">تحديث النسخة</button>
-<button class="btn s" id="stInst" style="display:none">ثبّت التطبيق على موبايلك</button>
-<a class="btn s" id="stWa" href="https://wa.me/201220200747" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">تواصل معنا واتساب</a>
-<div class="note" id="chState" style="margin:12px 0 4px"></div>
-<div class="note" id="stVer" style="margin:12px 0 4px"></div>
-<button class="btn" id="stSave">حفظ</button>
+</div>
+<div class="sgrp"><div class="sgt">الشكل والتنبيهات</div>
+<div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></div><div class="stx"><b>المظهر</b></div><select id="stTheme" class="ssel"><option value="auto">تلقائي</option><option value="light">نهاري</option><option value="dark">ليلي</option></select></div>
+<div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h3l5 4V5L7 9z"/><path d="M17 8a5 5 0 0 1 0 8"/></svg></div><div class="stx"><b>الصوت والاهتزاز</b></div><select id="stSnd" class="ssel"><option value="1">شغال</option><option value="0">مقفول</option></select></div>
+<div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg></div><div class="stx"><b>تنبيهات النظام</b></div><select id="stNt" class="ssel"><option value="1">شغالة</option><option value="0">موقوفة</option></select></div>
+<div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></div><div class="stx"><b>أوقات هادية</b><small>مفيش صوت ولا اهتزاز في الوقت ده</small></div><div class="stq"><input type="time" id="stQFrom" value="00:00"><span>←</span><input type="time" id="stQTo" value="07:00"></div></div>
+</div>
+<div class="sgrp"><div class="sgt">الحساب</div>
+<div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v4"/></svg></div><div class="stx"><b>تغيير كلمة السر</b></div><button class="btn s sbtn" id="stPw">تغيير</button></div>
+<div class="srow" id="stLinkRow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V6l8-3 8 3v15"/><path d="M9 21v-6h6v6"/></svg></div><div class="stx"><b>ربط الحساب بمكتب</b><small>للكابتن المستقل</small></div><button class="btn s sbtn" id="stLink">ربط</button></div>
+</div>
+<div class="sgrp"><div class="sgt">الأوردرات والتطبيق</div>
+<div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/></svg></div><div class="stx"><b>تصدير أورداتي CSV</b></div><button class="btn s sbtn" id="stCsv">تصدير</button></div>
+<div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-4-7.5"/><path d="M21 4v5h-5"/></svg></div><div class="stx"><b>تحديث النسخة</b><small id="stVer"></small></div><button class="btn s sbtn" id="stUpd">تحديث</button></div>
+<div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 19h2"/></svg></div><div class="stx"><b>ثبت التطبيق على موبايلك</b></div><button class="btn s sbtn" id="stInst" style="display:none">تثبيت</button></div>
+<div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></div><div class="stx"><b>تواصل معنا واتساب</b></div><a class="btn s sbtn" id="stWa" href="https://wa.me/201220200747" target="_blank" rel="noopener">فتح</a></div>
+</div>
+<div class="note" id="chState" style="margin:10px 0 4px"></div>
 <button class="btn s" id="stOut" style="color:#b91c1c">تسجيل الخروج</button>
 <button class="btn s" id="stX">رجوع</button>
 </div></div>
@@ -682,7 +726,7 @@ function unlock(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext
 function tone(f,t0,d,v){var o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t0;o.type='square';o.frequency.value=f;
  g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.015);g.gain.setValueAtTime(v,s+d-.04);g.gain.exponentialRampToValueAtTime(.0001,s+d);
  o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+d+.02)}
-function alertNew(){try{navigator.vibrate([400,140,400,140,400])}catch(e){}
+function alertNew(){if(window.tayarQuiet&&window.tayarQuiet())return;try{navigator.vibrate([400,140,400,140,400])}catch(e){}
  try{if(SND!==false){unlock();if(AC&&AC.state==='running'){tone(880,0,.3,.9);tone(1175,.32,.3,.9)}}}catch(e){}}
 
 async function boot(why){
@@ -1106,10 +1150,26 @@ function applyTheme(m){try{document.documentElement.setAttribute('data-theme',m=
  if($('add'))$('add').innerHTML=ICO.plus+'<span>أوردر جديد</span>';
 }catch(e){}}
 applyTheme(TH);
+/* ===== واجهة 2026-12-14-109: الفلتر جوه صف السكشن + أوقات هادية + حفظ فوري ===== */
+function quietCfg(){var d={from:'00:00',to:'07:00'};try{var q=JSON.parse(localStorage.getItem('tayar_quiet')||'{}');if(q.from)d.from=q.from;if(q.to)d.to=q.to}catch(e){}return d}
+function quietNow(){try{var c=quietCfg();if(!c.from||!c.to||c.from===c.to)return false;var n=new Date(),m=n.getHours()*60+n.getMinutes(),a=c.from.split(':'),b=c.to.split(':'),f=+a[0]*60+ +a[1],t=+b[0]*60+ +b[1];return f<t?(m>=f&&m<t):(m>=f||m<t)}catch(e){return false}}
+try{window.tayarQuiet=quietNow}catch(e){}
+try{var _f=document.getElementById('fltBtn'),_s=document.querySelector('#mineWrap .sect');if(_f&&_s)_s.appendChild(_f)}catch(e){}
+function applyPrefs(){try{TH=$('stTheme').value;SND=$('stSnd').value==='1';NT=$('stNt').value==='1';
+ localStorage.setItem('tayar_theme',TH);localStorage.setItem('tayar_snd',SND?'1':'0');localStorage.setItem('tayar_nt',NT?'1':'0')}catch(e){}applyTheme(TH)}
+['stTheme','stSnd','stNt'].forEach(function(id){var e=$(id);if(e)e.onchange=applyPrefs});
+try{var _q=quietCfg();if($('stQFrom')){$('stQFrom').value=_q.from;$('stQTo').value=_q.to;
+ var _qs=function(){try{localStorage.setItem('tayar_quiet',JSON.stringify({from:$('stQFrom').value||'00:00',to:$('stQTo').value||'07:00'}))}catch(e){}toast('الأوقات الهادية اتحفظت','ok',2000)};
+ $('stQFrom').onchange=_qs;$('stQTo').onchange=_qs}}catch(e){}
+if($('stName'))$('stName').onchange=function(){
+ var nm=String(this.value||'').trim();if(!nm)return;
+ ser(async function(){var r=null;try{r=await Promise.race([sb.from('profiles').upsert({user_id:S.uid,name:nm,updated_at:new Date().toISOString()}),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},20000)})])}catch(e){r={error:{message:String((e&&e.message)||e)}}}
+ if(r&&r.error){toast('الاسم ماتحفظش: '+String(r.error.message||r.error),'err',6000);return}
+ S.prof.name=nm;renderAll();toast('الاسم اتحفظ','ok',2000)})};
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-14-108';
+var BUILD='TYBU-2026-12-14-109';
 var SND=localStorage.getItem('tayar_snd')!=='0';
 var NT=localStorage.getItem('tayar_nt')!=='0';
 function openSettings(){
