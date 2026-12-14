@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-14-112 -->
+<!-- TYBU-2026-12-14-114 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
 <link rel="manifest" href="manifest.json">
 <style>
 :root{--bg:#f6f2ee;--card:#fff;--tx:#111;--mu:#6b6b6b;--br:#e7e0d8;--pr:#ff6b1a;--ok:#16a34a;--bad:#dc2626;--bl:#2563eb;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+box-sizing:border-box;padding-top:0;padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0b0b;--card:#1b1b1b;--tx:#fff;--mu:#a0a0a0;--br:#2e2e2e;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#0b0b0b;--card:#1b1b1b;--tx:#fff;--mu:#a0a0a0;--br:#2e2e2e;color-scheme:dark}
 :root[data-theme="light"]{--bg:#f6f2ee;--card:#fff;--tx:#111;--mu:#6b6b6b;--br:#e7e0d8;color-scheme:light}
@@ -541,8 +541,9 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 </style>
 <style>
 /* ===== announcement strip above the header + a bigger header ===== */
-#ann{display:none;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:2px 14px;background:linear-gradient(90deg,#ff6b1a,#ff9350);color:#fff;font-size:12px;font-weight:800;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 10px rgba(255,107,26,.28)}
+#ann{display:none;align-items:center;justify-content:center;gap:7px;min-height:calc(34px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 14px 0;background:linear-gradient(90deg,#ff6b1a,#ff9350);color:#fff;font-size:12px;font-weight:800;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 10px rgba(255,107,26,.28)}
 #ann.on{display:flex}
+body.noann{padding-top:env(safe-area-inset-top,0px)}
 #ann .adot{width:6px;height:6px;border-radius:50%;background:#fff;flex:none;animation:adot 1.5s ease-in-out infinite}
 #ann b{font-weight:900;overflow:hidden;text-overflow:ellipsis}
 @keyframes adot{0%,100%{opacity:.35}50%{opacity:1}}
@@ -555,6 +556,16 @@ header small{font-size:10.5px}
 .gear svg,.thb svg{width:20px;height:20px}
 .av{width:42px;height:42px;font-size:16px}
 .logo{width:48px;height:48px}
+</style>
+<style>
+/* ===== sheets: always above the bottom nav, always scrollable, actions pinned ===== */
+.sh{z-index:120!important}
+.sh .pn{display:flex!important;flex-direction:column!important;max-height:min(92vh,92dvh)!important;overflow:hidden!important;padding:0!important}
+.sh .pnb{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:18px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+.sh .pnft{flex:none;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--br);box-shadow:0 -6px 18px rgba(0,0,0,.10)}
+.sh .pnft .btn{margin-top:8px}
+.sh .pnft .btn:first-child{margin-top:0}
+.sh .pnb input,.sh .pnb select,.sh .pnb textarea{scroll-margin-bottom:96px}
 </style>
 </head>
 <body>
@@ -686,6 +697,24 @@ function toast(t,k,ms){var d=$('tst');if(!d){d=document.createElement('div');d.i
 
 /* ===== مودال بتصميم التطبيق (بدل نوافذ المتصفح) ===== */
 var MDCB=null,MDPICK='',MDNEED=false;
+function wrapSheets(){
+ var list=document.querySelectorAll('.sh .pn'),i;
+ for(i=0;i<list.length;i++){
+  var pn=list[i];
+  if(pn.getAttribute('data-wr'))continue;
+  pn.setAttribute('data-wr','1');
+  var kids=[],k,n;
+  for(k=0;k<pn.childNodes.length;k++){n=pn.childNodes[k];if(n.nodeType===1||(n.nodeType===3&&String(n.nodeValue).trim()))kids.push(n)}
+  var btns=[];
+  while(kids.length){var last=kids[kids.length-1];
+   if(last.nodeType===1&&last.classList&&last.classList.contains('btn')){btns.unshift(kids.pop())}else{break}}
+  var body=document.createElement('div');body.className='pnb';
+  kids.forEach(function(x){body.appendChild(x)});
+  pn.appendChild(body);
+  if(btns.length){var ft=document.createElement('div');ft.className='pnft';
+   btns.forEach(function(b){ft.appendChild(b)});pn.appendChild(ft)}}
+}
+try{wrapSheets()}catch(e){}
 function modal(o){
  o=o||{};MDCB=o.onOk||null;MDPICK='';MDNEED=!!(o.pick&&o.pick.length);
  var pk=$('mdPick');
@@ -1058,7 +1087,8 @@ function renderAnn(){
   else if(S.shift&&num(S.shift.start_ts)){t='الشفت شغال من '+tm(S.shift.start_ts)+' — مستنيين أوردر جديد'}
  }catch(e){}
  if(t){e.className='on';e.innerHTML='<span class="adot"></span><b>'+esc(t)+'</b>'}
- else{e.className='';e.innerHTML=''}}
+ else{e.className='';e.innerHTML=''}
+ try{document.body.classList[t?'remove':'add']('noann')}catch(e){}}
 function csv(){
  var H=['التاريخ','الوقت','رقم العميل','العنوان','سعر الطلب','الشحن','العمولة','صافي المكسب','الحالة'],rows=[H];
  S.orders.filter(inRange).sort(function(a,b){return num(a.ts)-num(b.ts)}).forEach(function(o){
@@ -1278,7 +1308,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-14-112';
+var BUILD='TYBU-2026-12-14-114';
 var SND=localStorage.getItem('tayar_snd')!=='0';
 var NT=localStorage.getItem('tayar_nt')!=='0';
 function openSettings(){
