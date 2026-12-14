@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-14-121 -->
+<!-- TYBU-2026-12-14-122 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
@@ -899,15 +899,22 @@ function modeResolve(){
  var m='';try{m=String((S.cfg&&S.cfg.mode)||'').toLowerCase()}catch(e){}
  if(m==='indep'||m==='independent'){modeSet('indep');return}
  if(m==='linked'||m==='office'||m==='rest'||m==='captain'){modeSet('linked');return}
- try{
-  sb.from('rest_captains').select('*').eq('user_id',S.uid).limit(1).then(function(q){
-   var row=(q&&!q.error&&Array.isArray(q.data)&&q.data[0])||null;
-   if(row){
-    var nm=row.office_name||row.name||(row.offices&&row.offices.name)||'';
-    modeSet('linked',nm)}
+ if(!S.uid){modeSet('indep');return}
+ /* 2) عضو مكتب نشط => كابتن مكتب */
+ sb.from('office_members').select('role,status,offices(name)').eq('user_id',S.uid).eq('status','active').limit(3).then(function(q){
+  var rows=(q&&!q.error&&Array.isArray(q.data))?q.data:[];
+  for(var i=0;i<rows.length;i++){
+   var o=rows[i].offices||null;
+   if(o&&String(o.name||'')){modeSet('linked',o.name);return}
+  }
+  if(rows.length){modeSet('linked','');return}
+  /* 3) صف في rest_captains => مربوط بمكتب برضه */
+  return sb.from('rest_captains').select('*').eq('user_id',S.uid).limit(1).then(function(q2){
+   var row=(q2&&!q2.error&&Array.isArray(q2.data)&&q2.data[0])||null;
+   if(row){modeSet('linked',row.office_name||row.name||(row.offices&&row.offices.name)||'')}
    else{modeSet('indep')}
-  },function(){});
- }catch(e){}
+  },function(){modeSet('indep')});
+ },function(){modeSet('indep')});
 }
 function applyMode(){
  var indep=MODE==='indep';
@@ -1379,7 +1386,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-14-121';
+var BUILD='TYBU-2026-12-14-122';
 var SND=localStorage.getItem('tayar_snd')!=='0';
 var NT=localStorage.getItem('tayar_nt')!=='0';
 function openSettings(){
