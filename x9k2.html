@@ -1,0 +1,113 @@
+<!-- TYBU-2026-12-15-148 -->
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#111827">
+<title>طيّار بنها · دخول الإدارة</title>
+<style>
+:root{--bg:#F7F2EC;--card:#fff;--tx:#1d1f24;--mu:#6f6a60;--pr:#FF5A1F;--br:rgba(140,120,100,.22);--err:#b3261e}
+html[data-theme="dark"]{--bg:#0E1218;--card:#171D26;--tx:#F3F5F8;--mu:#A8B0BB;--br:rgba(255,255,255,.14);--err:#FF8A80}
+html{color-scheme:light}html[data-theme="dark"]{color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Tajawal,"Segoe UI",Tahoma,sans-serif;min-height:100vh;padding:0 20px 26px;direction:rtl;display:flex;flex-direction:column;justify-content:center}
+.box{max-width:430px;width:100%;margin:0 auto}
+.brand{display:flex;align-items:center;gap:12px;justify-content:center;margin:0 0 22px}
+.logo{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#FF8A3D,#FF5A1F);color:#fff;display:flex;align-items:center;justify-content:center;font:900 24px/1 Tajawal;box-shadow:0 10px 22px rgba(255,90,31,.28)}
+.brand h1{font-size:18px;margin:0}
+.brand .sub{font-size:12px;color:var(--mu);margin-top:3px}
+.card{background:var(--card);border:1px solid var(--br);border-radius:20px;padding:20px}
+.lbl{display:block;font-size:12px;color:var(--mu);margin:0 4px 7px}
+.inp{width:100%;border:1px solid var(--br);background:var(--bg);border-radius:14px;padding:15px 14px;font:700 15px/1 Tajawal,sans-serif;color:var(--tx);margin-bottom:14px;outline:none}
+.inp:focus{border-color:rgba(255,90,31,.55)}
+.hint{display:block;text-align:left;font-size:12px;color:var(--pr);font-weight:800;margin:-4px 4px 20px;background:none;border:0;cursor:pointer;font-family:inherit}
+.cta{width:100%;border:0;border-radius:16px;padding:16px;background:linear-gradient(135deg,#FF8A3D,#FF5A1F);color:#fff;font:900 16px/1 Tajawal,sans-serif;box-shadow:0 10px 22px rgba(255,90,31,.3);cursor:pointer}
+.cta[disabled]{opacity:.7;box-shadow:none}
+.msg{display:none;margin:0 0 14px;padding:12px 14px;border-radius:14px;background:rgba(198,40,40,.12);color:var(--err);font:800 13px/1.6 Tajawal,sans-serif;text-align:center}
+.msg.on{display:block}
+.note{margin:18px 4px 0;font-size:11.5px;color:var(--mu);line-height:1.7;text-align:center}
+.note a{color:var(--mu)}
+.sp{display:inline-block;width:15px;height:15px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-3px;margin-left:7px}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style></head><body>
+<script>(function(){try{var m=localStorage.getItem('tayar_theme')||'auto';var d=m==='auto'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):m;document.documentElement.setAttribute('data-theme',d)}catch(e){}})()</script>
+<div class="box">
+ <div class="brand"><div class="logo">T</div><div><h1>دخول الإدارة</h1><div class="sub">طيّار بنها · لوحة المالك</div></div></div>
+ <div class="card">
+  <div class="msg" id="msg"></div>
+  <label class="lbl">الإيميل أو رقم الموبايل</label>
+  <input class="inp" id="em" type="text" dir="ltr" placeholder="name@mail.com" autocomplete="username" autocapitalize="off" spellcheck="false">
+  <label class="lbl">كلمة السر</label>
+  <input class="inp" id="pw" type="password" dir="ltr" placeholder="••••••••" autocomplete="current-password">
+  <button class="hint" id="eye" type="button">إظهار كلمة السر</button>
+  <button class="cta" id="go" type="button">دخول</button>
+ </div>
+ <div class="note"><a href="login.html">رجوع لتسجيل الدخول العادي</a></div>
+</div>
+<script src="./supabase.js?v=2026-12-15-c"></script>
+<script>
+(function(){
+ var SB_URL='https://kuzdbttvyoltjrwazfqh.supabase.co';
+ var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt1emRidHR2eW9sdGpyd2F6ZnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTM3NTUsImV4cCI6MjExMTI4OTc1NX0.aeVgGuzN9Wv9kA30mW8c_khEmVGWkS-6nBJtBWnYxlI';
+ var SK='tayar_sess_sa';
+ if(!window.supabase)return;
+ var sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{storageKey:SK,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+ var busy=false;
+ function $(i){return document.getElementById(i)}
+ function msg(t){var m=$('msg');m.textContent=t||'';m.className=t?'msg on':'msg'}
+ function normPh(x){var d=String(x||'').replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}).replace(/\D/g,'');
+  if(d.indexOf('0020')===0)d=d.slice(4);else if(d.indexOf('20')===0&&d.length===12)d=d.slice(2);
+  if(d.length===10&&d.charAt(0)==='1')d='0'+d;return /^01[0125]\d{8}$/.test(d)?d:''}
+ function idToEmail(v){v=String(v||'').trim();if(!v)return '';if(v.indexOf('@')>-1)return v.toLowerCase();var d=normPh(v);return d?d+'@phone.tayar.app':''}
+ function sa(){try{return /\.pages\.dev$/i.test(location.hostname)?'superadmin':'superadmin.html'}catch(e){return 'superadmin.html'}}
+ function go(){var u=sa();try{location.replace(u)}catch(e){location.href=u}}
+ function isOwner(){
+  return Promise.resolve().then(function(){
+   return sb.rpc('tayar_is_platform_admin');
+  }).then(function(r){
+   if(r&&!r.error&&r.data!=null)return (r.data===true||r.data==='true'||(r.data&&r.data.ok===true));
+   return sb.rpc('tayar_admin',{p_action:'whoami',p_payload:{}}).then(function(w){
+    return !!(w&&!w.error&&w.data&&w.data.is_admin);
+   },function(){return false});
+  }).catch(function(){return false});
+ }
+ function deny(){
+  try{sb.auth.signOut({scope:'local'})}catch(e){}
+  try{localStorage.removeItem(SK)}catch(e){}
+  msg('الحساب مش مصرح');
+  busy=false;var b=$('go');if(b){b.disabled=false;b.textContent='دخول'}
+ }
+ function login(){
+  if(busy)return;
+  var em=idToEmail($('em').value),pw=String($('pw').value||'');
+  if(!em){msg('اكتب الإيميل أو رقم الموبايل');return}
+  if(!pw){msg('اكتب كلمة السر');return}
+  busy=true;msg('');
+  var b=$('go');b.disabled=true;b.innerHTML='<span class="sp"></span>بندخل...';
+  sb.auth.signInWithPassword({email:em,password:pw}).then(function(r){
+   if(!r||r.error){
+    var t=String((r&&r.error&&r.error.message)||'');
+    busy=false;b.disabled=false;b.textContent='دخول';
+    msg(/invalid login|invalid credentials/i.test(t)?'البيانات غلط':'مش قادرين ندخلك دلوقتي، جرّب تاني');
+    return;
+   }
+   return isOwner().then(function(ok){
+    if(!ok){deny();return}
+    go();
+   });
+  },function(){
+   busy=false;b.disabled=false;b.textContent='دخول';
+   msg('مفيش اتصال، جرّب تاني');
+  });
+ }
+ $('eye').onclick=function(){var i=$('pw'),h=i.type==='password';i.type=h?'text':'password';this.textContent=h?'إخفاء كلمة السر':'إظهار كلمة السر'};
+ $('go').onclick=login;
+ $('pw').addEventListener('keydown',function(e){if(e.key==='Enter')login()});
+ $('em').addEventListener('keydown',function(e){if(e.key==='Enter')$('pw').focus()});
+ sb.auth.getSession().then(function(r){
+  var s=r&&r.data&&r.data.session;
+  if(!s)return;
+  isOwner().then(function(ok){if(ok)go()},function(){});
+ },function(){});
+})();
+</script>
+</body></html>
