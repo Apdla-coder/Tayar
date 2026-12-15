@@ -131,26 +131,29 @@ h1{font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif;font-size:29px;line-height:
 
  function render(){
   var d=DATA||{};
-  var photo=String(d.photo||'');
-  var av=photo?('<div class="av" style="background-image:url('+esc(photo)+')"></div>'):('<div class="av">'+initials(d.name)+'</div>');
-  var since=month(d.since);
-  var rt=(+d.rating||0);
+  var av='<div class="av">'+initials(d.name)+'</div>';
+  var rt=(+d.rating||0), n=(+d.ratings||0);
   var html=''+
    '<div class="hero">'+av+
     '<h1>'+esc(d.name||'كابتن طيّار')+'</h1>'+
     '<p class="sub">كابتن طيّار'+(d.city?' · '+esc(d.city):'')+'</p>'+
-    (since?'<div class="chip">كابتن مع طيّار من '+esc(since)+'</div>':'')+
    '</div>'+
-   '<div class="stats">'+
-    '<div class="st"><b>'+(+d.orders||0)+'</b><span>أوردر اتسلّم</span></div>'+
-    '<div class="st"><b>'+((+d.ratings||0)?rt.toFixed(1):'—')+'</b><span>'+(+d.ratings?('من '+d.ratings+' تقييم'):'لسه مفيش تقييم')+'</span></div>'+
+   '<div class="box" style="text-align:center">'+
+    '<div class="stars" style="font-size:26px">'+(n?stars(rt):'☆☆☆☆☆')+'</div>'+
+    '<p class="note" style="margin:6px 0 0">'+(n?(rt.toFixed(1)+' من 5 · '+n+' تقييم'):'لسه مفيش تقييم')+'</p>'+
    '</div>'+
-   (rt?'<div class="box" style="text-align:center"><div class="stars" style="font-size:24px">'+stars(rt)+'</div></div>':'')+
+   (ME?(
    '<div class="box" id="rateBox"><h2>قيّم الكابتن</h2>'+
     '<div class="rate" id="rate">'+[1,2,3,4,5].map(function(i){return '<button type="button" data-s="'+i+'">★</button>'}).join('')+'</div>'+
     '<p class="note" id="rateNote">التقييم بيساعد باقي الناس تعرف مين أحسن كابتن في بنها.</p>'+
     '<div class="msg" id="msg"></div>'+
-   '</div>'+
+   '</div>'
+   ):(
+   '<div class="box"><h2>قيّم الكابتن</h2>'+
+    '<p class="note" style="text-align:right;margin:0 0 10px">التقييم للأعضاء بس. سجّل دخولك في طيّار وتقدر تقيّم.</p>'+
+    '<a class="cta s" href="./login.html">دخول عشان تقيّم</a>'+
+   '</div>'
+   ))+
    (ISADMIN?'<div class="box"><h2>إدارة طيّار</h2><p class="note" style="text-align:right;margin:0 0 10px">شاشة تصفية الكابتن من الكارنيه — جاية في التحديث اللي بعده.</p><button class="cta s" type="button" disabled>تصفية الكابتن (قريبًا)</button></div>':'')+
    '<a class="cta" href="./">افتح تطبيق طيّار</a>';
   $('main').innerHTML=html;
