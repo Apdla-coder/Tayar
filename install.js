@@ -4,7 +4,7 @@
    - مبيظهرش لو التطبيق متثبّت ومفتوح كتطبيق، ولو الزائر قفله مبيرجعش لمدة ٧ أيام */
 (function () {
   'use strict';
-  var KEY = 'tayar_install_dismissed', DAYS = 7, dp = null, bar = null;
+  var KEY = 'tayar_install_dismissed', DAYS = 7, dp = null, bar = null, SHOWN = 'tayar_install_shown';
   var ua = navigator.userAgent || '';
   var ios = /iphone|ipad|ipod/i.test(ua) && !window.MSStream;
 
@@ -34,16 +34,23 @@ animation:tiIn .45s cubic-bezier(.2,.8,.2,1) both;max-width:520px;margin-inline:
     if (b) b.style.display = (!standalone() && (dp || ios)) ? 'block' : 'none';
   }
 
+  /* الشريط بيستنى دوره: مبيظهرش وفيه شيت أو جولة مفتوحة، ومبيظهرش لو الشيت دق قبل كده */
+  function canAsk() { return !standalone() && !recently() && (!!dp || ios); }
+  function free() { try { return window.TYFREE ? window.TYFREE() : true; } catch (e) { return true; } }
+
   function hide(remember) {
     if (bar) { bar.remove(); bar = null; }
     if (remember) { try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {} }
   }
 
-  function show() {
+  function show(tries) {
     if (bar || standalone()) return;
+    if (!canAsk()) return;
+    if (!free()) { if ((tries || 0) < 40) setTimeout(function () { show((tries || 0) + 1); }, 1500); return; }
     if (!document.getElementById('ti-css')) {
       var st = document.createElement('style'); st.id = 'ti-css'; st.textContent = CSS; document.head.appendChild(st);
     }
+    try { localStorage.setItem(SHOWN, '1'); } catch (e) {}
     bar = document.createElement('div');
     bar.className = 'ti'; bar.setAttribute('role', 'dialog');
     bar.innerHTML = '<img src="icon-192.png" alt="">' +
@@ -75,14 +82,14 @@ animation:tiIn .45s cubic-bezier(.2,.8,.2,1) both;max-width:520px;margin-inline:
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
     dp = e; syncBtn();
-    if (!standalone() && !recently()) setTimeout(show, 1800);
+    if (!standalone() && !recently()) setTimeout(function () { show(0); }, 1800);
   });
   window.addEventListener('appinstalled', function () { dp = null; hide(false); syncBtn(); });
 
   document.addEventListener('DOMContentLoaded', function () {
     syncBtn();
-    if (ios && !standalone() && !recently()) setTimeout(show, 2500);
+    if (ios && !standalone() && !recently()) setTimeout(function () { show(0); }, 2500);
   });
 
-  window.TayarInstall = { install: install };
+  window.TayarInstall = { install: install, canAsk: canAsk };
 })();

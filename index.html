@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-15-145 -->
+<!-- TYBU-2026-12-15-146 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
@@ -684,7 +684,7 @@ header small{font-size:10.5px}
 <a class="btn" id="apkDl" href="https://github.com/Apdla-coder/Tayar/releases/latest/download/app-debug.apk" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">حمّل التطبيق</a>
 <button class="btn s" id="apkLater">بعدين</button>
 </div></div>
-<script src="./install.js?v=bc"></script>
+<script src="./install.js?v=bd"></script>
 <script src="./supabase.js?v=2026-12-12-n"></script>
 <script src="./vendor/qrcode.js?v=2026-12-15-a"></script>
 <script src="./cap-card.js?v=2026-12-15-b"></script>
@@ -710,16 +710,36 @@ function toast(t,k,ms){var d=$('tst');if(!d){d=document.createElement('div');d.i
 
 /* ===== مودال بتصميم التطبيق (بدل نوافذ المتصفح) ===== */
 var MDCB=null,MDPICK='',MDNEED=false;
+/* ===== حاجة واحدة بس على الشاشة في أول دخول ===== */
+function tyFree(){
+ try{
+  if(document.querySelector('.sh.on'))return false;
+  if(document.querySelector('.ti'))return false;
+  return true;
+ }catch(e){return true}
+}
+window.TYFREE=tyFree;
 function apkSeen(){try{return !!localStorage.getItem('tayar_apk_seen')}catch(e){return true}}
 function apkMark(){try{localStorage.setItem('tayar_apk_seen','1')}catch(e){}}
 function apkClose(){if($('apkSh'))$('apkSh').classList.remove('on');apkMark()}
+function barAsked(){try{return !!localStorage.getItem('tayar_install_shown')}catch(e){return false}}
+function barCanAsk(){try{return !!(window.TayarInstall&&window.TayarInstall.canAsk&&window.TayarInstall.canAsk())}catch(e){return false}}
 function apkPromo(){
  try{
   if(KICKED)return;
   if(window.TayarNative)return;
   if((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone)return;
   if(apkSeen())return;
-  setTimeout(function(){try{if(KICKED)return;if($('apkSh'))$('apkSh').classList.add('on')}catch(e){}},2200)
+  if(barAsked()||barCanAsk())return;
+  var tries=0;
+  setTimeout(function wait(){
+   try{
+    if(KICKED||apkSeen())return;
+    if(barAsked()||barCanAsk())return;
+    if(!tyFree()){if(++tries<40)setTimeout(wait,1500);return}
+    if($('apkSh'))$('apkSh').classList.add('on');
+   }catch(e){}
+  },2200);
  }catch(e){}}
 try{if($('apkLater'))$('apkLater').onclick=apkClose;
  if($('apkDl'))$('apkDl').onclick=function(){apkMark();setTimeout(function(){if($('apkSh'))$('apkSh').classList.remove('on')},400)};
@@ -1426,7 +1446,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-15-145';
+var BUILD='TYBU-2026-12-15-146';
 var SND=localStorage.getItem('tayar_snd')!=='0';
 var NT=localStorage.getItem('tayar_nt')!=='0';
 function openSettings(){

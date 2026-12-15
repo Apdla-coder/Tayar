@@ -14,16 +14,16 @@
   rest: ['hero', 'who', 'rest', 'sent']
  };
  var META = {
-  hero: { pose: '01-wave', num: '01' },
-  who: { pose: '02-point', num: '02' },
-  mode: { pose: '03-think', num: '03' },
-  name: { pose: '04-clipboard', num: '04' },
-  phone: { pose: '05-phone', num: '05' },
-  city: { pose: '06-salute', num: '06' },
-  pass: { pose: '07-crossed', num: '07' },
-  done: { pose: '08-celebrate', num: '08' },
-  rest: { pose: '09-present', num: '09' },
-  sent: { pose: '10-thumb', num: '10' }
+  hero: { pose: '01-wave' },
+  who: { pose: '02-point' },
+  mode: { pose: '03-think' },
+  name: { pose: '04-clipboard' },
+  phone: { pose: '05-phone' },
+  city: { pose: '06-salute' },
+  pass: { pose: '07-crossed' },
+  done: { pose: '08-celebrate' },
+  rest: { pose: '09-present' },
+  sent: { pose: '10-thumb' }
  };
  var CITIES = ['بنها', 'القاهرة', 'الجيزة', 'شبرا الخيمة', 'طنطا', 'الزقازيق', 'المنصورة', 'شبين الكوم', 'الإسكندرية', 'العاشر من رمضان', 'قليوب', 'كفر شكر'];
  var CARRIERS = { '010': ['فودافون', '#e60000'], '011': ['اتصالات', '#3fae2a'], '012': ['أورنج', '#ff7900'], '015': ['وي', '#8a3ffc'] };
@@ -68,6 +68,7 @@
   '.ob-top{flex:none;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 8px;background:var(--ob-bg)}',
   '.ob-back{flex:none;width:34px;height:34px;border-radius:11px;border:1px solid var(--ob-line);background:transparent;color:var(--ob-tx);font-size:18px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center}',
   '.ob-back[hidden]{display:none}',
+  '.ob-skip{flex:none;border:1px solid var(--ob-line);background:transparent;color:var(--ob-mu);border-radius:10px;padding:7px 12px;font-size:13px;font-weight:700;line-height:1}',
   '.ob-cnt{font-size:12.5px;letter-spacing:.12em;color:var(--ob-mu);font-weight:600;direction:ltr}',
   '.ob-brand{margin-inline-end:auto;display:flex;align-items:center;gap:7px;color:var(--ob-pr);font-weight:800;font-size:15px}',
   '.ob-brand img{width:22px;height:22px;border-radius:6px;display:block}',
@@ -127,7 +128,7 @@
   '.ob-steps small{display:block;color:var(--ob-mu);font-size:12.5px;line-height:1.6;margin-top:2px}',
   '.ob-foot{flex:none;padding:0 0 calc(0px + env(safe-area-inset-bottom,0px))}',
   '.ob-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 20px;border-top:1px solid var(--ob-line);font-size:11.5px;color:var(--ob-mu)}',
-  '.ob-meta .ob-tag{direction:ltr;letter-spacing:.14em;color:var(--ob-pr);font-weight:700}',
+  '.ob-meta .ob-tag{direction:rtl;letter-spacing:0;color:var(--ob-pr);font-weight:700}',
   '.ob-cta{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:0;',
   'background:var(--ob-pr);color:#fff;padding:22px 22px calc(22px + env(safe-area-inset-bottom,0px));',
   'font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif;font-size:20px;font-weight:800;transition:opacity .2s}',
@@ -167,7 +168,7 @@
     '<div class="ob-h1">كل أوردراتك.<br><em>تحت إيدك.</em></div>' +
     '<p class="ob-sub">طيّار بيسجّل أوردراتك وشفتك، وينزّل لك صافي مكسبك أوردر بأوردر — من غير دفتر ولا حسابات على الورق.</p>' +
     '<button class="ob-link" type="button" data-a="have">عندي حساب. دخول</button>';
-   o.cta = 'يلا نبدأ'; o.tag = '6 / STEPS'; o.left = 'حوالي دقيقتين وتخلص';
+   o.cta = 'يلا نبدأ'; o.tag = (S.role === 'rest' ? '٣ خطوات' : '٧ خطوات'); o.left = 'حوالي دقيقتين وتخلص';
 
   } else if (st === 'who') {
    o.body =
@@ -178,7 +179,7 @@
      opt('role', 'cap', '01', 'كابتن طيّار', 'بتوصّل أوردرات مطاعم طيّار', S.role === 'cap') +
      opt('role', 'rest', '02', 'صاحب مطعم', 'عايز كابتن لكل طلب من مطعمك.', S.role === 'rest') +
     '</div>';
-   o.tag = '01'; o.left = 'الكابتن بيسجّل بنفسه · المطعم بيبعت طلب';
+   o.tag = 'نوع الحساب'; o.left = 'الكابتن بيسجّل بنفسه · المطعم بيبعت طلب';
 
   } else if (st === 'mode') {
    o.body =
@@ -189,7 +190,7 @@
      opt('mode', 'captain', '01', 'كابتن طيّار', 'أوردرات مطاعم طيّار، والعمولة بتتصفى مع طيّار', S.mode === 'captain') +
      opt('mode', 'indep', '02', 'مستقل', 'بتضيف أوردراتك بنفسك، ومفيش عمولة على حد.', S.mode === 'indep') +
     '</div>';
-   o.tag = '02'; o.left = 'تقدر تغيّرها بعدين من الإعدادات';
+   o.tag = 'طريقة الشغل'; o.left = 'تقدر تغيّرها بعدين من الإعدادات';
 
   } else if (st === 'name') {
    var w = words(S.name);
@@ -205,7 +206,7 @@
      '<span class="' + (w[2] ? 'f' : '') + '">' + esc(w[2] || 'اسم الجد') + '</span>' +
     '</div>' +
     '<div class="ob-hint" id="obNameH">بالعربي، زي البطاقة بالظبط</div>';
-   o.tag = 'NAME'; o.left = 'يظهر في كارنيهك وفي التحويلات';
+   o.tag = 'الاسم'; o.left = 'يظهر في كارنيهك وفي التحويلات';
    o.dis = !nameOk(S.name); o.act = 'next';
 
   } else if (st === 'phone') {
@@ -218,7 +219,7 @@
     '<input class="ob-in" id="obPhone" type="tel" inputmode="tel" dir="ltr" maxlength="16" autocomplete="tel" placeholder="01xxxxxxxxx" value="' + esc(S.phone) + '"></div>' +
     (car ? '<span class="ob-badge"><i style="background:' + car[1] + '"></i>' + car[0] + '</span>' : '') +
     '<div class="ob-hint" id="obPhoneH">11 رقم، من غير +20</div>';
-   o.tag = 'PHONE'; o.left = 'هو اللي هتدخل بيه التطبيق';
+   o.tag = 'الرقم'; o.left = 'هو اللي هتدخل بيه التطبيق';
    o.dis = !phoneNorm(S.phone);
 
   } else if (st === 'city') {
@@ -232,7 +233,7 @@
      return '<button class="ob-chip' + (S.city === c ? ' on' : '') + '" type="button" data-a="city" data-v="' + esc(c) + '">' + esc(c) + '</button>';
     }).join('') + '</div>' +
     '<div class="ob-hint">بيتعرض أوردرات المنطقة بس</div>';
-   o.tag = 'CITY'; o.left = 'بيتعرض أوردرات المنطقة بس';
+   o.tag = 'المدينة'; o.left = 'بيتعرض أوردرات المنطقة بس';
    o.dis = !words(S.city).length;
 
   } else if (st === 'pass') {
@@ -248,7 +249,7 @@
     '<button class="ob-eye" type="button" data-a="eye">' + (S.showPw ? 'إخفاء' : 'إظهار') + '</button></div>' +
     '<div class="ob-meter" id="obMeter"><i class="' + (sc > 0 ? 'o' : '') + '"></i><i class="' + (sc > 1 ? 'o' : '') + '"></i><i class="' + (sc > 2 ? 'o' : '') + '"></i></div>' +
     '<div class="ob-err" id="obErr">' + esc(S.err) + '</div>';
-   o.cta = 'اعمل حسابي'; o.tag = 'PASS'; o.left = 'متقولهاش لحد. وطيّار مش هيطلبها منك';
+   o.cta = 'اعمل حسابي'; o.tag = 'كلمة السر'; o.left = 'متقولهاش لحد. وطيّار مش هيطلبها منك';
    o.dis = S.pw.length < 6; o.act = 'signup';
 
   } else if (st === 'done') {
@@ -258,7 +259,7 @@
     '<p class="ob-sub">حسابك جاهز. ده كارنيهك، وهو اللي هيفضل معاك في كل شفت.</p>' +
     '<div class="ob-cardwrap" id="obCard"></div>' +
     '<div class="ob-cardacts"><button type="button" data-a="save">احفظ الكارنيه صورة</button><button type="button" data-a="share">شارك</button></div>';
-   o.cta = 'ادخل واشتغل'; o.tag = 'ID'; o.left = 'كارنيهك موجود في تاب «كابتن» في أي وقت'; o.act = 'enter';
+   o.cta = 'ادخل واشتغل'; o.tag = 'كارنيهك'; o.left = 'كارنيهك موجود في تاب «كابتن» في أي وقت'; o.act = 'enter';
 
   } else if (st === 'rest') {
    o.body =
@@ -273,7 +274,7 @@
     '<input class="ob-in" id="obRCity" type="text" placeholder="بنها" value="' + esc(S.restCity) + '"></div>' +
     '<div class="ob-err" id="obErr">' + esc(S.err) + '</div>' +
     '<button class="ob-link" type="button" data-a="wa">أو كلّمنا على واتساب دلوقتي</button>';
-   o.cta = 'ابعت الطلب'; o.tag = 'REQ'; o.left = 'هنرد على واتساب في نفس اليوم';
+   o.cta = 'ابعت الطلب'; o.tag = 'طلب حساب'; o.left = 'هنرد على واتساب في نفس اليوم';
    o.dis = !(words(S.restName).length && phoneNorm(S.restPhone) && words(S.restCity).length); o.act = 'rest';
 
   } else if (st === 'sent') {
@@ -288,7 +289,7 @@
      '<li><span class="ob-oi">03</span><div><b>الحساب بيتفتح</b><small>بتاخد الرقم والسر، وتدخل من تاب «مطعم».</small></div></li>' +
     '</ul>' +
     '<button class="ob-link" type="button" data-a="wa">لو مفيش مكالمة، كلّمنا على واتساب</button>';
-   o.cta = 'تمام'; o.tag = '2 / 2'; o.left = 'لو مفيش مكالمة، كلّمنا على واتساب'; o.act = 'close';
+   o.cta = 'تمام'; o.tag = 'تم'; o.left = 'لو مفيش مكالمة، كلّمنا على واتساب'; o.act = 'close';
   }
   return o;
  }
@@ -300,37 +301,46 @@
    '<span class="ob-chk"></span></button>';
  }
 
- function count() {
-  if (S.step === 'hero') return '';
-  if (S.role === 'cap') {
-   var n = ['who', 'mode', 'name', 'phone', 'city', 'pass'].indexOf(S.step) + 1;
-   return n ? pad(n) + ' / 06' : 'DONE';
-  }
-  if (S.step === 'who') return '';
-  return S.step === 'rest' ? '01 / 02' : '02 / 02';
+ /* رقم واحد لكل حاجة: نفس الرقم في العدّاد فوق والرقم الكبير في الخلفية
+    خطوات الكابتن 01..07 (hero..pass) وخطوات المطعم 01..03 (hero..rest) */
+ function lastStep() {
+  var f = flow(), i = f.indexOf('done');
+  if (i < 0) i = f.indexOf('sent');
+  return i < 0 ? f.length : i;
  }
+ function stepNo() {
+  var i = flow().indexOf(S.step);
+  return i < 0 ? '' : pad(i + 1);
+ }
+ function final() { return S.step === 'done' || S.step === 'sent'; }
+ function count() {
+  var t = pad(lastStep());
+  if (final()) return t + ' / ' + t;
+  var s = stepNo();
+  return s ? s + ' / ' + t : '';
+ }
+ function bigNum() { return final() ? '✓' : stepNo(); }
  function prog() {
-  if (S.step === 'hero') return 12;
-  if (S.role === 'cap') {
-   var n = ['who', 'mode', 'name', 'phone', 'city', 'pass'].indexOf(S.step) + 1;
-   if (!n) return 100;
-   return Math.round(12 + (n - 1) * (88 / 6));
-  }
-  return S.step === 'rest' ? 30 : 100;
+  if (final()) return 100;
+  var i = flow().indexOf(S.step), t = lastStep();
+  if (i < 0 || !t) return 12;
+  return Math.max(12, Math.round((i + 1) * 100 / t));
  }
 
  function shell(u) {
   var m = META[S.step] || META.hero;
   var small = (S.step === 'done' || S.step === 'rest' || S.step === 'sent');
+  var canSkip = !(S.step === 'pass' || S.step === 'rest' || S.step === 'done' || S.step === 'sent');
   return '<div class="ob-top">' +
    '<span class="ob-brand"><img src="logo-orange.png" alt=""> طيّار بنها</span>' +
    '<span class="ob-cnt">' + count() + '</span>' +
    '<button class="ob-back" type="button" data-a="back" aria-label="رجوع"' + (idx() <= 0 ? ' hidden' : '') + '>' +
     '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>' +
    '</button>' +
+   (canSkip ? '<button class="ob-skip" type="button" data-a="skip" aria-label="تخطي الرحلة">تخطي</button>' : '') +
   '</div>' +
   '<div class="ob-stage' + (small ? ' sm' : '') + '"><span class="ob-bar"><i style="width:' + prog() + '%"></i></span>' +
-   '<b class="ob-num">' + m.num + '</b>' +
+   '<b class="ob-num">' + bigNum() + '</b>' +
    '<img class="ob-pose" src="' + POSES + m.pose + '.png" alt="">' +
   '</div>' +
   '<div class="ob-body ob-anim" id="obBody">' + u.body + '</div>' +
@@ -498,6 +508,7 @@
   if (!b) return;
   var a = b.getAttribute('data-a');
   if (a === 'back') { var f = flow(), i = f.indexOf(S.step); if (i > 0) go(f[i - 1]); return; }
+  if (a === 'skip') { close(); return; }
   if (a === 'role') { S.role = b.getAttribute('data-v') === 'rest' ? 'rest' : 'cap'; if (S.role === 'cap') S.mode = 'captain'; render(); return; }
   if (a === 'mode') { S.mode = b.getAttribute('data-v') === 'indep' ? 'indep' : 'captain'; render(); return; }
   if (a === 'city') { S.city = b.getAttribute('data-v'); render(); return; }
