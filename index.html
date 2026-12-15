@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-15-140 -->
+<!-- TYBU-2026-12-15-141 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
@@ -105,7 +105,7 @@ input,select{width:100%;padding:13px;border-radius:12px;border:1px solid var(--b
 .qs div:last-child b{color:var(--pr)}
 .dev{text-align:center;color:var(--mu);font-size:11px;opacity:.85}
 /* === شرائط التحديث === */
-.ub{display:none;align-items:center;gap:10px;margin:4px 16px 10px;padding:10px 12px;border-radius:14px;border:1px solid var(--br);background:var(--card);color:var(--tx);font-size:13px;line-height:1.5}
+.ub{position:relative;display:none;align-items:center;gap:10px;margin:4px 16px 10px;padding:10px 12px 10px 38px;border-radius:14px;border:1px solid var(--br);background:var(--card);color:var(--tx);font-size:13px;line-height:1.5}
 .ub.on{display:flex}
 .ub.web{border-color:var(--bl)}
 .ub.apk{border-color:var(--pr)}
@@ -1426,7 +1426,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-15-140';
+var BUILD='TYBU-2026-12-15-141';
 var SND=localStorage.getItem('tayar_snd')!=='0';
 var NT=localStorage.getItem('tayar_nt')!=='0';
 function openSettings(){
@@ -1900,6 +1900,7 @@ setInterval(function(){if(!document.hidden&&!KICKED)sessCheck()},12000)
 setInterval(function(){if(!document.hidden&&!KICKED){boot('timer');if(!POLLT)loadAvail()}},60000)})();
 </script>
 <script src="push-register.js?v=j"></script>
+<script src="update-bar.js?v=1"></script>
 <div class="ofv" id="ofv"></div>
 <script>
 /* ===== شاشة عرض الأوردر (الطيار) ===== */
