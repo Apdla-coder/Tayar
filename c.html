@@ -78,7 +78,7 @@ h1{font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif;font-size:29px;line-height:
   if(p)return decodeURIComponent(p[1]).toUpperCase();
   return '';
  }
- var C=code(), ME=null, DATA=null;
+ var C=code(), ME=null, DATA=null, NOTES_OK=false, MY_NOTE='';
 
  $('th').onclick=function(){
   var cur=document.documentElement.getAttribute('data-theme')==='light'?'dark':'light';
@@ -103,6 +103,17 @@ h1{font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif;font-size:29px;line-height:
    var u=await sb.auth.getUser();
    return (u&&u.data&&u.data.user&&u.data.user.id)||null;
   }catch(e){return null}
+ }
+
+ async function probeNotes(){
+  try{
+   var r=await sb.rpc('tayar_cap_my_note',{p_code:C});
+   if(r&&!r.error&&r.data&&r.data.ok){
+    MY_NOTE=String(r.data.note||'');
+    return true;
+   }
+  }catch(e){}
+  return false;
  }
 
  function stars(v){
@@ -140,7 +151,14 @@ h1{font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif;font-size:29px;line-height:
     '<div class="rate" id="rate">'+[1,2,3,4,5].map(function(i){return '<button type="button" data-s="'+i+'">★</button>'}).join('')+'</div>'+
     '<p class="note" id="rateNote">التقييم بيساعد باقي الناس تعرف مين أحسن كابتن في بنها.</p>'+
     '<div class="msg" id="msg"></div>'+
-   '</div>'+
+   '</div>'
+   ):(
+   '<div class="box"><h2>قيّم الكابتن</h2>'+
+    '<p class="note" style="text-align:right;margin:0 0 10px">التقييم للأعضاء بس. سجّل دخولك في طيّار وتقدر تقيّم.</p>'+
+    '<a class="cta s" href="./login.html">دخول عشان تقيّم</a>'+
+   '</div>'
+   ))+
+   (ME&&NOTES_OK?(
    '<div class="box" id="noteBox"><h2>ملاحظات</h2>'+
     '<p class="note" style="text-align:right;margin:0 0 10px">اكتب اللي تحبه عن الكابتن — كلامك بيتسجل مع تقييمك.</p>'+
     '<textarea id="noteIn" maxlength="500" rows="4" placeholder="اكتب ملاحظتك هنا…" style="width:100%;box-sizing:border-box;border:1px solid var(--br);background:var(--card);color:var(--tx);border-radius:14px;padding:12px;font:inherit;font-size:14px;line-height:1.7;resize:vertical;text-align:right;direction:rtl"></textarea>'+
@@ -150,12 +168,7 @@ h1{font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif;font-size:29px;line-height:
     '</div>'+
     '<div class="msg" id="noteMsg"></div>'+
    '</div>'
-   ):(
-   '<div class="box"><h2>قيّم الكابتن</h2>'+
-    '<p class="note" style="text-align:right;margin:0 0 10px">التقييم للأعضاء بس. سجّل دخولك في طيّار وتقدر تقيّم.</p>'+
-    '<a class="cta s" href="./login.html">دخول عشان تقيّم</a>'+
-   '</div>'
-   ))+
+   ):'')+
    '<a class="cta" href="./">افتح تطبيق طيّار</a>';
   $('main').innerHTML=html;
   bindRate();
@@ -208,12 +221,7 @@ h1{font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif;font-size:29px;line-height:
     else noteMsg((d&&d.error)||'الملاحظة ماسجلتش، جرّب تاني.');
    },function(){ go.disabled=false; noteMsg('مفيش اتصال، جرّب تاني.'); });
   };
-  if(ME){
-   sb.rpc('tayar_cap_my_note',{p_code:C}).then(function(r){
-    var d=(r&&!r.error)?r.data:null;
-    if(d&&d.ok&&d.note){ ta.value=String(d.note); count(); }
-   },function(){});
-  }
+  if(ME&&MY_NOTE){ ta.value=MY_NOTE; count(); }
  }
 
  async function load(){
@@ -234,6 +242,7 @@ h1{font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif;font-size:29px;line-height:
 
  (async function(){
   ME=await whoAmI();
+  if(ME)NOTES_OK=await probeNotes();
   await load();
  })();
 })();

@@ -628,7 +628,7 @@ header small{font-size:10.5px}
 </div>
 <div class="sgrp"><div class="sgt">الحساب</div>
 <div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v4"/></svg></div><div class="stx"><b>تغيير كلمة السر</b></div><button class="btn s sbtn" id="stPw">تغيير</button></div>
-<div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.4-1.7 1.6-2.6 3-2.6s2.6.9 3 2.6"/><path d="M14 10h4M14 14h4"/></svg></div><div class="stx"><b>كارنيه الكابتن</b><small>كودك وQR — اطبعه أو شاركه</small></div><button class="btn s sbtn" id="stCard">افتح</button></div><div class="srow" id="stLinkRow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6.5 8-6.5S20 17 20 21"/></svg></div><div class="stx"><b>نوع الحساب</b><small>—</small></div><button class="btn s sbtn" id="stMode">تبديل</button></div>
+<div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.4-1.7 1.6-2.6 3-2.6s2.6.9 3 2.6"/><path d="M14 10h4M14 14h4"/></svg></div><div class="stx"><b>كارنيه الكابتن</b><small>كودك وQR — اطبعه أو شاركه</small></div><button class="btn s sbtn" id="stCard">افتح</button></div><div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></div><div class="stx"><b>ملاحظات الكابتن</b><small id="stNotesSub">اللي الناس كتبته عنك</small></div><button class="btn s sbtn" id="stNotes">افتح</button></div><div class="srow" id="stLinkRow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6.5 8-6.5S20 17 20 21"/></svg></div><div class="stx"><b>نوع الحساب</b><small>—</small></div><button class="btn s sbtn" id="stMode">تبديل</button></div>
 <div class="srow" id="stRests" style="display:none"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l2-5h14l2 5"/><path d="M4.5 9v11h15V9"/><path d="M9.5 20v-6h5v6"/></svg></div><div class="stx"><b>بتستلم من مطاعم طيّار</b><small>—</small></div></div>
 </div>
 <div class="sgrp"><div class="sgt">الأوردرات والتطبيق</div>
@@ -1555,7 +1555,7 @@ async function cardInfo(){
 async function cardOpen(){
  var d=await cardInfo();
  try{if(window.CapCard)window.CapCard.paint($('ccBox'),d)}catch(e){}
- if($('ccNote'))$('ccNote').textContent='أي حد يصوّر الـQR بيفتح صفحتك: اسمك ومدينتك وعدد أوردراتك وتقييمك. الكود ثابت ومش بيتغيّر.';
+ if($('ccNote'))$('ccNote').textContent='أي حد يصوّر الـQR بيفتح صفحتك: اسمك ومدينتك وتقييمك. الكود ثابت ومش بيتغيّر.';
  $('cc').classList.add('on');
 }
 if($('stCard'))$('stCard').onclick=function(){cardOpen()};
@@ -1563,6 +1563,41 @@ if($('ccX'))$('ccX').onclick=function(){$('cc').classList.remove('on')};
 if($('ccSave'))$('ccSave').onclick=function(){cardInfo().then(function(d){try{window.CapCard.save(d)}catch(e){}})};
 if($('ccShare'))$('ccShare').onclick=function(){cardInfo().then(function(d){try{window.CapCard.share(d)}catch(e){}})};
 if($('ccPrint'))$('ccPrint').onclick=function(){cardInfo().then(function(d){try{window.CapCard.print(d)}catch(e){}})};
+/* ===== ملاحظات الكابتن ===== */
+function ntWhen(t){
+ try{
+  if(!t)return '';
+  var d=new Date(t); if(isNaN(d.getTime()))return '';
+  return d.toLocaleDateString('ar-EG',{day:'numeric',month:'long'})+' · '+d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
+ }catch(e){return ''}
+}
+async function notesOpen(){
+ $('shNotes').classList.add('on');
+ var box=$('ntList');
+ if(!box)return;
+ box.innerHTML='<div class="empty">بنجيب الملاحظات…</div>';
+ var r=null;
+ try{r=await sb.rpc('tayar_cap_notes_mine')}catch(e){r=null}
+ var d=(r&&!r.error)?r.data:null;
+ if(!d||!d.ok){
+  box.innerHTML='<div class="empty">الملاحظات لسه مش متاحة على السيرفر.<br><span style="font-size:12px">هتظهر هنا أول ما تتشغّل.</span></div>';
+  return;
+ }
+ var L=d.notes||[];
+ if(!L.length){
+  box.innerHTML='<div class="empty">📝<br><b>لسه مفيش ملاحظات</b><br><span style="font-size:12px">لما حد يكتب ملاحظة عنك هتلاقيها هنا.</span></div>';
+  if($('stNotesSub'))$('stNotesSub').textContent='لسه مفيش ملاحظات';
+  return;
+ }
+ box.innerHTML=L.map(function(n){
+  var txt=String((n&&n.note)||'');
+  return '<div class="o" style="margin:0 0 10px"><div style="white-space:pre-wrap;font-size:14px;line-height:1.85">'+esc(txt)+'</div>'+
+   '<div style="opacity:.6;font-size:11.5px;margin-top:6px">'+esc(ntWhen(n&&n.ts))+'</div></div>';
+ }).join('');
+ if($('stNotesSub'))$('stNotesSub').textContent=(L.length===1?'ملاحظة واحدة':(L.length+' ملاحظات'));
+}
+if($('stNotes'))$('stNotes').onclick=function(){notesOpen()};
+if($('ntX'))$('ntX').onclick=function(){$('shNotes').classList.remove('on')};
 if($('stUpd'))$('stUpd').onclick=function(){
  var b=this;b.disabled=true;b.textContent='بنحدّث…';
  ser(async function(){
@@ -1901,6 +1936,7 @@ setInterval(function(){if(!document.hidden&&!KICKED){boot('timer');if(!POLLT)loa
 </script>
 <script src="push-register.js?v=j"></script>
 <script src="update-bar.js?v=1"></script>
+<div class="sh" id="shNotes"><div class="pn"><h3>ملاحظات الكابتن</h3><div class="note" style="margin:0 0 10px">الكلام اللي الناس كتبته عنك بعد ما قيّموك — من غير أسماء.</div><div id="ntList"></div><button class="btn s" id="ntX" style="margin-top:12px">رجوع</button></div></div>
 <div class="ofv" id="ofv"></div>
 <script>
 /* ===== شاشة عرض الأوردر (الطيار) ===== */
