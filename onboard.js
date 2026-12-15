@@ -63,6 +63,7 @@
   'html[data-theme="light"] .ob{--ob-bg:#f7f2ec;--ob-st:#efe7dc;--ob-tx:#14181f;--ob-mu:#6f6a60;',
   '--ob-line:rgba(0,0,0,.10);--ob-num:rgba(0,0,0,.05);--ob-card:#fff;--ob-in:#14181f}',
   '.ob *{box-sizing:border-box}',
+  '.ob>*{max-width:560px;width:100%;margin:0 auto}',
   '.ob button{font-family:inherit;cursor:pointer}',
   '.ob-top{flex:none;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 8px;background:var(--ob-bg)}',
   '.ob-back{flex:none;width:34px;height:34px;border-radius:11px;border:1px solid var(--ob-line);background:transparent;color:var(--ob-tx);font-size:18px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center}',
@@ -166,7 +167,7 @@
     '<div class="ob-h1">كل أوردراتك.<br><em>تحت إيدك.</em></div>' +
     '<p class="ob-sub">طيّار بيسجّل أوردراتك وشفتك، وينزّل لك صافي مكسبك أوردر بأوردر — من غير دفتر ولا حسابات على الورق.</p>' +
     '<button class="ob-link" type="button" data-a="have">عندي حساب. دخول</button>';
-   o.cta = 'يلا نبدأ'; o.tag = '01 / ' + (flow().length < 10 ? '0' : '') + flow().length; o.left = 'حوالي دقيقتين وتخلص';
+   o.cta = 'يلا نبدأ'; o.tag = '6 / STEPS'; o.left = 'حوالي دقيقتين وتخلص';
 
   } else if (st === 'who') {
    o.body =
