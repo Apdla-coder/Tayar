@@ -1,17 +1,38 @@
 package com.apdla.tayar;
 
 import android.app.NotificationManager;
+import android.content.ContentResolver;
+import android.content.ContentValues;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.pdf.PdfDocument;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.CancellationSignal;
+import android.os.Environment;
+import android.os.ParcelFileDescriptor;
+import android.print.PageRange;
+import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintDocumentInfo;
+import android.print.PrintManager;
+import android.print.pdf.PrintedPdfDocument;
+import android.provider.MediaStore;
 import android.provider.Settings;
+import android.util.Base64;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 
 import com.getcapacitor.BridgeActivity;
+
+import java.io.FileOutputStream;
+import java.io.OutputStream;
 
 public class MainActivity extends BridgeActivity {
 
@@ -111,6 +132,56 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public boolean fsi() {
             return canFullScreen();
+        }
+
+        @JavascriptInterface
+        public void saveImage(final String b64, final String cbId) {
+            new Thread(new Runnable() {
+                public void run() {
+                    Bitmap bm = bmpFrom(b64);
+                    if (bm == null) { postCb(cbId, "err:decode"); return; }
+                    Uri u = saveToPictures(bm, "tayar-card-" + System.currentTimeMillis() + ".png");
+                    postCb(cbId, u == null ? "err:save" : "ok");
+                }
+            }).start();
+        }
+
+        @JavascriptInterface
+        public void shareImage(final String b64, final String cbId) {
+            final Bitmap bm = bmpFrom(b64);
+            if (bm == null) { postCb(cbId, "err:decode"); return; }
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    try {
+                        Uri u = saveToPictures(bm, "tayar-share-" + System.currentTimeMillis() + ".png");
+                        if (u == null) { postCb(cbId, "err:save"); return; }
+                        Intent i = new Intent(Intent.ACTION_SEND);
+                        i.setType("image/png");
+                        i.putExtra(Intent.EXTRA_STREAM, u);
+                        i.putExtra(Intent.EXTRA_TEXT, "كارنيه كابتن طيّار");
+                        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        startActivity(Intent.createChooser(i, "مشاركة الكارنيه"));
+                        postCb(cbId, "ok");
+                    } catch (Exception e) {
+                        postCb(cbId, "err:share");
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void printImage(final String b64, final String cbId) {
+            final Bitmap bm = bmpFrom(b64);
+            if (bm == null) { postCb(cbId, "err:decode"); return; }
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    try {
+                        printBitmap(bm, cbId);
+                    } catch (Exception e) {
+                        postCb(cbId, "err:print");
+                    }
+                }
+            });
         }
 
         @JavascriptInterface
@@ -249,6 +320,121 @@ public class MainActivity extends BridgeActivity {
             } catch (Exception ignored) {
             }
         }
+    }
+
+    private void postCb(final String id, final String res) {
+        if (id == null || id.length() == 0) return;
+        runOnUiThread(new Runnable() {
+            public void run() {
+                try {
+                    if (getBridge() != null && getBridge().getWebView() != null) {
+                        getBridge().getWebView().evaluateJavascript(
+                                "window.TayarNativeCB&&window.TayarNativeCB('" + id + "','" + res + "')", null);
+                    }
+                } catch (Exception ignored) {
+                }
+            }
+        });
+    }
+
+    private Bitmap bmpFrom(String b64) {
+        try {
+            String s = b64 == null ? "" : b64;
+            int k = s.indexOf("base64,");
+            if (k >= 0) s = s.substring(k + 7);
+            byte[] raw = Base64.decode(s, Base64.DEFAULT);
+            if (raw == null || raw.length == 0) return null;
+            Bitmap bm = BitmapFactory.decodeByteArray(raw, 0, raw.length);
+            if (bm == null || bm.getWidth() <= 0 || bm.getHeight() <= 0) return null;
+            return bm;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private Uri saveToPictures(Bitmap bm, String name) {
+        if (bm == null) return null;
+        if (Build.VERSION.SDK_INT < 29) return null;
+        OutputStream os = null;
+        try {
+            ContentResolver cr = getContentResolver();
+            ContentValues v = new ContentValues();
+            v.put(MediaStore.Images.Media.DISPLAY_NAME, name);
+            v.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+            v.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Tayar");
+            v.put(MediaStore.Images.Media.IS_PENDING, 1);
+            Uri uri = cr.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+            if (uri == null) return null;
+            os = cr.openOutputStream(uri);
+            if (os == null) return null;
+            bm.compress(Bitmap.CompressFormat.PNG, 100, os);
+            os.flush();
+            os.close();
+            os = null;
+            ContentValues done = new ContentValues();
+            done.put(MediaStore.Images.Media.IS_PENDING, 0);
+            cr.update(uri, done, null, null);
+            return uri;
+        } catch (Exception e) {
+            try {
+                if (os != null) os.close();
+            } catch (Exception ignored) {
+            }
+            return null;
+        }
+    }
+
+    private void printBitmap(final Bitmap bm, final String cbId) {
+        PrintManager pm = (PrintManager) getSystemService(PRINT_SERVICE);
+        if (pm == null) {
+            postCb(cbId, "err:print");
+            return;
+        }
+        final PrintAttributes attrs = new PrintAttributes.Builder()
+                .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                .build();
+        pm.print("tayar-card", new PrintDocumentAdapter() {
+            public void onLayout(PrintAttributes oldA, PrintAttributes newA, CancellationSignal sig,
+                                 LayoutResultCallback cbx, Bundle extras) {
+                if (sig != null && sig.isCanceled()) {
+                    cbx.onLayoutCancelled();
+                    return;
+                }
+                PrintDocumentInfo info = new PrintDocumentInfo.Builder("tayar-card.pdf")
+                        .setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT)
+                        .build();
+                cbx.onLayoutFinished(info, true);
+            }
+
+            public void onWrite(PageRange[] pages, ParcelFileDescriptor fd, CancellationSignal sig,
+                                WriteResultCallback cbw) {
+                PrintedPdfDocument doc = null;
+                try {
+                    doc = new PrintedPdfDocument(MainActivity.this, attrs);
+                    PdfDocument.Page page = doc.startPage(1);
+                    Canvas c = page.getCanvas();
+                    c.drawColor(Color.WHITE);
+                    int pw = c.getWidth(), ph = c.getHeight();
+                    float sc = Math.min((float) pw / (float) bm.getWidth(), (float) ph / (float) bm.getHeight());
+                    float w = bm.getWidth() * sc, h = bm.getHeight() * sc;
+                    c.drawBitmap(bm, (pw - w) / 2f, (ph - h) / 2f, null);
+                    doc.finishPage(page);
+                    OutputStream os = new FileOutputStream(fd.getFileDescriptor());
+                    doc.writeTo(os);
+                    os.flush();
+                    os.close();
+                    cbw.onWriteFinished(new PageRange[]{PageRange.ALL_PAGES});
+                } catch (Exception e) {
+                    try {
+                        cbw.onWriteFailed(String.valueOf(e.getMessage()));
+                    } catch (Exception ignored) {
+                    }
+                } finally {
+                    if (doc != null) doc.close();
+                }
+            }
+        }, attrs);
+        postCb(cbId, "ok");
     }
 
     private boolean canFullScreen() {

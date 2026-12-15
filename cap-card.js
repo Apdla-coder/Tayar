@@ -153,44 +153,148 @@
  }
  function fileName(d) { return 'tayar-card-' + String(d.code || code(d.uid)).replace(/[^A-Za-z0-9-]/g, '') + '.png'; }
 
+ /* ---------- رسائل للمستخدم (مفيش زرار بيسكت) ---------- */
+ function msg(t, err) {
+  try {
+   var d = document.getElementById('cc-msg');
+   if (!d) {
+    d = document.createElement('div');
+    d.id = 'cc-msg';
+    d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:22px;z-index:2147483000;background:#1b1f27;color:#fff;' +
+     'padding:13px 16px;border-radius:14px;font:700 14px Tajawal,system-ui,-apple-system,sans-serif;text-align:center;' +
+     'box-shadow:0 10px 30px rgba(0,0,0,.4);direction:rtl;line-height:1.7;transition:opacity .25s';
+    document.body.appendChild(d);
+   }
+   d.textContent = String(t || '');
+   d.style.background = err ? '#b3261e' : '#1b1f27';
+   d.style.opacity = '1';
+   clearTimeout(d._t);
+   d._t = setTimeout(function () {
+    d.style.opacity = '0';
+    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 320);
+   }, err ? 5200 : 2800);
+  } catch (e) {}
+ }
+
+ /* ---------- جسر أندرويد (حفظ / مشاركة / طباعة) ---------- */
+ var CBS = {}, SEQ = 0;
+ window.TayarNativeCB = function (id, res) {
+  var f = CBS[id];
+  if (f) { delete CBS[id]; try { f(String(res == null ? '' : res)); } catch (e) {} }
+ };
+ function bridge() {
+  try {
+   var t = window.TayarNative;
+   if (t && typeof t.saveImage === 'function') return t;
+  } catch (e) {}
+  return null;
+ }
+ function nativeish() {
+  try {
+   if (window.TayarNative) return true;
+   if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) return true;
+  } catch (e) {}
+  return false;
+ }
+ function dataUrl(cv) {
+  try { return cv.toDataURL('image/png'); } catch (e) { return ''; }
+ }
+ function native(method, data) {
+  var t = bridge();
+  if (!t || typeof t[method] !== 'function') return Promise.resolve('no_bridge');
+  if (!data) return Promise.resolve('err:decode');
+  return new Promise(function (res) {
+   var id = 'c' + (++SEQ);
+   var done = false;
+   CBS[id] = function (r) { if (done) return; done = true; res(r); };
+   setTimeout(function () {
+    if (CBS[id] && !done) { delete CBS[id]; done = true; res('timeout'); }
+   }, 9000);
+   try { t[method](data, id); } catch (e) { delete CBS[id]; done = true; res('throw'); }
+  });
+ }
+ function needUpdate() {
+  msg('الحفظ والمشاركة والطباعة جوه التطبيق محتاجين نسخة طيّار الجديدة — نزّلها من شريط التحديث.', true);
+  return false;
+ }
+
  function save(d) {
-  return toBlob(draw(d, 3)).then(function (b) {
-   if (!b) return false;
+  var cv = draw(d, 3);
+  if (bridge()) {
+   return native('saveImage', dataUrl(cv)).then(function (r) {
+    if (r === 'ok') { msg('الكارنيه اتحفظ في الصور · Pictures/Tayar'); return true; }
+    if (r === 'err:save') { msg('مش قادر أحفظ على الجهاز ده. جرّب «مشاركة» وابعت الصورة لنفسك.', true); return false; }
+    if (r === 'timeout' || r === 'throw' || r === 'no_bridge') return needUpdate();
+    msg('الحفظ ماشتغلش (' + r + ').', true);
+    return false;
+   });
+  }
+  if (nativeish()) return Promise.resolve(needUpdate());
+  return toBlob(cv).then(function (b) {
+   if (!b) { msg('مش قادر أطلع صورة الكارنيه', true); return false; }
    var u = URL.createObjectURL(b), a = document.createElement('a');
    a.href = u; a.download = fileName(d);
    document.body.appendChild(a); a.click(); a.remove();
    setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+   msg('نزّلنا صورة الكارنيه');
    return true;
   });
  }
 
  function share(d) {
-  return toBlob(draw(d, 3)).then(function (b) {
-   if (!b) return save(d);
+  var cv = draw(d, 3);
+  if (bridge()) {
+   return native('shareImage', dataUrl(cv)).then(function (r) {
+    if (r === 'ok') { msg('اختار التطبيق اللي هتبعت عليه الكارنيه'); return true; }
+    if (r === 'err:save') { msg('مش قادر أجهّز الصورة للمشاركة على الجهاز ده.', true); return false; }
+    if (r === 'timeout' || r === 'throw' || r === 'no_bridge') return needUpdate();
+    msg('المشاركة ماشتغلتش (' + r + ').', true);
+    return false;
+   });
+  }
+  if (nativeish()) return Promise.resolve(needUpdate());
+  return toBlob(cv).then(function (b) {
+   if (!b) { msg('مش قادر أطلع صورة الكارنيه', true); return false; }
    var f = null;
    try { f = new File([b], fileName(d), { type: 'image/png' }); } catch (e) { f = null; }
    if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
     return navigator.share({ files: [f], title: 'كارنيه كابتن طيّار', text: 'كارنيه كابتن طيّار — ' + (d.name || '') })
-     .then(function () { return true; }, function () { return false; });
+     .then(function () { return true; }, function (e) {
+      if (e && e.name === 'AbortError') return false;
+      msg('المشاركة ماشتغلتش — هنزّل الصورة', true);
+      return save(d);
+     });
    }
+   msg('المتصفح ده مش بيدعم المشاركة — هنزّل الصورة');
    return save(d);
   });
  }
 
  function print(d) {
-  return toBlob(draw(d, 3)).then(function (b) {
-   if (!b) return false;
-   var u = URL.createObjectURL(b);
-   var w = window.open('', '_blank');
-   if (!w) { return save(d); }
+  var cv = draw(d, 3);
+  if (bridge()) {
+   return native('printImage', dataUrl(cv)).then(function (r) {
+    if (r === 'ok') { msg('اتفتحت شاشة الطباعة'); return true; }
+    if (r === 'timeout' || r === 'throw' || r === 'no_bridge') return needUpdate();
+    msg('الطباعة ماشتغلتش (' + r + ').', true);
+    return false;
+   });
+  }
+  if (nativeish()) return Promise.resolve(needUpdate());
+  return toBlob(cv).then(function (b) {
+   if (!b) { msg('مش قادر أطلع صورة الكارنيه', true); return false; }
+   var u = URL.createObjectURL(b), w = null;
+   try { w = window.open('', '_blank'); } catch (e) { w = null; }
+   if (!w) { msg('الطباعة مش متاحة هنا — هنزّل الصورة واطبعها من معرض الصور'); return save(d); }
    w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كارنيه كابتن طيّار</title>' +
     '<style>body{margin:0;padding:16px;background:#fff;font-family:Tajawal,sans-serif;text-align:center}' +
     'img{max-width:100%;width:360px;height:auto}@media print{body{padding:0}}</style></head><body>' +
     '<img src="' + u + '" onload="setTimeout(function(){window.print()},300)"></body></html>');
    w.document.close();
+   msg('لو شاشة الطباعة مظهرتش، نزّل الصورة واطبعها من معرض الصور');
    return true;
   });
  }
 
- window.CapCard = { code: code, url: url, html: html, paint: paint, qr: qrSVG, matrix: matrix, draw: draw, save: save, share: share, print: print, fmtPhone: fmtPhone, esc: esc, style: style };
+ window.CapCard = { code: code, url: url, html: html, paint: paint, qr: qrSVG, matrix: matrix, draw: draw, save: save, share: share, print: print, fmtPhone: fmtPhone, esc: esc, style: style, msg: msg };
 })();
