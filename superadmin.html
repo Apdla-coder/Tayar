@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-15-152 -->
+<!-- TYBU-2026-12-15-153 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -911,6 +911,9 @@ function paint(){
 function nn(v){return (v===null||v===undefined||v===''||!isFinite(+v))?0:+v}
 function nv(v,d){return (v===null||v===undefined||v==='')?(d===undefined?'—':d):v}
 function renderOv(){
+ if(ERR.ov&&!OV){$('kpi').innerHTML=errBox(ERR.ov,'ov');if($('bars'))$('bars').innerHTML='';if($('topList'))$('topList').innerHTML='';
+  try{if($('nsOrd'))$('nsOrd').textContent='—';if($('nsGmv'))$('nsGmv').textContent='—';if($('nsNet'))$('nsNet').textContent='—'}catch(e){}
+  return}
  var o=OV||{};
  try{if($('nsOrd'))$('nsOrd').textContent=nn(o.orders_today);
      if($('nsGmv'))$('nsGmv').textContent=n(nn(o.gmv_today))+' ج';
@@ -934,7 +937,8 @@ function renderOv(){
 function planBadge(p,d){
  if(p==='active')return '<span class="badge ok">شغال</span>';
  if(p==='paused')return '<span class="badge warn">موقوف</span>';
- return '<span class="badge tr">تجريبي · '+((+d)||0)+' يوم</span>';
+ var dd=+d||0;
+ return dd>0?'<span class="badge tr">تجريبي · '+dd+' يوم</span>':'<span class="badge warn">التجربة خلصت</span>';
 }
 function renderOf(){
  if(ERR.of&&!OF.length){$('ofList').innerHTML=errBox(ERR.of,'of');return}
@@ -943,7 +947,7 @@ function renderOf(){
  if(qO)L=L.filter(function(o){var hay=(String(o.name||'')+' '+String(o.phone||'')+' '+String(o.owner_name||'')+' '+String(o.owner_email||'')).toLowerCase();return hay.indexOf(qO)>-1});
  $('ofList').innerHTML=L.length?L.map(function(o){
   return '<div class="o"><div class="r1"><div class="hd"><div class="av">'+esc(initial(o.name))+'</div><div>'+
-   '<div class="ad">'+esc(o.name)+'</div><div class="sub">'+(o.kind==='restaurant'?('مطعم · '+(MODES[o.id]==='quick'?'طلب سريع بس':'كامل')):'مكتب شحن')+(o.phone?' · '+esc(o.phone):'')+'</div></div></div>'+
+   '<div class="ad">'+esc(o.name)+'</div><div class="sub">'+(o.kind==='restaurant'?('مطعم'+(MODES[o.id]?(MODES[o.id]==='quick'?' · طلب سريع بس':' · كامل'):'')):'مكتب شحن')+(o.phone?' · '+esc(o.phone):'')+'</div></div></div>'+
    planBadge(o.plan,o.days_left)+'</div>'+
    '<div class="sub">👤 صاحب المكتب: '+esc(o.owner_name||'بدون اسم')+' · <span dir="ltr">'+esc(phOf(o.owner_email))+'</span></div>'+
    '<div class="sub">🧑‍🔧 كباتن '+nn(o.captains)+' من '+nn(o.max_captains)+' · 📦 النهاردة '+nn(o.orders_today)+' · 💰 صافي '+n(nn(o.net_today))+' ج · ٧ أيام '+nn(o.orders_7d)+' أوردر</div>'+
@@ -959,6 +963,13 @@ function accPer(){return ARD[ACCDAYS]||('آخر '+ACCDAYS+' يوم')}
 function accPct(a,b){return b>0?Math.max(0,Math.min(100,Math.round(a/b*100))):0}
 function accAv(a,cls){var nm=a.name||phOf(a.email);return '<div class="av '+(cls||'')+'" '+(a.photo?'style="background-image:url('+esc(a.photo)+')"':'')+'>'+(a.photo?'':esc(initial(nm)))+'</div>'}
 function accDue(st){return Math.max(0,(st.due==null?(nn(st.comm)-nn(st.paid)):nn(st.due)))}
+function isCapAcc(a){
+ if(!a)return false;
+ if(STM[a.user_id])return true;
+ var ofs=a.offices||[];
+ for(var i=0;i<ofs.length;i++){if(String(ofs[i].role||'')==='captain')return true}
+ return (!ofs.length&&+a.orders_7d>0);
+}
 async function refreshAcc(){
  ACC_TS=Date.now();
  try{
@@ -991,7 +1002,8 @@ function accCapCard(a,st){
    '<div><div class="t">محصّل</div><div class="v">'+(fee?n(fee)+' ج':'—')+'</div></div>'+
    '<div><div class="t">متأخر</div><div class="v">'+late+'</div></div></div>'+
   '<div class="mini"><button class="p" data-set="'+esc(a.user_id)+'">'+(due>0?'تصفية العمولة':'التصفية')+'</button>'+
-   '<button data-cap="'+esc(a.user_id)+'">بروفايل</button><button data-pw="'+esc(a.user_id)+'" data-who="'+esc(nm)+'">كلمة سر</button>'+
+   '<button data-cap="'+esc(a.user_id)+'">بروفايل</button><button data-pw="'+esc(a.user_id)+'" data-who="'+esc(nm)+'">كلمة سر</button></div>'+
+  '<div class="mini"><button data-ban="'+esc(a.user_id)+'" data-b="'+(a.banned?0:1)+'">'+(a.banned?'تشغيل':'إيقاف')+'</button>'+
    '<button class="r" data-del="'+esc(a.user_id)+'" data-who2="'+esc(phOf(a.email))+'">حذف</button></div></div>';
 }
 function accOfCard(a){
@@ -1006,7 +1018,7 @@ function accOfCard(a){
 function renderAcc(){
  try{if(ACC&&ACC.length)accFresh()}catch(e){}
  if(ERR.acc&&!ACC.length){if($('accKpi'))$('accKpi').innerHTML='';$('accList').innerHTML=errBox(ERR.acc,'acc');return}
- var L=ACC.filter(function(a){var st=STM[a.user_id];if(ACCSEG==='cap')return !!st||isNewAcc(a);if(ACCSEG==='of')return !st;return true});
+ var L=ACC.filter(function(a){if(ACCSEG==='cap')return isCapAcc(a)||isNewAcc(a);if(ACCSEG==='of')return !isCapAcc(a);return true});
  var qA=String(qAcc||'').trim().toLowerCase();
  if(qA)L=L.filter(function(a){var hay=(String(a.name||'')+' '+String(a.email||'')+' '+((a.offices||[]).map(function(x){return x.name||''}).join(' '))).toLowerCase();return hay.indexOf(qA)>-1});
  L.sort(function(x,y){return (isNewAcc(y)?1:0)-(isNewAcc(x)?1:0)});
@@ -1319,7 +1331,7 @@ async function openDet(id){
 function renderDet(){
  var o=DET.office||{},M=DET.members||[],I=DET.invites||[],R=DET.orders||[];
  $('detTtl').textContent=o.name||'المكتب';
- var h='<div class="o" style="margin:0 0 10px"><div class="r1"><div><div class="sub">'+(o.kind==='restaurant'?('مطعم · '+(MODES[o.id]==='quick'?'طلب سريع بس':'كامل')):'مكتب شحن')+(o.phone?' · '+esc(o.phone):'')+'</div>'+
+ var h='<div class="o" style="margin:0 0 10px"><div class="r1"><div><div class="sub">'+(o.kind==='restaurant'?('مطعم'+(MODES[o.id]?(MODES[o.id]==='quick'?' · طلب سريع بس':' · كامل'):'')):'مكتب شحن')+(o.phone?' · '+esc(o.phone):'')+'</div>'+
   '<div class="sub">👤 '+esc(o.owner_name||'')+' · <span dir="ltr">'+esc(phOf(o.owner_email))+'</span></div></div>'+planBadge(o.plan,o.days_left)+'</div>'+
   '<div class="mini"><button class="p" data-edit="'+esc(o.id)+'">تعديل بيانات المكتب</button><button class="r" data-delof="'+esc(o.id)+'" data-name="'+esc(o.name)+'">حذف المكتب</button></div></div>';
  h+='<h3 style="font-size:15px;margin:16px 0 6px">👥 الأعضاء ('+M.length+')</h3>';
@@ -1405,7 +1417,12 @@ async function refreshSt(){
  stFail(se,fe);
 }
 function renderSt(){
- var L=ST||[];
+ var L=(ST||[]).slice().sort(function(x,y){
+  var dx=Math.max(0,(x.due==null?(nn(x.comm)-nn(x.paid)):nn(x.due)));
+  var dy=Math.max(0,(y.due==null?(nn(y.comm)-nn(y.paid)):nn(y.due)));
+  if((dy>0?1:0)!==(dx>0?1:0))return (dy>0?1:0)-(dx>0?1:0);
+  return dy-dx;
+ });
  var totFee=0,totComm=0,totOrd=0;
  L.forEach(function(c){totFee+=(nn(c.fee)||nn(c.gmv));totComm+=nn(c.comm);totOrd+=nn(c.orders)});
  var totDue=0;L.forEach(function(c){totDue+=Math.max(0,(c.due==null?(nn(c.comm)-nn(c.paid)):nn(c.due)))});
@@ -1902,7 +1919,7 @@ function renderRest(){
 }
 
 function renderLinks(){
- if(!RLINKS.length){$('linkList').innerHTML='';return}
+ if(!RLINKS.length){$('linkList').innerHTML='<div style="margin:0 16px 10px;background:var(--card);border:1px solid var(--br);border-radius:16px;padding:12px"><b style="font-size:14px">كباتن المطاعم</b><div class="note" style="margin-top:4px">مفيش كباتن مربوطين بمطاعم. الربط بيحصل من لوحة المطعم بكود المطعم.</div></div>';return}
  var h='<h2>كباتن المطاعم</h2>';
  h+=RLINKS.map(function(o){
   var caps=(o.caps||[]).map(function(c){
