@@ -64,10 +64,10 @@ animation:tiIn .45s cubic-bezier(.2,.8,.2,1) both;max-width:520px;margin-inline:
       else if (a === 'x') hide(true);
     });
     var vo=document.querySelector('#vo');
-    if(vo){vo.appendChild(bar)}
-    else{var host=document.querySelector('#app header')||document.querySelector('header');
-     if(host&&host.parentNode)host.parentNode.insertBefore(bar,host.nextSibling);
-     else document.body.insertBefore(bar,document.body.firstChild)}
+    var host=document.querySelector('#app header')||document.querySelector('header');
+    if(host&&host.parentNode)host.parentNode.insertBefore(bar,host.nextSibling);
+    else if(vo)vo.insertBefore(bar,vo.firstChild);
+    else document.body.insertBefore(bar,document.body.firstChild)
   }
 
   async function install() {

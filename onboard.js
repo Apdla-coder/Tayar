@@ -31,7 +31,7 @@
  var S = {
   role: 'cap', tab: 'cap', step: 'hero', mode: 'captain',
   name: '', phone: '', city: '', pw: '', restName: '', restPhone: '', restCity: '',
-  busy: false, err: '', uid: ''
+  busy: false, err: '', uid: '', leaving: false
  };
  var el = null, timer = null;
 
@@ -69,6 +69,8 @@
   '.ob-back{flex:none;width:34px;height:34px;border-radius:11px;border:1px solid var(--ob-line);background:transparent;color:var(--ob-tx);font-size:18px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center}',
   '.ob-back[hidden]{display:none}',
   '.ob-skip{flex:none;border:1px solid var(--ob-line);background:transparent;color:var(--ob-mu);border-radius:10px;padding:7px 12px;font-size:13px;font-weight:700;line-height:1}',
+  '.ob-toast{position:absolute;left:16px;right:16px;bottom:calc(104px + env(safe-area-inset-bottom,0px));background:rgba(20,25,34,.97);color:#fff;border-radius:14px;padding:12px 14px;font-size:13.5px;font-weight:700;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.35);opacity:0;transform:translateY(8px);transition:opacity .25s ease,transform .25s ease;pointer-events:none;z-index:6}',
+  '.ob-toast.on{opacity:1;transform:none}',
   '.ob-cnt{font-size:12.5px;letter-spacing:.12em;color:var(--ob-mu);font-weight:600;direction:ltr}',
   '.ob-brand{margin-inline-end:auto;display:flex;align-items:center;gap:7px;color:var(--ob-pr);font-weight:800;font-size:15px}',
   '.ob-brand img{width:22px;height:22px;border-radius:6px;display:block}',
@@ -508,7 +510,7 @@
   if (!b) return;
   var a = b.getAttribute('data-a');
   if (a === 'back') { var f = flow(), i = f.indexOf(S.step); if (i > 0) go(f[i - 1]); return; }
-  if (a === 'skip') { close(); return; }
+  if (a === 'skip') { skipOut(); return; }
   if (a === 'role') { S.role = b.getAttribute('data-v') === 'rest' ? 'rest' : 'cap'; if (S.role === 'cap') S.mode = 'captain'; render(); return; }
   if (a === 'mode') { S.mode = b.getAttribute('data-v') === 'indep' ? 'indep' : 'captain'; render(); return; }
   if (a === 'city') { S.city = b.getAttribute('data-v'); render(); return; }
@@ -543,6 +545,18 @@
   if (b && !b.disabled) b.click();
  }
 
+ /* ---------- تخطي: رسالة قصيرة وبعدها رجوع ---------- */
+ function skipOut() {
+  if (S.leaving || !el) return;
+  S.leaving = true;
+  var t = document.createElement('div');
+  t.className = 'ob-toast'; t.id = 'obSkipMsg';
+  t.textContent = 'تقدر تكمّل التسجيل في أي وقت من زرار «معنديش حساب»';
+  el.appendChild(t);
+  requestAnimationFrame(function () { t.classList.add('on'); });
+  setTimeout(function () { S.leaving = false; close(); }, 2000);
+ }
+
  /* ---------- فتح / قفل ---------- */
  function open(role, opts) {
   style();
@@ -558,7 +572,7 @@
   S.role = role === 'rest' ? 'rest' : 'cap';
   S.tab = (opts && opts.tab) || (S.role === 'rest' ? 'rest' : 'cap');
   S.mode = S.tab === 'indep' ? 'indep' : 'captain';
-  S.step = 'hero'; S.err = ''; S.busy = false; S.showPw = false;
+  S.step = 'hero'; S.err = ''; S.busy = false; S.showPw = false; S.pw = ''; S.uid = ''; S.leaving = false;
   render();
   try { document.documentElement.style.overflow = 'hidden'; } catch (e) {}
  }

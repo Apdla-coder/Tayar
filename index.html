@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-15-150 -->
+<!-- TYBU-2026-12-15-151 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
@@ -684,7 +684,7 @@ header small{font-size:10.5px}
 <a class="btn" id="apkDl" href="https://github.com/Apdla-coder/Tayar/releases/latest/download/app-debug.apk" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">حمّل التطبيق</a>
 <button class="btn s" id="apkLater">بعدين</button>
 </div></div>
-<script src="./install.js?v=be"></script>
+<script src="./install.js?v=bf"></script>
 <script src="./supabase.js?v=2026-12-12-n"></script>
 <script src="./vendor/qrcode.js?v=2026-12-15-a"></script>
 <script src="./cap-card.js?v=2026-12-15-b"></script>
@@ -1447,7 +1447,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-15-150';
+var BUILD='TYBU-2026-12-15-151';
 var SND=localStorage.getItem('tayar_snd')!=='0';
 var NT=localStorage.getItem('tayar_nt')!=='0';
 function openSettings(){
