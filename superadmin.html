@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-15-149 -->
+<!-- TYBU-2026-12-15-150 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -182,15 +182,12 @@ body{padding-bottom:40px}
 
 <!-- ==================== مش مالك ==================== -->
 <div id="noauth" hidden>
-<header><div><h1>👑 لوحة المالك</h1><small>الحساب ده مش متسجل كمالك منصة</small></div></header>
+<header><div><h1>👑 لوحة المالك</h1><small>الحساب ده مش حساب إدارة</small></div></header>
 <div class="o">
-  <div class="ad">خطوة واحدة بس</div>
-  <div class="sub">انت داخل بحساب <b id="naEmail" dir="ltr"></b><br>الحساب ده لسه مش متسجل كمالك منصة. انسخ السطر ده والصقه في Supabase → SQL Editor → Run، وبعدين اعمل تحديث للصفحة.</div>
-  <div class="code" id="naSql"></div>
-  <div class="mini"><button class="p" id="naCopy">📋 انسخ السطر</button><button id="naReload">🔄 حدّث الصفحة</button></div>
+  <div class="ad">الحساب ده مش حساب إدارة</div>
+  <div class="sub">انت داخل بحساب <b id="naEmail" dir="ltr"></b><br>الصفحة دي للمالك بس. سجّل خروج وادخل بحساب الإدارة.</div>
+  <div class="mini"><button class="r" id="naOut">تسجيل خروج</button></div>
 </div>
-<div class="o"><div class="sub">لو مش عايز تعمل نفسك مالك، اخرج من الحساب ده وادخل بحساب المالك الصح.</div>
-<div class="mini"><button class="r" id="naOut">تسجيل خروج</button></div></div>
 </div>
 
 <!-- ==================== التطبيق ==================== -->
@@ -462,7 +459,7 @@ body{padding-bottom:40px}
   </div>
   <div style="margin:0 16px 10px;background:var(--card);border:1px solid var(--br);border-radius:16px;padding:12px">
    <b style="font-size:14px">إعدادات التوصيل</b>
-   <div style="display:flex;justify-content:space-between;gap:10px;margin-top:10px;font-size:12.5px"><span style="color:var(--mu)">مهلة كباتن المطعم قبل ما الطلب يفتح للكل</span><b>90 ثانية</b></div>
+   <div style="display:flex;justify-content:space-between;gap:10px;margin-top:10px;font-size:12.5px"><span style="color:var(--mu)">مهلة كباتن المطعم قبل ما الطلب يفتح للكل</span><b style="color:var(--mu)">—</b></div>
    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-size:12.5px"><span style="color:var(--mu)">عمولة طيّار من قيمة التوصيل</span><span style="display:flex;align-items:center;gap:8px"><b id="commV">—</b><button id="commEdit" style="border:1px solid var(--pr);background:rgba(255,107,26,.1);color:var(--pr);border-radius:11px;padding:6px 10px;font:inherit;font-size:12px;font-weight:800">تعديل</button></span></div>
    <div style="display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:12.5px"><span style="color:var(--mu)">الكابتن بياخد من قيمة التوصيل</span><b id="capShareV">—</b></div>
    <div style="font-size:11px;color:var(--mu);margin-top:8px">النسبة دي بتتطبق على كل أوردر جديد. الأوردرات اللي اتاخدت قبل كده بتفضل بنسبتها زي ما هي.</div>
@@ -724,8 +721,6 @@ $('forgot').onclick=async function(){
  $('lm').textContent='لو البيانات دي مسجلة عندنا، هيوصلك رابط لتعيين كلمة سر جديدة.';
  this.disabled=false;
 };
-$('naCopy').onclick=function(){copy($('naSql').textContent)};
-$('naReload').onclick=function(){location.reload()};
 function clearAuthStore(){
  try{localStorage.removeItem('tayar-sa-auth')}catch(e){}
  try{localStorage.removeItem('tayar_active_uid_sa')}catch(e){}}
@@ -734,9 +729,7 @@ $('naOut').onclick=function(){window.__bye=true;try{var so=sb.auth.signOut({scop
 function showLogin(){var b=$('boot');if(b)b.classList.remove('on');$('lg').classList.add('on');$('app').hidden=true;$('noauth').hidden=true}
 function showNoAuth(w){
  $('lg').classList.remove('on');$('app').hidden=true;$('noauth').hidden=false;
- $('naEmail').textContent=w.email||'';
- var _u=(w&&w.uid)?String(w.uid):'';
- $('naSql').textContent=_u?("insert into public.platform_admins (user_id, note)\nvalues ('"+_u+"', 'owner')\non conflict (user_id) do nothing;"):'مش قادرين نقرا رقم الحساب. اعمل تحديث للصفحة وجرّب تاني.';
+ $('naEmail').textContent=(w&&w.email)||'';
 }
 function showApp(){$('lg').classList.remove('on');$('noauth').hidden=true;$('app').hidden=false}
 
@@ -859,8 +852,8 @@ function renderCapDet(){
  var OF=O.filter(function(o){return ordKind==='all'||(ordKind==='own'?!isR(o):isR(o))});
  if(O.length&&!OF.length){h+=empty('🔎','مفيش أوردرات في الفلتر ده','دوس «الكل» تشوف الـ'+O.length+' كلهم')+'<div style="padding:0 0 12px"><button data-k="all" style="width:100%;border:1px solid var(--pr);background:rgba(255,107,26,.1);color:var(--pr);border-radius:12px;padding:11px;font:inherit;font-size:13px;font-weight:800">اعرض الكل ('+O.length+')</button></div>'}
  h+=(OF.length?OF.map(function(o){
-  return '<div class="o"><div class="r1"><div class="ad" dir="ltr">'+esc(o.phone||'—')+'</div><span class="badge '+(o.done?'ok':'')+'">'+(o.done?'اتسلّم':'مستني')+'</span></div>'+
-   '<div class="sub">'+esc(o.addr||'')+'</div><div class="sub">'+dtm(o.ts)+(isR(o)?(' · 🏪 '+(o.office_name?esc(o.office_name):'أوردر مطعم')):(' · <b style="color:#e35a00">كابتن مستقل · أنشأه '+esc(u.name||phOf(u.email))+'</b>'))+' · توصيل '+n(o.fee)+' · عمولة '+n(o.comm)+'</div></div>'}).join(''):(O.length?'':'<div id="capOrdEmpty">'+empty('📦','مفيش أوردرات في الفترة دي','')+'</div>'));
+  return '<div class="o"><div class="r1"><div class="ad">'+esc(o.addr||'بدون عنوان')+'</div><span class="badge '+(o.done?'ok':'')+'">'+(o.done?'اتسلّم':'مستني')+'</span></div>'+
+   '<div class="sub" dir="ltr" style="text-align:right">'+esc(o.phone||'—')+'</div><div class="sub">'+dtm(o.ts)+(isR(o)?(' · 🏪 '+(o.office_name?esc(o.office_name):'أوردر مطعم')):(' · <b style="color:#e35a00">كابتن مستقل · أنشأه '+esc(u.name||phOf(u.email))+'</b>'))+' · توصيل '+n(o.fee)+' · عمولة '+n(o.comm)+'</div></div>'}).join(''):(O.length?'':'<div id="capOrdEmpty">'+empty('📦','مفيش أوردرات في الفترة دي','')+'</div>'));
  $('capBody').innerHTML=h;
 }
 $('capBody').addEventListener('click',function(e){var bt=e.target.closest&&e.target.closest('button[data-k]');if(!bt)return;ordKind=bt.dataset.k;renderCapDet()});
@@ -1327,7 +1320,7 @@ function renderDet(){
     '<div class="sub">📦 '+nn(m.orders_7d)+' أوردر · 💰 '+n(nn(m.net_7d))+' ج في ٧ أيام</div>'+
     '<div class="mini"><button data-mpw="'+esc(m.user_id)+'" data-mwho="'+esc(m.name||phOf(m.email))+'">🔑 كلمة سر</button>'+
     '<button data-mrole="'+esc(m.user_id)+'" data-r="'+(m.role==='admin'?'captain':'admin')+'">'+(m.role==='admin'?'خليه كابتن':'خليه مالك')+'</button>'+
-    '<button class="r" data-mrm="'+esc(m.user_id)+'">فك الربط</button></div></div>'}).join(''):empty('👥','مفيش أعضاء في المكتب','');
+    (m.role==='admin'?'':'<button class="r" data-mrm="'+esc(m.user_id)+'">فك الربط</button>')+'</div></div>'}).join(''):empty('👥','مفيش أعضاء في المكتب','');
  h+='<h3 style="font-size:15px;margin:16px 0 6px">🎟 أكواد الدعوة</h3>';
  h+='<div class="mini" style="margin-bottom:8px"><button class="p" data-newinv="'+esc(o.id)+'">➕ كود كابتن جديد</button></div>';
  h+=I.length?I.map(function(c){
@@ -1478,7 +1471,7 @@ function renderRst(){
   return '<div class="o" data-rstof="'+esc(o.office_id)+'" style="cursor:pointer">'+
    '<div class="r1"><div class="ad">'+esc(o.name||'مطعم')+'</div>'+chip+'</div>'+
    '<div class="sub">أوردرات مسلّمة: '+nn(o.orders)+' · إجمالي: '+n(nn(o.gmv))+' ج</div>'+
-   '<div class="sub">متصفّى قبل كده: '+n(paid)+' ج · الباقي: '+n(rest)+' ج</div>'+setLine+btn+'</div>'}).join('');
+   '<div class="sub">عمولة الفترة: '+n(due)+' ج · متصفّى قبل كده: '+n(paid)+' ج</div>'+setLine+btn+'</div>'}).join('');
 }
 async function doRestSettle(id,name){
  var ok=false;
