@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-15-144 -->
+<!-- TYBU-2026-12-15-145 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -2052,11 +2052,11 @@ TN.audience=function(){return {role:'platform_admin'}};
     var a=prev[r.id],b=cur[r.id];if(!a)return;
     var id=r.id;
     if(a.s!==b.s){
-     if(b.s==='cancelled')push({k:'rc:'+id+':'+b.c,t:'طلب مطعم اتلغى',b:'#'+id+(r.cancel_reason?' · '+r.cancel_reason:''),ts:Date.now()});
-     else if(b.s==='assigned')push({k:'ra:'+id+':'+b.as,t:'الكابتن استلم طلب',b:'#'+id+(r.cap_name?' · '+r.cap_name:''),ts:Date.now()});
-     else if(b.s==='done')push({k:'rd:'+id+':'+b.d,t:'طلب مطعم اتسلّم',b:'#'+id,ts:Date.now()});
+     if(b.s==='cancelled')push({k:'rc:'+id+':'+b.c,t:'طلب مطعم اتلغى',b:'#'+id+(r.cancel_reason?' · '+r.cancel_reason:''),ts:Date.now(),tab:'ord',view:'dist'});
+     else if(b.s==='assigned')push({k:'ra:'+id+':'+b.as,t:'الكابتن استلم طلب',b:'#'+id+(r.cap_name?' · '+r.cap_name:''),ts:Date.now(),tab:'ord',view:'dist'});
+     else if(b.s==='done')push({k:'rd:'+id+':'+b.d,t:'طلب مطعم اتسلّم',b:'#'+id,ts:Date.now(),tab:'ord',view:'dist'});
     }else if(a.p!==b.p||a.a!==b.a||a.ph!==b.ph){
-     push({k:'re:'+id+':'+(r.edited_ts||0),t:'طلب مطعم اتعدل',b:'#'+id,ts:Date.now()});
+     push({k:'re:'+id+':'+(r.edited_ts||0),t:'طلب مطعم اتعدل',b:'#'+id,ts:Date.now(),tab:'ord',view:'dist'});
     }
    });
   }
@@ -2124,6 +2124,7 @@ TN.audience=function(){return {role:'platform_admin'}};
  document.getElementById('ntBody').onclick=function(e){
   var r=e.target.closest&&e.target.closest('.nrow');if(!r)return;
   var _i=+r.getAttribute('data-i');var _it=(IT&&IT[_i])||{};var _t=_it.tab||'ord';
+  if(_it.view==='dist'){try{ORDVIEW='dist';[].forEach.call($('ordView').children,function(b){b.classList.toggle('on',b.dataset.v==='dist')});$('ordAll').hidden=true;$('ordDist').hidden=false}catch(e){}}
   closeSheet();try{tab=_t;paint();window.scrollTo(0,0)}catch(x){}
  };
  window.saBell={push:push,badge:badge,items:function(){return IT},open:openSheet};
