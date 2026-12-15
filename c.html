@@ -78,7 +78,7 @@ h1{font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif;font-size:29px;line-height:
   if(p)return decodeURIComponent(p[1]).toUpperCase();
   return '';
  }
- var C=code(), ME=null, ISADMIN=false, DATA=null;
+ var C=code(), ME=null, DATA=null;
 
  $('th').onclick=function(){
   var cur=document.documentElement.getAttribute('data-theme')==='light'?'dark':'light';
@@ -103,13 +103,6 @@ h1{font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif;font-size:29px;line-height:
    var u=await sb.auth.getUser();
    return (u&&u.data&&u.data.user&&u.data.user.id)||null;
   }catch(e){return null}
- }
- async function adminCheck(){
-  if(!ME)return false;
-  try{
-   var pa=await sb.from('platform_admins').select('user_id').eq('user_id',ME).limit(1);
-   return !!(pa&&!pa.error&&(pa.data||[]).length);
-  }catch(e){return false}
  }
 
  function stars(v){
@@ -147,6 +140,15 @@ h1{font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif;font-size:29px;line-height:
     '<div class="rate" id="rate">'+[1,2,3,4,5].map(function(i){return '<button type="button" data-s="'+i+'">★</button>'}).join('')+'</div>'+
     '<p class="note" id="rateNote">التقييم بيساعد باقي الناس تعرف مين أحسن كابتن في بنها.</p>'+
     '<div class="msg" id="msg"></div>'+
+   '</div>'+
+   '<div class="box" id="noteBox"><h2>ملاحظات</h2>'+
+    '<p class="note" style="text-align:right;margin:0 0 10px">اكتب اللي تحبه عن الكابتن — كلامك بيتسجل مع تقييمك.</p>'+
+    '<textarea id="noteIn" maxlength="500" rows="4" placeholder="اكتب ملاحظتك هنا…" style="width:100%;box-sizing:border-box;border:1px solid var(--br);background:var(--card);color:var(--tx);border-radius:14px;padding:12px;font:inherit;font-size:14px;line-height:1.7;resize:vertical;text-align:right;direction:rtl"></textarea>'+
+    '<div style="display:flex;align-items:center;gap:8px;margin-top:10px">'+
+     '<button class="cta s" type="button" id="noteGo" style="flex:1;margin:0">ابعت الملاحظة</button>'+
+     '<span class="note" id="noteCnt" style="margin:0;min-width:52px;text-align:left;direction:ltr">0/500</span>'+
+    '</div>'+
+    '<div class="msg" id="noteMsg"></div>'+
    '</div>'
    ):(
    '<div class="box"><h2>قيّم الكابتن</h2>'+
@@ -154,10 +156,10 @@ h1{font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif;font-size:29px;line-height:
     '<a class="cta s" href="./login.html">دخول عشان تقيّم</a>'+
    '</div>'
    ))+
-   (ISADMIN?'<div class="box"><h2>إدارة طيّار</h2><p class="note" style="text-align:right;margin:0 0 10px">شاشة تصفية الكابتن من الكارنيه — جاية في التحديث اللي بعده.</p><button class="cta s" type="button" disabled>تصفية الكابتن (قريبًا)</button></div>':'')+
    '<a class="cta" href="./">افتح تطبيق طيّار</a>';
   $('main').innerHTML=html;
   bindRate();
+  bindNote();
  }
 
  function msg(t,ok){
@@ -184,6 +186,36 @@ h1{font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif;font-size:29px;line-height:
   }
  }
 
+ function noteMsg(t,ok){
+  var m=$('noteMsg'); if(!m)return;
+  m.textContent=t||''; m.className='msg'+(t?' on':'')+(ok?' ok':'');
+ }
+ function bindNote(){
+  var ta=$('noteIn'), go=$('noteGo'), cnt=$('noteCnt');
+  if(!ta||!go)return;
+  function count(){ if(cnt)cnt.textContent=String(ta.value.length)+'/500'; }
+  ta.addEventListener('input',count);
+  count();
+  go.onclick=function(){
+   if(!ME){ location.href='login.html'; return; }
+   var v=String(ta.value||'').trim();
+   if(v.length<2){ noteMsg('اكتب ملاحظة أطول من كده.'); return; }
+   go.disabled=true;
+   sb.rpc('tayar_cap_note',{p_code:C,p_note:v}).then(function(r){
+    go.disabled=false;
+    var d=(r&&!r.error)?r.data:null;
+    if(d&&d.ok){ noteMsg('ملاحظتك اتسجلت.',true); ta.value=String(d.note||v); count(); }
+    else noteMsg((d&&d.error)||'الملاحظة ماسجلتش، جرّب تاني.');
+   },function(){ go.disabled=false; noteMsg('مفيش اتصال، جرّب تاني.'); });
+  };
+  if(ME){
+   sb.rpc('tayar_cap_my_note',{p_code:C}).then(function(r){
+    var d=(r&&!r.error)?r.data:null;
+    if(d&&d.ok&&d.note){ ta.value=String(d.note); count(); }
+   },function(){});
+  }
+ }
+
  async function load(){
   if(!C){ $('main').innerHTML='<div class="box"><h2>مفيش كود في اللينك</h2><p class="note" style="text-align:right">الكارنيه بيتقرأ بالـ QR. لو وصلت هنا بلينك ناقص، اطلب من الكابتن يعرضلك كارنيهه.</p><a class="cta" href="./">افتح تطبيق طيّار</a></div>'; return; }
   try{
@@ -202,7 +234,6 @@ h1{font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif;font-size:29px;line-height:
 
  (async function(){
   ME=await whoAmI();
-  ISADMIN=await adminCheck();
   await load();
  })();
 })();
