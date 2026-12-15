@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-15-151 -->
+<!-- TYBU-2026-12-15-152 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -241,6 +241,7 @@ body{padding-bottom:40px}
 <div id="vAcc" hidden>
   <div class="search"><input id="qAcc2" placeholder="دوّر بالاسم أو الرقم"><button class="btn" style="margin:0;width:auto;padding:12px 16px;font-size:14px" id="newAcc">＋</button></div>
   <div class="seg" id="accSeg"><button data-a="all" class="on">الكل</button><button data-a="cap">كباتن</button><button data-a="of">مكاتب</button></div>
+  <div class="seg" id="accDays"><button data-d="1">النهاردة</button><button data-d="7" class="on">٧ أيام</button><button data-d="30">٣٠ يوم</button></div>
   <div class="kpi2" id="accKpi"></div>
   <div id="accList"></div>
 </div>
@@ -862,6 +863,8 @@ var qCapT=null;if($('qCap'))$('qCap').oninput=function(){var v=this.value;clearT
 $('capClose').onclick=function(){$('shCap').classList.remove('on')};
 if($('accSeg'))$('accSeg').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-a]');var a=bt&&bt.dataset.a;if(!a)return;ACCSEG=a;
  [].forEach.call(this.children,function(b){b.classList.toggle('on',b.dataset.a===a)});renderAcc()};
+if($('accDays'))$('accDays').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-d]');var d=bt&&bt.dataset.d;if(!d||+d===ACCDAYS)return;ACCDAYS=+d;ACC_TS=0;
+ [].forEach.call(this.children,function(b){b.classList.toggle('on',+b.dataset.d===ACCDAYS)});refreshAcc()};
 document.addEventListener('click',function(ev){
  var t=ev.target&&ev.target.closest?ev.target.closest('[data-set]'):null;if(!t)return;
  if(ev.target.closest&&ev.target.closest('button[data-cap],button[data-pw],button[data-del],button[data-ban]'))return;
@@ -936,6 +939,8 @@ function planBadge(p,d){
 function renderOf(){
  if(ERR.of&&!OF.length){$('ofList').innerHTML=errBox(ERR.of,'of');return}
  var L=OF.filter(function(o){return OFPLAN==='all'||o.plan===OFPLAN});
+ var qO=String(qOf||'').trim().toLowerCase();
+ if(qO)L=L.filter(function(o){var hay=(String(o.name||'')+' '+String(o.phone||'')+' '+String(o.owner_name||'')+' '+String(o.owner_email||'')).toLowerCase();return hay.indexOf(qO)>-1});
  $('ofList').innerHTML=L.length?L.map(function(o){
   return '<div class="o"><div class="r1"><div class="hd"><div class="av">'+esc(initial(o.name))+'</div><div>'+
    '<div class="ad">'+esc(o.name)+'</div><div class="sub">'+(o.kind==='restaurant'?('مطعم · '+(MODES[o.id]==='quick'?'طلب سريع بس':'كامل')):'مكتب شحن')+(o.phone?' · '+esc(o.phone):'')+'</div></div></div>'+
@@ -1002,13 +1007,15 @@ function renderAcc(){
  try{if(ACC&&ACC.length)accFresh()}catch(e){}
  if(ERR.acc&&!ACC.length){if($('accKpi'))$('accKpi').innerHTML='';$('accList').innerHTML=errBox(ERR.acc,'acc');return}
  var L=ACC.filter(function(a){var st=STM[a.user_id];if(ACCSEG==='cap')return !!st||isNewAcc(a);if(ACCSEG==='of')return !st;return true});
+ var qA=String(qAcc||'').trim().toLowerCase();
+ if(qA)L=L.filter(function(a){var hay=(String(a.name||'')+' '+String(a.email||'')+' '+((a.offices||[]).map(function(x){return x.name||''}).join(' '))).toLowerCase();return hay.indexOf(qA)>-1});
  L.sort(function(x,y){return (isNewAcc(y)?1:0)-(isNewAcc(x)?1:0)});
  var totFee=0,totDue=0,nCap=0;
  Object.keys(STM).forEach(function(k){var c=STM[k];totFee+=(nn(c.fee)||nn(c.gmv));totDue+=accDue(c);nCap++});
  if($('accKpi'))$('accKpi').innerHTML='<div class="st hl"><span>محصّل '+accPer()+'</span><b>'+(totFee?n(totFee)+' ج':'—')+'</b><em>'+nCap+' كابتن</em></div>'+
   '<div class="st"><span>عمولة مستحقة</span><b>'+n(totDue)+' ج</b><em>'+(ACCSE?'أرقام التصفية مش راجعة دلوقتي':'لسه ما اتصفّتش')+'</em></div>';
  $('accList').innerHTML=L.length?L.map(function(a){var st=STM[a.user_id];return st?accCapCard(a,st):accOfCard(a)}).join('')
-  :empty('👥',qAcc?'مفيش نتايج':'مفيش حسابات',qAcc?'جرّب كلمة تانية':'');
+  :empty('👥',qAcc?'مفيش نتايج للبحث':(ACCSEG==='cap'?'مفيش كباتن في الفلتر ده':(ACCSEG==='of'?'مفيش مكاتب في الفلتر ده':'مفيش حسابات')),qAcc?'جرّب كلمة تانية أو امسح البحث':(ACCSEG==='all'?'':'دوس «الكل» تشوف الكل'));
 }
 function openDelSheet(who,id,chk){
  var b=chk.blockers||[];
@@ -1091,13 +1098,16 @@ function openSettle(uid){
 /* ---------------- الأوردرات ---------------- */
 function renderOrd(){
  if(ERR.ord&&!ORD.length){$('ordList').innerHTML=errBox(ERR.ord,'ord');return}
- $('ordList').innerHTML=ORD.length?ORD.slice(0,Math.min(ORDN,ORD.length)).map(function(o){
+ var qO2=String(qOrd||'').trim().toLowerCase();
+ var LO=qO2?ORD.filter(function(o){var hay=(String(o.addr||'')+' '+String(o.phone||'')+' '+String(o.office_name||'')+' '+String(o.captain_name||'')).toLowerCase();return hay.indexOf(qO2)>-1}):ORD;
+ if(!LO.length){$('ordList').innerHTML=empty('📦',qO2?'مفيش نتايج للبحث':'مفيش أوردرات في الفترة دي',qO2?'جرّب كلمة تانية أو امسح البحث':'جرّب فترة تانية');return}
+ var headOrd='<div style="margin:2px 16px 8px;color:var(--mu);font-size:12px;font-weight:800">'+LO.length+' أوردر · '+LO.filter(function(o){return o.done}).length+' اتسلّم</div>';
+ $('ordList').innerHTML=headOrd+LO.slice(0,Math.min(ORDN,LO.length)).map(function(o){
   return '<div class="o"><div class="r1"><div><div class="ad">'+esc(o.addr||'بدون عنوان')+'</div>'+
    '<div class="sub" dir="ltr" style="text-align:right">'+esc(o.phone||'')+'</div></div>'+
    '<div class="tot">'+n((+o.price||0)+(+o.fee||0))+' ج</div></div>'+
-   '<div class="sub">🏪 '+esc(o.office_name||'كابتن مستقل')+' · 🛵 '+esc(o.captain_name||'—')+' · '+dtm(o.ts)+(o.done?' · ✅ تم':' · ⏳ لسه')+'</div>'+
-   '<div class="mini"><button data-fed="own" data-oid="'+o.id+'">تعديل كامل</button><button data-log="own" data-oid="'+o.id+'">السجل</button></div></div>'}).join('')+(ORD.length>ORDN?'<button class="btn" style="margin:6px 0" onclick="moreOrd()">عرض '+Math.min(60,ORD.length-ORDN)+' أوردر كمان ('+(ORD.length-ORDN)+' فاضل)</button>':'')
-  :empty('📦','مفيش أوردرات في الفترة دي','جرّب فترة تانية');
+   '<div class="sub">🏪 '+esc(o.office_name||'كابتن مستقل')+' · 🛵 '+esc(o.captain_name||'—')+' · '+dtm(o.ts)+(o.cancelled?' · 🚫 ملغي':(o.done?' · ✅ تم':' · ⏳ لسه'))+'</div>'+
+   '<div class="mini"><button data-fed="own" data-oid="'+o.id+'">تعديل كامل</button><button data-log="own" data-oid="'+o.id+'">السجل</button></div></div>'}).join('')+(LO.length>ORDN?'<button class="btn" style="margin:6px 0" onclick="moreOrd()">عرض '+Math.min(60,LO.length-ORDN)+' أوردر كمان ('+(LO.length-ORDN)+' فاضل)</button>':'');
 }
 
 /* ---------------- شيت المكتب ---------------- */
