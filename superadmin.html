@@ -2052,7 +2052,7 @@ TN.audience=function(){return {role:'platform_admin'}};
     var a=prev[r.id],b=cur[r.id];if(!a)return;
     var id=r.id;
     if(a.s!==b.s){
-     if(b.s==='cancelled')push({k:'rc:'+id+':'+b.c,t:'طلب مطعم اتلغى',b:'#'+id,ts:Date.now()});
+     if(b.s==='cancelled')push({k:'rc:'+id+':'+b.c,t:'طلب مطعم اتلغى',b:'#'+id+(r.cancel_reason?' · '+r.cancel_reason:''),ts:Date.now()});
      else if(b.s==='assigned')push({k:'ra:'+id+':'+b.as,t:'الكابتن استلم طلب',b:'#'+id+(r.cap_name?' · '+r.cap_name:''),ts:Date.now()});
      else if(b.s==='done')push({k:'rd:'+id+':'+b.d,t:'طلب مطعم اتسلّم',b:'#'+id,ts:Date.now()});
     }else if(a.p!==b.p||a.a!==b.a||a.ph!==b.ph){
@@ -2088,7 +2088,7 @@ TN.audience=function(){return {role:'platform_admin'}};
  /* تحديث الشاشة اللي قدامه على الحدث + تغذية الجرس */
  async function bellSync(){
   try{
-   var a=await sb.from('rest_orders').select('id,status,price,addr,phone,office_name,cap_name,ts,assigned_ts,done_ts,cancelled_ts,edited_ts').order('ts',{ascending:false}).limit(40);
+   var a=await sb.from('rest_orders').select('id,status,price,addr,phone,office_name,cap_name,ts,assigned_ts,done_ts,cancelled_ts,edited_ts,cancel_reason').order('ts',{ascending:false}).limit(40);
    if(a&&!a.error)diffRest(a.data||[]);
   }catch(e){}
   try{
