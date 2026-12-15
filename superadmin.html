@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-15-154 -->
+<!-- TYBU-2026-12-15-155 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -646,7 +646,7 @@ var RST=null,rstDays=7,DETSET=[];
 var OV=null,OF=[],ACC=[],ORD=[],DET=null,CAP=[],capDays=7,qCapV='',CPD=null,cpDays=30,cpUid='';
 var editId=null,pwUser=null,ordDays=1,qOf='',qAcc='',qOrd='',MODES={},COFF={};
 var ERR={ov:'',of:'',acc:'',ord:'',rest:'',zones:''};
-var RETRYID={det:''},ACC_TS=0;
+var RETRYID={det:''},ACC_TS=0,KINDS=null,KINDS_TS=0;
 
 function $(i){return document.getElementById(i)}
 function n(v){return Math.round((+v||0)*100)/100}
@@ -966,14 +966,26 @@ function accAv(a,cls){var nm=a.name||phOf(a.email);return '<div class="av '+(cls
 function accDue(st){return Math.max(0,(st.due==null?(nn(st.comm)-nn(st.paid)):nn(st.due)))}
 function isCapAcc(a){
  if(!a)return false;
+ if(KINDS&&KINDS[a.user_id]!=null){var k=KINDS[a.user_id];return (k==='captain'||k==='both')}
  if(STM[a.user_id])return true;
  var ofs=a.offices||[];
  for(var i=0;i<ofs.length;i++){if(String(ofs[i].role||'')==='captain')return true}
  return (!ofs.length&&+a.orders_7d>0);
 }
+async function loadKinds(){
+ if(KINDS&&Date.now()-KINDS_TS<300000)return;
+ try{
+  var r=await sb.rpc('tayar_account_kinds');
+  if(r&&!r.error&&Array.isArray(r.data)){
+   var m={};(r.data||[]).forEach(function(x){if(x&&x.uid)m[x.uid]=String(x.akind||'')});
+   KINDS=m;KINDS_TS=Date.now();
+  }
+ }catch(e){}
+}
 async function refreshAcc(){
  ACC_TS=Date.now();
  try{
+  await loadKinds();
   var res=await Promise.all([api('accounts',{q:qAcc}),sb.rpc('tayar_admin_settle',{p_days:ACCDAYS})]);
   ACC=res[0].accounts||[];
   STM={};
@@ -983,7 +995,7 @@ async function refreshAcc(){
   renderAcc();
  }catch(e){ERR.acc=arMsg(e);fail(e);if(!ACC.length)renderAcc()}
 }
-function accCapCard(a,st){
+function accCapCard(a,st,noRow){
  var comm=nn(st.comm),due=accDue(st),cleared=Math.max(0,comm-due);
  var nm=a.name||st.name||'كابتن',ords=nn(st.orders),done=nn(st.done),fee=nn(st.fee)||nn(st.gmv);
  var late=(st.timed?Math.round(nn(st.late)*100/(+st.timed||1))+'%':'—');
@@ -995,7 +1007,7 @@ function accCapCard(a,st){
    '<div class="leg"><span>اتصفّى <b>'+n(cleared)+' ج</b></span><span>عمولة الفترة <b>'+n(comm)+' ج</b></span></div></div>'}
  return '<div class="o acc" data-set="'+esc(a.user_id)+'" style="cursor:pointer"><div class="r1"><div class="hd">'+accAv(a)+'<div>'+
   '<div class="ad">'+esc(nm)+'</div><div class="sub" dir="ltr" style="text-align:right">'+esc(phOf(a.email))+'</div></div></div>'+
-  ((a.banned?'<span class="badge warn">موقوف</span>':(due>0?'<span class="badge warn">مستحق</span>':'<span class="badge ok">متصفّي</span>'))+(isNewAcc(a)?'<span class="badge pr">جديد</span>':''))+'</div>'+
+  ((a.banned?'<span class="badge warn">موقوف</span>':(noRow?'<span class="badge">مفيش نشاط</span>':(due>0?'<span class="badge warn">مستحق</span>':'<span class="badge ok">متصفّي</span>')))+(isNewAcc(a)?'<span class="badge pr">جديد</span>':''))+'</div>'+
   pay+
   '<div class="grid4">'+
    '<div><div class="t">أوردرات</div><div class="v">'+ords+'</div></div>'+
@@ -1027,7 +1039,7 @@ function renderAcc(){
  Object.keys(STM).forEach(function(k){var c=STM[k];totFee+=(nn(c.fee)||nn(c.gmv));totDue+=accDue(c);nCap++});
  if($('accKpi'))$('accKpi').innerHTML='<div class="st hl"><span>محصّل '+accPer()+'</span><b>'+(totFee?n(totFee)+' ج':'—')+'</b><em>'+nCap+' كابتن</em></div>'+
   '<div class="st"><span>عمولة مستحقة</span><b>'+n(totDue)+' ج</b><em>'+(ACCSE?'أرقام التصفية مش راجعة دلوقتي':'لسه ما اتصفّتش')+'</em></div>';
- $('accList').innerHTML=L.length?L.map(function(a){var st=STM[a.user_id];return st?accCapCard(a,st):accOfCard(a)}).join('')
+ $('accList').innerHTML=L.length?L.map(function(a){var st=STM[a.user_id];if(st)return accCapCard(a,st);if(isCapAcc(a))return accCapCard(a,{user_id:a.user_id,name:a.name,orders:0,done:0,comm:0,paid:0,due:0},1);return accOfCard(a)}).join('')
   :empty('👥',qAcc?'مفيش نتايج للبحث':(ACCSEG==='cap'?'مفيش كباتن في الفلتر ده':(ACCSEG==='of'?'مفيش مكاتب في الفلتر ده':'مفيش حسابات')),qAcc?'جرّب كلمة تانية أو امسح البحث':(ACCSEG==='all'?'':'دوس «الكل» تشوف الكل'));
 }
 function openDelSheet(who,id,chk){
