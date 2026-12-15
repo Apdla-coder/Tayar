@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-14-106 -->
+<!-- TYBU-2026-12-15-144 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -614,6 +614,23 @@ function capLim(){if(CAPGOT)return Promise.resolve(CAPLIM);CAPGOT=1;return sb.rp
 var PH_DOMAIN='phone.tayar.app';
 
 var uid=null,me=null,tab='ov';
+var TABMAP={ov:'ov',overview:'ov',of:'of',offices:'of',acc:'acc',accounts:'acc',ord:'ord',orders:'ord',st:'st',settlements:'st'};
+var TABHASH={ov:'overview',of:'offices',acc:'accounts',ord:'orders',st:'settlements'};
+function tabFromHash(){var h=String(location.hash||'').replace(/^#\/?/,'').split('?')[0].toLowerCase();if(!h)return null;if(h.indexOf('order-')===0)return 'ord';return TABMAP[h]||null}
+function setHash(t){try{var w='#'+(TABHASH[t]||t);if(location.hash!==w)history.replaceState(null,'',w)}catch(e){}}
+var NAK='tayar_sa_newacc',NADAYS=3;
+function newAccMap(){try{return JSON.parse(localStorage.getItem(NAK)||'{}')||{}}catch(e){return{}}}
+function markNewAcc(id){if(!id)return;var m=newAccMap(),now=Date.now(),cut=now-NADAYS*864e5;for(var k in m)if(m[k]<cut)delete m[k];m[id]=now;try{localStorage.setItem(NAK,JSON.stringify(m))}catch(e){}}
+function isNewAcc(a){var id=a&&(a.user_id||a.id);if(!id)return false;var t=newAccMap()[id];return !!t&&(Date.now()-t)<NADAYS*864e5}
+var PENDNEW=[];
+function accFresh(){
+ var prev=null;try{prev=JSON.parse(localStorage.getItem('tayar_sa_asnap')||'null')}catch(e){prev=null}
+ var cur={},fresh=[];
+ (ACC||[]).forEach(function(a){var id=a&&(a.user_id||a.id||a.email);if(!id)return;cur[id]=1;if(prev&&!prev[id]){fresh.push(id);markNewAcc(id)}});
+ try{localStorage.setItem('tayar_sa_asnap',JSON.stringify(cur))}catch(e){}
+ if(fresh.length)PENDNEW=PENDNEW.concat(fresh);
+ return fresh;
+}
 var ST=null,stDays=7,stNoTime=false;
 var RST=null,rstDays=7,DETSET=[];
 var OV=null,OF=[],ACC=[],ORD=[],DET=null,CAP=[],capDays=7,qCapV='',CPD=null,cpDays=30,cpUid='';
@@ -720,6 +737,7 @@ async function boot(){
  try{w=await api('whoami')}catch(e){showLogin();$('lm').textContent=fail(e)||'';return}
  if(!w.is_admin){showNoAuth(w);var b2=$('boot');if(b2)b2.classList.remove('on');return}
  me=w;showApp();var b3=$('boot');if(b3)b3.classList.remove('on');
+ var _ht=tabFromHash();if(_ht)tab=_ht;
  $('ofSub').innerHTML='<span dir="ltr">'+esc(phOf(w.email))+'</span> · مالك المنصة';
  $('setWho').innerHTML='انت داخل كـ <b dir="ltr">'+esc(w.email||'')+'</b><br>UID: <span dir="ltr">'+esc(w.uid||'')+'</span>';
  await refresh();
@@ -868,6 +886,7 @@ function paint(){
  if(tab==='ord'&&ORDVIEW==='dist')loadRest();
  [].forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.dataset.t===tab)});
  $('fab').hidden=tab!=='of';
+ setHash(tab);
  if(tab==='ord'&&ORDVIEW==='all'&&!ORD.length)refreshOrders();
  if(tab==='acc')refreshAcc();
 }
@@ -943,7 +962,7 @@ function accCapCard(a,st){
    '<div class="leg"><span>اتصفّى <b>'+n(cleared)+' ج</b></span><span>عمولة الفترة <b>'+n(comm)+' ج</b></span></div></div>'}
  return '<div class="o acc" data-set="'+esc(a.user_id)+'" style="cursor:pointer"><div class="r1"><div class="hd">'+accAv(a)+'<div>'+
   '<div class="ad">'+esc(nm)+'</div><div class="sub" dir="ltr" style="text-align:right">'+esc(phOf(a.email))+'</div></div></div>'+
-  (a.banned?'<span class="badge warn">موقوف</span>':(due>0?'<span class="badge warn">مستحق</span>':'<span class="badge ok">متصفّي</span>'))+'</div>'+
+  ((a.banned?'<span class="badge warn">موقوف</span>':(due>0?'<span class="badge warn">مستحق</span>':'<span class="badge ok">متصفّي</span>'))+(isNewAcc(a)?'<span class="badge pr">جديد</span>':''))+'</div>'+
   pay+
   '<div class="grid4">'+
    '<div><div class="t">أوردرات</div><div class="v">'+ords+'</div></div>'+
@@ -957,14 +976,16 @@ function accCapCard(a,st){
 function accOfCard(a){
  var offs=(a.offices||[]).map(function(x){return x.name+(x.role==='admin'?' (مالك)':'')}).join(' · ');
  return '<div class="o"><div class="r1"><div class="hd">'+accAv(a,'ofav')+'<div><div class="ad">'+esc(a.name||'بدون اسم')+'</div><div class="sub" dir="ltr" style="text-align:right">'+esc(phOf(a.email))+'</div></div></div>'+
-  (a.banned?'<span class="badge warn">موقوف</span>':((a.offices&&a.offices.length)?'<span class="badge ok">مكتب</span>':'<span class="badge">حساب</span>'))+'</div>'+
+  ((a.banned?'<span class="badge warn">موقوف</span>':((a.offices&&a.offices.length)?'<span class="badge ok">مكتب</span>':'<span class="badge">حساب</span>'))+(isNewAcc(a)?'<span class="badge pr">جديد</span>':''))+'</div>'+
   '<div class="sub">'+(offs?('🏪 '+esc(offs)):'<span class="muted">مش تابع لمكتب</span>')+' · 📦 '+nn(a.orders_7d)+' أوردر في ٧ أيام</div>'+
   '<div class="mini"><button class="p" data-cap="'+esc(a.user_id)+'">الحساب</button><button data-pw="'+esc(a.user_id)+'" data-who="'+esc(a.name||phOf(a.email))+'">كلمة سر</button>'+
   '<button data-ban="'+esc(a.user_id)+'" data-b="'+(a.banned?0:1)+'">'+(a.banned?'تشغيل':'إيقاف')+'</button>'+
   '<button class="r" data-del="'+esc(a.user_id)+'" data-who2="'+esc(phOf(a.email))+'">حذف</button></div></div>';
 }
 function renderAcc(){
- var L=ACC.filter(function(a){var st=STM[a.user_id];if(ACCSEG==='cap')return !!st;if(ACCSEG==='of')return !st;return true});
+ try{if(ACC&&ACC.length)accFresh()}catch(e){}
+ var L=ACC.filter(function(a){var st=STM[a.user_id];if(ACCSEG==='cap')return !!st||isNewAcc(a);if(ACCSEG==='of')return !st;return true});
+ L.sort(function(x,y){return (isNewAcc(y)?1:0)-(isNewAcc(x)?1:0)});
  var totFee=0,totDue=0,nCap=0;
  Object.keys(STM).forEach(function(k){var c=STM[k];totFee+=(nn(c.fee)||nn(c.gmv));totDue+=accDue(c);nCap++});
  if($('accKpi'))$('accKpi').innerHTML='<div class="st hl"><span>محصّل '+accPer()+'</span><b>'+(totFee?n(totFee)+' ج':'—')+'</b><em>'+nCap+' كابتن</em></div>'+
@@ -1535,6 +1556,7 @@ $('tabs').onclick=function(e){
  var bt=e.target.closest&&e.target.closest('button[data-t]');var t=bt&&bt.dataset.t;if(!t)return;tab=t;paint();
  try{window.scrollTo(0,0)}catch(x){}
 };
+window.addEventListener('hashchange',function(){var t=tabFromHash();if(t&&t!==tab){tab=t;paint();try{window.scrollTo(0,0)}catch(e){}}});
 $('gb').onclick=function(){$('shSet').classList.add('on');try{loadSet()}catch(e){}};
 $('setClose').onclick=function(){$('shSet').classList.remove('on')};
 $('setRefresh').onclick=async function(){this.disabled=true;var sp=spinOn(this);try{await refresh();await refreshOrders()}finally{sp();this.disabled=false};toast('اتحدث ✅')};
@@ -2041,11 +2063,8 @@ TN.audience=function(){return {role:'platform_admin'}};
   try{localStorage.setItem(RSNAP,JSON.stringify(cur))}catch(e){}
  }
  function diffAccounts(list){
-  var AK='tayar_sa_asnap';
-  var prev=null;try{prev=JSON.parse(localStorage.getItem(AK)||'null')}catch(e){prev=null}
-  var cur={};(list||[]).forEach(function(a){cur[a.user_id||a.id||a.email]=1});
-  if(prev)Object.keys(cur).forEach(function(k){if(!prev[k])push({k:'ac:'+k,t:'حساب جديد',b:'',ts:Date.now()})});
-  try{localStorage.setItem(AK,JSON.stringify(cur))}catch(e){}
+  var fresh=(window.PENDNEW||[]);window.PENDNEW=[];
+  fresh.forEach(function(k){push({k:'ac:'+k,t:'حساب جديد',b:'',ts:Date.now(),tab:'acc'})});
  }
 
  /* الرسم */
@@ -2104,7 +2123,8 @@ TN.audience=function(){return {role:'platform_admin'}};
  document.getElementById('ntClose').onclick=closeSheet;
  document.getElementById('ntBody').onclick=function(e){
   var r=e.target.closest&&e.target.closest('.nrow');if(!r)return;
-  closeSheet();try{tab='ord';paint();window.scrollTo(0,0)}catch(x){}
+  var _i=+r.getAttribute('data-i');var _it=(IT&&IT[_i])||{};var _t=_it.tab||'ord';
+  closeSheet();try{tab=_t;paint();window.scrollTo(0,0)}catch(x){}
  };
  window.saBell={push:push,badge:badge,items:function(){return IT},open:openSheet};
 
@@ -2113,6 +2133,7 @@ TN.audience=function(){return {role:'platform_admin'}};
   var _ro=refreshOrders;refreshOrders=async function(){var x=await _ro.apply(this,arguments);try{diffOrders(ORD)}catch(e){}return x};
   var _lr=loadRest;loadRest=async function(){var x=await _lr.apply(this,arguments);try{diffRest(REST)}catch(e){}return x};
   var _ra=refreshAcc;refreshAcc=async function(){var x=await _ra.apply(this,arguments);try{diffAccounts(ACC)}catch(e){}return x};
+  var _rf=refresh;refresh=async function(){var x=await _rf.apply(this,arguments);try{diffAccounts(ACC)}catch(e){}return x};
  }catch(e){}
  badge();
 })();
