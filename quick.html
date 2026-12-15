@@ -304,7 +304,7 @@ function onRow(p){
 async function boot(){
  $('boot').classList.add('on');
  var s=null;try{var r=await sb.auth.getSession();s=r&&r.data&&r.data.session}catch(e){}
- if(!s){showLogin();return}
+ if(!s){location.replace('login.html');return}
  uid=s.user.id;
  var ok=await loadOffice();
  if(!ok)return;
@@ -505,7 +505,7 @@ $('li').onclick=async function(){
  if(r.error){$('lm').textContent=/invalid login/i.test(r.error.message)?'رقم الموبايل أو كلمة السر غلط':r.error.message;return}
  $('lm').textContent='';$('pw').value='';boot();
 };
-$('lo').onclick=function(){window.__bye=true;clearInterval(tmr);try{chStop()}catch(e){}try{var so=sb.auth.signOut({scope:'local'});if(so&&so.catch)so.catch(function(){})}catch(e){}try{var so2=sb.auth.signOut();if(so2&&so2.catch)so2.catch(function(){})}catch(e){}try{localStorage.removeItem('tayar-rest-auth')}catch(e){}uid=null;office=null;rows=[];if($('pw'))$('pw').value='';showLogin('')};
+$('lo').onclick=function(){window.__bye=true;clearInterval(tmr);try{chStop()}catch(e){}try{var so=sb.auth.signOut({scope:'local'});if(so&&so.catch)so.catch(function(){})}catch(e){}try{var so2=sb.auth.signOut();if(so2&&so2.catch)so2.catch(function(){})}catch(e){}try{localStorage.removeItem('tayar-rest-auth')}catch(e){}uid=null;office=null;rows=[];if($('pw'))$('pw').value='';location.replace('login.html')};
 window.addEventListener('visibilitychange',function(){if(!document.hidden&&uid){if(ch)resync();else chStart()}});
 
 boot();

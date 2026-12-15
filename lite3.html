@@ -1983,7 +1983,7 @@ $('lo').onclick=function(){
  window.__bye=true;try{var so=sb.auth.signOut({scope:'local'});if(so&&so.catch)so.catch(function(){})}catch(e){}
  clearAuthStore();uid=null;loadErr=false;staleAt=0;paintSync();orders=[];shifts=[];prof={name:'',photo:'',logo:''};cfg=Object.assign({},DEF);
  office=null;paintOffice();applyProf();render();$('cf').classList.remove('on');
- showAuth()
+ try{location.replace('login.html')}catch(e){}
  if(left)try{TY.toast('خرجت — '+left+' تغيير لسه ما اتحفظش على السيرفر','warn',5000)}catch(e){}
  try{var so2=sb.auth.signOut();if(so2&&so2.catch)so2.catch(function(){})}catch(e){}};
 $('pwb').onclick=async function(){var v=$('npw').value;if(v.length<6){TY.toast('كلمة السر لازم ٦ حروف على الأقل','err');$('npw').focus();return}

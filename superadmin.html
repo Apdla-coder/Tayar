@@ -697,7 +697,7 @@ $('naReload').onclick=function(){location.reload()};
 function clearAuthStore(){
  try{localStorage.removeItem('tayar-sa-auth')}catch(e){}
  try{localStorage.removeItem('tayar_active_uid_sa')}catch(e){}}
-$('naOut').onclick=function(){window.__bye=true;try{var so=sb.auth.signOut({scope:'local'});if(so&&so.catch)so.catch(function(){})}catch(e){}clearAuthStore();try{var so2=sb.auth.signOut();if(so2&&so2.catch)so2.catch(function(){})}catch(e){}showLogin()};
+$('naOut').onclick=function(){window.__bye=true;try{var so=sb.auth.signOut({scope:'local'});if(so&&so.catch)so.catch(function(){})}catch(e){}clearAuthStore();try{var so2=sb.auth.signOut();if(so2&&so2.catch)so2.catch(function(){})}catch(e){}location.replace('login.html')};
 
 function showLogin(){var b=$('boot');if(b)b.classList.remove('on');$('lg').classList.add('on');$('app').hidden=true;$('noauth').hidden=true;$('fab').hidden=true}
 function showNoAuth(w){
@@ -711,7 +711,7 @@ function showApp(){$('lg').classList.remove('on');$('noauth').hidden=true;$('app
 async function boot(){
  var bb=$('boot');if(bb)bb.classList.add('on');
  var s=await sb.auth.getSession();
- if(!s.data.session){showLogin();return}
+ if(!s.data.session){location.replace('login.html');return}
  var lastId='';try{lastId=localStorage.getItem('tayar_active_uid_sa')||''}catch(e){}
  if(lastId&&s.data.session.user.id!==lastId){try{localStorage.setItem('tayar_active_uid_sa',s.data.session.user.id)}catch(e){}}
  uid=s.data.session.user.id;
@@ -1550,7 +1550,7 @@ $('mePwSave').onclick=async function(){
  }catch(e){toast('حصلت مشكلة في الاتصال، جرّب تاني','err')}
  finally{this.disabled=false;this.textContent=old}
 };
-$('setOut').onclick=function(){window.__bye=true;try{var so=sb.auth.signOut({scope:'local'});if(so&&so.catch)so.catch(function(){})}catch(e){}clearAuthStore();try{var so2=sb.auth.signOut();if(so2&&so2.catch)so2.catch(function(){})}catch(e){}$('shSet').classList.remove('on');showLogin()};
+$('setOut').onclick=function(){window.__bye=true;try{var so=sb.auth.signOut({scope:'local'});if(so&&so.catch)so.catch(function(){})}catch(e){}clearAuthStore();try{var so2=sb.auth.signOut();if(so2&&so2.catch)so2.catch(function(){})}catch(e){}$('shSet').classList.remove('on');location.replace('login.html')};
 $('setCopy').onclick=function(){copy($('setSql').textContent)};
 $('fab').onclick=function(){openOf(null,'office')};
 $('newOf').onclick=function(){openOf(null,'office')};

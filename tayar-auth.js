@@ -129,7 +129,7 @@
 
  try{
   client.auth.onAuthStateChange(function(ev,sess){
-   if(!sess)return;
+   if(!sess){try{location.replace('login.html')}catch(e){}return}
    if(ev==='INITIAL_SESSION'||ev==='SIGNED_IN'||ev==='TOKEN_REFRESHED'||ev==='USER_UPDATED'){
     setTimeout(function(){checkRole(sess)},0);
    }
@@ -193,7 +193,7 @@
   try{if(window.indexedDB&&indexedDB.databases){indexedDB.databases().then(function(dbs){(dbs||[]).forEach(function(d){try{if(d&&d.name&&/supabase/i.test(d.name))indexedDB.deleteDatabase(d.name)}catch(e){}})})}}catch(e){}
  }
  function tayarMenuHome(){return homeURL()}
-function tayarMenuOut(){try{wipeSession()}catch(e){};var u=homeURL();setTimeout(function(){try{location.replace(u)}catch(e){try{location.href=u}catch(e2){}}},120)}
+function tayarMenuOut(){try{wipeSession()}catch(e){};setTimeout(function(){try{location.replace('login.html')}catch(e){try{location.href='login.html'}catch(e2){}}},120)}
 try{window.TayarMenu={home:tayarMenuHome,out:tayarMenuOut}}catch(e){}
 function homeURL(){try{return location.origin+location.pathname.replace(/[^\/]*$/,'')+'index.html?home=1'}catch(e){return 'index.html?home=1'}}
  
