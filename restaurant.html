@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-15-144 -->
+<!-- TYBU-2026-12-15-145 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -620,9 +620,16 @@ function renderAll(){paintLive();paintHist();calc();paintStrip();lastActive=rows
 
 function capName(id){for(var i=0;i<caps.length;i++)if(caps[i].id===id)return caps[i].name;return ''}
 function newPill(r){if(r.offer_cap)return '<span class="pill pw">مستني رد</span>';if((r.offer_tried||[]).length)return '<span class="pill pg">مفتوح للكل</span>';return stPill('new')}
+function minsTxt(m){
+ if(m<=0)return 'أقل من دقيقة';
+ if(m===1)return 'دقيقة واحدة';
+ if(m===2)return 'دقيقتين';
+ if(m<11)return m+' دقايق';
+ return m+' دقيقة';
+}
 function waitLine(r){
  var m=Math.max(0,Math.round((Date.now()-(+r.ts||Date.now()))/6e4));
- return '<div class="sub" style="text-align:right;font-size:11px;margin-top:6px;color:var(--mu)">مستني كابتن من <b data-wt="'+(+r.ts||0)+'">'+m+'</b> دقيقة · الطلب مفتوح ومش بيتلغي لوحده</div>'+
+ return '<div class="sub" style="text-align:right;font-size:11px;margin-top:6px;color:var(--mu)">مستني كابتن من <b data-wt="'+(+r.ts||0)+'">'+minsTxt(m)+'</b> · الطلب مفتوح ومش بيتلغي لوحده</div>'+
   (m>=20?'<div style="margin-top:8px;padding:8px 10px;border-radius:11px;background:#fff3e6;border:1px solid #f3c9a8;color:#b45309;font-weight:800;font-size:12px;line-height:1.8">مفيش كابتن استلم لحد دلوقتي، والطلب هيفضل شغال. لو مش عايزه كلّم مكتب طيّار بنها <a href="tel:01220200747" style="color:#b45309;text-decoration:underline;font-weight:800">01220200747</a></div>':'');
 }
 function rotBox(r){
@@ -650,7 +657,7 @@ function paintLive(){
  bindRows('live');
 }
 setInterval(function(){if(uid&&!document.hidden&&needTick()&&Date.now()-lastTick>15000){lastTick=Date.now();try{TYBU.mute(6000)}catch(e){};try{sb.rpc('tayar_rest_tick').then(function(){},function(){})}catch(e){}}
- var els=document.querySelectorAll('[data-ou]');for(var i=0;i<els.length;i++){var s=Math.max(0,Math.round((+els[i].getAttribute('data-ou')-Date.now())/1000));els[i].textContent=s+' ثانية'};var wl=document.querySelectorAll('[data-wt]');for(var j=0;j<wl.length;j++){wl[j].textContent=Math.max(0,Math.round((Date.now()-(+wl[j].getAttribute('data-wt')||Date.now()))/6e4))}},1000);
+ var els=document.querySelectorAll('[data-ou]');for(var i=0;i<els.length;i++){var s=Math.max(0,Math.round((+els[i].getAttribute('data-ou')-Date.now())/1000));els[i].textContent=s+' ثانية'};var wl=document.querySelectorAll('[data-wt]');for(var j=0;j<wl.length;j++){wl[j].textContent=minsTxt(Math.max(0,Math.round((Date.now()-(+wl[j].getAttribute('data-wt')||Date.now()))/6e4)))}},1000);
 var lastSig='';
 function rowSig(){return rows.map(function(r){return r.id+':'+r.status+':'+(r.cap_id||'')+':'+(r.offer_until||0)+':'+(r.problem_ts||0)+':'+(r.cancelled_ts||0)+':'+(r.assigned_ts||0)+':'+(r.escalated_to_office?1:0)}).join('|')}
 var HISTN=25;
