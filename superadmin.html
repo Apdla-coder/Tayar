@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-15-153 -->
+<!-- TYBU-2026-12-15-154 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -439,6 +439,7 @@ body{padding-bottom:40px}
 <div class="sh" id="shNt"><div class="pn">
 <h3>الإشعارات</h3>
 <div class="note" style="margin-top:0">اللي بيحصل على المنصة وأنا شايفها</div>
+<div style="display:flex;align-items:center;justify-content:space-between;margin:6px 0 2px"><span style="font-size:12px;color:var(--mu);font-weight:800">صوت الإشعارات</span><button id="ntSnd" style="border:1px solid var(--br);background:var(--card);color:var(--tx);border-radius:11px;padding:7px 12px;font:inherit;font-size:13px">🔔</button></div>
 <div id="ntBody" style="padding:0 4px"></div>
 <button class="btn s" id="ntClose" style="margin-top:10px">إغلاق</button>
 </div></div>
@@ -2044,7 +2045,7 @@ TN.audience=function(){return {role:'platform_admin'}};
  var fl=fail;
  fail=function(e){fl(e);try{if(!mine())TN.notify({key:'error:'+Math.floor(Date.now()/6e5),type:'error',title:'مشكلة في اللوحة',body:String(e&&e.message?e.message:e).slice(0,80),audience:TN.audience(),route:'superadmin.html',tag:'err'},{skip:['toast']})}catch(x){}};
  setInterval(function(){if(!document.hidden&&me&&!window.__bye)refresh()},120000);
- TN.bell('nt');
+ try{TN.bell('ntSnd')}catch(e){}
 })();
 </script>
 <script>window.TAYAR_BARS={veilPe:true,markMs:8000};</script>
@@ -2189,7 +2190,8 @@ TN.audience=function(){return {role:'platform_admin'}};
   <h3 style="margin:0 0 4px;font-size:16px">طلبات حسابات المطاعم</h3>
   <div style="font-size:12px;color:var(--mu);margin-bottom:10px;line-height:1.7">الطلب بيوصل من شاشة التسجيل في التطبيق. افتح حساب المطعم من «الحسابات».</div>
   <div id="rrBody"></div>
-  <button id="rrX" style="width:100%;margin-top:12px;border:1px solid var(--br);background:transparent;color:var(--tx);border-radius:14px;padding:13px;font:800 14px Tajawal,sans-serif">رجوع</button>
+  <button id="rrGo" style="width:100%;margin-top:12px;border:0;background:var(--pr);color:#fff;border-radius:14px;padding:13px;font:800 14px Tajawal,sans-serif">افتح الحسابات وأعمل الحساب</button>
+  <button id="rrX" style="width:100%;margin-top:8px;border:1px solid var(--br);background:transparent;color:var(--tx);border-radius:14px;padding:13px;font:800 14px Tajawal,sans-serif">رجوع</button>
  </div>
 </div>
 <script>
@@ -2218,6 +2220,7 @@ TN.audience=function(){return {role:'platform_admin'}};
  }
  chip.onclick=function(){sh.style.display='flex'};
  document.getElementById('rrX').onclick=function(){sh.style.display='none'};
+ var gb=document.getElementById('rrGo');if(gb)gb.onclick=function(){sh.style.display='none';try{tab='acc';paint();window.scrollTo(0,0)}catch(e){}};
  setTimeout(load,3000);
 })();
 </script>

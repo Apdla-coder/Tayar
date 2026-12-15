@@ -1,0 +1,18 @@
+{
+  "id": "/x9k2",
+  "name": "طيّار بنها · الإدارة",
+  "short_name": "إدارة طيّار",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/x9k2",
+  "scope": "/x9k2",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff7ef",
+  "theme_color": "#ff6a00",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "x9k2-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
