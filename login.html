@@ -27,6 +27,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:Tajawal,"Segoe UI
 .cta[disabled]{opacity:.7;box-shadow:none}
 .msg{display:none;margin:0 0 14px;padding:12px 14px;border-radius:14px;background:rgba(198,40,40,.12);color:var(--err);font:800 13px/1.6 Tajawal,sans-serif;text-align:center}
 .msg.on{display:block}
+.newacc{width:100%;margin-top:12px;background:transparent;border:1.5px solid rgba(255,90,31,.5);color:var(--pr);border-radius:16px;padding:14px;font:800 14.5px/1 Tajawal,sans-serif;cursor:pointer}
 .note{margin:26px 4px 0;font-size:11.5px;color:var(--mu);line-height:1.7;text-align:center}
 .sp{display:inline-block;width:15px;height:15px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-3px;margin-left:7px}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -42,8 +43,12 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:Tajawal,"Segoe UI
 <input class="inp" id="pw" type="password" dir="ltr" placeholder="••••••••" autocomplete="current-password">
 <button class="hint" id="eye" type="button">إظهار كلمة السر</button>
 <button class="cta" id="go" type="button">دخول</button>
+<button class="newacc" id="newacc" type="button">معنديش حساب · اعمل حساب جديد</button>
 <div class="note">حساب المطعم بيتعمل من إدارة طيّار بنها.<br>لو مش عارف تدخل، كلّمنا على واتساب.</div>
 <script src="./supabase.js?v=2026-12-12-b"></script>
+<script src="./vendor/qrcode.js?v=2026-12-15-a"></script>
+<script src="./cap-card.js?v=2026-12-15-a"></script>
+<script src="./onboard.js?v=2026-12-15-a"></script>
 <script>
 (function(){
  var SB_URL='https://kuzdbttvyoltjrwazfqh.supabase.co', SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt1emRidHR2eW9sdGpyd2F6ZnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTM3NTUsImV4cCI6MjExMTI4OTc1NX0.aeVgGuzN9Wv9kA30mW8c_khEmVGWkS-6nBJtBWnYxlI';
@@ -128,6 +133,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:Tajawal,"Segoe UI
   try{location.replace(location.origin+location.pathname.replace(/[^\/]*$/,'')+dest)}catch(e){location.href=dest}
  };
  $('pw').addEventListener('keydown',function(e){if(e.key==='Enter')$('go').click()});
+ try{$('newacc').onclick=function(){var r=(tab==='rest')?'rest':'cap';try{window.Onboard.open(r,{tab:tab})}catch(e){location.href='index.html'}}}catch(e){}
 })();
 </script>
 </body></html>

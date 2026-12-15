@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-14-135 -->
+<!-- TYBU-2026-12-15-136 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
@@ -628,7 +628,7 @@ header small{font-size:10.5px}
 </div>
 <div class="sgrp"><div class="sgt">الحساب</div>
 <div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v4"/></svg></div><div class="stx"><b>تغيير كلمة السر</b></div><button class="btn s sbtn" id="stPw">تغيير</button></div>
-<div class="srow" id="stLinkRow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6.5 8-6.5S20 17 20 21"/></svg></div><div class="stx"><b>نوع الحساب</b><small>—</small></div><button class="btn s sbtn" id="stMode">تبديل</button></div>
+<div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.4-1.7 1.6-2.6 3-2.6s2.6.9 3 2.6"/><path d="M14 10h4M14 14h4"/></svg></div><div class="stx"><b>كارنيه الكابتن</b><small>كودك وQR — اطبعه أو شاركه</small></div><button class="btn s sbtn" id="stCard">افتح</button></div><div class="srow" id="stLinkRow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6.5 8-6.5S20 17 20 21"/></svg></div><div class="stx"><b>نوع الحساب</b><small>—</small></div><button class="btn s sbtn" id="stMode">تبديل</button></div>
 <div class="srow" id="stRests" style="display:none"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l2-5h14l2 5"/><path d="M4.5 9v11h15V9"/><path d="M9.5 20v-6h5v6"/></svg></div><div class="stx"><b>بتستلم من مطاعم طيّار</b><small>—</small></div></div>
 </div>
 <div class="sgrp"><div class="sgt">الأوردرات والتطبيق</div>
@@ -641,7 +641,7 @@ header small{font-size:10.5px}
 <button class="btn s" id="stOut" style="color:#b91c1c">تسجيل الخروج</button>
 <button class="btn s" id="stX">رجوع</button>
 </div></div>
-<div class="sh" id="sh"><div class="pn">
+<div class="sh" id="cc"><div class="pn"><h3>كارنيه الكابتن</h3><div id="ccBox" style="margin:4px 0 6px"></div><div class="note" id="ccNote" style="margin:6px 0 0;line-height:1.7"></div><button class="btn" id="ccSave" style="margin-top:12px">احفظ الكارنيه صورة</button><div style="display:flex;gap:8px;margin-top:8px"><button class="btn s" id="ccShare" style="flex:1;margin:0">شارك</button><button class="btn s" id="ccPrint" style="flex:1;margin:0">اطبع</button></div><button class="btn s" id="ccX" style="margin-top:8px">رجوع</button></div></div><div class="sh" id="sh"><div class="pn">
 <h3>أوردر جديد</h3>
 <label>رقم العميل</label><input id="nPh" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx">
 <label>العنوان</label><input id="nAd" placeholder="الشارع والعمارة وعلامة مميزة">
@@ -686,6 +686,8 @@ header small{font-size:10.5px}
 </div></div>
 <script src="./install.js?v=bc"></script>
 <script src="./supabase.js?v=2026-12-12-n"></script>
+<script src="./vendor/qrcode.js?v=2026-12-15-a"></script>
+<script src="./cap-card.js?v=2026-12-15-a"></script>
 <script>
 var SB_URL='https://kuzdbttvyoltjrwazfqh.supabase.co';
 var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt1emRidHR2eW9sdGpyd2F6ZnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTM3NTUsImV4cCI6MjExMTI4OTc1NX0.aeVgGuzN9Wv9kA30mW8c_khEmVGWkS-6nBJtBWnYxlI';
@@ -1424,7 +1426,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-14-135';
+var BUILD='TYBU-2026-12-15-136';
 var SND=localStorage.getItem('tayar_snd')!=='0';
 var NT=localStorage.getItem('tayar_nt')!=='0';
 function openSettings(){
@@ -1544,6 +1546,23 @@ if($('stMode'))$('stMode').onclick=function(){
     setTimeout(function(){try{location.reload()}catch(e){}},700)
    })}})};
 if($('stCsv'))$('stCsv').onclick=function(){csv()};
+/* ===== كارنيه الكابتن ===== */
+async function cardInfo(){
+ var phone='';
+ try{var u=await sb.auth.getUser();var em=(u&&u.data&&u.data.user&&u.data.user.email)||'';var m=/^(01\d{9})@/.exec(em);if(m)phone=m[1]}catch(e){}
+ return {uid:S.uid,name:(S.prof&&S.prof.name)||'',city:((S.cfg&&S.cfg.city)||''),phone:phone};
+}
+async function cardOpen(){
+ var d=await cardInfo();
+ try{if(window.CapCard)window.CapCard.paint($('ccBox'),d)}catch(e){}
+ if($('ccNote'))$('ccNote').textContent='أي حد يصوّر الـQR بيفتح صفحتك: اسمك ومدينتك وعدد أوردراتك وتقييمك. الكود ثابت ومش بيتغيّر.';
+ $('cc').classList.add('on');
+}
+if($('stCard'))$('stCard').onclick=function(){cardOpen()};
+if($('ccX'))$('ccX').onclick=function(){$('cc').classList.remove('on')};
+if($('ccSave'))$('ccSave').onclick=function(){cardInfo().then(function(d){try{window.CapCard.save(d)}catch(e){}})};
+if($('ccShare'))$('ccShare').onclick=function(){cardInfo().then(function(d){try{window.CapCard.share(d)}catch(e){}})};
+if($('ccPrint'))$('ccPrint').onclick=function(){cardInfo().then(function(d){try{window.CapCard.print(d)}catch(e){}})};
 if($('stUpd'))$('stUpd').onclick=function(){
  var b=this;b.disabled=true;b.textContent='بنحدّث…';
  ser(async function(){
