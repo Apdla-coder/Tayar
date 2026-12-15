@@ -197,7 +197,7 @@ body{padding-bottom:86px}
 <header>
   <span class="tlg"><img class="to" src="logo-orange.png" alt="" width="40" height="40"><img class="td" src="logo-dark.png" alt="" width="40" height="40"></span>
   <div style="min-width:0"><h1 id="ofTitle">طيّار بنها</h1><small id="ofSub">لوحة المالك</small></div>
-  <div style="display:flex;align-items:center;gap:8px;margin-inline-start:auto"><span class="own">مالك</span><button class="gear" id="ntB" aria-label="الإشعارات" title="الإشعارات" style="position:relative"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><i id="ntN" hidden style="position:absolute;top:-4px;left:-4px;background:#e35a00;color:#fff;border-radius:10px;font-size:9.5px;font-weight:900;padding:1px 5px;font-style:normal;line-height:1.6">0</i></button><button class="gear" id="gb" aria-label="الإعدادات" title="الإعدادات">&#9881;</button></div>
+  <div style="display:flex;align-items:center;gap:8px;margin-inline-start:auto"><span class="own">مالك</span><button class="gear" id="scanB" aria-label="مسح كارت كابتن" title="مسح كارت كابتن"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><rect x="8.5" y="8.5" width="7" height="7" rx="1.2"/></svg></button><button class="gear" id="ntB" aria-label="الإشعارات" title="الإشعارات" style="position:relative"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><i id="ntN" hidden style="position:absolute;top:-4px;left:-4px;background:#e35a00;color:#fff;border-radius:10px;font-size:9.5px;font-weight:900;padding:1px 5px;font-style:normal;line-height:1.6">0</i></button><button class="gear" id="gb" aria-label="الإعدادات" title="الإعدادات">&#9881;</button></div>
 </header>
 <div class="tabs" id="tabs">
   <button data-t="ov" class="on">نظرة عامة</button>
@@ -399,6 +399,22 @@ body{padding-bottom:86px}
 <button class="btn" id="stGo">تصفية</button>
 <button class="btn s" id="stClose">إغلاق</button>
 <div class="note">بيتسجل إن عمولة الكابتن المستحقة اتدفت خلاص، والسجل مش بيتمسح.</div>
+</div></div>
+
+<!-- ==================== شيت: مسح كارت كابتن ==================== -->
+<div class="sh" id="shScan"><div class="pn">
+<h3>مسح كارت كابتن</h3>
+<div class="note" id="scNote" style="margin-top:0">وجّه كاميرا الموبايل على الـ QR اللي على كارت الكابتن.</div>
+<div id="scVidWrap" style="display:none;position:relative;margin:10px 0;border-radius:16px;overflow:hidden;background:#000">
+<video id="scVid" playsinline muted autoplay style="width:100%;display:block;max-height:44vh;object-fit:cover"></video>
+<div style="position:absolute;inset:16% 18%;border:2px solid rgba(255,255,255,.8);border-radius:14px;pointer-events:none"></div>
+</div>
+<div class="mini" style="margin:0 0 10px"><button id="scCam">📷 افتح الكاميرا</button><button id="scStop" hidden>قفل الكاميرا</button></div>
+<div style="margin:0 0 10px"><input id="scManual" dir="ltr" placeholder="أو الصق كود الكارت أو اللينك" style="width:100%;border:1px solid var(--br);background:var(--card);color:var(--tx);border-radius:12px;padding:11px 12px;font:inherit"></div>
+<button class="btn" id="scGo">افتح الكارت</button>
+<div id="scOut"></div>
+<button class="btn s" id="scClose">إغلاق</button>
+<div class="note">التصفية من هنا بتحصل بعد مسح الكارت في الجلسة دي بس.</div>
 </div></div>
 
 <!-- ==================== شيت: حساب الدخول ==================== -->
@@ -2139,6 +2155,188 @@ TN.audience=function(){return {role:'platform_admin'}};
  chip.onclick=function(){sh.style.display='flex'};
  document.getElementById('rrX').onclick=function(){sh.style.display='none'};
  setTimeout(load,3000);
+})();
+</script>
+<script>
+/* ===== مسح كارت كابتن → تصفية (تصفية واحدة بس، بعد مسح في الجلسة) ===== */
+(function(){
+ var SCAN=null, STREAM=null, LOOP=null, DET=null, JSR=null, busy=false;
+ function $(id){return document.getElementById(id)}
+ function note(t,err){var e=$('scNote');if(e){e.textContent=t||'';e.style.color=err?'var(--bad)':''}}
+ function box(icon,ttl,txt){return '<div class="o" style="margin:12px 0"><div class="r1"><div class="ad">'+icon+' '+esc(ttl)+'</div></div><div class="sub" style="white-space:pre-wrap">'+esc(txt||'')+'</div></div>'}
+
+ function parseCode(raw){
+  var s=String(raw||'').trim(); if(!s)return '';
+  var m=s.match(/[?&#]c=([^&\s#]+)/i); if(m)s=decodeURIComponent(m[1]);
+  s=s.toUpperCase().replace(/\s/g,'');
+  var h=s.match(/TYR-CAP-([0-9A-Z]{6,12})/); if(h)return 'TYR-CAP-'+h[1];
+  if(/^[0-9A-F]{8}$/.test(s))return 'TYR-CAP-'+s;
+  return '';
+ }
+
+ function loadJsQR(){
+  return new Promise(function(res,rej){
+   if(window.jsQR)return res(window.jsQR);
+   var s=document.createElement('script'); s.src='./vendor/jsqr.js?v=2026-12-15-a';
+   s.onload=function(){window.jsQR?res(window.jsQR):rej(new Error('no jsQR'))};
+   s.onerror=function(){rej(new Error('load failed'))};
+   document.head.appendChild(s);
+  });
+ }
+
+ function stopCam(){
+  if(LOOP){clearInterval(LOOP);LOOP=null}
+  busy=false;
+  if(STREAM){try{STREAM.getTracks().forEach(function(t){t.stop()})}catch(e){} STREAM=null}
+  var w=$('scVidWrap'); if(w)w.style.display='none';
+  var v=$('scVid'); if(v){try{v.srcObject=null}catch(e){}}
+  if($('scStop'))$('scStop').hidden=true;
+  if($('scCam'))$('scCam').hidden=false;
+ }
+
+ async function openCam(){
+  note('بندوّر على الكاميرا…');
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){note('المتصفح ده مش بيفتح كاميرا. الصق كود الكارت تحت.',1);return}
+  try{STREAM=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})}
+  catch(e){note('مش قادر أفتح الكاميرا ('+((e&&e.name)||'مرفوضة')+'). الصق كود الكارت تحت.',1);return}
+  var v=$('scVid'); v.srcObject=STREAM; $('scVidWrap').style.display='block';
+  $('scStop').hidden=false; $('scCam').hidden=true;
+  try{await v.play()}catch(e){}
+  note('وجّه الكاميرا على الـ QR. لو ما قراش، الصق الكود تحت.');
+  if(!DET&&'BarcodeDetector' in window){try{DET=new window.BarcodeDetector({formats:['qr_code']})}catch(e){DET=null}}
+  if(!DET&&!JSR){try{JSR=await loadJsQR()}catch(e){note('قارئ الـ QR مش محمّل. الصق كود الكارت تحت.',1)}}
+  LOOP=setInterval(tick,500);
+ }
+
+ async function tick(){
+  if(busy||!STREAM)return;
+  var v=$('scVid'), raw='';
+  if(DET){try{var cs=await DET.detect(v); if(cs&&cs.length)raw=cs[0].rawValue||''}catch(e){}}
+  else if(JSR){
+   try{
+    var w=v.videoWidth||0,h=v.videoHeight||0;
+    if(w&&h){
+     var cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+     var cx=cv.getContext('2d',{willReadFrequently:true}); cx.drawImage(v,0,0,w,h);
+     var im=cx.getImageData(0,0,w,h);
+     var r=JSR(im.data,w,h,{inversionAttempts:'dontInvert'}); if(r&&r.data)raw=r.data;
+    }
+   }catch(e){}
+  }
+  if(!raw)return;
+  var c=parseCode(raw);
+  if(!c){busy=true;note('الـ QR ده مش كارت كابتن. جرّب كارت تاني.',1);setTimeout(function(){busy=false},1500);return}
+  busy=true; handleCode(c);
+ }
+
+ function dayStart(){var d=new Date();d.setHours(0,0,0,0);return d.getTime()}
+
+ async function handleCode(code){
+  stopCam();
+  SCAN=null;
+  var out=$('scOut'); out.innerHTML='<div class="empty"><div class="ei">⏳</div></div>';
+  note('بنقرا الكارت '+code);
+  var d=null, err='';
+  try{var r=await sb.rpc('tayar_cap_public',{p_code:code});
+   if(r&&r.error)err=String(r.error.message||r.error); else d=r&&r.data;
+  }catch(e){err=String(e&&e.message||e)}
+  if(err){
+   out.innerHTML=box('⚠️','مش عارف أقرا الكارت',(/find the function|does not exist|schema cache|not found/i.test(err))?'دالة الكارت لسه ما اشتغلتش على السيرفر. محتاجة ملف الـ SQL بتاع الكارت يتشغّل الأول.':'الخطأ: '+err);
+   note('فشل قراءة الكارت.',1); return;
+  }
+  if(!d||!d.ok){
+   out.innerHTML=box('🚫','الكود ده مش كارت كابتن','الكود: '+code+'\nمفيش كابتن بالكود ده. لو ده كارت مطعم أو كود تاني، مفيش تصفية كابتن هنا.');
+   note('الكود مش كارت كابتن.',1); return;
+  }
+
+  var uid=d.uid?String(d.uid):'';
+  var det=null;
+  if(uid){try{var rr=await sb.rpc('tayar_admin_captain',{p_user:uid,p_days:1}); if(rr&&!rr.error)det=rr.data||null}catch(e){}}
+  var sh=(det&&det.shifts)||{};
+  var open=!!sh.open, days=1;
+  if(open){var st0=+(sh.start_ts||sh.open_ts||sh.since||0); if(st0>0)days=Math.max(1,Math.ceil((Date.now()-st0)/86400000))}
+
+  var row=null, serr='';
+  if(uid){
+   try{var rs=await sb.rpc('tayar_admin_settle',{p_days:days});
+    if(rs&&rs.error)serr=String(rs.error.message||rs.error);
+    else row=((rs&&rs.data&&rs.data.captains)||[]).filter(function(c){return String(c.user_id)===uid})[0]||null;
+   }catch(e){serr=String(e&&e.message||e)}
+  }
+
+  var due=row?Math.max(0,(row.due==null?(nn(row.comm)-nn(row.paid)):nn(row.due))):0;
+  var cust=row?(nn(row.fee)||nn(row.gmv)):0;
+  var done=row?nn(row.done):0;
+  var orders=row?nn(row.orders):0;
+  var from=dayStart()-(days-1)*86400000;
+  var rt=+d.rating||0, rn=+d.ratings||0;
+  var stars=''; for(var i=1;i<=5;i++)stars+= i<=Math.round(rt)?'★':'☆';
+
+  var av=(det&&det.user)?avatar(det.user):('<div class="av">'+esc((String(d.name||'ط')).charAt(0))+'</div>');
+  var h='<div class="o" style="margin:12px 0"><div class="hd">'+av+'<div><div class="ad">'+esc(d.name||'كابتن')+'</div>'+
+   '<div class="sub">كابتن طيّار'+(d.city?' · '+esc(d.city):'')+'</div>'+
+   '<div class="sub" style="color:#ffc857">'+stars+' <span style="color:var(--mu)">'+(rn?(rt.toFixed(1)+' من 5 · '+rn+' تقييم'):'لسه مفيش تقييم')+'</span></div>'+
+   '<div class="sub" dir="ltr" style="text-align:right;font-size:11px;opacity:.7">'+esc(code)+'</div></div></div></div>';
+
+  h+='<div class="stats" style="padding:0 0 10px">'+
+   '<div class="st hl"><span>'+(open?'مستحق التصفية':'مستحق آخر يوم')+'</span><b>'+n(due)+' ج</b><em>'+(open?'شيفت مفتوح':'مفيش شيفت مفتوح')+'</em></div>'+
+   '<div class="st"><span>اتسلّم</span><b>'+done+'</b><em>من '+orders+' أوردر</em></div>'+
+   '<div class="st"><span>العهدة (محصّل)</span><b>'+n(cust)+' ج</b><em>اللي في إيده من العملاء</em></div></div>';
+
+  if(!uid) h+=box('⚠️','الكارت من غير معرّف الكابتن','الملف اللي بيرجّع بيانات الكارت لازم يتحدّث (نفس ملف الـ SQL) عشان يرجّع معرّف الكابتن للمالك. لحد ما يتحدّث، التصفية من تبويب التصفيات.');
+  else if(serr) h+=box('⚠️','أرقام التصفية مش راجعة','نداء التصفية رجّع خطأ، فمش هينفع نأكد مبلغ. جرّب من تبويب التصفيات.\n'+serr);
+  else if(!open) h+=box('🌙','مفيش شيفت مفتوح','الكابتن مش في شيفت دلوقتي، فمفيش عهدة مفتوحة تتصفّى من هنا. لو ليه مستحق قديم، اتصفّى من تبويب التصفيات.');
+  else if(due<=0) h+=box('✅','مفيش مستحق','عمولة الفترة دي متصفّية خلاص. مفيش حاجة تتدفع.');
+
+  var can=(uid&&open&&!serr&&due>0);
+  if(can) SCAN={uid:uid,name:d.name||'',from:from,due:due};
+  h+='<button class="btn" id="scSettle"'+(can?'':' disabled')+'>'+(can?('تصفية '+n(due)+' ج'):(due>0?'مش متاح من هنا':'مفيش مستحق'))+'</button>';
+  out.innerHTML=h;
+  note(can?'اقرا المبلغ وصفّي.':'الكارت مقروء.');
+
+  if(can){
+   $('scSettle').onclick=async function(){
+    if(!SCAN||!SCAN.uid||!(SCAN.due>0))return;
+    var ok=false;
+    try{ok=await TY.confirm({icon:'🧾',kind:'warn',title:'تصفية '+(SCAN.name||'الكابتن')+'؟',text:'هيتسجل إن عمولة '+n(SCAN.due)+' ج اتدفعت خلاص. السجل مش بيتمسح.',ok:'تم التصفية',cancel:'رجوع'})}catch(e){return}
+    if(!ok)return;
+    var btn=$('scSettle'); btn.disabled=true;
+    var amount=SCAN.due, nm=SCAN.name, u=SCAN.uid, f=SCAN.from;
+    try{
+     var r=await sb.rpc('tayar_admin_settle_do',{p_cap:u,p_from:f,p_to:Date.now(),p_paid:null});
+     if(r&&r.error)throw new Error(r.error.message||r.error);
+     SCAN=null; toast('اتسجلت التصفية','ok');
+     try{refreshSt()}catch(e){}
+     out.innerHTML=box('✅','اتسجلت تصفية '+(nm||'الكابتن'),'المبلغ: '+n(amount)+' ج. اقفل الشيت أو امسح كارت تاني.');
+     note('خلصت. امسح كارت تاني أو اقفل.');
+    }catch(e){btn.disabled=false;toast('مش عارف أسجل التصفية: '+(e&&e.message||''),'err')}
+   };
+  }
+ }
+
+ function openScan(){
+  SCAN=null; stopCam();
+  $('scOut').innerHTML=''; $('scManual').value='';
+  note('وجّه كاميرا الموبايل على الـ QR اللي على كارت الكابتن.');
+  $('shScan').classList.add('on');
+  openCam();
+ }
+ function closeScan(){
+  SCAN=null; stopCam();
+  $('shScan').classList.remove('on');
+ }
+
+ $('scanB').onclick=openScan;
+ $('scClose').onclick=closeScan;
+ $('scCam').onclick=openCam;
+ $('scStop').onclick=function(){stopCam();note('الكاميرا اتقفلت. افتحها تاني أو الصق الكود تحت.')};
+ $('scGo').onclick=function(){
+  var c=parseCode($('scManual').value);
+  if(!c){note('الكود مش مفهوم. الصق حاجة زي TYR-CAP-XXXXXXXX أو لينك الكارت.',1);return}
+  handleCode(c);
+ };
+ $('scManual').addEventListener('keydown',function(e){if(e.key==='Enter')$('scGo').click()});
+ document.addEventListener('visibilitychange',function(){if(document.hidden)stopCam()});
 })();
 </script>
 <script src="push-register.js?v=roles"></script>
