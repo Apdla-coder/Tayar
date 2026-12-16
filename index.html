@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-16-162 -->
+<!-- TYBU-2026-12-16-163 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
@@ -871,7 +871,7 @@ async function boot(why){
    new Promise(function(res){setTimeout(function(){res({error:{message:'timeout'}})},20000)})]);
   if(q&&!q.error&&Array.isArray(q.data))S.orders=q.data;
  }catch(e){}
- renderAll();RT.lastBoot=Date.now();
+ renderAll();RT.lastBoot=Date.now();try{locSync()}catch(e){}
  if(AGAIN){AGAIN=false;setTimeout(function(){boot('again')},800)}
  return true}
 
@@ -1339,6 +1339,39 @@ function doProblem(oid,reason,note){
   if(r&&r.error){toast('المشكلة مابعتتش: '+String(r.error.message||r.error),'err',7000);return}
   toast('المشكلة وصلت للإدارة','ok',4000);
   await boot('after-problem')}).catch(function(){})}
+/* ===== مشاركة الموقع مع التوزيع: سطر واحد لكل كابتن، وانت في شفت والتطبيق مفتوح ===== */
+var LOCW=null,LOCLAST=0,LOCPOS=null,LOCBAD=false;
+function locShiftOn(){try{return !!(S.uid&&S.shift&&!S.shift.end_ts)}catch(e){return false}}
+function locMetres(a,b){
+ var R=6371000,r=Math.PI/180,dlat=(b.lat-a.lat)*r,dlng=(b.lng-a.lng)*r;
+ var h=Math.sin(dlat/2)*Math.sin(dlat/2)+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dlng/2)*Math.sin(dlng/2);
+ return 2*R*Math.asin(Math.min(1,Math.sqrt(h)))}
+function locSend(p){
+ try{
+  if(!S.uid)return;
+  var c={lat:+p.coords.latitude,lng:+p.coords.longitude};
+  if(!isFinite(c.lat)||!isFinite(c.lng)||(c.lat===0&&c.lng===0))return;
+  var now=Date.now();
+  if(LOCPOS&&LOCLAST&&(now-LOCLAST)<120000&&locMetres(LOCPOS,c)<100)return;
+  LOCPOS=c;LOCLAST=now;
+  sb.from('captain_locations').upsert({user_id:S.uid,lat:c.lat,lng:c.lng,updated_at:new Date().toISOString()}).then(function(){},function(){})
+ }catch(e){}
+}
+function locStart(){
+ if(LOCW!=null||LOCBAD)return;
+ if(!navigator.geolocation)return;
+ try{LOCW=navigator.geolocation.watchPosition(locSend,function(){LOCBAD=true;locStop(false)},{enableHighAccuracy:true,maximumAge:20000,timeout:60000})}
+ catch(e){LOCW=null;LOCBAD=true}
+}
+function locStop(del){
+ if(LOCW!=null){try{navigator.geolocation.clearWatch(LOCW)}catch(e){}LOCW=null}
+ LOCPOS=null;LOCLAST=0;
+ if(del&&S.uid){try{sb.from('captain_locations').delete().eq('user_id',S.uid).then(function(){},function(){})}catch(e){}}
+}
+function locSync(){
+ try{if(locShiftOn()&&!document.hidden)locStart();else locStop(false)}catch(e){}
+}
+document.addEventListener('visibilitychange',function(){try{locSync()}catch(e){}});
 function shiftAction(a,btn){
  if(btn)btn.disabled=true;
  ser(async function(){
@@ -1348,13 +1381,14 @@ function shiftAction(a,btn){
    try{r=await Promise.race([sb.from('shifts').insert({id:id,start_ts:Date.now(),end_ts:null,user_id:S.uid}).select('id'),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])}
    catch(e){r={error:{message:String((e&&e.message)||e)}}}
    if(r&&r.error){toast('الشفت مابدأش: '+String(r.error.message||r.error),'err',7000);return}
-   S.shift={id:id,start_ts:Date.now(),end_ts:null};renderShift();toast('بدأ الشفت','ok',3000)}
+   S.shift={id:id,start_ts:Date.now(),end_ts:null};renderShift();toast('بدأ الشفت','ok',3000);LOCBAD=false;try{locSync()}catch(e){}}
   else{
    if(!S.shift||S.shift.end_ts)return;
    var sid=S.shift.id,ts=Date.now(),u=null;
    try{u=await Promise.race([sb.from('shifts').update({end_ts:ts}).eq('id',sid).select('id'),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])}
    catch(e){u={error:{message:String((e&&e.message)||e)}}}
    if(u&&u.error){toast('إنهاء الشفت ماسجلش: '+String(u.error.message||u.error),'err',7000);return}
+   try{S.shift.end_ts=ts}catch(e){};try{locStop(true)}catch(e){}
    showSummary(S.shift,ts)}
   await boot('after-shift')}).catch(function(){})}
 function showSummary(s,endTs){
@@ -1463,7 +1497,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-16-162';
+var BUILD='TYBU-2026-12-16-163';
 var SND=localStorage.getItem('tayar_snd')!=='0';
 var NT=localStorage.getItem('tayar_nt')!=='0';
 function openSettings(){
