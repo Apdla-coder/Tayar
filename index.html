@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-16-161 -->
+<!-- TYBU-2026-12-16-162 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
@@ -848,6 +848,7 @@ function alertNew(){if(window.tayarQuiet&&window.tayarQuiet())return;try{navigat
 async function boot(why){
  if(!S.uid)return false;
  try{sb.rpc('tayar_my_shift_autoclose').then(function(){},function(){})}catch(e){}
+ try{if(!window.__pksAt||Date.now()-window.__pksAt>45000){window.__pksAt=Date.now();sb.rpc('tayar_rest_pickup_sweep').then(function(){},function(){})}}catch(e){}
  if(LOADING){AGAIN=true;return false}
  LOADING=true;
  var r=null;
@@ -1067,9 +1068,12 @@ function card(o,kind){
   sub=rest?'<div class="cMeta">أوردر مطعم — مينفعش يرجع</div>':'<div class="cSub"><button class="mini" data-restore="'+o.id+'">'+ico('undo')+'رجّع الأوردر</button></div>';
  }else{
   var shut=!!o.done||!!(rj&&(rj.status==='done'||rj.status==='delivered'||rj.status==='closed'||rj.status==='cancelled'));
+  var need=!!missTag(o),pick=!!(rest&&rj&&rj.status==='assigned');
   var main=kind==='av'?('<button class="dn" data-take="'+o.id+'">'+ico('check')+'استلم الأوردر</button>')
    :(shut?(rest?'':('<button class="un" data-undone="'+o.id+'">'+ico('undo')+'تراجع</button>'))
-   :('<button class="dn" data-done="'+o.id+'">'+ico('check')+'تم التسليم</button>'));
+   :(pick?('<button class="dn" data-pick="'+o.id+'">'+ico('check')+'استلمت من المطعم</button>')
+   :(need?('<button class="dn" data-edit="'+o.id+'">'+ico('edit')+'املأ البيانات</button>')
+   :('<button class="dn" data-done="'+o.id+'">'+ico('check')+'تم التسليم</button>'))));
   acts='<div class="cActs">'+main+
    (o.phone?('<a class="ic2" href="tel:'+esc(o.phone)+'" aria-label="اتصال">'+ico('phone')+'</a>'):'')+
    (waLink(o.phone,o)?('<a class="ic2 w" target="_blank" rel="noopener" href="'+esc(waLink(o.phone,o))+'" aria-label="واتساب">'+wai()+'</a>'):'')+'</div>';
@@ -1247,6 +1251,17 @@ function take(rid,btn){
   S.avail=S.avail.filter(function(x){return x.id!==rid});renderAvail();
   toast('الطلب بقى معاك · استلمه من المطعم','ok',4000);
   await boot('after-accept')}).catch(function(){})}
+function pick(oid,btn){
+ var rid=ridFor(oid);
+ if(!rid){toast('مش لاقي الأوردر على السيرفر','err',5000);return}
+ if(btn){btn.disabled=true;btn.textContent='بنسجل…'}
+ ser(async function(){
+  var r=null;
+  try{r=await Promise.race([sb.rpc('tayar_cap_pick',{p_id:rid}),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])}
+  catch(e){r={error:{message:String((e&&e.message)||e)}}}
+  if(r&&r.error){toast('الاستلام من المطعم ماسجلش: '+String(r.error.message||r.error),'err',7000);if(btn){btn.disabled=false;btn.textContent='استلمت من المطعم'}return}
+  toast('اتسجل: استلمت من المطعم','ok',3000);
+  await boot('after-pick')}).catch(function(){})}
 function deliver(oid,btn){
  var o=S.orders.filter(function(x){return x.id===oid})[0];
  if(o&&!(num(o.price)>0)){toast('اكتب سعر الطلب الأول من «تعديل البيانات»','err',6000);return}
@@ -1373,10 +1388,11 @@ function saveEdit(){
   await boot('after-edit')}).catch(function(){})}
 
 document.addEventListener('click',function(ev){
- var t=ev.target.closest?ev.target.closest('[data-take],[data-done],[data-edit],[data-problem],[data-cancel],[data-reject],[data-restore],[data-shift],[data-map],[data-undone],#dlRow,#sdOk,#rcn,#rsave'):null;
+ var t=ev.target.closest?ev.target.closest('[data-take],[data-pick],[data-done],[data-edit],[data-problem],[data-cancel],[data-reject],[data-restore],[data-shift],[data-map],[data-undone],#dlRow,#sdOk,#rcn,#rsave'):null;
  if(!t)return;
  var g=function(a){return t.getAttribute(a)};
  if(g('data-take'))take(+g('data-take'),t);
+ else if(g('data-pick'))pick(+g('data-pick'),t);
  else if(g('data-done'))deliver(+g('data-done'),t);
  else if(g('data-edit'))openEdit(+g('data-edit'));
  else if(g('data-problem'))problem(+g('data-problem'));
@@ -1447,7 +1463,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-16-161';
+var BUILD='TYBU-2026-12-16-162';
 var SND=localStorage.getItem('tayar_snd')!=='0';
 var NT=localStorage.getItem('tayar_nt')!=='0';
 function openSettings(){
