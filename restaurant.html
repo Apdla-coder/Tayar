@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-16-156 -->
+<!-- TYBU-2026-12-16-157 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -384,7 +384,7 @@ function showLogin(msg){ $('app').hidden=true; $('lg').classList.add('on'); $('b
 var ch=null,fbT=null,fbMs=30000,lastTick=0,lastSync=0;
 /* كل مطعم ليه مفاتيحه: مفيش إشعار محلي ولا سنابشوت بيتشارك بين حسابين مطاعم على نفس الموبايل */
 var SNAPKEY='tayar_rest_snap',ITEMSKEY='tayar_rest_items',LOCITEMS=[],syncT=null;
-function restKeys(){var k=(office&&office.id)?('_'+office.id):'_none';ITEMSKEY='tayar_rest_items'+k;SNAPKEY='tayar_rest_snap'+k}
+function restKeys(){var k=(office&&office.id)?('_'+office.id):'_none';ITEMSKEY='tayar_rest_items2'+k;SNAPKEY='tayar_rest_snap2'+k}
 function dropSharedKeys(){try{localStorage.removeItem('tayar_rest_items');localStorage.removeItem('tayar_rest_snap')}catch(e){}}
 function loadItems(){
  restKeys();
@@ -402,29 +402,34 @@ function pushItem(o){
 }
 function diffOrders(){
  if(!office||!rows||!rows.length)return;
- var prev=null;try{prev=JSON.parse(localStorage.getItem(SNAPKEY)||'null')}catch(e){prev=null}
+ var old=null;try{old=JSON.parse(localStorage.getItem(SNAPKEY)||'null')}catch(e){old=null}
+ var prev=(old&&old.rows)?old.rows:(old||null);
+ var prevAt=(old&&old.at)?+old.at:0;
  var cur={};rows.forEach(function(r){cur[r.id]={s:r.status||'',p:+r.price||0,f:+r.fee||0,a:r.addr||'',ph:r.phone||'',n:r.note||'',e:r.edited_ts||0,c:r.cancelled_ts||0}});
  if(prev){
   var now=Date.now(),mine=false;try{mine=window.TN&&TN.recentLocal&&TN.recentLocal()}catch(e){}
+  var FRESH=2*3600e3;
+  function when(t){var v=+t||0;if(v>0)return v;return prevAt||now}
+  function put(o){if(now-o.ts>FRESH)o.seen=1;pushItem(o)}
   rows.forEach(function(r){
    var a=prev[r.id],b=cur[r.id];if(!a||!b)return;
    var id=r.id,ref=String(id);
    if(a.s!==b.s){
     if(b.s==='cancelled'){
-     if(!mine)pushItem({k:'cx:'+id+':'+b.c,t:'الطلب اتلغى',b:'#'+id+(r.cancel_reason?' · '+r.cancel_reason:''),ref:ref,ts:now});
+     if(!mine)put({k:'cx:'+id+':'+b.c,t:'الطلب اتلغى',b:'#'+id+(r.cancel_reason?' · '+r.cancel_reason:''),ref:ref,ts:when(b.c)});
     }else if(b.s==='assigned'){
-     pushItem({k:'as:'+id+':'+(r.assigned_ts||0),t:'الكابتن استلم الطلب',b:'#'+id+(r.cap_name?' · '+r.cap_name:''),ref:ref,ts:now});
+     put({k:'as:'+id+':'+(r.assigned_ts||0),t:'الكابتن استلم الطلب',b:'#'+id+(r.cap_name?' · '+r.cap_name:''),ref:ref,ts:when(r.assigned_ts)});
     }else if(b.s==='picked'){
-     pushItem({k:'pk:'+id+':'+(r.picked_ts||0),t:'الطلب في الطريق للعميل',b:'#'+id,ref:ref,ts:now});
+     put({k:'pk:'+id+':'+(r.picked_ts||0),t:'الطلب في الطريق للعميل',b:'#'+id,ref:ref,ts:when(r.picked_ts)});
     }else if(b.s==='done'){
-     pushItem({k:'dn:'+id+':'+(r.done_ts||0),t:'الطلب اتسلّم',b:'#'+id,ref:ref,ts:now});
+     put({k:'dn:'+id+':'+(r.done_ts||0),t:'الطلب اتسلّم',b:'#'+id,ref:ref,ts:when(r.done_ts)});
     }
    }else if(a.e!==b.e||a.p!==b.p||a.f!==b.f||a.a!==b.a||a.ph!==b.ph||a.n!==b.n){
-    if(!mine)pushItem({k:'ed:'+id+':'+(b.e||now),t:'الطلب اتعدل',b:'#'+id,ref:ref,ts:now});
+    if(!mine)put({k:'ed:'+id+':'+(b.e||0),t:'الطلب اتعدل',b:'#'+id,ref:ref,ts:when(b.e)});
    }
   });
  }
- try{localStorage.setItem(SNAPKEY,JSON.stringify(cur))}catch(e){}
+ try{localStorage.setItem(SNAPKEY,JSON.stringify({at:Date.now(),rows:cur}))}catch(e){}
  try{paintBell()}catch(e){}
 }
 function scheduleSync(){clearTimeout(syncT);syncT=setTimeout(function(){try{resync2()}catch(e){}},600)}
