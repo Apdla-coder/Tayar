@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-16-159 -->
+<!-- TYBU-2026-12-16-160 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
@@ -1447,7 +1447,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-16-159';
+var BUILD='TYBU-2026-12-16-160';
 var SND=localStorage.getItem('tayar_snd')!=='0';
 var NT=localStorage.getItem('tayar_nt')!=='0';
 function openSettings(){
@@ -1965,7 +1965,10 @@ setInterval(function(){if(!document.hidden&&!KICKED){boot('timer');if(!POLLT)loa
 <script>
 /* ===== شاشة عرض الأوردر (الطيار) ===== */
 var OFV={open:false,rid:null,until:0,total:0,t:null,row:null};
-var OFVDEC={}; /* أوردرات رفضها الكابتن في الجلسة دي: متتعرضش عليه تاني، لكن تفضل في «متاح» */
+var OFVDEC={}; /* أوردرات رفضها الكابتن: متتعرضش عليه تاني، لكن تفضل في «متاح» */
+(function(){try{var raw=sessionStorage.getItem('tayar_ofv_dec'),o=raw?JSON.parse(raw):null,cut=Date.now()-43200000;
+ if(o&&typeof o==='object'){Object.keys(o).forEach(function(k){var t=num(o[k]);if(t>cut)OFVDEC[String(k)]=t})}}catch(e){}})();
+function ofvDecSave(){try{var o={};Object.keys(OFVDEC).forEach(function(k){o[k]=OFVDEC[k]});sessionStorage.setItem('tayar_ofv_dec',JSON.stringify(o))}catch(e){}}
 function ofvEl(){return document.getElementById('ofv')}
 function ofvEsc(s){return esc(String(s==null?'':s))}
 function ofvAr(x){return String(x).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
@@ -2017,6 +2020,7 @@ function ofvShow(row){
  if(row&&row.status&&String(row.status)!=='new')return false;
  var d=ofvData(row);
  if(!d.rid)return false;
+ if(OFVDEC[String(d.rid)])return false;
  if(d.until&&d.until<=Date.now())return false;
  var el=ofvEl();if(!el)return false;
  OFV.open=true;OFV.rid=d.rid;OFV.row=row||{};OFV.until=d.until||0;OFV.total=Math.max(1,(d.until?d.until-Date.now():1));
@@ -2082,6 +2086,7 @@ function ofvReject(rid,btn){
  if(!rid){ofvHide();return}
  var key=String(rid);
  OFVDEC[key]=Date.now();
+ try{ofvDecSave()}catch(e){}
  ofvHide();
  try{toast('شيلت العرض · الأوردر رجع للمتاح','ok',3000)}catch(e){}
  ser(async function(){
