@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-16-158 -->
+<!-- TYBU-2026-12-16-159 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
@@ -1447,7 +1447,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-16-158';
+var BUILD='TYBU-2026-12-16-159';
 var SND=localStorage.getItem('tayar_snd')!=='0';
 var NT=localStorage.getItem('tayar_nt')!=='0';
 function openSettings(){
@@ -2073,6 +2073,11 @@ function ofvAccept(rid,btn){
   try{await boot('after-accept')}catch(e){}
  }).catch(function(){})
 }
+/* الأوردر مش في عرضه خلاص (رفضه من جهاز تاني أو العرض اتسحب): ده مش خطأ، متعرضش توست أحمر */
+function ofvGone(err,em){
+ var t=[String(em||''),String((err&&err.details)||''),String((err&&err.hint)||'')].join(' ');
+ return /not[\s_-]*yours|not[\s_-]*offered|no longer offered|مش عندك|مش معروض|مش في عرضك|وقت العرض|اتاخد من كابتن/i.test(t)
+}
 function ofvReject(rid,btn){
  if(!rid){ofvHide();return}
  var key=String(rid);
@@ -2085,7 +2090,7 @@ function ofvReject(rid,btn){
   catch(e){r={error:{message:String((e&&e.message)||e)}}}
   if(r&&r.error){
    var em=String((r.error&&r.error.message)||r.error);
-   toast('الرفض ماحصلش على السيرفر: '+em,'err',6000);
+   if(!ofvGone(r.error,em))toast('الرفض ماحصلش على السيرفر: '+em,'err',6000);
   }
   try{await boot('after-offer-reject')}catch(e){}
  }).catch(function(){})
