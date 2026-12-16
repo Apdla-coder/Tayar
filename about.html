@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- TYBU-2026-12-16-165 -->
+<!-- TYBU-2026-12-16-166 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -84,7 +84,7 @@ h2 b{color:var(--o)}
 .cta .btns{justify-content:center}
 footer{text-align:center;font-size:12px;opacity:.55;padding:0 0 90px}
 footer .ver{display:block;margin-top:7px;font-size:11px;opacity:.85;letter-spacing:.2px}
-footer .ver b{font-weight:800;opacity:1}
+footer .ver b{font-weight:800;opacity:1;direction:ltr;unicode-bidi:isolate;display:inline-block}
 .bar{position:fixed;inset:auto 0 0 0;z-index:9;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#120e0bee;backdrop-filter:blur(10px);display:flex;gap:8px;transform:translateY(120%);transition:transform .35s}
 .bar.on{transform:none}
 .bar{width:100%;max-width:100%;left:0;right:0;flex-direction:row;flex-wrap:nowrap;justify-content:center;overflow:hidden}
@@ -223,7 +223,7 @@ footer .ver b{font-weight:800;opacity:1}
 </div>
 </div>
 </main>
-<footer>تم تطوير طيّار بنها بواسطة شركة العبد للبرمجيات<span class="ver" id="ver">النسخة الحالية: <b>TYBU-2026-12-16-165</b></span></footer>
+<footer>تم تطوير طيّار بنها بواسطة شركة العبد للبرمجيات<span class="ver" id="ver">النسخة الحالية: <b>TYBU-2026-12-16-166</b></span></footer>
 
 <div class="bar" id="bar"><a class="btn p" href="https://github.com/Apdla-coder/Tayar/releases/latest/download/app-debug.apk">📲 نزّل</a><a class="btn s" href="https://tayarbanha.pages.dev/">🌐 جرّب</a></div>
 
@@ -271,7 +271,7 @@ setTimeout(function(){if(!window.gsap)fallback()},4000);
 </script>
 <script>
 (function(){
- var FB='TYBU-2026-12-16-165',el=document.getElementById('ver');
+ var FB='TYBU-2026-12-16-166',el=document.getElementById('ver');
  function show(v){if(el)el.innerHTML='النسخة الحالية: <b>'+v+'</b>'}
  show(FB);
  try{
