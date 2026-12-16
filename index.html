@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-16-163 -->
+<!-- TYBU-2026-12-16-167 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
@@ -961,6 +961,7 @@ function modeResolve(){
 }
 function applyMode(){
  var cap=MODE==='captain';
+ try{locSync()}catch(e){}
  try{
   if($('mdChip')){
    $('mdChip').textContent=cap?'كابتن مطاعم':'مستقل';
@@ -1340,21 +1341,21 @@ function doProblem(oid,reason,note){
   toast('المشكلة وصلت للإدارة','ok',4000);
   await boot('after-problem')}).catch(function(){})}
 /* ===== مشاركة الموقع مع التوزيع: سطر واحد لكل كابتن، وانت في شفت والتطبيق مفتوح ===== */
-var LOCW=null,LOCLAST=0,LOCPOS=null,LOCBAD=false;
-function locShiftOn(){try{return !!(S.uid&&S.shift&&!S.shift.end_ts)}catch(e){return false}}
+var LOCW=null,LOCLAST=0,LOCPOS=null,LOCBAD=false,LOCROW=false,LOCCHK=null;
+function locShiftOn(){try{return !!(S.uid&&MODE==='captain'&&S.shift&&!S.shift.end_ts)}catch(e){return false}}
 function locMetres(a,b){
  var R=6371000,r=Math.PI/180,dlat=(b.lat-a.lat)*r,dlng=(b.lng-a.lng)*r;
  var h=Math.sin(dlat/2)*Math.sin(dlat/2)+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dlng/2)*Math.sin(dlng/2);
  return 2*R*Math.asin(Math.min(1,Math.sqrt(h)))}
 function locSend(p){
  try{
-  if(!S.uid)return;
+  if(!S.uid||!locShiftOn())return;
   var c={lat:+p.coords.latitude,lng:+p.coords.longitude};
   if(!isFinite(c.lat)||!isFinite(c.lng)||(c.lat===0&&c.lng===0))return;
   var now=Date.now();
   if(LOCPOS&&LOCLAST&&(now-LOCLAST)<120000&&locMetres(LOCPOS,c)<100)return;
   LOCPOS=c;LOCLAST=now;
-  sb.from('captain_locations').upsert({user_id:S.uid,lat:c.lat,lng:c.lng,updated_at:new Date().toISOString()}).then(function(){},function(){})
+  sb.from('captain_locations').upsert({user_id:S.uid,lat:c.lat,lng:c.lng,updated_at:new Date().toISOString()}).then(function(r){if(!(r&&r.error))LOCROW=true},function(){})
  }catch(e){}
 }
 function locStart(){
@@ -1362,14 +1363,35 @@ function locStart(){
  if(!navigator.geolocation)return;
  try{LOCW=navigator.geolocation.watchPosition(locSend,function(){LOCBAD=true;locStop(false)},{enableHighAccuracy:true,maximumAge:20000,timeout:60000})}
  catch(e){LOCW=null;LOCBAD=true}
+ if(LOCCHK==null)LOCCHK=setInterval(function(){try{locVerify()}catch(e){}},60000)
+}
+/* الشفت ممكن يقفل من السوبر أدمن أو لوحده: بنسأل السيرفر كل دقيقة بدل ما نصدّق زرار الإنهاء المحلي */
+function locVerify(){
+ try{
+  if(!S.uid||!S.shift||!S.shift.id){locSync();return}
+  sb.from('shifts').select('end_ts').eq('id',S.shift.id).then(function(r){
+   try{
+    if(r&&!r.error&&Array.isArray(r.data)){
+     if(!r.data.length){if(S.shift&&!S.shift.end_ts)S.shift.end_ts=Date.now()}
+     else if(r.data[0]&&r.data[0].end_ts&&S.shift&&!S.shift.end_ts){S.shift.end_ts=r.data[0].end_ts}
+    }
+   }catch(e){}
+   locSync()
+  },function(){})
+ }catch(e){}
 }
 function locStop(del){
  if(LOCW!=null){try{navigator.geolocation.clearWatch(LOCW)}catch(e){}LOCW=null}
+ if(LOCCHK!=null){try{clearInterval(LOCCHK)}catch(e){}LOCCHK=null}
  LOCPOS=null;LOCLAST=0;
  if(del&&S.uid){try{sb.from('captain_locations').delete().eq('user_id',S.uid).then(function(){},function(){})}catch(e){}}
+ LOCROW=false;
 }
 function locSync(){
- try{if(locShiftOn()&&!document.hidden)locStart();else locStop(false)}catch(e){}
+ try{
+  if(locShiftOn()&&!document.hidden)locStart();
+  else locStop(!locShiftOn()&&LOCROW)
+ }catch(e){}
 }
 document.addEventListener('visibilitychange',function(){try{locSync()}catch(e){}});
 function shiftAction(a,btn){
@@ -1497,7 +1519,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-16-163';
+var BUILD='TYBU-2026-12-16-167';
 var SND=localStorage.getItem('tayar_snd')!=='0';
 var NT=localStorage.getItem('tayar_nt')!=='0';
 function openSettings(){
