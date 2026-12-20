@@ -14,6 +14,7 @@
  var API = 'https://api.github.com/repos/Apdla-coder/Tayar/releases/latest';
  var APK_LATEST = 'https://github.com/Apdla-coder/Tayar/releases/latest/download/app-debug.apk';
  var SRC = 'gh';
+ var LAST = { cur: 0, next: 0 };
 
  function $(i) { return document.getElementById(i); }
 
@@ -144,6 +145,7 @@
   if (!bar) return;
   Promise.all([appVersion(), latestRelease()]).then(function (a) {
    var cur = a[0], next = a[1];
+   LAST = { cur: cur, next: next };
    settingsLine(cur, next);
    if (!cur || !next || next <= cur) return;
    show(cur, next);
@@ -152,5 +154,5 @@
 
  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
  else run();
- try { window.TayarUpdateBar = { check: run }; } catch (e) {}
+ try { window.TayarUpdateBar = { check: run, relabel: function () { settingsLine(LAST.cur, LAST.next) } }; } catch (e) {}
 })();

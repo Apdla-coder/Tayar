@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-20-169 -->
+<!-- TYBU-2026-12-20-170 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
@@ -1519,13 +1519,14 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-20-169';
+var BUILD='TYBU-2026-12-20-170';
 var SND=localStorage.getItem('tayar_snd')!=='0';
 var NT=localStorage.getItem('tayar_nt')!=='0';
 function openSettings(){
  $('stName').value=(S.prof&&S.prof.name)||'';
  $('stTheme').value=TH;$('stSnd').value=SND?'1':'0';$('stNt').value=NT?'1':'0';
  $('stVer').textContent='نسخة الصفحة: '+BUILD;
+ try{if(window.TayarUpdateBar&&TayarUpdateBar.relabel)TayarUpdateBar.relabel()}catch(e){}
  rtSet(RT.state);
  permRefresh();
  $('cf').classList.add('on')}
@@ -2031,7 +2032,7 @@ setInterval(function(){if(!document.hidden&&!KICKED)sessCheck()},12000)
 setInterval(function(){if(!document.hidden&&!KICKED){boot('timer');if(!POLLT)loadAvail()}},60000)})();
 </script>
 <script src="push-register.js?v=j"></script>
-<script src="update-bar.js?v=2026-12-20-a"></script>
+<script src="update-bar.js?v=2026-12-20-b"></script>
 <div class="sh" id="shNotes"><div class="pn"><h3>ملاحظات الكابتن</h3><div class="note" style="margin:0 0 10px">الكلام اللي الناس كتبته عنك بعد ما قيّموك — من غير أسماء.</div><div id="ntList"></div><button class="btn s" id="ntX" style="margin-top:12px">رجوع</button></div></div>
 <div class="ofv" id="ofv"></div>
 <script>
