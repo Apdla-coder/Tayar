@@ -1,7 +1,9 @@
-const C='delivery-v248';
-const ASSETS=['./','./login.html','./reset.html','./index.html','./legacy.html','./restaurant.html','./quick.html','./admin.html','./superadmin.html','./about.html','./offline.html','./manifest.json','./app-tour.js','./autofill.js','./install.js','./native-notify.js','./push-register.js','./update-bar.js','./tayar-map.js','./tayar-auth.js','./icon-192.png','./icon-512.png','./logo-orange.png','./logo-dark.png','./supabase.js','./tayar-notify.js','./tayar-bars.js','./pilot.png','./onboard.js','./cap-card.js','./c.html','./x9k2.html','./x9k2.webmanifest','./x9k2-maskable-512.png','./vendor/qrcode.js','./vendor/jsqr.js','./assets/poses/01-wave.png','./assets/poses/02-point.png','./assets/poses/03-think.png','./assets/poses/04-clipboard.png','./assets/poses/05-phone.png','./assets/poses/06-salute.png','./assets/poses/07-crossed.png','./assets/poses/08-celebrate.png','./assets/poses/09-present.png','./assets/poses/10-thumb.png'];
+const C='delivery-v249';
+const ASSETS=['./','./login.html','./reset.html','./index.html','./restaurant.html','./quick.html','./admin.html','./superadmin.html','./about.html','./offline.html','./manifest.json','./app-tour.js','./autofill.js','./install.js','./native-notify.js','./push-register.js','./update-bar.js','./tayar-map.js','./tayar-auth.js','./icon-192.png','./icon-512.png','./logo-orange.png','./logo-dark.png','./supabase.js','./tayar-notify.js','./tayar-bars.js','./pilot.png','./onboard.js','./cap-card.js','./c.html','./x9k2.html','./x9k2.webmanifest','./x9k2-maskable-512.png','./vendor/qrcode.js','./vendor/jsqr.js','./assets/poses/01-wave.png','./assets/poses/02-point.png','./assets/poses/03-think.png','./assets/poses/04-clipboard.png','./assets/poses/05-phone.png','./assets/poses/06-salute.png','./assets/poses/07-crossed.png','./assets/poses/08-celebrate.png','./assets/poses/09-present.png','./assets/poses/10-thumb.png'];
 const NET_MS=8000;
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(ASSETS.map(a=>fetch(new Request(a,{cache:'reload'})).then(r=>{if(r&&r.ok&&!r.redirected)return c.put(a,r)}).catch(()=>{}))))) });
+/* الصفحات بتتحول 308 من /x.html لـ/x على الاستضافة، فالرد المحول كان بيترمي ومش بيتكاش.
+   دلوقتي بنحفظه بالمفتاحين (المسار النهائي + المطلوب) عشان الاوفلاين يلاقيه. */
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(ASSETS.map(a=>fetch(new Request(a,{cache:'reload'})).then(r=>{if(!r||!r.ok)return;var k=a;try{if(r.redirected)k=new URL(r.url).pathname}catch(_){}var c1=r.clone(),c2=r.clone();return c.put(k,c1).then(function(){if(k!==a)return c.put(a,c2)}).catch(function(){})}).catch(()=>{}))))) });
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener('push',function(e){
  var d={};try{d=e.data?e.data.json():{}}catch(x){try{d={body:e.data?e.data.text():''}}catch(y){d={}}}
@@ -49,7 +51,7 @@ self.addEventListener('fetch',e=>{
       }catch(_){}
       const m=await caches.match(e.request,{ignoreSearch:true});
       if(m&&!m.redirected)return m;
-      return (await caches.match('./offline.html'))||(await caches.match('./index.html'))||retryPage(e.request.url);
+      return (await caches.match('./offline.html'))||(await caches.match('/offline'))||(await caches.match('./index.html'))||(await caches.match('/'))||retryPage(e.request.url);
     })());
     return;
   }

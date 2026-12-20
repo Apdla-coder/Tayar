@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<!-- TYBU-2026-12-16-167 -->
+<!-- TYBU-2026-12-20-168 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta name="tayar-build" content="2026-12-20-168">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها · كباتن ومطاعم بنها</title>
 <meta name="description" content="طيّار بنها: تطبيق كباتن ومطاعم بنها — سجّل أوردراتك وشيفتك وأرباحك، وكارنيه كابتن بكود وQR.">
@@ -271,13 +272,18 @@ setTimeout(function(){if(!window.gsap)fallback()},4000);
 </script>
 <script>
 (function(){
- var FB='TYBU-2026-12-16-167',el=document.getElementById('ver');
+ /* الرقم بيتقري من الصفحة نفسها (ميتا تاج) — يعني بيوري النسخة اللايف فعلاً ومش بيقدر يفوّت تحديث.
+    build.txt بقى احتياطي بس لو الميتا مش موجود. */
+ var el=document.getElementById('ver');
  function show(v){if(el)el.innerHTML='النسخة الحالية: <b>'+v+'</b>'}
- show(FB);
+ function ok(v){return /^[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]+$/.test(v)}
+ var own='';
+ try{var m=document.querySelector('meta[name="tayar-build"]');own=m?String(m.getAttribute('content')||'').trim():''}catch(e){}
+ if(ok(own)){show(own);return}
  try{
   fetch('build.txt?_='+Date.now(),{cache:'no-store'}).then(function(r){if(!r||!r.ok)throw 0;return r.text()}).then(function(t){
    var v=String(t||'').trim();
-   if(/^[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]+$/.test(v))show(v)
+   if(ok(v))show(v)
   }).catch(function(){})
  }catch(e){}
 })();
