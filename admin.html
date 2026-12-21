@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-21-173 -->
+<!-- TYBU-2026-12-21-174 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -342,8 +342,17 @@ function arMsg(m){
 var SB_URL='https://kuzdbttvyoltjrwazfqh.supabase.co';
 var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt1emRidHR2eW9sdGpyd2F6ZnFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTM3NTUsImV4cCI6MjExMTI4OTc1NX0.aeVgGuzN9Wv9kA30mW8c_khEmVGWkS-6nBJtBWnYxlI';
 var sb=window.TAYAR_SB;
-var CAPLIM=3,CAPGOT=0;
-function capLim(){if(CAPGOT)return Promise.resolve(CAPLIM);CAPGOT=1;return sb.rpc('tayar_cap_limit').then(function(r){if(r&&!r.error&&+r.data>0)CAPLIM=+r.data;return CAPLIM},function(){return CAPLIM})}
+/* «مشغول» = معاه أوردر واحد. مفيش رقم بيتقرا من السيرفر، والحكم النهائي وقت التعيين من tayar_cap_busy */
+function capBusySrv(uid){
+ return sb.rpc('tayar_cap_busy',{p_cap:uid}).then(function(r){
+  if(!r||r.error)return null;
+  var d=r.data;
+  if(d===true)return true; if(d===false)return false;
+  if(typeof d==='number')return d>0;
+  if(d&&typeof d==='object'){if(d.busy===true||+d.busy>0||+d.orders>0)return true;return false}
+  return false;
+ },function(){return null});
+}
 var PH_DOMAIN='phone.tayar.app';
 var uid=null,office=null,members=[],profs={},orders=[],shifts=[],tab='today',q='',rng=1,ofl='all',ocp='',stl=[];
 
@@ -752,7 +761,6 @@ setTimeout(function(){var b=document.getElementById('boot');if(b)b.classList.rem
   if(!window.office||!office.id){box.innerHTML='<div style="color:#888">الحساب ده مش مربوط بمكتب</div>';return}
   var r=await sb.from('rest_orders').select('*').eq('office_id',office.id).in('status',['new','assigned','picked','cancelled']).order('ts',{ascending:false}).limit(30);
   var c=await sb.rpc('tayar_rest_captains');RC=(c&&!c.error&&c.data)?c.data:[];
-  await capLim();
   if(r.error){box.innerHTML='<div style="color:#c62828">'+e(r.error.message)+'</div>';return}
   var rows=r.data||[];
   if(!rows.length){box.innerHTML='<div style="color:#888">مفيش طلبات</div>';return}
@@ -785,11 +793,13 @@ setTimeout(function(){var b=document.getElementById('boot');if(b)b.classList.rem
    if(x&&x.error){msg(x.error.message);return}msg('اتعدل');load();try{loadAll()}catch(e){}}});
   [].forEach.call(box.querySelectorAll('[data-as]'),function(b){b.onclick=async function(){
    var o=rows.filter(function(y){return y.id===+b.dataset.as})[0];if(!o)return;
-   var free=RC.filter(function(c){return (c.busy||0)<CAPLIM&&c.id!==o.cap_id});
+   var free=RC.filter(function(c){return (c.busy||0)<1&&c.id!==o.cap_id});
    if(!free.length){msg('مفيش كابتن متاح دلوقتي');return}
    var pick=await q({icon:'🛵',title:'تعيين على مين؟',text:free.map(function(c,i){return (i+1)+') '+(c.name||c.phone)}).join('\n'),input:{placeholder:'رقم الكابتن من القائمة'},ok:'عيّن',cancel:'رجوع'});
    if(pick===null)return;
    var k=parseInt(pick,10)-1,c=free[k];if(!c){msg('رقم غلط');return}
+   var srvBusy=await capBusySrv(c.id);
+   if(srvBusy===true){msg('الكابتن معاه أوردر شغال. سلّم أوردره الأول وبعدها عيّنه.');return}
    var sp=spinOn(b),x;try{x=await sb.rpc('tayar_rest_assign',{p_id:o.id,p_cap:c.id})}finally{sp()}
    if(x&&x.error){msg(x.error.message);return}msg('اتعيّن');load();try{loadAll()}catch(e){}}});
  }
@@ -815,6 +825,6 @@ try{(async function(){
 <script>window.TAYAR_BARS={veilPe:true,markMs:8000};</script>
 <script src="tayar-bars.js?v=2026-12-12-b"></script>
 <script>try{var _h=document.getElementById('loHome')||document.getElementById('sHome')||document.getElementById('setHome');if(_h)_h.onclick=function(){var u=(window.TayarMenu&&TayarMenu.home)?TayarMenu.home():'index.html?home=1';try{location.replace(u)}catch(e){location.href=u}};}catch(e){}</script>
-<script>/* رقم النسخة في إعدادات المكتب — نفس فكرة إعدادات الكابتن عشان تعرف أي نسخة مفتوحة */try{var _bv=document.getElementById('stVer');if(_bv)_bv.textContent='نسخة الصفحة: TYBU-2026-12-21-173'}catch(e){}</script>
+<script>/* رقم النسخة في إعدادات المكتب — نفس فكرة إعدادات الكابتن عشان تعرف أي نسخة مفتوحة */try{var _bv=document.getElementById('stVer');if(_bv)_bv.textContent='نسخة الصفحة: TYBU-2026-12-21-174'}catch(e){}</script>
 </body>
 </html>

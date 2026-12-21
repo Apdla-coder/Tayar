@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-21-173 -->
+<!-- TYBU-2026-12-21-174 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -677,11 +677,20 @@ var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI
 var sb=window.TAYAR_SB;
 var arMsg=(typeof window.arMsg==='function')?window.arMsg:function(m){try{return (window.TY&&TY.arMsg)?TY.arMsg(m):String(m==null?'':m)}catch(e){return String(m==null?'':m)}};
 try{if(localStorage.getItem('tayar_sess_sa')){var _lg0=document.getElementById('lg');if(_lg0)_lg0.classList.remove('on')}}catch(e){}
-var CAPLIM=3,CAPGOT=0;
+/* «مشغول» = معاه أوردر واحد. مفيش رقم بيتقرا من السيرفر، والحكم النهائي وقت التعيين من tayar_cap_busy */
+function capBusySrv(uid){
+ return sb.rpc('tayar_cap_busy',{p_cap:uid}).then(function(r){
+  if(!r||r.error)return null;
+  var d=r.data;
+  if(d===true)return true; if(d===false)return false;
+  if(typeof d==='number')return d>0;
+  if(d&&typeof d==='object'){if(d.busy===true||+d.busy>0||+d.orders>0)return true;return false}
+  return false;
+ },function(){return null});
+}
 function spinOn(el){try{return (window.TYBU&&TYBU.spin)?TYBU.spin(el):function(){}}catch(e){return function(){}}}
 function btnOf(el){try{return el&&(el.tagName==='BUTTON'?el:(el.closest?el.closest('button'):null))}catch(e){return null}}
 async function apiB(el,action,payload){var sp=spinOn(btnOf(el));try{return await api(action,payload)}finally{sp()}}
-function capLim(){if(CAPGOT)return Promise.resolve(CAPLIM);CAPGOT=1;return sb.rpc('tayar_cap_limit').then(function(r){if(r&&!r.error&&+r.data>0)CAPLIM=+r.data;return CAPLIM},function(){return CAPLIM})}
 var PH_DOMAIN='phone.tayar.app';
 
 var uid=null,me=null,tab='ov';
@@ -1872,14 +1881,12 @@ async function loadRest(){
  REST=r.data||[];
  var c=await sb.rpc('tayar_rest_captains');
  RCAP=(c&&!c.error&&c.data)?c.data:[];
- await capLim();
  renderRest();
 }
 async function loadSet(){
  await loadZones();
  await loadComm();
  try{var c=await sb.rpc('tayar_rest_captains');RCAP=(c&&!c.error&&c.data)?c.data:[]}catch(e){RCAP=[]}
- await capLim();
  try{var l=await sb.rpc('tayar_rest_links');RLINKS=(l&&!l.error&&l.data)?l.data:[]}catch(e){RLINKS=[]}
  renderLinks();
 }
@@ -1933,7 +1940,7 @@ function rstWhy(o){
  return h}
 function askv(o){return (window.TY&&TY.prompt)?TY.prompt(o):Promise.resolve(window.prompt(o.title))}
 function capOn(c){return c.on_shift==null?true:!!c.on_shift}
-function capBusy(c){return (c.busy||0)>=CAPLIM}
+function capBusy(c){return (c.busy||0)>=1}
 function capChips(o,exclude,pad){
  var list=RCAP.filter(function(c){return capOn(c)&&c.id!==exclude}).sort(function(a,b){
   var f=capBusy(a)?1:0,g=capBusy(b)?1:0;
@@ -1994,7 +2001,9 @@ function renderRest(){
  fixProofLinks($('restList'));
  [].forEach.call($('restList').querySelectorAll('[data-a]'),function(b){
   b.onclick=async function(){
-   if(b.getAttribute('data-busy')){toast('الكابتن ده وصل لأقصى عدد أوردرات مسموح. سلّم أوردر وبعدها تعيّنه.','err');return}
+   if(b.getAttribute('data-busy')){toast('الكابتن معاه أوردر شغال. سلّم أوردره الأول وبعدها تعيّنه.','err');return}
+   var srvBusy=await capBusySrv(b.dataset.c);
+   if(srvBusy===true){toast('الكابتن معاه أوردر شغال. سلّم أوردره الأول وبعدها تعيّنه.','err');return}
    var old=b.innerHTML;
    b.disabled=true;b.textContent='بنتعيّن...';
    var r=await sb.rpc('tayar_rest_assign',{p_id:+b.dataset.a,p_cap:b.dataset.c});
