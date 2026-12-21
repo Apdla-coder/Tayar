@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-21-171 -->
+<!-- TYBU-2026-12-21-172 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -698,7 +698,12 @@ function $(i){return document.getElementById(i)}
 function n(v){return Math.round((+v||0)*100)/100}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function _d(t){var d=(t==null||t==='')?null:(isNaN(+t)?new Date(Date.parse(t)):new Date(+t));return (d&&!isNaN(d.getTime()))?d:null}
-function tm(t){var d=_d(t);return d?d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'—'}
+/* تنسيق الوقت بنفسنا: أندرويد بيرجّع «م» للصبح والليل في ar-EG، فبنحدد ص/م من الساعة */
+function arTime(d){try{
+ var h=d.getHours(),m=d.getMinutes(),ap=(h<12?'ص':'م'),h12=h%12;if(h12===0)h12=12;
+ function f(x){x=String(x);if(x.length<2)x='0'+x;return x.replace(/[0-9]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'[+c]})}
+ return f(h12)+':'+f(m)+' '+ap}catch(e){return ''}}
+function tm(t){var d=_d(t);return d?arTime(d):'—'}
 function dt(t){var d=_d(t);return d?d.toLocaleDateString('ar-EG',{day:'numeric',month:'short'}):'—'}
 function dtm(t){var a=dt(t),b=tm(t);return (a==='—'&&b==='—')?'—':(a+' '+b)}
 function phOf(e){return String(e||'').split('@')[0]}
@@ -2128,7 +2133,7 @@ TN.audience=function(){return {role:'platform_admin'}};
   IT.unshift(o);IT=IT.slice(0,60);save();badge();
   try{if(unread()>0&&window.TN&&TN.recentLocal&&!TN.recentLocal()){}}catch(e){}
  }
- function tm(ts){try{var d=new Date(+ts||ts);var t=d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});var same=d.toDateString()===new Date().toDateString();return same?t:d.toLocaleDateString('ar-EG',{day:'2-digit',month:'2-digit'})+' '+t}catch(e){return ''}}
+ function tm(ts){try{var d=new Date(+ts||ts);var t=arTime(d);var same=d.toDateString()===new Date().toDateString();return same?t:d.toLocaleDateString('ar-EG',{day:'2-digit',month:'2-digit'})+' '+t}catch(e){return ''}}
  function money(v){try{return (+v||0).toLocaleString('ar-EG')}catch(e){return ''+v}}
  var STX={new:'مستني كابتن',assigned:'الكابتن استلم',picked:'في الطريق',done:'اتسلّم',cancelled:'ملغي'};
 
