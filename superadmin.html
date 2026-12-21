@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-21-172 -->
+<!-- TYBU-2026-12-21-173 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -428,6 +428,21 @@ label{font-size:12.5px;font-weight:700}
 <h3 id="logTtl">سجل التعديلات</h3>
 <div id="logBody"></div>
 <button class="btn s" id="logCn">إغلاق</button>
+</div></div>
+
+<div class="sh" id="shProb"><div class="pn">
+<h3 id="prTtl">حل مشكلة الأوردر</h3>
+<label>مين الغلطان</label>
+<select id="prFault"><option value="customer">العميل / المطعم</option><option value="captain">الكابتن</option></select>
+<label>الأجر (جنيه)</label>
+<input id="prFee" type="number" inputmode="decimal" min="0" step="1">
+<label>مصير الأوردر</label>
+<select id="prFate"><option value="cancel">يتلغى</option><option value="redispatch">يرجع للتوزيع</option><option value="keep">يفضل زي ما هو</option></select>
+<label>ملاحظة (اختياري)</label>
+<input id="prNote" maxlength="300">
+<div class="note" id="prMsg" style="margin-top:8px"></div>
+<button class="btn" id="prSave">حل المشكلة</button>
+<button class="btn s" id="prClose">إغلاق</button>
 </div></div>
 
 <div class="sh" id="shCap"><div class="pn">
@@ -1636,7 +1651,43 @@ async function openLog(scope,id){
   :empty('🧾','مفيش تعديلات','الأوردر ده ماتعدلش');
 }
 $('logCn').onclick=function(){$('shLog').classList.remove('on')};
+$('prClose').onclick=probClose;
+$('prSave').onclick=async function(){
+ if(!PROB){toast('اختار أوردر الأول','err');return}
+ var fee=$('prFee').value;
+ if(fee===''||isNaN(+fee)||+fee<0){$('prMsg').style.color='var(--pr)';$('prMsg').textContent='اكتب الأجر برقم صحيح';return}
+ var b=this;b.disabled=true;var old=b.textContent;b.textContent='بنحل...';$('prMsg').textContent='';
+ try{
+  var r=await sb.rpc('tayar_rest_problem_resolve',{p_id:+PROB.id,p_fault:$('prFault').value,p_fee:+fee,p_note:String($('prNote').value||''),p_fate:$('prFate').value});
+  if(r&&r.error)throw new Error(r.error.message||String(r.error));
+  toast('المشكلة اتحلت','ok');probClose();try{loadRest()}catch(e){}
+ }catch(e){
+  var m=String((e&&e.message)||e||'');
+  $('prMsg').style.color='var(--pr)';
+  $('prMsg').textContent=/could not find the function|PGRST202|schema cache|does not exist/i.test(m)
+   ?'الدالة tayar_rest_problem_resolve لسه مش متسجلة على السيرفر. شغّل ملف الـSQL بتاعها الأول وبعدها جرّب تاني.'
+   :(m||'مش قادر أحل المشكلة دلوقتي');
+ }finally{b.disabled=false;b.textContent=old}
+};
+/* حل مشكلة أوردر مطعم: مين الغلطان + الأجر + مصير الأوردر */
+var PROB=null;
+function probBtn(o){return (o&&(o.problem_ts||o.problem_reason))?'<button data-pr="'+o.id+'" style="border-color:#b45309;color:#b45309">\ud83d\udee0 حل المشكلة</button>':''}
+function openProb(id){
+ var o=(REST||[]).filter(function(x){return +x.id===+id})[0];
+ if(!o){toast('الأوردر مش في القايمة، حدّث الأول','err');return}
+ PROB=o;
+ $('prTtl').textContent='حل مشكلة الأوردر #'+o.id;
+ $('prFault').value='customer';
+ $('prFee').value=(o.fee==null?'':o.fee);
+ $('prFate').value='keep';
+ $('prNote').value='';
+ $('prMsg').textContent='';$('prMsg').style.color='';
+ $('shProb').classList.add('on');
+}
+function probClose(){$('shProb').classList.remove('on');PROB=null}
 document.addEventListener('click',function(ev){
+ var pb=ev.target&&ev.target.closest?ev.target.closest('[data-pr]'):null;
+ if(pb){ev.stopPropagation();openProb(pb.getAttribute('data-pr'));return}
  var f=ev.target&&ev.target.closest?ev.target.closest('[data-fed]'):null;
  if(f){ev.stopPropagation();openFed(f.getAttribute('data-fed'),+f.getAttribute('data-oid'));return}
  var g=ev.target&&ev.target.closest?ev.target.closest('[data-log]'):null;
@@ -1912,7 +1963,7 @@ function renderRest(){
     '<div class="sub">'+restPill(o.status)+' · '+dtm(o.ts)+'</div>'+rstWhy(o)+
 
     '<div class="mini" style="gap:6px;flex-wrap:wrap">'+chips+'</div>'+
-    '<div class="mini"><button data-fed="rest" data-oid="'+o.id+'">تعديل كامل</button><button data-log="rest" data-oid="'+o.id+'">السجل</button><button data-x="'+o.id+'">إلغاء الطلب</button></div></div>'}).join('');
+    '<div class="mini">'+probBtn(o)+'<button data-fed="rest" data-oid="'+o.id+'">تعديل كامل</button><button data-log="rest" data-oid="'+o.id+'">السجل</button><button data-x="'+o.id+'">إلغاء الطلب</button></div></div>'}).join('');
  }
  if(ac.length){
   h+='<h2>شغال دلوقتي</h2>';
@@ -1922,22 +1973,22 @@ function renderRest(){
     '<div class="sub">'+esc(o.addr)+'</div>'+
     '<div class="sub">الكابتن: '+esc(o.cap_name||o.cap_phone||'—')+' · '+n(o.price)+' ج · '+dtm(o.ts)+'</div>'+rstWhy(o)+
     '<div class="mini" style="gap:6px;flex-wrap:wrap">'+chips+'</div>'+
-    '<div class="mini"><button data-fed="rest" data-oid="'+o.id+'">تعديل كامل</button><button data-log="rest" data-oid="'+o.id+'">السجل</button><button data-x="'+o.id+'">إلغاء</button></div></div>'}).join('');
+    '<div class="mini">'+probBtn(o)+'<button data-fed="rest" data-oid="'+o.id+'">تعديل كامل</button><button data-log="rest" data-oid="'+o.id+'">السجل</button><button data-x="'+o.id+'">إلغاء</button></div></div>'}).join('');
  }
  if(cn.length){
   h+='<h2>ملغي — تقدر ترجّعه</h2>';
   h+=cn.slice(0,6).map(function(o){
    return '<div class="o"><div class="r1"><div class="ad">'+esc(o.office_name||'مطعم')+'</div>'+restPill(o.status)+'</div>'+
     '<div class="sub">'+esc(o.addr)+' · '+n(o.price)+' ج · '+dtm(o.ts)+'</div>'+rstWhy(o)+
-    '<div class="mini">'+(o.return_state&&o.return_state!=='none'?'<button data-rd="'+o.id+'">حدد التعويض</button>':'')+'<button data-rp="'+o.id+'">رجّع الطلب</button><button data-fed="rest" data-oid="'+o.id+'">تعديل كامل</button><button data-log="rest" data-oid="'+o.id+'">السجل</button></div></div>'}).join('');
+    '<div class="mini">'+probBtn(o)+(o.return_state&&o.return_state!=='none'?'<button data-rd="'+o.id+'">حدد التعويض</button>':'')+'<button data-rp="'+o.id+'">رجّع الطلب</button><button data-fed="rest" data-oid="'+o.id+'">تعديل كامل</button><button data-log="rest" data-oid="'+o.id+'">السجل</button></div></div>'}).join('');
  }
  if(dn.length){
   h+='<h2>اتسلّمت (آخر 40)</h2>';
   h+=dn.slice(0,8).map(function(o){
    return '<div class="o done"><div class="r1"><div class="ad">'+esc(o.office_name||'مطعم')+'</div><div class="tot">'+n(o.price)+' ج</div></div>'+
-    '<div class="sub">'+esc(o.cap_name||'—')+' · '+dtm(o.done_ts||o.ts)+'</div>'+
+    '<div class="sub">'+esc(o.cap_name||'—')+' · '+dtm(o.done_ts||o.ts)+'</div>'+rstWhy(o)+
     (o.done_proof_url?'<div class="sub"><a href="'+esc(o.done_proof_url)+'" data-pf="1" target="_blank" rel="noopener" style="color:var(--pr);font-weight:800">\ud83d\udcf7 ريسيت التسليم</a></div>':'')+
-    '<div class="mini"><button data-fed="rest" data-oid="'+o.id+'">تعديل كامل</button><button data-log="rest" data-oid="'+o.id+'">السجل</button></div></div>'}).join('');
+    '<div class="mini">'+probBtn(o)+'<button data-fed="rest" data-oid="'+o.id+'">تعديل كامل</button><button data-log="rest" data-oid="'+o.id+'">السجل</button></div></div>'}).join('');
  }
  $('restList').innerHTML=h;
  fixProofLinks($('restList'));
