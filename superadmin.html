@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-16-164 -->
+<!-- TYBU-2026-12-21-171 -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -901,7 +901,7 @@ function renderCapDet(){
  if(O.length&&!OF.length){h+=empty('🔎','مفيش أوردرات في الفلتر ده','دوس «الكل» تشوف الـ'+O.length+' كلهم')+'<div style="padding:0 0 12px"><button data-k="all" style="width:100%;border:1px solid var(--pr);background:rgba(255,107,26,.1);color:var(--pr);border-radius:12px;padding:11px;font:inherit;font-size:13px;font-weight:800">اعرض الكل ('+O.length+')</button></div>'}
  h+=(OF.length?OF.map(function(o){
   return '<div class="o"><div class="r1"><div class="ad">'+esc(o.addr||'بدون عنوان')+'</div><span class="badge '+(o.done?'ok':'')+'">'+(o.done?'اتسلّم':'مستني')+'</span></div>'+
-   '<div class="sub" dir="ltr" style="text-align:right">'+esc(o.phone||'—')+'</div><div class="sub">'+dtm(o.ts)+(isR(o)?(' · 🏪 '+(o.office_name?esc(o.office_name):'أوردر مطعم')):(' · <b style="color:#e35a00">كابتن مستقل · أنشأه '+esc(u.name||phOf(u.email))+'</b>'))+' · توصيل '+n(o.fee)+' · عمولة '+n(o.comm)+'</div></div>'}).join(''):(O.length?'':'<div id="capOrdEmpty">'+empty('📦','مفيش أوردرات في الفترة دي','')+'</div>'));
+   '<div class="sub" dir="ltr" style="text-align:right">'+esc(o.phone||'—')+'</div><div class="sub">'+dtm(o.ts)+(isR(o)?(' · 🏪 '+(o.office_name?esc(o.office_name):'أوردر مطعم')):(' · <b style="color:#e35a00">كابتن مستقل · أنشأه '+esc(u.name||phOf(u.email))+'</b>'))+' · توصيل '+n(o.fee)+' · عمولة '+n(o.comm)+'</div>'+rstWhy(o)+'</div>'}).join(''):(O.length?'':'<div id="capOrdEmpty">'+empty('📦','مفيش أوردرات في الفترة دي','')+'</div>'));
  $('capBody').innerHTML=h;
 }
 $('capBody').addEventListener('click',function(e){var bt=e.target.closest&&e.target.closest('button[data-k]');if(!bt)return;ordKind=bt.dataset.k;renderCapDet()});
@@ -1177,7 +1177,7 @@ function renderOrd(){
   return '<div class="o"><div class="r1"><div><div class="ad">'+esc(o.addr||'بدون عنوان')+'</div>'+
    '<div class="sub" dir="ltr" style="text-align:right">'+esc(o.phone||'')+'</div></div>'+
    '<div class="tot">'+n((+o.price||0)+(+o.fee||0))+' ج</div></div>'+
-   '<div class="sub">🏪 '+esc(o.office_name||'كابتن مستقل')+' · 🛵 '+esc(o.captain_name||'—')+' · '+dtm(o.ts)+(o.cancelled?' · 🚫 ملغي':(o.done?' · ✅ تم':' · ⏳ لسه'))+'</div>'+
+   '<div class="sub">🏪 '+esc(o.office_name||'كابتن مستقل')+' · 🛵 '+esc(o.captain_name||'—')+' · '+dtm(o.ts)+(o.cancelled?' · 🚫 ملغي':(o.done?' · ✅ تم':' · ⏳ لسه'))+'</div>'+rstWhy(o)+
    '<div class="mini"><button data-fed="own" data-oid="'+o.id+'">تعديل كامل</button><button data-log="own" data-oid="'+o.id+'">السجل</button></div></div>'}).join('')+(LO.length>ORDN?'<button class="btn" style="margin:6px 0" onclick="moreOrd()">عرض '+Math.min(60,LO.length-ORDN)+' أوردر كمان ('+(LO.length-ORDN)+' فاضل)</button>':'');
 }
 
@@ -1639,10 +1639,11 @@ document.addEventListener('click',function(ev){
 });
 
 /* ---------------- الأحداث ---------------- */
+/* فلاتر المكاتب/الأوردرات/التصفيات: الربط هنا بره دالة التاب عشان يشتغل حتى لو الصفحة اتفتحت على تاب تاني أو من لينك/إشعار */
+if($('ofSeg'))$('ofSeg').onclick=function(e){var b=e.target.closest('button[data-p]');if(!b)return;OFPLAN=b.dataset.p;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});renderOf()};
+if($('ordView'))$('ordView').onclick=function(e){var b=e.target.closest('button[data-v]');if(!b)return;ORDVIEW=b.dataset.v;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});$('ordAll').hidden=ORDVIEW!=='all';$('ordDist').hidden=ORDVIEW!=='dist';if(ORDVIEW==='dist')loadRest();else if(!ORD.length)refreshOrders()};
+if($('stView'))$('stView').onclick=function(e){var b=e.target.closest('button[data-v]');if(!b)return;STVIEW=b.dataset.v;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});$('stCap').hidden=STVIEW!=='cap';$('stRest').hidden=STVIEW!=='rest';if(STVIEW==='cap')refreshSt();else refreshRst()};
 $('tabs').onclick=function(e){
- if($('ofSeg'))$('ofSeg').onclick=function(e){var b=e.target.closest('button[data-p]');if(!b)return;OFPLAN=b.dataset.p;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});renderOf()};
- if($('ordView'))$('ordView').onclick=function(e){var b=e.target.closest('button[data-v]');if(!b)return;ORDVIEW=b.dataset.v;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});$('ordAll').hidden=ORDVIEW!=='all';$('ordDist').hidden=ORDVIEW!=='dist';if(ORDVIEW==='dist')loadRest();else if(!ORD.length)refreshOrders()};
- if($('stView'))$('stView').onclick=function(e){var b=e.target.closest('button[data-v]');if(!b)return;STVIEW=b.dataset.v;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});$('stCap').hidden=STVIEW!=='cap';$('stRest').hidden=STVIEW!=='rest';if(STVIEW==='cap')refreshSt();else refreshRst()};
  var bt=e.target.closest&&e.target.closest('button[data-t]');var t=bt&&bt.dataset.t;if(!t)return;tab=t;paint();
  try{window.scrollTo(0,0)}catch(x){}
 };
@@ -1809,7 +1810,7 @@ function renderZones(){
 }
 async function loadRest(){
  var r=null;
- try{r=await sb.from('rest_orders').select('*').order('ts',{ascending:false}).limit(40)}catch(e){r={error:{message:String(e&&e.message||e)}}}
+ try{r=await sb.from('rest_orders').select('*').order('ts',{ascending:false}).limit(200)}catch(e){r={error:{message:String(e&&e.message||e)}}}
  if(!r||r.error){ERR.rest=arMsg(r&&r.error?r.error.message:'مفيش اتصال');toast('مش قادرين نحمّل طلبات المطاعم','err');if($('restList'))$('restList').innerHTML=errBox(ERR.rest,'rest');return}
  ERR.rest='';
  REST=r.data||[];
@@ -1860,7 +1861,7 @@ function rstWhy(o){
  var h='';
  if(o.last_reject_ts)h+='<div class="sub" style="color:var(--pr)">آخر رفض: '+esc(o.last_reject_name||(o.last_reject_by?'كابتن':'النظام'))+' · '+dtm(o.last_reject_ts)+' · '+esc(o.last_reject_reason||'من غير سبب')+'</div>';
  if(o.cancel_reason||o.cancelled_ts)h+='<div class="sub" style="color:var(--pr)">ملغي: '+esc(o.cancelled_by||'—')+(o.cancelled_ts?' · '+dtm(o.cancelled_ts):'')+' · '+esc(o.cancel_reason||'من غير سبب')+'</div>';
- if(o.problem_ts)h+='<div class="sub" style="color:#b45309;font-weight:700">⚠️ مشكلة: '+esc(o.problem_reason||'')+(o.problem_note?' · '+esc(o.problem_note):'')+(o.problem_by_name?' · '+esc(o.problem_by_name):'')+'</div>';
+ if(o.problem_ts||o.problem_reason)h+='<div class="sub" style="color:#b45309;font-weight:700">⚠️ مشكلة: '+esc(o.problem_reason||'')+(o.problem_note?' · '+esc(o.problem_note):'')+(o.problem_by_name?' · '+esc(o.problem_by_name):'')+'</div>';
  if(o.problem_proof_url)h+='<div class="sub"><a href="'+esc(o.problem_proof_url)+'" data-pf="1" target="_blank" rel="noopener" style="color:#b45309;font-weight:800">\ud83d\udcf7 صورة المشكلة</a></div>';
  if(+o.attempts>0)h+='<div class="sub">محاولات: '+o.attempts+' · كباتن رفضوا: '+((o.declined||[]).length)+'</div>';
  if(o.return_state&&o.return_state!=='none'){
@@ -2120,6 +2121,9 @@ TN.audience=function(){return {role:'platform_admin'}};
  function badge(){var b=document.getElementById('ntN');if(!b)return;var n=unread();if(n>0){b.hidden=false;b.textContent=n>9?'9+':''+n}else{b.hidden=true;b.textContent='0'}}
  function push(o){
   if(!o||!o.k)return;
+  /* لو نفس المفتاح لسه موجود ومحدش قراه، مانعلّقوش تاني بنفس الوقت */
+  var ex=null;for(var i=0;i<IT.length;i++){if(IT[i].k===o.k){ex=IT[i];break}}
+  if(ex&&!ex.seen)return;
   IT=IT.filter(function(x){return x.k!==o.k});
   IT.unshift(o);IT=IT.slice(0,60);save();badge();
   try{if(unread()>0&&window.TN&&TN.recentLocal&&!TN.recentLocal()){}}catch(e){}
@@ -2232,8 +2236,8 @@ TN.audience=function(){return {role:'platform_admin'}};
 
  /* الكاتش-أب: كل تحديث لليستة بيقارن بالنسخة القديمة */
  try{
-  var _ro=refreshOrders;refreshOrders=async function(){var x=await _ro.apply(this,arguments);try{diffOrders(ORD)}catch(e){}return x};
-  var _lr=loadRest;loadRest=async function(){var x=await _lr.apply(this,arguments);try{diffRest(REST)}catch(e){}return x};
+  /* لقطة الجرس بتتكتب من bellSync بس — قبل كده refreshOrders/loadRest كانوا بيكتبوا نفس المفتاح
+     بقوايم مختلفة (أعمدة مختلفة ومدى مختلف) فالإشعار نفسه كان يترجّع تاني بوقت جديد. */
   var _ra=refreshAcc;refreshAcc=async function(){var x=await _ra.apply(this,arguments);try{diffAccounts(ACC)}catch(e){}return x};
   var _rf=refresh;refresh=async function(){var x=await _rf.apply(this,arguments);try{diffAccounts(ACC)}catch(e){}return x};
  }catch(e){}
