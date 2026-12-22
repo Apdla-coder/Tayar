@@ -516,7 +516,7 @@ function capPopup(name,oid){
  if(!nm)return;
  var d=$('capPop');
  if(!d){d=document.createElement('div');d.id='capPop';d.className='capPop';document.body.appendChild(d)}
- d.innerHTML='<div class="cpI">🛵</div><div class="cpT"><b>'+esc(nm)+' جاي يستلم الأوردر</b><span>'+(oid?('أوردر #'+esc(oid)):'المندوب في الطريق للمطعم')+'</span></div>';
+ d.innerHTML='<div class="cpI">🛵</div><div class="cpT"><b>'+esc(nm)+' جاي يستلم الأوردر</b><span>جاهز للاستلام من المطعم</span></div>';
  d.classList.add('on');
  clearTimeout(CAP_POP_T);
  CAP_POP_T=setTimeout(function(){try{d.classList.remove('on')}catch(e){}},7000);
