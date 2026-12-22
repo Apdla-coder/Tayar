@@ -188,6 +188,15 @@ main{max-width:520px;margin:0 auto;padding:12px 16px 6px}
 .tst.err{background:#b91c1c}
 .tst.warn{background:#b45309}
 
+.capPop{position:fixed;left:12px;right:12px;bottom:18px;z-index:9998;display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #FFD2B3;border-radius:18px;padding:12px 14px;box-shadow:0 14px 34px rgba(0,0,0,.18);opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .22s,transform .22s}
+.capPop.on{opacity:1;transform:none}
+.capPop .cpI{width:44px;height:44px;border-radius:14px;background:#FFF1E6;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.capPop .cpT{min-width:0}
+.capPop .cpT b{display:block;font-size:15px;font-weight:800;color:#1F2430;line-height:1.4}
+.capPop .cpT span{display:block;font-size:12px;font-weight:700;color:#8A6A52;margin-top:2px}
+html[data-t="dark"] .capPop{background:#1d1a17;border-color:#3a2f26}
+html[data-t="dark"] .capPop .cpT b{color:#f4ece4}
+html[data-t="dark"] .capPop .cpT span{color:#b9a794}
 </style>
 </head>
 <body>
@@ -498,7 +507,19 @@ function onRow(p){
  if(i>=0)rows[i]=merged;else rows.push(merged);
  rows.sort(function(a,b){return (b.ts||0)-(a.ts||0)});
  paintRow(merged);
+ try{if(merged.status==='assigned'&&String((orr&&orr.status)||'')!=='assigned'&&merged.cap_name&&!CAP_POP[merged.id]){CAP_POP[merged.id]=1;capPopup(merged.cap_name,merged.id)}}catch(e){}
  scheduleSync();
+}
+var CAP_POP={},CAP_POP_T=null;
+function capPopup(name,oid){
+ var nm=String(name||'').trim();
+ if(!nm)return;
+ var d=$('capPop');
+ if(!d){d=document.createElement('div');d.id='capPop';d.className='capPop';document.body.appendChild(d)}
+ d.innerHTML='<div class="cpI">🛵</div><div class="cpT"><b>'+esc(nm)+' جاي يستلم الأوردر</b><span>'+(oid?('أوردر #'+esc(oid)):'المندوب في الطريق للمطعم')+'</span></div>';
+ d.classList.add('on');
+ clearTimeout(CAP_POP_T);
+ CAP_POP_T=setTimeout(function(){try{d.classList.remove('on')}catch(e){}},7000);
 }
 function needTick(){
  var now=Date.now();
