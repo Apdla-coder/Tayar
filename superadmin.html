@@ -1016,6 +1016,34 @@ function planBadge(p,d){
  var dd=+d||0;
  return dd>0?'<span class="badge tr">تجريبي · '+dd+' يوم</span>':'<span class="badge warn">التجربة خلصت</span>';
 }
+function parseLatLng(s){
+ s=String(s||'').trim();
+ if(!s)return null;
+ var m=s.match(/(-?\d{1,3}\.\d+)\s*[, ]\s*(-?\d{1,3}\.\d+)/);
+ if(m)return [parseFloat(m[1]),parseFloat(m[2])];
+ m=s.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+ if(m)return [parseFloat(m[1]),parseFloat(m[2])];
+ m=s.match(/[?&]q=(-?\d+\.\d+),(-?\d+\.\d+)/);
+ if(m)return [parseFloat(m[1]),parseFloat(m[2])];
+ return null;
+}
+function setOfLoc(id){
+ var nm='';
+ try{var o=OF.filter(function(x){return String(x.id)===String(id)})[0];nm=o?o.name:''}catch(e){}
+ sb.rpc('tayar_office_loc',{p_office:id}).then(function(r){
+  var d=(r&&!r.error)?r.data:null;
+  var cur=(d&&d.ok&&d.lat)?(Number(d.lat).toFixed(6)+','+Number(d.lng).toFixed(6)):'';
+  var v=window.prompt('مكان '+(nm||'المطعم')+'\n'+'الصق إحداثيات (خط العرض,خط الطول) أو لينك جوجل ماب:',cur||'');
+  if(v==null)return;
+  var p=parseLatLng(v);
+  if(!p){toast('مش لاقي إحداثيات في النص ده','err');return}
+  sb.rpc('tayar_office_loc_set',{p_office:id,p_lat:p[0],p_lng:p[1]}).then(function(q){
+   if(q&&q.error){toast('ماحفظش: '+String(q.error.message||q.error),'err');return}
+   if(!q.data||!q.data.ok){toast((q.data&&q.data.error)||'ماحفظش','err');return}
+   toast('مكان المطعم اتسجل','ok');
+  },function(){toast('السيرفر مردش','err')});
+ },function(){toast('مش قادر أجيب المكان الحالي','err')});
+}
 function renderOf(){
  if(ERR.of&&!OF.length){$('ofList').innerHTML=errBox(ERR.of,'of');return}
  var L=OF.filter(function(o){return OFPLAN==='all'||o.plan===OFPLAN});
@@ -1027,7 +1055,7 @@ function renderOf(){
    planBadge(o.plan,o.days_left)+'</div>'+
    '<div class="sub">👤 صاحب المكتب: '+esc(o.owner_name||'بدون اسم')+' · <span dir="ltr">'+esc(phOf(o.owner_email))+'</span></div>'+
    '<div class="sub">🧑‍🔧 كباتن '+nn(o.captains)+' من '+nn(o.max_captains)+' · 📦 النهاردة '+nn(o.orders_today)+' · 💰 صافي '+n(nn(o.net_today))+' ج · ٧ أيام '+nn(o.orders_7d)+' أوردر</div>'+
-   '<div class="mini"><button class="b" data-det="'+esc(o.id)+'">إدارة</button><button data-edit="'+esc(o.id)+'">تعديل</button></div></div>'}).join('')
+   '<div class="mini"><button class="b" data-det="'+esc(o.id)+'">إدارة</button><button data-edit="'+esc(o.id)+'">تعديل</button>'+(o.kind==='restaurant'?'<button data-loc="'+esc(o.id)+'">مكان المطعم</button>':'')+'</div></div>'}).join('')
   :empty('🏪',qOf?'مفيش نتايج للبحث':'لسه مفيش مكاتب ولا مطاعم',qOf?'جرّب كلمة تانية':'اضغط ＋ مكتب جديد أو ＋ مطعم جديد');
 }
 
@@ -1757,12 +1785,13 @@ $('ordSeg').onclick=function(e){
 };
 
 document.addEventListener('click',async function(e){
- var el=e.target.closest?e.target.closest('[data-cap],[data-det],[data-edit],[data-pw],[data-lg],[data-ban],[data-del],[data-act],[data-add30],[data-pause],[data-mpw],[data-mrole],[data-mrm],[data-newinv],[data-cp],[data-offinv],[data-delof]'):null;
+ var el=e.target.closest?e.target.closest('[data-cap],[data-det],[data-edit],[data-pw],[data-lg],[data-ban],[data-del],[data-act],[data-add30],[data-pause],[data-mpw],[data-mrole],[data-mrm],[data-newinv],[data-cp],[data-offinv],[data-delof],[data-loc]'):null;
  if(!el)return;
  var g=function(k){return el.getAttribute(k)};
  try{
   if(g('data-cap')){openCap(g('data-cap'));return}
   if(g('data-det')){openDet(g('data-det'));return}
+  if(g('data-loc')){setOfLoc(g('data-loc'));return}
   if(g('data-edit')){$('shDet').classList.remove('on');openOf(g('data-edit'));return}
   if(g('data-pw')){$('shCap').classList.remove('on');openPw(g('data-pw'),g('data-who'));return}
   if(g('data-mpw')){openPw(g('data-mpw'),g('data-mwho'));return}
