@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-23-c -->
+<!-- TYBU-2026-12-23-d -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -354,6 +354,14 @@ header .nm{font-size:18.5px}
   <div class="note" style="text-align:right;margin-top:5px">بيتحدد من إدارة طيّار بنها حسب المنطقة. لو محتاج تغييره كلّمنا.</div>
  </div>
  <div class="card">
+  <b style="font-size:14.5px">مكان المطعم</b>
+  <div class="note" id="locSub" style="text-align:right;margin-top:5px">حدد مكان المطعم مرة واحدة عشان الكابتن يوصله بسهولة.</div>
+  <div style="display:flex;gap:8px;margin-top:10px">
+   <button class="btn s" id="locSet" style="flex:1;margin:0">حدد مكاني دلوقتي</button>
+   <a class="btn s" id="locMap" style="flex:1;margin:0;display:none;text-decoration:none" target="_blank" rel="noopener">افتح الخريطة</a>
+  </div>
+ </div>
+ <div class="card">
   <b style="font-size:14.5px">إشعارات الموبايل</b>
   <div class="note" id="pushSub" style="text-align:right;margin-top:5px">عشان يوصلك إشعار على الموبايل حتى لو الصفحة مقفولة.</div>
   <button class="btn s" id="pushOn" style="margin-top:10px">شغّل الإشعارات</button>
@@ -616,6 +624,7 @@ async function boot(){
  await Promise.all([loadZones(),loadOrders(),loadCaps()]);
  renderAll();
  try{pushCheck()}catch(e){}
+ try{locLoad()}catch(e){}
  try{diffOrders()}catch(e){}
  loadNotes();
  if(!window.__ntT){window.__ntT=setInterval(function(){try{loadNotes()}catch(e){}},60000)}
@@ -1081,7 +1090,42 @@ if($('pushOn'))$('pushOn').onclick=function(){
 };
 pushCheck();
 
+
+function locPaint(d){
+ var s=$('locSub'),a=$('locMap');
+ if(!s)return;
+ if(d&&d.ok&&d.lat&&d.lng){
+  s.textContent='متسجل: '+Number(d.lat).toFixed(5)+' , '+Number(d.lng).toFixed(5);
+  if(a){a.style.display='';a.href='https://www.google.com/maps/search/?api=1&query='+d.lat+','+d.lng}
+ }else{
+  s.textContent='مكان المطعم مش متسجل — حدده عشان الكابتن يوصله بسهولة.';
+  if(a)a.style.display='none';
+ }
+}
+async function locLoad(){
+ try{if(!office)return;var r=await sb.rpc('tayar_office_loc',{p_office:office.id});locPaint(r&&!r.error?r.data:null)}catch(e){}
+}
+function locSetNow(){
+ var b=$('locSet');
+ if(!navigator.geolocation){toast('الجهاز مش بيدعم تحديد الموقع','err',5000);return}
+ if(!office){toast('استنى تحميل بيانات المطعم','err',4000);return}
+ if(b){b.disabled=true;b.textContent='بنجيب مكانك…'}
+ navigator.geolocation.getCurrentPosition(function(p){
+  var la=p.coords.latitude,ln=p.coords.longitude;
+  sb.rpc('tayar_office_loc_set',{p_office:office.id,p_lat:la,p_lng:ln}).then(function(r){
+   if(b){b.disabled=false;b.textContent='حدد مكاني دلوقتي'}
+   if((r&&r.error)||!r||!r.data||!r.data.ok){toast((r&&r.data&&r.data.error)||'الموقع ماتسجلش','err',6000);return}
+   locPaint({ok:true,lat:la,lng:ln});toast('مكان المطعم اتسجل ✓','ok',3000)
+  },function(){if(b){b.disabled=false;b.textContent='حدد مكاني دلوقتي'}toast('السيرفر مردش','err',5000)})
+ },function(){
+  if(b){b.disabled=false;b.textContent='حدد مكاني دلوقتي'}
+  toast('مش قادر أجيب موقعك — اسمح باللوكيشن من المتصفح','err',6000)
+ },{enableHighAccuracy:true,timeout:20000,maximumAge:60000})
+}
+if($('locSet'))$('locSet').onclick=locSetNow;
+
 function openSettings(){
+ try{locLoad()}catch(e){}
  var src=$('setSrc'),slot=$('setSlot');
  if(src&&slot&&!slot.contains(src)){src.hidden=false;slot.appendChild(src)}
  $('shSet').classList.add('on');

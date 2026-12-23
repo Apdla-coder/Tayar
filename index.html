@@ -915,7 +915,7 @@ async function boot(why){
  try{modeResolve()}catch(e){}
  try{paintAv((S.prof&&S.prof.photo)||'')}catch(e){}
  S.shift=d.shift||null;S.orders=Array.isArray(d.orders)?d.orders:[];
- S.rest={};(Array.isArray(d.rest)?d.rest:[]).forEach(function(x){if(x&&x.order_id)S.rest[String(x.order_id)]={id:x.id,status:x.status,name:x.office_name||'',addr:x.office_addr||'',phone:x.office_phone||'',created_by:x.created_by||null}});
+ S.rest={};(Array.isArray(d.rest)?d.rest:[]).forEach(function(x){if(x&&x.order_id)S.rest[String(x.order_id)]={id:x.id,status:x.status,name:x.office_name||'',addr:x.office_addr||'',phone:x.office_phone||'',created_by:x.created_by||null,office_lat:x.office_lat||null,office_lng:x.office_lng||null}});
  S.due=num(d.due);S.blocked=!!d.blocked;S.ok=true;
  try{
   var q=await Promise.race([sb.from('orders').select('*').eq('user_id',S.uid).order('ts',{ascending:false}).limit(200),
@@ -1083,6 +1083,11 @@ function openMap(oid){
  if(c)c.style.display=o.phone?'':'none';
  $('mp').classList.add('on');
 }
+function openRestMap(oid){
+ var rj=S.rest[String(oid)]||null;
+ if(!rj||!rj.office_lat||!rj.office_lng){toast('مكان المطعم مش متسجل','warn',4000);return}
+ var u='https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+rj.office_lat+','+rj.office_lng;
+ openMaps(u)}
 if($('mpGo'))$('mpGo').onclick=function(){if(MPU)openMaps(MPU)};
 if($('mpX'))$('mpX').onclick=function(){$('mp').classList.remove('on')};
 
@@ -1134,6 +1139,7 @@ function card(o,kind){
    var subIn=(o.done?'':('<button class="mini" data-edit="'+o.id+'">'+ico('edit')+'ضيف باقي بيانات الأوردر</button>'+missTag(o)))+
     (o.phone2?('<a class="mini" href="tel:'+esc(o.phone2)+'">'+ico('phone')+'رقم ٢</a>'):'')+
     (o.addr?('<button class="mini" data-map="'+o.id+'">'+ico('pin')+'الخريطة</button>'):'')+
+    ((rj&&rj.office_lat&&rj.office_lng)?('<button class="mini" data-rmap="'+o.id+'">'+ico('pin')+'مكان المطعم</button>'):'')+
     (o.done?'':(rest?'<button class="mini" data-problem="'+o.id+'">⚠️ في مشكلة</button>':('<button class="mini x" data-cancel="'+o.id+'">'+ico('x')+'إلغاء</button>'))+
       ((rj&&rj.status==='assigned'&&!(rj.created_by&&rj.created_by===S.uid))?'<button class="mini" data-reject="'+o.id+'">رفض</button>':''));
    sub=subIn?('<div class="cSub">'+subIn+'</div>'):''
@@ -1490,7 +1496,7 @@ function saveEdit(){
   await boot('after-edit')}).catch(function(){})}
 
 document.addEventListener('click',function(ev){
- var t=ev.target.closest?ev.target.closest('[data-take],[data-pick],[data-done],[data-edit],[data-problem],[data-cancel],[data-reject],[data-restore],[data-shift],[data-map],[data-undone],#dlRow,#sdOk,#rcn,#rsave'):null;
+ var t=ev.target.closest?ev.target.closest('[data-take],[data-pick],[data-done],[data-edit],[data-problem],[data-cancel],[data-reject],[data-restore],[data-shift],[data-map],[data-rmap],[data-undone],#dlRow,#sdOk,#rcn,#rsave'):null;
  if(!t)return;
  var g=function(a){return t.getAttribute(a)};
  if(g('data-take'))take(+g('data-take'),t);
@@ -1502,6 +1508,7 @@ document.addEventListener('click',function(ev){
  else if(g('data-reject'))cancelOrReject(+g('data-reject'),'reject');
  else if(g('data-restore'))restore(+g('data-restore'));
  else if(g('data-map'))openMap(+g('data-map'));
+ else if(g('data-rmap'))openRestMap(+g('data-rmap'));
  else if(g('data-undone'))undone(+g('data-undone'));
  else if(g('data-shift'))shiftAction(g('data-shift'),t);
  else if(t.id==='dlRow'){DLOPEN=!DLOPEN;renderMine()}
@@ -1565,7 +1572,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-23-b';
+var BUILD='TYBU-2026-12-23-d';
 var SND=localStorage.getItem('tayar_snd')!=='0';
 var NT=localStorage.getItem('tayar_nt')!=='0';
 function openSettings(){
