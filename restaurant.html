@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-23-a -->
+<!-- TYBU-2026-12-23-b -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -857,7 +857,7 @@ function paintLive(){
  if(b){b.innerHTML=lv.length?lv.map(liveCard).join(''):'<div class="empty">مفيش أوردر شغال دلوقتي</div>';bindRows('listLive')}
  paintCounts();
 }
-setInterval(function(){if(uid&&!document.hidden&&needTick()&&Date.now()-lastTick>15000){lastTick=Date.now();try{TYBU.mute(6000)}catch(e){};try{sb.rpc('tayar_rest_tick').then(function(){},function(){})}catch(e){}}
+setInterval(function(){if(document.hidden)return;if(uid&&!document.hidden&&needTick()&&Date.now()-lastTick>15000){lastTick=Date.now();try{TYBU.mute(6000)}catch(e){};try{sb.rpc('tayar_rest_tick').then(function(){},function(){})}catch(e){}}
  var els=document.querySelectorAll('[data-ou]');for(var i=0;i<els.length;i++){var s=Math.max(0,Math.round((+els[i].getAttribute('data-ou')-Date.now())/1000));els[i].textContent=s+' ثانية'};var wl=document.querySelectorAll('[data-wt]');for(var j=0;j<wl.length;j++){wl[j].textContent=minsTxt(Math.max(0,Math.round((Date.now()-(+wl[j].getAttribute('data-wt')||Date.now()))/6e4)))}},1000);
 var lastSig='';
 function rowSig(){return rows.map(function(r){return r.id+':'+r.status+':'+(r.cap_id||'')+':'+(r.offer_until||0)+':'+(r.problem_ts||0)+':'+(r.cancelled_ts||0)+':'+(r.assigned_ts||0)+':'+(r.escalated_to_office?1:0)}).join('|')}

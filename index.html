@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-23-a -->
+<!-- TYBU-2026-12-23-b -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
@@ -1041,7 +1041,7 @@ function applyMode(){
  }catch(e){}
  try{paintHero()}catch(e){}
  try{renderShift()}catch(e){}
- try{renderStats()}catch(e){}
+ try{if(VIEW==='stats')renderStats()}catch(e){}
 }
 function paintHero(){
  var cap=MODE==='captain',qs=$('qs');
@@ -1264,7 +1264,7 @@ function renderShift(){
  else{$('shb').className='shb';
   $('shb').innerHTML='<div><b>مفيش شفت شغال</b><div class="sub">'+(due>0?('عليك '+n(due)+' ج عمولة لسه ماتصفّتش — يصفّيها طيّار قبل شفت جديد'):'ابدأ الشفت عشان تسجل أوردرات')+'</div></div>'+
    (due>0?'<button class="end" disabled style="opacity:.5">ابدأ الشفت</button>':'<button class="end" data-shift="start">ابدأ الشفت</button>')}}
-function renderAll(){renderShift();renderMine();renderAvail();renderStats();renderAnn();try{applyMode()}catch(e){};
+function renderAll(){renderShift();renderMine();renderAvail();if(VIEW==='stats')renderStats();renderAnn();try{applyMode()}catch(e){};
  if($('h1'))$('h1').textContent=(S.prof&&S.prof.name)?S.prof.name:'طيّار بنها';
  if($('dt'))$('dt').textContent=dtm(Date.now())}
 function renderAnn(){
@@ -1565,7 +1565,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-23-a';
+var BUILD='TYBU-2026-12-23-b';
 var SND=localStorage.getItem('tayar_snd')!=='0';
 var NT=localStorage.getItem('tayar_nt')!=='0';
 function openSettings(){
