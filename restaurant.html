@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-16-164 -->
+<!-- TYBU-2026-12-23-a -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -198,6 +198,61 @@ html[data-t="dark"] .capPop{background:#1d1a17;border-color:#3a2f26}
 html[data-t="dark"] .capPop .cpT b{color:#f4ece4}
 html[data-t="dark"] .capPop .cpT span{color:#b9a794}
 html[data-t="dark"] .capPop .cpX{background:#2a241f;color:#c9b6a4}
+
+/* ===== لوحة المطعم v2 ===== */
+:root{--bl:#2563eb;--vi:#7c3aed}
+.top{background:var(--bg);border-bottom:1px solid var(--br);padding-bottom:10px}
+header{padding:16px 16px 10px;gap:11px}
+header .tlg,header .tlg img{width:42px;height:42px}
+header .nm{font-size:18px;font-weight:800;letter-spacing:-.2px}
+header .st{font-size:12px;margin-top:2px}
+header .hr2{gap:7px}
+.ico{width:40px;height:40px;border-radius:13px;background:var(--card2)}
+.seg{border-radius:15px;padding:4px;gap:3px;margin-top:2px}
+.seg button{height:41px;border-radius:11px;font-size:13.5px;gap:7px}
+.seg button.on{background:rgba(255,107,26,.14);color:var(--acc);box-shadow:inset 0 0 0 1px rgba(255,107,26,.22)}
+.seg b{font-size:11px;min-width:21px;height:19px;border-radius:9px;font-weight:800}
+.bar2{padding:10px 16px 4px}
+.cta{height:52px;border-radius:15px;font-size:16px;box-shadow:0 8px 18px rgba(255,90,31,.24)}
+main{padding:12px 16px 8px}
+.list{gap:11px}
+.oc{position:relative;border-radius:19px;padding:14px 16px 13px;box-shadow:0 1px 2px rgba(20,10,4,.05);overflow:hidden;transition:transform .12s ease}
+.oc:active{transform:scale(.996)}
+.oc::before{content:'';position:absolute;inset-inline-start:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--br)}
+.oc.s-new::before{background:var(--pr)}
+.oc.s-assigned::before{background:var(--bl)}
+.oc.s-picked::before{background:var(--vi)}
+.oc.s-done::before{background:var(--ok)}
+.oc.s-cancelled::before{background:var(--bad)}
+.r1{gap:10px}
+.oid{font-size:12px;font-weight:800;color:var(--mu);letter-spacing:.2px}
+.pill{border-radius:8px;padding:4px 10px;font-size:11.5px;font-weight:800}
+.pill.pw{background:rgba(255,107,26,.13);color:var(--acc)}
+.pill.pb{background:rgba(37,99,235,.12);color:var(--bl)}
+.pill.pv{background:rgba(124,58,237,.12);color:var(--vi)}
+.addr{margin-top:9px;font-size:16px;font-weight:700;line-height:1.5}
+.mny{margin-top:11px;padding-top:10px;border-top:1px dashed var(--br);align-items:center}
+.mny>b{font-size:21px;font-weight:900;letter-spacing:-.4px}
+.mny span{font-size:11.5px}
+.mny .ago{margin-inline-start:auto;background:var(--card2);border:1px solid var(--br);border-radius:999px;padding:4px 9px;font-size:11px;font-weight:700;color:var(--mu)}
+.mny .ago b{font-size:11px;font-weight:800}
+.turn{margin-top:9px;font-size:11.5px;background:rgba(255,107,26,.07);border-radius:10px;padding:7px 10px;color:var(--mu)}
+.turn b{font-weight:900}
+.warn{margin-top:9px;border-radius:12px;padding:9px 11px;font-size:12px;font-weight:700;line-height:1.75}
+.cap{margin-top:11px;padding:8px 10px;border-radius:13px;background:var(--card2);border:1px solid var(--br)}
+.cap .av{width:26px;height:26px;font-size:12px;font-weight:800}
+.cap .cn{font-size:13.5px;font-weight:700}
+.empty{border:1px dashed var(--br);border-radius:16px;background:var(--card);padding:24px 12px;font-size:13px}
+.orow{height:56px}
+.orow .pill{min-width:72px}
+.oc.s-new{background:linear-gradient(180deg,rgba(255,107,26,.055),var(--card) 44%)}
+:root[data-t="dark"] .oc.s-new{background:linear-gradient(180deg,rgba(255,107,26,.09),var(--card) 46%)}
+@media (prefers-color-scheme:dark){:root:not([data-t="light"]) .oc.s-new{background:linear-gradient(180deg,rgba(255,107,26,.09),var(--card) 46%)}}
+header .nm{font-size:18.5px}
+.oc{padding:15px 17px 14px}
+
+
+.tlgFb{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#FF8A3D,#FF5A1F);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;box-shadow:0 4px 10px rgba(255,90,31,.25)}
 </style>
 </head>
 <body>
@@ -355,7 +410,7 @@ function theme(){var m=localStorage.getItem('tayar_rest_theme')||localStorage.ge
 function flipTheme(){var cur=localStorage.getItem('tayar_rest_theme')||localStorage.getItem('tayar_theme')||'auto';var nxt=cur==='dark'?'light':'dark';localStorage.setItem('tayar_rest_theme',nxt);try{localStorage.setItem('tayar_theme',nxt)}catch(e){}theme();toast(nxt==='dark'?'الوضع الليلي':'الوضع النهاري','ok')}
 theme();
 
-var ST={new:{t:'بندور على كابتن',c:'pw'},assigned:{t:'الكابتن جاي يستلم',c:'pw'},picked:{t:'في الطريق للعميل',c:'pw'},done:{t:'اتسلّم',c:'pg'},cancelled:{t:'ملغي',c:'pd'}};
+var ST={new:{t:'بندور على كابتن',c:'pw'},assigned:{t:'الكابتن جاي يستلم',c:'pb'},picked:{t:'في الطريق للعميل',c:'pv'},done:{t:'اتسلّم',c:'pg'},cancelled:{t:'ملغي',c:'pd'}};
 function stPill(s){var x=ST[s]||ST.new;return '<span class="pill '+x.c+'">'+x.t+(s==='done'?' ✓':'')+'</span>'}
 function active(r){return r.status==='new'||r.status==='assigned'||r.status==='picked'}
 
@@ -658,7 +713,20 @@ async function loadOffice(){
  if(office.rest_mode==='quick'){showLogin();$('lm').innerHTML='<b>الحساب ده مطعم خارجي — طلب سريع بس.</b><br>لوحة المطعم للمطاعم اللي ليها كباتن.<br><a href="quick.html" style="color:var(--pr);font-weight:800">افتح صفحة الطلب السريع ←</a>';return false}
  return true;
 }
+function logoFallback(){
+ try{
+  var t=document.querySelector('header .tlg');if(!t)return;
+  function fb(){
+   if(t.getAttribute('data-fb'))return;t.setAttribute('data-fb','1');
+   var nm=String((office&&office.name)||'م').trim()||'م';
+   t.innerHTML='<span class="tlgFb">'+esc(nm.charAt(0))+'</span>';
+  }
+  var im=t.querySelectorAll('img');
+  for(var i=0;i<im.length;i++){(function(x){x.addEventListener('error',fb);if(x.complete&&x.naturalWidth===0)fb()})(im[i])}
+ }catch(e){}
+}
 function applyOffice(){
+ logoFallback();
  $('ofName').textContent=office.name||'المطعم';
  $('ofSub').textContent='لوحة المطعم · بنها';
  $('aName').textContent=office.name||'—';
@@ -773,7 +841,7 @@ function liveCard(r){
  else if(r.status==='new'&&(r.offer_tried||[]).length){turn='<div class="turn">'+((r.offer_tried||[]).length)+' كباتن عدّى عليهم الدور</div>'}
  var late='';
  if(r.status==='new'&&Math.max(0,Math.round((Date.now()-(+r.ts||Date.now()))/6e4))>=20){late='<div class="warn">مفيش كابتن استلم لحد دلوقتي، والأوردر هيفضل شغال. لو مش عايزه كلّم مكتب طيّار بنها <a href="tel:01220200747">01220200747</a></div>'}
- return '<div class="o oc" data-id="'+r.id+'">'+
+ return '<div class="o oc s-'+esc(String(r.status||'new'))+'" data-id="'+r.id+'">'+
   '<div class="r1"><span class="oid">أوردر '+r.id+'</span>'+pill+'</div>'+
   '<div class="addr">'+esc(r.addr||r.zone||'من غير عنوان')+'</div>'+
   '<div class="mny"><b>'+total+' ج</b><span>'+n(r.price)+' أوردر + '+n(r.fee)+' توصيل</span><span class="ago">'+IC.clock+'<b data-wt="'+(+r.ts||0)+'">'+minsAgo(r.ts)+'</b></span></div>'+

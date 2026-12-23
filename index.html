@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-21-174 -->
+<!-- TYBU-2026-12-23-a -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
@@ -295,6 +295,55 @@ a.btn{display:flex!important;align-items:center;justify-content:center;text-deco
 .dfc[hidden]{display:none}
 .dfc input{flex:1 1 0;min-width:0;font:inherit;padding:8px;border:1px solid #e6e8ec;border-radius:10px;background:#fff}
 .dfc button{flex:0 0 auto;background:#E8480C;color:#fff;border:0;border-radius:10px;padding:9px 14px;font:inherit;font-weight:800}
+
+/* ===== الإحصائيات v2 ===== */
+.stats{display:block;padding:0 16px 8px}
+.stSeg{display:flex;gap:6px;background:var(--card);border:1px solid var(--br);border-radius:16px;padding:5px;margin:0 0 10px}
+.stSeg button{flex:1;height:38px;border:0;border-radius:12px;background:transparent;color:var(--mu);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.stSeg button.on{background:linear-gradient(135deg,#FF8A3D,#FF5A1F);color:#fff;box-shadow:0 6px 14px rgba(255,90,31,.24)}
+.stHero{margin:0 0 10px;padding:15px 16px 16px;border-radius:20px;background:linear-gradient(135deg,#FF8A3D,#FF5A1F);color:#fff;box-shadow:0 12px 26px rgba(255,90,31,.26)}
+.stHeroT{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:700}
+.stHeroT span{background:rgba(255,255,255,.22);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800}
+.stHeroV{font-size:40px;font-weight:900;line-height:1.1;margin-top:7px;letter-spacing:-1.2px}
+.stHeroV i{font-size:15px;font-style:normal;font-weight:700;opacity:.92;margin-inline-start:5px;letter-spacing:0}
+.stHeroS{font-size:12px;margin-top:7px;opacity:.96}
+.stGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px}
+.stTile{background:var(--card);border:1px solid var(--br);border-radius:18px;padding:13px 14px;min-width:0}
+.stTile span{display:block;font-size:11.5px;color:var(--mu);font-weight:700}
+.stTile b{display:block;font-size:25px;font-weight:900;line-height:1.25;margin-top:3px;letter-spacing:-.6px}
+.stTile b small{font-size:12.5px;font-weight:700;color:var(--mu);letter-spacing:0}
+.stTile i{display:block;font-size:11px;font-style:normal;color:var(--mu);margin-top:2px}
+.stTile.g b{color:var(--ok)}
+.stCard{background:var(--card);border:1px solid var(--br);border-radius:20px;padding:14px 14px 12px;margin:0 0 10px}
+.stHd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.stHd b{font-size:14px}
+.stHd span{font-size:11.5px;color:var(--mu)}
+.stChart{display:flex;align-items:flex-end;gap:7px;height:136px;padding:16px 2px 0;border-bottom:1px solid var(--br)}
+.stB{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:5px;min-width:0}
+.stB b{font-size:10.5px;font-weight:800;color:var(--mu)}
+.stB i{width:100%;max-width:26px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#FFB27A,#FF7A33);min-height:5px}
+.stB.z i{background:var(--br);min-height:4px}
+.stB.t i{background:linear-gradient(180deg,#FF8A3D,#F2441D);box-shadow:0 6px 12px rgba(255,90,31,.22)}
+.stB small{font-size:9.5px;color:var(--mu);white-space:nowrap}
+.stLbl{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:11.5px;color:var(--mu)}
+.stLbl b{color:var(--tx);font-weight:800}
+.stLine{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--br);font-size:13.5px}
+.stLine:last-child{border-bottom:0}
+.stLine b{font-weight:600;color:var(--mu)}
+.stLine span{font-weight:800}
+.stLine.tot{padding-top:11px}
+.stLine.tot b{color:var(--tx);font-weight:800}
+.stLine.tot span{font-size:18px;font-weight:900;color:var(--pr)}
+.stRow{padding:9px 0}
+.stRow:first-child{padding-top:2px}
+.stRow .top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.stRow .nm{font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stRow .vl{font-size:12px;color:var(--mu);font-weight:700;flex:none}
+.stTrack{height:6px;border-radius:999px;background:var(--br);overflow:hidden;margin-top:6px}
+.stFill{height:100%;border-radius:999px;background:linear-gradient(90deg,#FF8A3D,#FF5A1F)}
+.stEmpty{text-align:center;color:var(--mu);font-size:12.5px;line-height:1.9;padding:16px 6px}
+.stFoot{font-size:11px;color:var(--mu);line-height:1.6;margin:2px 2px 12px}
+
 </style>
 <style>
 #list{padding-bottom:104px}
@@ -620,6 +669,7 @@ header small{font-size:10.5px}
 <div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></div><div class="stx"><b>المظهر</b></div><select id="stTheme" class="ssel"><option value="auto">تلقائي</option><option value="light">نهاري</option><option value="dark">ليلي</option></select></div>
 <div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h3l5 4V5L7 9z"/><path d="M17 8a5 5 0 0 1 0 8"/></svg></div><div class="stx"><b>الصوت والاهتزاز</b></div><select id="stSnd" class="ssel"><option value="1">شغال</option><option value="0">مقفول</option></select></div>
 <div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg></div><div class="stx"><b>تنبيهات النظام</b></div><select id="stNt" class="ssel"><option value="1">شغالة</option><option value="0">موقوفة</option></select></div>
+<div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></div><div class="stx"><b>إشعارات الموبايل</b><small id="stPushS">إشعارات الأوردر الجديدة على الموبايل</small></div><button class="btn s sbtn" id="stPush">شغّل</button></div>
 <div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></div><div class="stx"><b>أوقات هادية</b><small>مفيش صوت ولا اهتزاز في الوقت ده</small></div><div class="stq"><input type="time" id="stQFrom" value="00:00"><span>←</span><input type="time" id="stQTo" value="07:00"></div></div>
 </div>
 <div class="sgrp" id="stPerm" style="display:none"><div class="sgt">الأذونات</div>
@@ -638,6 +688,7 @@ header small{font-size:10.5px}
 <div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></div><div class="stx"><b>تواصل معنا واتساب</b></div><a class="btn s sbtn" id="stWa" href="https://wa.me/201220200747" target="_blank" rel="noopener">فتح</a></div>
 </div>
 <div class="note" id="chState" style="margin:10px 0 4px"></div>
+<button class="btn" id="stSave" style="margin:12px 0 8px">حفظ التغييرات</button>
 <button class="btn s" id="stOut" style="color:#b91c1c">تسجيل الخروج</button>
 <button class="btn s" id="stX">رجوع</button>
 </div></div>
@@ -821,7 +872,7 @@ window.addEventListener('popstate',function(){
 
 var S={uid:null,prof:{},cfg:{type:'pct',base:'fee',val:0},shift:null,orders:[],rest:{},avail:[],due:0,blocked:false,ok:false};
 var LOADING=false,AGAIN=false,BOOT_TS=Date.now(),HIDE={},REVQ=[],REVT=null,ALERTED={};
-var SER=Promise.resolve(),BUSY=0,T0=0,VIEW='orders',RANGE='today',DF={from:0,to:0},DLOPEN=false;
+var SER=Promise.resolve(),BUSY=0,T0=0,VIEW='orders',RANGE='today',SRANGE='today',DF={from:0,to:0},DLOPEN=false;
 
 function paintSync(){var b=$('ubs');if(!b)return;var l1='',l2='';
  if(BUSY>0){l1='بنحفظ على السيرفر…';l2='مستنيين رد السيرفر.'}
@@ -905,14 +956,15 @@ function reveal(){
  toast(REVQ.length?('طلب جديد · وفيه '+REVQ.length+' كمان'):'طلب جديد في «متاح لك الآن»','ok',4200);
  if(REVQ.length)REVT=setTimeout(reveal,10000)}
 
-function inRange(o){
- if(RANGE==='cur')return true;
+function inRangeR(o,rng){
+ if(rng==='cur')return true;
  var t=num(o.ts),now=Date.now();
- if(RANGE==='today')return new Date(t).toDateString()===new Date().toDateString();
- if(RANGE==='7')return t>=now-7*864e5;
- if(RANGE==='30')return t>=now-30*864e5;
- if(RANGE==='custom')return (!DF.from||t>=DF.from)&&(!DF.to||t<=DF.to);
+ if(rng==='today')return new Date(t).toDateString()===new Date().toDateString();
+ if(rng==='7')return t>=now-7*864e5;
+ if(rng==='30')return t>=now-30*864e5;
+ if(rng==='custom')return (!DF.from||t>=DF.from)&&(!DF.to||t<=DF.to);
  return true}
+function inRange(o){return inRangeR(o,RANGE)}
 function working(){return S.orders.filter(function(o){return !o.done&&!o.cancelled&&inRange(o)})}
 function delivered(){return S.orders.filter(function(o){return o.done&&!o.cancelled&&inRange(o)})}
 function cancelledL(){return S.orders.filter(function(o){return o.cancelled&&inRange(o)})}
@@ -1005,7 +1057,7 @@ function paintHero(){
 function commEff(o){return MODE==='indep'?0:num(o.comm||commOf(o))}
 function commOf(o){if(MODE==='indep')return 0;var c=S.cfg||{};if(c.type==='fix')return num(c.val);var base=(c.base==='price')?num(o.price):num(o.fee);return Math.round(base*num(c.val)/100)}
 function waNum(p){var d=String(p||'').replace(/\D/g,'');if(!d)return '';if(d.indexOf('00')===0)d=d.slice(2);else if(d.charAt(0)==='0')d='20'+d.slice(1);return d}
-function waLink(p,o){var d=waNum(p);if(!d)return '';var rj=S.rest[String(o.id)]||null;
+function waLink(p,o){var d=waNum(p);if(!d)return '';var rj=S.rest[String(o.order_id)]||null;
  var t='أهلاً بحضرتك 👋\nمعاك '+(S.prof&&S.prof.name?('الكابتن '+S.prof.name):'الكابتن')+((rj&&rj.name)?(' من '+rj.name):'')+' 🛵\nطلبك معايا وجاي لحضرتك في الطريق.\n\n🧾 سعر الطلب: '+n(o.price)+' ج\n'+(num(o.fee)?('🚚 الشحن: '+n(o.fee)+' ج\n'):'')+'💰 الإجمالي: '+n(num(o.price)+num(o.fee))+' ج';
  return 'https://wa.me/'+d+'?text='+encodeURIComponent(t)}
 function mapLink(a){return a?('https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(a)):''}
@@ -1121,95 +1173,89 @@ function renderMine(){
  if($('dlRow')){$('dlRow').className='dlRow'+(DLOPEN?' op':'');$('dlRow').innerHTML='<span>الأوردرات المسلّمة'+(D.length?' · '+D.length:'')+'</span><i class="cv"></i>'}
 }
 function setStatsRange(r){
- RANGE=r;
- try{['cur','today','7','30','all'].forEach(function(k){var b=document.querySelector('.fch[data-p="'+k+'"]');if(b)b.classList.toggle('on',k===r)})}catch(e){}
- try{if($('fltRow'))$('fltRow').hidden=true}catch(e){}
- try{renderAll()}catch(e){}
+ SRANGE=r;
  try{renderStats()}catch(e){}
 }
-function statsBuckets(){
- var out=[],i,now=new Date();
- function add(l,from,to){out.push({l:l,v:0,from:from,to:to})}
- if(RANGE==='today'){
-  for(i=0;i<6;i++){add(String(i*4),new Date(now.getFullYear(),now.getMonth(),now.getDate(),i*4).getTime(),new Date(now.getFullYear(),now.getMonth(),now.getDate(),i*4+4).getTime())}
- }else if(RANGE==='30'){
-  for(i=3;i>=1;i--){var e=Date.now()-i*7*864e5;add('أسبوع '+(4-i),e-7*864e5,e)}
+function sWin(){
+ var now=Date.now(),d=new Date();
+ if(SRANGE==='today'){var a=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();return [a,a+864e5]}
+ if(SRANGE==='7')return [now-7*864e5,now+1];
+ if(SRANGE==='30')return [now-30*864e5,now+1];
+ return [0,now+1]}
+function sIn(o){var w=sWin(),t=num(o.ts);return t>=w[0]&&t<w[1]}
+function sDelivered(){return S.orders.filter(function(o){return o.done&&!o.cancelled&&sIn(o)})}
+function sWorking(){return S.orders.filter(function(o){return !o.done&&!o.cancelled&&sIn(o)})}
+function sCancelled(){return S.orders.filter(function(o){return o.cancelled&&sIn(o)})}
+function sBuckets(){
+ var out=[],i,now=new Date(),w=sWin();
+ if(SRANGE==='today'){
+  for(i=0;i<6;i++)out.push({l:n(i*4),r:n(i*4)+'–'+n((i+1)*4),v:0,from:w[0]+i*4*36e5,to:w[0]+(i+1)*4*36e5});
+ }else if(SRANGE==='30'){
+  for(i=0;i<3;i++){var to=now.getTime()-i*7*864e5;out.unshift({l:'أسبوع '+(3-i),v:0,from:to-7*864e5,to:to+1})}
  }else{
-  for(i=6;i>=0;i--){var dd=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);add(dd.toLocaleDateString('ar-EG',{weekday:'short'}),dd.getTime(),dd.getTime()+864e5)}
+  for(i=6;i>=0;i--){var dd=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);out.push({l:dd.toLocaleDateString('ar-EG',{weekday:'short'}),v:0,from:dd.getTime(),to:dd.getTime()+864e5})}
  }
- delivered().forEach(function(o){var t=num(o.ts);out.forEach(function(b){if(t>=b.from&&t<b.to)b.v++})});
- return out;
-}
+ sDelivered().forEach(function(o){var t=num(o.ts);out.forEach(function(b){if(t>=b.from&&t<b.to)b.v++})});
+ return out}
+function sPrev(){
+ var w=sWin(),len=w[1]-w[0];if(!len||w[0]<=0)return null;
+ var a=w[0]-len,b=w[0],fees=0,comm=0,cnt=0;
+ S.orders.forEach(function(o){var t=num(o.ts);if(t<a||t>=b)return;if(o.done&&!o.cancelled){fees+=num(o.fee);comm+=commEff(o);cnt++}});
+ return {net:fees-comm,n:cnt}}
 function renderStats(){
- var D=delivered(),W=working(),C=cancelledL();
+ var D=sDelivered(),W=sWorking(),C=sCancelled();
  var fees=0,comm=0;
  D.forEach(function(o){fees+=num(o.fee);comm+=commEff(o)});
- var net=fees-comm,cnt=D.length,avg=cnt?Math.round(net/cnt):0;
- var tot=cnt+W.length+C.length,rate=tot?Math.round(cnt/tot*100):0;
+ var net=fees-comm,cnt=D.length,tot=cnt+W.length+C.length,avg=cnt?Math.round(net/cnt):0,rate=tot?Math.round(cnt/tot*100):0;
+ var per=SRANGE==='today'?'النهارده':(SRANGE==='7'?'آخر ٧ أيام':'آخر ٣٠ يوم');
+ var h='<div class="stSeg">';
+ [['today','النهارده'],['7','الأسبوع'],['30','الشهر']].forEach(function(p){
+  h+='<button type="button"'+(SRANGE===p[0]?' class="on"':'')+' onclick="setStatsRange(\''+p[0]+'\')">'+p[1]+'</button>'});
+ h+='</div>';
+ if(!tot){
+  h+='<div class="stCard"><div class="stEmpty">مفيش أوردرات في الفترة دي<br><span style="font-size:11.5px">جرّب فترة أوسع من فوق</span></div></div>';
+  var st0=$('stats');if(st0)st0.innerHTML=h;return}
+ var cmp='',pv=sPrev();
+ if(pv&&pv.n>0){var df=net-pv.net;
+  if(pv.net>0&&pv.n>=3){var pct=Math.round(df/pv.net*100);cmp=(pct>=0?'+':'')+n(pct)+'٪ عن الفترة اللي قبلها'}
+  else{cmp=(df>=0?'+':'')+n(df)+' ج عن الفترة اللي قبلها'}}
+ h+='<div class="stHero"><div class="stHeroT">صافي المكسب<span>'+per+'</span></div><div class="stHeroV">'+n(net)+'<i>ج</i></div><div class="stHeroS">'+n(cnt)+' أوردر مسلّم · متوسط '+n(avg)+' ج للأوردر'+(cmp?' · '+cmp:'')+'</div></div>';
+ h+='<div class="stGrid">';
+ h+='<div class="stTile"><span>عدد الأوردرات</span><b>'+n(cnt)+'</b><i>من '+n(tot)+' في الفترة</i></div>';
+ h+='<div class="stTile'+(rate>=70?' g':'')+'"><span>نسبة التسليم</span><b>'+n(rate)+'<small>٪</small></b><i>'+n(cnt)+' مسلّم'+(C.length?' · '+n(C.length)+' ملغي':'')+'</i></div>';
+ h+='<div class="stTile"><span>متوسط الأوردر</span><b>'+n(avg)+'<small> ج</small></b><i>صافي لكل أوردر</i></div>';
+ h+='<div class="stTile"><span>الشحن المحصل</span><b>'+n(fees)+'<small> ج</small></b><i>قبل العمولة</i></div>';
+ h+='</div>';
+ var ds=sBuckets(),mx=0,best=-1;
+ ds.forEach(function(x,i){if(x.v>mx){mx=x.v;best=i}});
+ if(mx<=0){mx=1;best=-1}
+ var bb='';
+ ds.forEach(function(x,i){
+  bb+='<div class="stB'+(x.v?'':' z')+(i===best?' t':'')+'"><b>'+n(x.v)+'</b><i style="height:'+Math.round(x.v/mx*100)+'%"></i><small>'+esc(x.l)+'</small></div>'});
+ h+='<div class="stCard"><div class="stHd"><b>الأوردرات في الفترة</b><span>'+(SRANGE==='today'?'كل ٤ ساعات':(SRANGE==='30'?'أسبوع بأسبوع':'يوم بيوم'))+'</span></div><div class="stChart">'+bb+'</div>';
+ if(best>=0)h+='<div class="stLbl"><span>أحسن '+(SRANGE==='today'?'فترة':(SRANGE==='30'?'أسبوع':'يوم'))+': <b>'+esc(ds[best].r||ds[best].l)+'</b></span><span><b>'+n(ds[best].v)+'</b> أوردر</span></div>';
+ h+='</div>';
+ h+='<div class="stCard"><div class="stHd"><b>الفلوس</b><span>'+per+'</span></div>';
+ h+='<div class="stLine"><b>الشحن المحصل</b><span>'+n(fees)+' ج</span></div>';
+ if(MODE!=='indep')h+='<div class="stLine"><b>عمولة طيار</b><span>'+n(comm)+' ج</span></div>';
+ h+='<div class="stLine tot"><b>المتبقي معاك</b><span>'+n(net)+' ج</span></div></div>';
+ function topRows(m,label){
+  var a=[],k;for(k in m)a.push([k,m[k]]);
+  if(!a.length)return '<div class="stCard"><div class="stHd"><b>'+label+'</b></div><div class="stEmpty">مفيش داتا في الفترة دي</div></div>';
+  a.sort(function(x,y){return y[1]-x[1]});a=a.slice(0,5);
+  var top=a[0][1]||1,o='<div class="stCard"><div class="stHd"><b>'+label+'</b><span>'+n(cnt)+' أوردر</span></div>';
+  a.forEach(function(x){o+='<div class="stRow"><div class="top"><div class="nm">'+esc(x[0])+'</div><div class="vl">'+n(x[1])+' أوردر</div></div><div class="stTrack"><div class="stFill" style="width:'+Math.round(x[1]/top*100)+'%"></div></div></div>'});
+  return o+'</div>'}
  var shops={},zones={};
  D.forEach(function(o){
   var nm=((S.rest||{})[String(o.order_id)]||{}).name||'';if(nm)shops[nm]=(shops[nm]||0)+1;
   var z=String(o.zone||'');if(z)zones[z]=(zones[z]||0)+1});
- function top3(m){var a=[],k;for(k in m)a.push([k,m[k]]);a.sort(function(x,y){return y[1]-x[1]});return a.slice(0,3)}
- function rows(a){
-  if(!a.length)return '<div class="smut">مفيش داتا في الفترة دي</div>';
-  return a.map(function(x){return '<div class="sline"><b>'+esc(x[0])+'</b><span>'+n(x[1])+' أوردر</span></div>'}).join('')}
- var per=RANGE==='today'?'النهارده':(RANGE==='7'?'آخر ٧ أيام':(RANGE==='30'?'آخر ٣٠ يوم':'الشفت الحالي'));
- var h='';
- h+='<div class="skCard" style="padding:8px;margin:0 16px 10px"><div style="display:flex;gap:6px">';
- [['today','النهارده'],['7','الأسبوع'],['30','الشهر']].forEach(function(p){
-  h+='<button type="button" class="fch'+(RANGE===p[0]?' on':'')+'" onclick="setStatsRange(\''+p[0]+'\')" style="flex:1;padding:9px 0;font-size:12.5px">'+p[1]+'</button>'});
- h+='</div></div>';
- h+='<div class="skCard"><div class="skHd" style="margin:0 0 8px"><b>الأرقام الأساسية</b><span class="sub">'+per+'</span></div><div class="sg2">';
- h+='<div class="scard big"><span>صافي المكسب</span><b>'+n(net)+' ج</b></div>';
- h+='<div class="scard"><span>عدد الأوردرات</span><b>'+n(cnt)+'</b></div>';
- h+='<div class="scard"><span>متوسط الأوردر</span><b>'+n(avg)+' ج</b></div>';
- h+='<div class="scard"><span>نسبة التسليم</span><b>'+n(rate)+'%</b><i>'+n(cnt)+' من '+n(tot)+'</i></div>';
- h+='<div class="scard"><span>ساعات الشفت</span><b id="shH">—</b><i id="shN"></i></div>';
- h+='</div><div class="smut" style="margin-top:9px;font-size:11px;line-height:1.55">ساعات الشفت بتحسب للشفت المفتوح بس، لأن سجل الشفتات القديمة مش بيتحمّل في التطبيق. باقي الأرقام كلها من الأوردرات الحقيقية للفترة المختارة.</div></div>';
- h+='<div class="skCard"><div class="skHd" style="margin:0 0 8px"><b>الفلوس</b></div>';
- h+='<div class="sline"><b>الشحن المحصل</b><span>'+n(fees)+' ج</span></div>';
- if(MODE!=='indep')h+='<div class="sline"><b>عمولة طيار</b><span>'+n(comm)+' ج</span></div>';
- h+='<div class="sline tot"><b>المتبقي معاك</b><span>'+n(net)+' ج</span></div></div>';
- h+='<div class="skCard"><div class="skHd" style="margin:0 0 10px"><b>الأوردرات في الفترة</b><span class="sub">'+(RANGE==='today'?'كل ٤ ساعات':(RANGE==='30'?'أسبوع بأسبوع':'يوم بيوم'))+'</span></div><div class="bars" id="statsBars"></div></div>';
- if(MODE!=='indep')h+='<div class="skCard"><div class="skHd" style="margin:0 0 8px"><b>أفضل المطاعم</b></div>'+rows(top3(shops))+'</div>';
- h+='<div class="skCard"><div class="skHd" style="margin:0 0 8px"><b>أكتر المناطق</b></div>'+rows(top3(zones))+'</div>';
- h+='<button class="btn" id="expb" style="display:block!important;grid-column:1/-1!important;margin:0 0 14px;width:100%;box-sizing:border-box">تصدير CSV للفترة</button>';
-
+ if(MODE!=='indep')h+=topRows(shops,'أفضل المطاعم');
+ h+=topRows(zones,'أكتر المناطق');
+ h+='<button class="btn" id="expb" style="width:100%;margin:2px 0 12px">تصدير CSV للفترة</button>';
+ if(S.shift&&num(S.shift.start_ts))h+='<div class="stFoot">الشفت الحالي شغال من '+tm(S.shift.start_ts)+' · '+n(Math.round((Date.now()-num(S.shift.start_ts))/36e5*10)/10)+' ساعة</div>';
  var st=$('stats');if(st)st.innerHTML=h;
- try{
-  var ds=statsBuckets(),mx=1,bb='';
-  ds.forEach(function(x){if(x.v>mx)mx=x.v});
-  ds.forEach(function(x){bb+='<div class="bar">'+x.v+'<i style="height:'+(x.v/mx*70)+'%"></i><small>'+x.l+'</small></div>'});
-  if($('statsBars'))$('statsBars').innerHTML=bb;
- }catch(e){}
- try{
-  if(S.shift&&num(S.shift.start_ts)){
-   var hrs=Math.max(0,Math.round((Date.now()-num(S.shift.start_ts))/36e5*10)/10);
-   if($('shH'))$('shH').textContent=n(hrs)+' س';
-   if($('shN'))$('shN').textContent='الشفت الحالي';
-  }else{
-   if($('shH'))$('shH').textContent='—';
-   if($('shN'))$('shN').textContent='مفيش شفت مفتوح';
-  }
- }catch(e){}
- var e2=$('expb');if(e2)e2.onclick=csv;
-}
-function drawBars(){
- var now=new Date(),sat=new Date(now.getFullYear(),now.getMonth(),now.getDate()-((now.getDay()+1)%7));
- var ds=[],i,d;
- for(i=0;i<7;i++){d=new Date(sat.getFullYear(),sat.getMonth(),sat.getDate()+i);ds.push([d,0])}
- delivered().forEach(function(o){
-  var t=new Date(num(o.ts));if(isNaN(t))return;
-  for(var j=0;j<7;j++){if(t.getFullYear()===ds[j][0].getFullYear()&&t.getMonth()===ds[j][0].getMonth()&&t.getDate()===ds[j][0].getDate()){ds[j][1]++;break}}
- });
- var max=1,bi=0;
- ds.forEach(function(x,k){if(x[1]>max)max=x[1]});
- ds.forEach(function(x,k){if(x[1]===max&&x[1]>0)bi=k});
- var b='';
- ds.forEach(function(x){b+='<div class="bar'+(x[1]===max&&x[1]>0?' top':'')+'">'+x[1]+'<i style="height:'+(x[1]/max*70)+'%"></i><small>'+x[0].toLocaleDateString('ar-EG',{weekday:'long'})+'</small></div>'});
- if($('bars'))$('bars').innerHTML=b;
- if($('skBest'))$('skBest').innerHTML=ds[bi][1]?('<span>✓ أحسن يوم: <b>'+ds[bi][0].toLocaleDateString('ar-EG',{weekday:'long'})+'</b></span><span><b>'+ds[bi][1]+'</b> أوردرات</span>'):'';
+ var e2=$('expb');if(e2)e2.onclick=function(){csv(SRANGE)};
 }
 function renderShift(){
  var s=S.shift,indep=MODE==='indep',due=indep?0:S.due;
@@ -1233,9 +1279,9 @@ function renderAnn(){
  if(t){e.className='on';e.innerHTML='<span class="adot"></span><b>'+esc(t)+'</b>'}
  else{e.className='';e.innerHTML=''}
  try{document.body.classList[t?'remove':'add']('noann')}catch(e){}}
-function csv(){
+function csv(rng){
  var H=['التاريخ','الوقت','رقم العميل','العنوان','سعر الطلب','الشحن','العمولة','صافي المكسب','الحالة'],rows=[H];
- S.orders.filter(inRange).sort(function(a,b){return num(a.ts)-num(b.ts)}).forEach(function(o){
+ S.orders.filter(function(o){return inRangeR(o,rng||RANGE)}).sort(function(a,b){return num(a.ts)-num(b.ts)}).forEach(function(o){
   rows.push([new Date(num(o.ts)).toLocaleDateString('ar-EG'),tm(o.ts),o.phone||'',o.addr||'',num(o.price),num(o.fee),commEff(o),num(o.fee)-commEff(o),o.cancelled?'ملغي':(o.done?'تم التسليم':'لسه')])});
  var txt='\ufeff'+rows.map(function(r){return r.map(function(c){var v=String(c==null?'':c);return /[",\n]/.test(v)?('"'+v.replace(/"/g,'""')+'"'):v}).join(',')}).join('\r\n');
  try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));a.download='tayar-'+Date.now()+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},3000);toast('اتنزّل ملف CSV','ok',3000)}catch(e){toast('التصدير ماشتغلش على الجهاز ده','err',4000)}}
@@ -1519,7 +1565,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-21-174';
+var BUILD='TYBU-2026-12-23-a';
 var SND=localStorage.getItem('tayar_snd')!=='0';
 var NT=localStorage.getItem('tayar_nt')!=='0';
 function openSettings(){
