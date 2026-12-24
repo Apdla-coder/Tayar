@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-24-e -->
+<!-- TYBU-2026-12-24-f -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -771,16 +771,24 @@ async function openNoti(){
 }
 async function clearNotes(){
  if(!office||!office.id)return;
- var ok=false;
- try{var r=await sb.rpc('tayar_rest_notif_clear');if(r&&r.error)throw r.error;ok=true}catch(e){ok=false}
- if(!ok){
+ var msg='';
+ try{var r=await sb.rpc('tayar_rest_notif_clear');if(r&&r.error)throw r.error}
+ catch(e){
+  msg=(e&&(e.message||e.details||e.hint))||String(e||'');
+  var ids=(NOTES||[]).map(function(x){return x.id}).filter(function(x){return typeof x==='number'});
   try{
    var d=await sb.from('notifications').delete().eq('office_id',office.id).select('id');
-   if(d&&d.error)throw d.error;
-  }catch(e2){toast('مش قادرين نمسح الإشعارات','err');return}
+   if(d&&d.error)msg=(d.error.message||msg);
+  }catch(e2){}
+  if(ids.length){
+   try{
+    var d2=await sb.from('notifications').delete().in('id',ids).select('id');
+    if(d2&&d2.error)msg=(d2.error.message||msg);
+   }catch(e3){}
+  }
  }
  await loadNotes();
- if((NOTES||[]).length){toast('مش قادرين نمسح الإشعارات','err');return}
+ if((NOTES||[]).length){toast('المسح متمش'+(msg?' · '+String(msg).slice(0,70):''),'err',8000);return}
  NOTES=[];UNSEEN=0;LOCITEMS.forEach(function(x){x.seen=1});saveItems();paintBell();
  if($('notiBody'))$('notiBody').innerHTML='<div class="empty">مفيش إشعارات لسه</div>';
  toast('اتمسحت الإشعارات','ok');
@@ -1274,7 +1282,7 @@ function locSetNow(){
 }
 if($('locSet'))$('locSet').onclick=locSetNow;
 
-var BUILD='2026-12-24-e';
+var BUILD='2026-12-24-f';
 if($('verNow'))$('verNow').textContent=BUILD;
 if($('verBtn'))$('verBtn').onclick=async function(){
  var b=this;if(b.disabled)return;
@@ -1283,7 +1291,7 @@ if($('verBtn'))$('verBtn').onclick=async function(){
   var srv='';
   try{var r=await fetch('build.txt?t='+Date.now(),{cache:'no-store'});if(r&&r.ok)srv=(await r.text()).trim()}catch(e){}
   try{if('serviceWorker' in navigator){var rs=await navigator.serviceWorker.getRegistrations();for(var i=0;i<rs.length;i++){try{await rs[i].update()}catch(e){}}}}catch(e){}
-  if(srv&&srv===BUILD){b.disabled=false;b.textContent=old;toast('انت على آخر نسخة','ok');return}
+  if(srv&&srv===BUILD){b.disabled=false;b.textContent=old;toast('انت على آخر نسخة · '+BUILD,'ok',4000);return}
   try{var ks=await caches.keys();for(var j=0;j<ks.length;j++){try{await caches.delete(ks[j])}catch(e){}}}catch(e){}
   location.replace(location.pathname+'?_='+Date.now());
  }catch(e){b.disabled=false;b.textContent=old;toast('مش قادرين نحدّث دلوقتي','err')}
@@ -1347,6 +1355,31 @@ if($('openNew'))$('openNew').onclick=function(){var pn=$('shNew').querySelector(
 if($('nClose'))$('nClose').onclick=function(){$('shNew').classList.remove('on')};
 if($('shNew'))$('shNew').onclick=function(e){if(e.target===this)this.classList.remove('on')};
 if($('perBtn'))$('perBtn').onclick=function(){flt=(flt==='today')?'week':((flt==='week')?'all':'today');paintHist()};
+
+(function(){
+ var KEY='tayar_vreload_'+BUILD;
+ function go(){try{location.replace(location.pathname+'?_='+Date.now())}catch(e){try{location.reload()}catch(x){}}}
+ try{
+  fetch('build.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r&&r.ok?r.text():''}).then(function(t){
+   t=String(t||'').trim();
+   if(!t||t===BUILD)return;
+   try{if(sessionStorage.getItem(KEY))return;sessionStorage.setItem(KEY,'1')}catch(e){}
+   var done=false;
+   var once=function(){if(done)return;done=true;go()};
+   try{
+    if('serviceWorker' in navigator&&navigator.serviceWorker.getRegistrations){
+     navigator.serviceWorker.getRegistrations().then(function(rs){
+      var ps=(rs||[]).map(function(x){return x.update().catch(function(){})});
+      Promise.all(ps).then(function(){
+       caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k).catch(function(){})}))}).then(once,once);
+      },once);
+     },once);
+     setTimeout(once,2500);
+    }else{once()}
+   }catch(e){once()}
+  },function(){});
+ }catch(e){}
+})();
 
 boot();
 </script>
