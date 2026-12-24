@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-24-f -->
+<!-- TYBU-2026-12-24-g -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -772,7 +772,7 @@ async function openNoti(){
 async function clearNotes(){
  if(!office||!office.id)return;
  var msg='';
- try{var r=await sb.rpc('tayar_rest_notif_clear');if(r&&r.error)throw r.error}
+ try{var r=await sb.rpc('tayar_rest_notif_clear');if(r&&r.error)throw r.error;if(typeof r.data==='number'&&r.data<0){toast('الحساب مش مربوط بمطعم','err',7000);return}}
  catch(e){
   msg=(e&&(e.message||e.details||e.hint))||String(e||'');
   var ids=(NOTES||[]).map(function(x){return x.id}).filter(function(x){return typeof x==='number'});
@@ -1066,11 +1066,14 @@ function openOrder(id){
 $('sh').onclick=function(e){if(e.target===this)this.classList.remove('on')};
 function askv(o){return (window.TY&&TY.prompt)?TY.prompt(o):Promise.resolve(window.prompt(o.title))}
 
-$('fGo').onclick=function(){var a=($('fAddr')?$('fAddr').value:'').trim(),pr=+($('fPrice')?$('fPrice').value:0),ph=($('fPhone')?$('fPhone').value:'').trim();if(!a&&!(pr>0)&&!ph)return sendQuick();return createOrder()};
+$('fGo').onclick=function(){
+ var a=($('fAddr')?$('fAddr').value:'').trim(),pr=+($('fPrice')?$('fPrice').value:0),ph=($('fPhone')?$('fPhone').value:'').trim(),nt=($('fNote')?$('fNote').value:'').trim();
+ if(pr>0||a||ph||nt)return createOrder();
+ return sendQuick();
+};
 async function createOrder(){
  var addr=$('fAddr').value.trim(),phone=normPh($('fPhone').value)||$('fPhone').value.trim(),price=+$('fPrice').value||0,note=$('fNote').value.trim();
- if(addr.length<5){var cf=$('custFields');if(cf)cf.hidden=false;var mb=$('fMore');if(mb)mb.textContent='إخفاء التفاصيل';toast('اكتب عنوان العميل','err');$('fAddr').focus();return}
- if(price<=0){toast('اكتب سعر الأوردر','err');$('fPrice').focus();return}
+ if(!zone){toast('اختار المنطقة','err');return}
  $('fGo').disabled=true;$('fGo').textContent='بنبعت الطلب...';
  if(window.TN)TN.local();
  var r=await sb.rpc('tayar_rest_create',{p_addr:addr,p_phone:phone,p_price:price,p_zone:zone,p_note:note,p_office:office&&office.id});
@@ -1282,7 +1285,7 @@ function locSetNow(){
 }
 if($('locSet'))$('locSet').onclick=locSetNow;
 
-var BUILD='2026-12-24-f';
+var BUILD='2026-12-24-g';
 if($('verNow'))$('verNow').textContent=BUILD;
 if($('verBtn'))$('verBtn').onclick=async function(){
  var b=this;if(b.disabled)return;
