@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-24-m -->
+<!-- TYBU-2026-12-24-o -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -2651,7 +2651,9 @@ function qrPaint(link,size){
  if(cv)box.appendChild(cv);
  else box.innerHTML='<div style="font-size:12.5px;color:var(--bad)">مكتبة الـQR مش محمّلة</div>';
 }
+var QRTICK=0;
 function qrSheet(officeId,name){
+ var __tk=++QRTICK;
  var oldd=document.getElementById('qrSh');if(oldd)oldd.remove();
  var d=document.createElement('div');d.id='qrSh';
  d.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(20,10,4,.6);display:flex;align-items:center;justify-content:center;padding:18px';
@@ -2701,15 +2703,17 @@ function qrSheet(officeId,name){
   if(!ok)return;
   this.disabled=true;var sp=spinOn(this),r;
   try{r=await sb.rpc('tayar_staff_rotate',{p_office:officeId})}finally{sp();this.disabled=false}
+  if(__tk!==QRTICK)return;
   if(r&&r.error){toast(r.error.message,'err');return}
   setData(r&&r.data);
   toast('اتعمل QR جديد ✅','ok');
  };
  setData(null);
  sb.rpc('tayar_staff_link',{p_office:officeId}).then(function(r){
+  if(__tk!==QRTICK)return;
   if(r&&r.error){toast(r.error.message,'err');return}
   setData(r&&r.data);
- },function(){toast('السيرفر مردش','err')});
+ },function(){if(__tk!==QRTICK)return;toast('السيرفر مردش','err')});
 }
 document.addEventListener('click',function(e){
  var b=e.target&&e.target.closest?e.target.closest('[data-qr]'):null;
