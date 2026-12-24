@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-24-h -->
+<!-- TYBU-2026-12-24-i -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -772,7 +772,7 @@ async function openNoti(){
 async function clearNotes(){
  if(!office||!office.id)return;
  var msg='';
- try{var r=await sb.rpc('tayar_rest_notif_clear');if(r&&r.error)throw r.error;if(typeof r.data==='number'&&r.data<0){toast('الحساب مش مربوط بمطعم','err',7000);return}}
+ try{var r=await sb.rpc('tayar_rest_notif_clear',{p_office:office.id});if(r&&r.error)throw r.error;if(typeof r.data==='number'&&r.data<0){toast('الحساب مش مربوط بمطعم','err',7000);return}}
  catch(e){
   msg=(e&&(e.message||e.details||e.hint))||String(e||'');
   var ids=(NOTES||[]).map(function(x){return x.id}).filter(function(x){return typeof x==='number'});
@@ -1285,7 +1285,7 @@ function locSetNow(){
 }
 if($('locSet'))$('locSet').onclick=locSetNow;
 
-var BUILD='2026-12-24-h';
+var BUILD='2026-12-24-i';
 if($('verNow'))$('verNow').textContent=BUILD;
 if($('verBtn'))$('verBtn').onclick=async function(){
  var b=this;if(b.disabled)return;
