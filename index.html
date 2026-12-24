@@ -1596,14 +1596,36 @@ if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'au
 /* ===== الإعدادات ===== */
 var BUILD='TYBU-2026-12-24-t';
 var BUILT='2026-12-24-t';
+var PBK='tayar_page_build';
 try{
  fetch('./build.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   t=String(t||'').trim();if(!t)return;
   BUILD='TYBU-'+t;
   try{var e=document.getElementById('stVer');if(e)e.textContent='نسخة الصفحة: '+BUILD}catch(_){}
-  if(t!==BUILT){try{ubShow('ubw',true)}catch(_){}}
+  var just=sessionStorage.getItem('tayar_updated')==='1';
+  if(just){
+   try{localStorage.setItem(PBK,t);sessionStorage.removeItem('tayar_updated')}catch(_){}
+   try{ubShow('ubw',false)}catch(_){}
+   return;
+  }
+  var seen='';try{seen=localStorage.getItem(PBK)||''}catch(_){}
+  if(!seen){try{localStorage.setItem(PBK,t)}catch(_){}return}
+  if(seen!==t&&sessionStorage.getItem('tayar_ub_dismiss')!=='1'){try{ubShow('ubw',true)}catch(_){}}
  }).catch(function(){});
 }catch(e){}
+document.addEventListener('click',function(e){
+ try{
+  var bar=document.getElementById('ubw');if(!bar||!bar.classList.contains('on'))return;
+  if(!bar.contains(e.target))return;
+  var t=e.target;
+  if(t&&t.closest&&t.closest('button,a')){
+   var txt=String(t.textContent||'');
+   if(/حدّث|تحديث|update/i.test(txt)){sessionStorage.setItem('tayar_updated','1');return}
+  }
+  sessionStorage.setItem('tayar_ub_dismiss','1');
+  ubShow('ubw',false);
+ }catch(_){}
+},true);
 var SND=localStorage.getItem('tayar_snd')!=='0';
 var NT=localStorage.getItem('tayar_nt')!=='0';
 function openSettings(){
@@ -1783,6 +1805,7 @@ if($('stUpd'))$('stUpd').onclick=function(){
   try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration){var rg=await navigator.serviceWorker.getRegistration();if(rg){try{await rg.update()}catch(e){}}}}catch(e){}
   try{if(navigator.serviceWorker){var rs=await navigator.serviceWorker.getRegistrations();for(var i=0;i<rs.length;i++){try{await rs[i].unregister()}catch(e){}}}}catch(e){}
   try{if(window.caches){var ks=await caches.keys();for(var j=0;j<ks.length;j++){try{await caches.delete(ks[j])}catch(e){}}}}catch(e){}
+  try{sessionStorage.setItem('tayar_updated','1')}catch(e){}
   try{location.replace(location.origin+location.pathname+'?v='+Date.now())}catch(e){location.reload()}}).catch(function(){b.disabled=false;b.textContent='تحديث النسخة'})};
 var DEVICE=(function(){try{var d=localStorage.getItem('tayar_dev');if(!d){d='d'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('tayar_dev',d)}return d}catch(e){return 'nodev'}})();
 var KICKED=false;
