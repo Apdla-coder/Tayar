@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-24-o -->
+<!-- TYBU-2026-12-24-p -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -1145,7 +1145,13 @@ async function refreshAcc(){
  try{
   await loadKinds();
   var res=await Promise.all([api('accounts',{q:qAcc}),sb.rpc('tayar_admin_settle',{p_days:ACCDAYS}),sb.rpc('tayar_admin_shift_states')]);
-  ACC=res[0].accounts||[];
+  ACC=(res[0].accounts||[]).filter(function(a){
+   if(!a)return false;
+   if(a.is_anonymous||a.anonymous)return false;
+   var em=String(a.email||'').trim();
+   if(!em&&!((a.offices||[]).length))return false;
+   return true;
+  });
   STM={};SHIFTM={};SHIFTSE='';
   ACCSE=((res[1]&&res[1].error)?String((res[1].error&&(res[1].error.message||res[1].error))||'مش راجع'):'');
   if(res[2]&&res[2].error){SHIFTSE=String((res[2].error&&(res[2].error.message||res[2].error))||'مش راجع')}
