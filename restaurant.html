@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-24-d -->
+<!-- TYBU-2026-12-24-e -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -369,6 +369,12 @@ header .nm{font-size:18.5px}
   <b style="font-size:14.5px">إشعارات الموبايل</b>
   <div class="note" id="pushSub" style="text-align:right;margin-top:5px">عشان يوصلك إشعار على الموبايل حتى لو الصفحة مقفولة.</div>
   <button class="btn s" id="pushOn" style="margin-top:10px">شغّل الإشعارات</button>
+ </div>
+ <div class="card">
+  <b style="font-size:14.5px">تحديث النسخة</b>
+  <div class="kv"><span>النسخة الحالية</span><b id="verNow" dir="ltr">—</b></div>
+  <div class="note" style="text-align:right;margin-top:5px">لو فيه نسخة أحدث، الزرار ده بينزّلها ويفتح الصفحة من جديد.</div>
+  <button class="btn s" id="verBtn" style="margin-top:10px">تحقق من التحديثات</button>
  </div>
  <button class="btn s" id="lo" style="color:#c62828">تسجيل خروج</button>
  <div class="note" style="text-align:center">المطعم مش بيدفع حاجة — التوصيل بيتحصل من العميل.</div>
@@ -765,10 +771,16 @@ async function openNoti(){
 }
 async function clearNotes(){
  if(!office||!office.id)return;
- try{
-  var r=await sb.from('notifications').delete().eq('office_id',office.id);
-  if(r&&r.error){toast('مش قادرين نمسح الإشعارات','err');return}
- }catch(e){toast('مش قادرين نمسح الإشعارات','err');return}
+ var ok=false;
+ try{var r=await sb.rpc('tayar_rest_notif_clear');if(r&&r.error)throw r.error;ok=true}catch(e){ok=false}
+ if(!ok){
+  try{
+   var d=await sb.from('notifications').delete().eq('office_id',office.id).select('id');
+   if(d&&d.error)throw d.error;
+  }catch(e2){toast('مش قادرين نمسح الإشعارات','err');return}
+ }
+ await loadNotes();
+ if((NOTES||[]).length){toast('مش قادرين نمسح الإشعارات','err');return}
  NOTES=[];UNSEEN=0;LOCITEMS.forEach(function(x){x.seen=1});saveItems();paintBell();
  if($('notiBody'))$('notiBody').innerHTML='<div class="empty">مفيش إشعارات لسه</div>';
  toast('اتمسحت الإشعارات','ok');
@@ -1262,6 +1274,20 @@ function locSetNow(){
 }
 if($('locSet'))$('locSet').onclick=locSetNow;
 
+var BUILD='2026-12-24-e';
+if($('verNow'))$('verNow').textContent=BUILD;
+if($('verBtn'))$('verBtn').onclick=async function(){
+ var b=this;if(b.disabled)return;
+ b.disabled=true;var old=b.textContent;b.textContent='بنحدّث…';
+ try{
+  var srv='';
+  try{var r=await fetch('build.txt?t='+Date.now(),{cache:'no-store'});if(r&&r.ok)srv=(await r.text()).trim()}catch(e){}
+  try{if('serviceWorker' in navigator){var rs=await navigator.serviceWorker.getRegistrations();for(var i=0;i<rs.length;i++){try{await rs[i].update()}catch(e){}}}}catch(e){}
+  if(srv&&srv===BUILD){b.disabled=false;b.textContent=old;toast('انت على آخر نسخة','ok');return}
+  try{var ks=await caches.keys();for(var j=0;j<ks.length;j++){try{await caches.delete(ks[j])}catch(e){}}}catch(e){}
+  location.replace(location.pathname+'?_='+Date.now());
+ }catch(e){b.disabled=false;b.textContent=old;toast('مش قادرين نحدّث دلوقتي','err')}
+};
 function openSettings(){
  try{locLoad()}catch(e){}
  var src=$('setSrc'),slot=$('setSlot');
