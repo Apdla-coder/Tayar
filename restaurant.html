@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-24-n -->
+<!-- TYBU-2026-12-24-o -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -738,6 +738,19 @@ async function boot(){
  }else if(K&&s&&s.user&&s.user.is_anonymous){
   var se2=await staffEnter(K);
   if(se2&&!se2.error)STAFF=se2.data;
+ }else if(K&&s&&s.user&&!s.user.is_anonymous){
+  var goStaff=false;
+  try{goStaff=await ask('انت داخل بحسابك الأساسي. الكود ده بتاع دخول الستاف — أخرج من حسابي وأفتح وضع الستاف؟ (هترجع تدخل برقمك وكلمة السر بعدين)')}catch(e){}
+  if(goStaff){
+   try{await sb.auth.signOut({scope:'local'})}catch(e){}
+   s=null;
+   var se3=await staffEnter(K);
+   if(se3.error){showLogin(se3.error);return}
+   STAFF=se3.data;
+   try{var r3=await sb.auth.getSession();s=r3&&r3.data&&r3.data.session}catch(e){}
+  }else{
+   try{localStorage.removeItem('tayar_staff_k')}catch(e){}
+  }
  }
  if(!s){location.replace('login.html');return}
  uid=s.user.id;
@@ -1398,7 +1411,7 @@ $('li').onclick=async function(){
  if(r.error){$('lm').textContent=/invalid login/i.test(r.error.message)?'رقم الموبايل أو كلمة السر غلط':r.error.message;return}
  $('lm').textContent='';$('pw').value='';boot();
 };
-if($('lo'))$('lo').onclick=function(){window.__bye=true;clearInterval(tmr);try{chStop()}catch(e){}try{var so=sb.auth.signOut({scope:'local'});if(so&&so.catch)so.catch(function(){})}catch(e){}try{var so2=sb.auth.signOut();if(so2&&so2.catch)so2.catch(function(){})}catch(e){}try{localStorage.removeItem('tayar-rest-auth')}catch(e){}uid=null;office=null;rows=[];NOTES=[];LOCITEMS=[];UNSEEN=0;if($('pw'))$('pw').value='';location.replace('login.html')};
+if($('lo'))$('lo').onclick=function(){window.__bye=true;clearInterval(tmr);try{chStop()}catch(e){}try{var so=sb.auth.signOut({scope:'local'});if(so&&so.catch)so.catch(function(){})}catch(e){}try{var so2=sb.auth.signOut();if(so2&&so2.catch)so2.catch(function(){})}catch(e){}try{localStorage.removeItem('tayar-rest-auth')}catch(e){}try{localStorage.removeItem('tayar_staff_k')}catch(e){}uid=null;office=null;rows=[];NOTES=[];LOCITEMS=[];UNSEEN=0;if($('pw'))$('pw').value='';location.replace('login.html')};
 window.addEventListener('visibilitychange',function(){if(!document.hidden&&uid){if(ch)resync();else chStart()}});
 setInterval(function(){if(uid&&!document.hidden)try{resync2()}catch(e){}},60000);
 window.addEventListener('online',function(){if(!uid)return;try{chStart()}catch(e){}try{resync2()}catch(e){}});
