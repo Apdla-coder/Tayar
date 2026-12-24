@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-24-i -->
+<!-- TYBU-2026-12-24-j -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -482,6 +482,7 @@ function loadItems(){
 function saveItems(){restKeys();try{localStorage.setItem(ITEMSKEY,JSON.stringify(LOCITEMS.slice(0,40)))}catch(e){}}
 function localUnseen(){var n=0;for(var i=0;i<LOCITEMS.length;i++)if(!LOCITEMS[i].seen&&office&&LOCITEMS[i].of===office.id)n++;return n}
 function pushItem(o){
+ return;
  if(!office||!office.id)return;
  o.of=office.id;
  LOCITEMS=LOCITEMS.filter(function(x){return x.k!==o.k&&x.of===office.id});
@@ -732,7 +733,7 @@ async function loadNotes(){
 }
 function paintBell(){
  var b=$('bellN');if(!b)return;
- var tot=(UNSEEN||0);if(!tot)tot=localUnseen();
+ var tot=(UNSEEN||0);
  if(tot>0){b.hidden=false;b.textContent=tot>9?'9+':String(tot)}else{b.hidden=true;b.textContent='0'}
 }
 function nt2(ts){try{var d=new Date(+ts||ts);var t=d.toLocaleTimeString('ar-EG-u-nu-latn',{hour:'2-digit',minute:'2-digit'});var day=new Date();var same=d.toDateString()===day.toDateString();return same?t:d.toLocaleDateString('ar-EG-u-nu-latn',{day:'2-digit',month:'2-digit'})+' '+t}catch(e){return ''}}
@@ -742,8 +743,7 @@ async function openNoti(){
  $('shNoti').classList.add('on');
  await loadNotes();
  var L=(NOTES||[]).filter(function(x){return x&&String(x.office_id)===String(office.id)});
- var loc=L.length?[]:LOCITEMS.filter(function(x){return x&&x.of===office.id}).slice(0,20).map(function(x){return {id:'L'+x.k,title:x.t,body:x.b,due_ts:x.ts,order_ref:x.ref,loc:1}});
- L=L.concat(loc).sort(function(a,b){return (+b.due_ts||0)-(+a.due_ts||0)});
+ L=L.sort(function(a,b){return (+b.due_ts||0)-(+a.due_ts||0)});
  if(!L.length){box.innerHTML='<div class="empty">مفيش إشعارات لسه</div>';return}
  var seenSet={};
  var rs=null;
@@ -789,7 +789,9 @@ async function clearNotes(){
  }
  await loadNotes();
  if((NOTES||[]).length){toast('المسح متمش'+(msg?' · '+String(msg).slice(0,70):''),'err',8000);return}
- NOTES=[];UNSEEN=0;LOCITEMS.forEach(function(x){x.seen=1});saveItems();paintBell();
+ NOTES=[];UNSEEN=0;LOCITEMS=[];saveItems();
+ try{restKeys();localStorage.removeItem(ITEMSKEY)}catch(e){}
+ paintBell();
  if($('notiBody'))$('notiBody').innerHTML='<div class="empty">مفيش إشعارات لسه</div>';
  toast('اتمسحت الإشعارات','ok');
 }
@@ -1285,7 +1287,7 @@ function locSetNow(){
 }
 if($('locSet'))$('locSet').onclick=locSetNow;
 
-var BUILD='2026-12-24-i';
+var BUILD='2026-12-24-j';
 if($('verNow'))$('verNow').textContent=BUILD;
 if($('verBtn'))$('verBtn').onclick=async function(){
  var b=this;if(b.disabled)return;
