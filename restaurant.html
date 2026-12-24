@@ -601,7 +601,7 @@ function capFace(rid,nm){
    if(!ph||typeof ph!=='string'||ph.length<16)return;
    var img=new Image();
    img.className='cpA';img.alt=nm;
-   img.onload=function(){var h=$('cpA');if(!h)return;h.replaceWith(img)};
+   img.onload=function(){var h=$('cpA');if(!h||h.getAttribute('data-r')!==String(rid))return;h.replaceWith(img)};
    img.src=ph;
   },function(){});
  }catch(e){}
@@ -611,7 +611,7 @@ function capPopup(name,rid){
  if(!nm)return;
  var d=$('capPop');
  if(!d){d=document.createElement('div');d.id='capPop';d.className='capPop';document.body.appendChild(d)}
- d.innerHTML='<button class="cpX" type="button" aria-label="قفل">✕</button><div class="cpA" id="cpA">'+esc(capInitial(nm))+'</div><div class="cpT"><b>'+esc(nm)+' جاي يستلم الأوردر</b><span>جاهز للاستلام من المطعم</span></div>';
+ d.innerHTML='<button class="cpX" type="button" aria-label="قفل">✕</button><div class="cpA" id="cpA" data-r="'+rid+'">'+esc(capInitial(nm))+'</div><div class="cpT"><b>'+esc(nm)+' جاي يستلم الأوردر</b><span>جاهز للاستلام من المطعم</span></div>';
  d.classList.add('on');
  var x=d.querySelector('.cpX');if(x)x.onclick=function(){capHide()};
  try{capFace(rid,nm)}catch(e){}
