@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-24-l -->
+<!-- TYBU-2026-12-24-m -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#111827">
 <script>(function(){function ap(){try{var m=localStorage.getItem('tayar_theme')||'auto';if(m==='auto')document.documentElement.removeAttribute('data-t');else document.documentElement.setAttribute('data-t',m)}catch(e){}}ap();document.addEventListener('DOMContentLoaded',ap);setTimeout(ap,600);})()</script>
 <link rel="apple-touch-icon" href="icon-192.png">
+<script src="./vendor/qrcode.js?v=qr1"></script>
 <script src="./supabase.js?v=2026-12-12-b"></script>
 <script src="tayar-auth.js?v=2026-12-12-b" data-role="sa"></script>
 <style>
@@ -1109,7 +1110,7 @@ function renderOf(){
    planBadge(o.plan,o.days_left)+'</div>'+
    '<div class="sub">👤 صاحب المكتب: '+esc(o.owner_name||'بدون اسم')+' · <span dir="ltr">'+esc(phOf(o.owner_email))+'</span></div>'+
    '<div class="sub">🧑‍🔧 كباتن '+nn(o.captains)+' من '+nn(o.max_captains)+' · 📦 النهاردة '+nn(o.orders_today)+' · 💰 صافي '+n(nn(o.net_today))+' ج · ٧ أيام '+nn(o.orders_7d)+' أوردر</div>'+
-   '<div class="mini"><button class="b" data-det="'+esc(o.id)+'">إدارة</button><button data-edit="'+esc(o.id)+'">تعديل</button>'+(o.kind==='restaurant'?'<button data-loc="'+esc(o.id)+'">مكان المطعم</button>':'')+'</div></div>'}).join('')
+   '<div class="mini"><button class="b" data-det="'+esc(o.id)+'">إدارة</button><button data-edit="'+esc(o.id)+'">تعديل</button>'+(o.kind==='restaurant'?'<button data-loc="'+esc(o.id)+'">مكان المطعم</button><button data-qr="'+esc(o.id)+'" data-qn="'+esc(o.name)+'">QR المطعم</button>':'')+'</div></div>'}).join('')
   :empty('🏪',qOf?'مفيش نتايج للبحث':'لسه مفيش مكاتب ولا مطاعم',qOf?'جرّب كلمة تانية':'اضغط ＋ مكتب جديد أو ＋ مطعم جديد');
 }
 
@@ -2632,5 +2633,90 @@ TN.audience=function(){return {role:'platform_admin'}};
 })();
 </script>
 <script src="push-register.js?v=roles"></script>
+<script>
+function qrCanvas(text,size){
+ if(typeof qrcode!=='function')return null;
+ var q=qrcode(0,'M');q.addData(text);q.make();
+ var n=q.getModuleCount(),pad=4,tot=n+pad*2,px=Math.max(2,Math.floor(size/tot));
+ var cv=document.createElement('canvas');cv.width=cv.height=tot*px;
+ var g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.fillStyle='#000';
+ for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))g.fillRect((c+pad)*px,(r+pad)*px,px,px);
+ return cv;
+}
+function qrPaint(link,size){
+ var box=document.getElementById('qrBox');if(!box)return;
+ box.innerHTML='';
+ if(!link){box.innerHTML='<div style="font-size:12.5px;color:var(--mu);text-align:center;line-height:1.8">مفيش رابط لسه.<br>دوس «QR جديد» عشان يتعمل رابط للمطعم ده.</div>';return}
+ var cv=qrCanvas(link,size||240);
+ if(cv)box.appendChild(cv);
+ else box.innerHTML='<div style="font-size:12.5px;color:var(--bad)">مكتبة الـQR مش محمّلة</div>';
+}
+function qrSheet(officeId,name){
+ var oldd=document.getElementById('qrSh');if(oldd)oldd.remove();
+ var d=document.createElement('div');d.id='qrSh';
+ d.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(20,10,4,.6);display:flex;align-items:center;justify-content:center;padding:18px';
+ d.innerHTML='<div style="background:var(--card);color:var(--tx);border:1px solid var(--br);border-radius:20px;padding:16px;max-width:380px;width:100%;max-height:90vh;overflow:auto">'+
+  '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:15px">دخول مباشر — '+esc(name||'المطعم')+'</b><button id="qrX" style="border:0;background:transparent;color:var(--mu);font:inherit;font-size:18px">✕</button></div>'+
+  '<div style="font-size:11.5px;color:var(--mu);margin-top:6px;line-height:1.8">أي حد في المطعم يعمل سكان للكود ده بيدخل على صفحة المطعم ويطلب على طول — من غير رقم ولا كلمة سر. بيفتح طلبات وبيشوف طلبات المطعم بس، ومش بيفتح الإعدادات.</div>'+
+  '<div id="qrBox" style="margin:12px auto;text-align:center;min-height:120px;display:flex;align-items:center;justify-content:center"></div>'+
+  '<div id="qrLink" dir="ltr" style="font-size:10.5px;color:var(--mu);word-break:break-all;text-align:center"></div>'+
+  '<div class="mini" style="margin-top:10px"><button class="p" id="qrPrint">🖨️ طباعة</button><button id="qrCopy">📋 انسخ الرابط</button></div>'+
+  '<div class="mini"><button class="r" id="qrNew">QR جديد (يلغي القديم)</button><button id="qrClose2">إغلاق</button></div>'+
+  '</div>';
+ document.body.appendChild(d);
+ function close(){try{d.remove()}catch(e){}}
+ d.onclick=function(e){if(e.target===d)close()};
+ document.getElementById('qrX').onclick=close;
+ document.getElementById('qrClose2').onclick=close;
+ function setData(res){
+  var link=(res&&res.link)||'';
+  qrPaint(link,240);
+  var lk=document.getElementById('qrLink');if(lk)lk.textContent=link||'—';
+  d.setAttribute('data-link',link);
+ }
+ document.getElementById('qrCopy').onclick=function(){
+  var link=d.getAttribute('data-link')||'';
+  if(!link){toast('مفيش رابط','err');return}
+  try{navigator.clipboard.writeText(link);toast('الرابط اتنسخ','ok')}catch(e){window.prompt('انسخ الرابط:',link)}
+ };
+ document.getElementById('qrPrint').onclick=function(){
+  var link=d.getAttribute('data-link')||'';
+  if(!link){toast('مفيش رابط','err');return}
+  var cv=qrCanvas(link,520);
+  var img=cv?cv.toDataURL('image/png'):'';
+  var w=window.open('','_blank');
+  if(!w){toast('المتصفح منع فتح نافذة الطباعة','err');return}
+  w.document.write('<html dir="rtl"><head><meta charset="utf-8"><title>QR — '+esc(name||'')+'</title></head>'+
+   '<body style="font-family:Tajawal,Arial;text-align:center;padding:24px">'+
+   '<h2 style="margin:0 0 4px">'+esc(name||'')+'</h2>'+
+   '<div style="font-size:13px;color:#555;margin-bottom:14px">سكان الكود واطلب من غير تسجيل</div>'+
+   '<img src="'+img+'" style="width:300px;height:300px">'+
+   '<div style="font-size:11px;color:#777;margin-top:10px;direction:ltr;word-break:break-all">'+esc(link)+'</div>'+
+   '</body></html>');
+  w.document.close();setTimeout(function(){try{w.focus();w.print()}catch(e){}},400);
+ };
+ document.getElementById('qrNew').onclick=async function(){
+  var ok=false;
+  try{ok=await TY.confirm({icon:'🔄',kind:'warn',title:'QR جديد؟',text:'الرابط القديم هيبقى مش شغال على طول، وأي موبايل داخل بيه هيتقفل. المطعم هيفضل شغال عادي.',ok:'اعمل QR جديد',cancel:'رجوع'})}catch(e){ok=window.confirm('تعمل QR جديد ويلغي القديم؟')}
+  if(!ok)return;
+  this.disabled=true;var sp=spinOn(this),r;
+  try{r=await sb.rpc('tayar_staff_rotate',{p_office:officeId})}finally{sp();this.disabled=false}
+  if(r&&r.error){toast(r.error.message,'err');return}
+  setData(r&&r.data);
+  toast('اتعمل QR جديد ✅','ok');
+ };
+ setData(null);
+ sb.rpc('tayar_staff_link',{p_office:officeId}).then(function(r){
+  if(r&&r.error){toast(r.error.message,'err');return}
+  setData(r&&r.data);
+ },function(){toast('السيرفر مردش','err')});
+}
+document.addEventListener('click',function(e){
+ var b=e.target&&e.target.closest?e.target.closest('[data-qr]'):null;
+ if(!b)return;
+ e.preventDefault();e.stopPropagation();
+ qrSheet(b.getAttribute('data-qr'),b.getAttribute('data-qn')||'');
+},true);
+</script>
 </body>
 </html>
