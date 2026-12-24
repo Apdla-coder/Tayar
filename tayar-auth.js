@@ -83,6 +83,7 @@
  }
  function checkRole(sess){
   if(!sess||kicked)return Promise.resolve(false);
+  if(sess.user&&sess.user.is_anonymous)return Promise.resolve(false);
   var now=Date.now();if(now-lastCheck<8000)return Promise.resolve(false);lastCheck=now;
   return roleOf(sess).then(function(got){
    if(!got)return false;
@@ -127,9 +128,12 @@
   return p;
  };
 
+ var STAFFK='';
+ try{STAFFK=(new URLSearchParams(location.search).get('k')||'')||(localStorage.getItem('tayar_staff_k')||'')}catch(e){STAFFK=''}
+ function staffWait(){return ROLE==='rest'&&!!STAFFK}
  try{
   client.auth.onAuthStateChange(function(ev,sess){
-   if(!sess){try{location.replace('login.html')}catch(e){}return}
+   if(!sess){if(staffWait())return;try{location.replace('login.html')}catch(e){}return}
    if(ev==='INITIAL_SESSION'||ev==='SIGNED_IN'||ev==='TOKEN_REFRESHED'||ev==='USER_UPDATED'){
     setTimeout(function(){checkRole(sess)},0);
    }
