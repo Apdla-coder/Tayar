@@ -943,6 +943,13 @@ async function loadAvail(){
  catch(e){r={error:{message:String((e&&e.message)||e)}}}
  if(!r||r.error||!r.data||!Array.isArray(r.data.orders))return false;
  var next=r.data.orders,known={};
+ try{
+  var mf=await sb.from('rest_offers').select('order_id,until_ts').eq('cap_id',S.uid).eq('state','open').gt('until_ts',Date.now());
+  if(mf&&!mf.error&&Array.isArray(mf.data)){
+   var om={};mf.data.forEach(function(f){om[String(f.order_id)]=+f.until_ts});
+   next=next.filter(function(x){return om[String(x.id)]>Date.now()}).map(function(x){x.__mine=1;x.__until=om[String(x.id)];return x});
+  }
+ }catch(e){}
  S.avail.forEach(function(x){known[String(x.id)]=1});
  var fresh=next.filter(function(x){return !known[String(x.id)]});
  fresh.forEach(function(x){var t=num(x.ts);if(t>1e12){var d=Date.now()-t;if(d>=0&&d<600000)RT.lat.push(d)}});
@@ -950,7 +957,7 @@ async function loadAvail(){
  if(fresh.length&&Date.now()-BOOT_TS>25000)queueReveal(fresh.map(function(x){return String(x.id)}));
  return true}
 
-function shownAvail(){return S.avail.filter(function(x){return !HIDE[String(x.id)]})}
+function shownAvail(){var now=Date.now();return S.avail.filter(function(x){return !HIDE[String(x.id)]&&(!x.__until||+x.__until>now)})}
 function queueReveal(ids){
  var q=[];
  (ids||[]).forEach(function(k){if(HIDE[k]||REVQ.indexOf(k)>=0)return;if(ALERTED[k]&&Date.now()-ALERTED[k]<60000)return;ALERTED[k]=Date.now();q.push(k)});
@@ -1309,7 +1316,12 @@ function take(rid,btn){
   var r=null;
   try{r=await Promise.race([sb.rpc('tayar_cap_accept',{p_id:rid}),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])}
   catch(e){r={error:{message:String((e&&e.message)||e)}}}
-  if(r&&r.error){toast('الاستلام ماحصلش: '+String(r.error.message||r.error),'err',6000);if(btn){btn.disabled=false;btn.textContent='استلم الأوردر'}return}
+  if(r&&r.error){
+   var em=String(r.error.message||r.error);
+   if(/مش عندك|مش موجود|already|تاني/i.test(em))em='خلص وقت العرض، الطلب راح لكابتن تاني';
+   toast('الاستلام ماحصلش: '+em,'err',6000);
+   try{loadAvail()}catch(e){}
+   if(btn){btn.disabled=false;btn.textContent='استلم الأوردر'}return}
   delete HIDE[String(rid)];
   S.avail=S.avail.filter(function(x){return x.id!==rid});renderAvail();
   toast('الطلب بقى معاك · استلمه من المطعم','ok',4000);
@@ -2039,6 +2051,14 @@ document.addEventListener('visibilitychange',function(){
  if(RT.state!=='متصل'){RT.tries=0;subscribe()}
 });
 var SWREG=null;
+setInterval(function(){
+ try{
+  if(!S.avail||!S.avail.length)return;
+  var now=Date.now(),had=S.avail.length;
+  S.avail=S.avail.filter(function(x){return !x.__until||+x.__until>now});
+  if(S.avail.length!==had){renderAvail()}
+ }catch(e){}
+},3000);
 function ubShow(id,on){var e=document.getElementById(id);if(e)e.classList[on?'add':'remove']('on')}
 try{
  if('serviceWorker' in navigator){
