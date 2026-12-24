@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-24-h -->
+<!-- TYBU-2026-12-24-k -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -525,7 +525,7 @@ label{font-size:12.5px;font-weight:700}
    <div style="display:flex;justify-content:space-between;gap:10px;margin-top:10px;font-size:12.5px"><span style="color:var(--mu)">مهلة كباتن المطعم قبل ما الطلب يفتح للكل</span><b style="color:var(--mu)">—</b></div>
    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-size:12.5px"><span style="color:var(--mu)">عمولة طيّار من قيمة التوصيل</span><span style="display:flex;align-items:center;gap:8px"><b id="commV">—</b><button id="commEdit" style="border:1px solid var(--pr);background:rgba(255,107,26,.1);color:var(--pr);border-radius:11px;padding:6px 10px;font:inherit;font-size:12px;font-weight:800">تعديل</button></span></div>
    <div style="display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:12.5px"><span style="color:var(--mu)">الكابتن بياخد من قيمة التوصيل</span><b id="capShareV">—</b></div>
-   <div style="font-size:11px;color:var(--mu);margin-top:8px">النسبة دي بتتطبق على كل أوردر جديد. الأوردرات اللي اتاخدت قبل كده بتفضل بنسبتها زي ما هي.</div>
+   <div style="font-size:11px;color:var(--mu);margin-top:8px">النسبة دي بتتطبق على كل طلب مطعم جديد. لو مكتب ليه نسبة مخصوصة، نسبته هي اللي بتتحسب. الطلبات اللي اتاخدت قبل كده بتفضل بنسبتها زي ما هي.</div>
   </div>
   <div id="linkList"></div>
 </div>
@@ -2166,10 +2166,12 @@ $('zAdd').onclick=async function(){
 };
 $('rReload').onclick=function(){loadRest()};
 var COMM=null;
+function commNum(d){if(d==null)return null;if(typeof d==='object'){var g=(d.comm_pct!=null?d.comm_pct:d.value);return (g!=null&&isFinite(+g))?+g:null}return isFinite(+d)?+d:null}
 async function loadComm(){
  var v=$('commV'),k=$('capShareV');if(!v)return;
  var r=await sb.rpc('tayar_comm_pct');
- if(r&&!r.error&&r.data!=null&&isFinite(+r.data)){COMM=+r.data;v.textContent=COMM+'%';k.textContent=(100-COMM)+'%';return}
+ var got=(r&&!r.error)?commNum(r.data):null;
+ if(got!=null){COMM=got;v.textContent=COMM+'%';k.textContent=(100-COMM)+'%';return}
  COMM=null;v.textContent='مش متاح';k.textContent='—';
 }
 if($('commEdit'))$('commEdit').onclick=async function(){
@@ -2181,9 +2183,11 @@ if($('commEdit'))$('commEdit').onclick=async function(){
  this.disabled=true;var sp=spinOn(this),r;
  try{r=await sb.rpc('tayar_admin_set_comm',{p_pct:pct})}finally{sp();this.disabled=false}
  if(r&&r.error){toast(r.error.message,'err');return}
- var got=(r&&r.data!=null&&isFinite(+r.data))?+r.data:pct;
- COMM=got;$('commV').textContent=got+'%';$('capShareV').textContent=(100-got)+'%';
- toast('العمولة بقت '+got+'% ✅');
+ await loadComm();
+ if(COMM==null){toast('الحفظ اتبعت بس مش قادر أقرا القيمة من السيرفر — اضغط تحديث','err',5200);return}
+ if(Math.abs(COMM-pct)>0.001){toast('القيمة على السيرفر لسه '+COMM+'% — الحفظ مامشيش، جرّب تاني','err',6200);return}
+ $('commV').textContent=COMM+'%';$('capShareV').textContent=(100-COMM)+'%';
+ toast('العمولة بقت '+COMM+'% ✅');
 };
 $('sReload').onclick=function(){loadSet()};
 var __saRT=null,__saDirty=false;
