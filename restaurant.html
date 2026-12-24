@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-24-a -->
+<!-- TYBU-2026-12-24-b -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -610,6 +610,55 @@ function needTick(){
  }
  return false;
 }
+
+(function(){
+ var TH=72,sy=0,pull=0,active=false,ind=null,busy=false;
+ function blocked(){try{return !!document.querySelector('.sh.on,.lg.on,.boot.on,dialog[open]')}catch(e){return false}}
+ function topY(){return (window.pageYOffset||document.documentElement.scrollTop||0)<=0}
+ function mk(){ if(ind)return ind;
+  ind=document.createElement('div');
+  ind.style.cssText='position:fixed;top:0;left:0;right:0;height:0;z-index:9998;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--card,#fff);color:var(--tx,#111);font:800 12.5px system-ui,Tahoma;transition:height .18s ease;border-bottom:1px solid var(--br,#e5e5e5)';
+  ind.textContent='اسحب للتحديث';
+  document.body.appendChild(ind);
+  return ind}
+ function doRefresh(){
+  if(busy)return;busy=true;
+  var d=mk();d.style.height='44px';d.textContent='بنحدّث…';
+  var fin=function(){busy=false;if(ind)ind.style.height='0px';try{if(navigator.vibrate)navigator.vibrate(18)}catch(e){}};
+  try{Promise.resolve(function(){return boot()}()).then(function(){setTimeout(fin,300)},function(){setTimeout(fin,300)})}catch(e){fin()}
+  setTimeout(function(){if(busy)fin()},9000)
+ }
+ window.addEventListener('touchstart',function(e){
+  if(busy||!topY()||blocked()||e.touches.length!==1)return;
+  sy=e.touches[0].clientY;active=true;pull=0;
+ },{passive:true});
+ window.addEventListener('touchmove',function(e){
+  if(!active||busy)return;
+  var dy=e.touches[0].clientY-sy;
+  if(dy<=0){if(pull){pull=0;if(ind)ind.style.height='0px'}return}
+  if(!topY()){active=false;if(ind)ind.style.height='0px';return}
+  pull=Math.min(TH*1.6,dy*0.55);
+  var d=mk();d.style.height=Math.round(pull)+'px';
+  d.textContent=pull>=TH?'سيب عشان يحدّث':'اسحب للتحديث';
+ },{passive:true});
+ window.addEventListener('touchend',function(){
+  if(!active)return;active=false;
+  if(pull>=TH)doRefresh(); else if(ind)ind.style.height='0px';
+  pull=0;
+ },{passive:true});
+})();
+(function(){
+ var CODE=20261242;
+ try{
+  if(!CODE)return;
+  var k='tayar_vping_'+CODE;
+  if(localStorage.getItem(k))return;
+  setTimeout(function(){
+   try{sb.rpc('tayar_app_version_ping',{p_code:CODE,p_name:'build '+CODE}).then(function(r){if(r&&!r.error){try{localStorage.setItem(k,'1')}catch(e){}}},function(){})}catch(e){}
+  },5000);
+ }catch(e){}
+})();
+
 async function boot(){
  $('boot').classList.add('on');
  var s=null;try{var r=await sb.auth.getSession();s=r&&r.data&&r.data.session}catch(e){}

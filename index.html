@@ -896,6 +896,16 @@ function tone(f,t0,d,v){var o=AC.createOscillator(),g=AC.createGain(),s=AC.curre
 function alertNew(){if(window.tayarQuiet&&window.tayarQuiet())return;try{navigator.vibrate([400,140,400,140,400])}catch(e){}
  try{if(SND!==false){unlock();if(AC&&AC.state==='running'){tone(880,0,.3,.9);tone(1175,.32,.3,.9)}}}catch(e){}}
 
+(function(){
+ var CODE=20261242;
+ try{
+  var k='tayar_vping_'+CODE;
+  if(localStorage.getItem(k))return;
+  setTimeout(function(){
+   try{sb.rpc('tayar_app_version_ping',{p_code:CODE,p_name:'build '+CODE}).then(function(r){if(r&&!r.error){try{localStorage.setItem(k,'1')}catch(e){}}},function(){})}catch(e){}
+  },5000);
+ }catch(e){}
+})();
 async function boot(why){
  if(!S.uid)return false;
  try{sb.rpc('tayar_my_shift_autoclose').then(function(){},function(){})}catch(e){}
@@ -1572,7 +1582,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-23-d';
+var BUILD='TYBU-2026-12-24-b';
 var SND=localStorage.getItem('tayar_snd')!=='0';
 var NT=localStorage.getItem('tayar_nt')!=='0';
 function openSettings(){
