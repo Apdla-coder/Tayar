@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-25-a -->
+<!-- TYBU-2026-12-25-b -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -991,7 +991,9 @@ async function sendQuick(){
  var b=$('fGo');if(!b||b.disabled)return;
  if(!zone){toast('اختار المنطقة','err');return}
  b.disabled=true;var sp=TYBU.spin(b),res=null;
- try{res=STAFF?await sb.rpc('tayar_rest_create',{p_addr:'',p_phone:'',p_price:0,p_zone:zone,p_note:'',p_office:office&&office.id})
+ var zsel=null;for(var zi=0;zi<zones.length;zi++){if(zones[zi].name===zone){zsel=zones[zi];break}}
+ var useRest=!!(STAFF||(zsel&&zsel.src==='office'));
+ try{res=useRest?await sb.rpc('tayar_rest_create',{p_addr:'',p_phone:'',p_price:0,p_zone:zone,p_note:'',p_office:office&&office.id})
             :await sb.rpc('tayar_quick_create',{p_zone:zone,p_price:null,p_phone:'',p_count:1,p_office:office&&office.id})}catch(e){res={error:{message:'مفيش اتصال، جرّب تاني'}}}
  try{sp()}catch(e){}
  b.disabled=false;
