@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-24-m -->
+<!-- TYBU-2026-12-24-n -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -734,7 +734,8 @@ async function boot(){
   if(se.error){showLogin(se.error);return}
   STAFF=se.data;
   try{var r2=await sb.auth.getSession();s=r2&&r2.data&&r2.data.session}catch(e){}
- }else if(K&&s){
+  try{if(s&&s.user&&!s.user.is_anonymous){STAFF=null;try{localStorage.removeItem('tayar_staff_k')}catch(e){}}}catch(e){}
+ }else if(K&&s&&s.user&&s.user.is_anonymous){
   var se2=await staffEnter(K);
   if(se2&&!se2.error)STAFF=se2.data;
  }
