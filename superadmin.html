@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-21-174 -->
+<!-- TYBU-2026-12-24-h -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -1709,7 +1709,6 @@ $('fe_save').onclick=async function(){
  var p={phone:$('fe_ph').value.trim(),phone2:$('fe_ph2').value.trim(),addr:$('fe_ad').value.trim(),
         price:+$('fe_pr').value||0,fee:+$('fe_fe').value||0,comm:+$('fe_cm').value||0,
         note:$('fe_nt').value.trim(),cap:$('fe_cap').value};
- if(p.addr.length<5){toast('اكتب عنوان العميل','err');return}
  this.disabled=true;var sp=spinOn(this),r=null;
  try{r=await sb.rpc('tayar_admin_order_full_edit',{p_scope:FED.scope,p_id:FED.id,p_payload:p})}catch(e){r={error:{message:e.message}}}
  sp();this.disabled=false;
