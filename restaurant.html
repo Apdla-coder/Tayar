@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-24-z -->
+<!-- TYBU-2026-12-25-a -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -922,7 +922,7 @@ function applyOffice(){
 }
 
 async function loadZones(){
- var r=await sb.rpc('tayar_rest_zone_prices');
+ var r=await sb.rpc('tayar_rest_zone_prices',{p_office:(office&&office.id)||null});
  if(r.error||!r.data||!r.data.zones){
   try{if(r&&r.error)toast('أسعار المناطق: '+arMsg(r.error.message),'err',6000)}catch(e){}
   var r2=await sb.rpc('tayar_rest_zones');
@@ -952,14 +952,14 @@ function renderZoneBox(){
   var zn=b.getAttribute('data-zedit'),cur=b.getAttribute('data-zfee');
   var v=window.prompt('سعر التوصيل لمنطقة «'+zn+'» (ج)',cur);if(v==null)return;
   var f=+String(v).replace(',','.');if(!(f>0)){toast('اكتب سعر صح','err');return}
-  sb.rpc('tayar_rest_zone_set',{p_zone:zn,p_fee:f,p_active:true}).then(function(r){
+  sb.rpc('tayar_rest_zone_set',{p_zone:zn,p_fee:f,p_active:true,p_office:(office&&office.id)||null}).then(function(r){
    if(r&&r.error){toast(arMsg(r.error.message),'err');return}
    toast('السعر اتحدث','ok');loadZones().then(function(){try{renderZoneBox()}catch(e){}});
   },function(){toast('السيرفر مردش','err')});
  }});
  [].forEach.call(box.querySelectorAll('[data-zrst]'),function(b){b.onclick=function(){
   var zn=b.getAttribute('data-zrst');
-  sb.rpc('tayar_rest_zone_set',{p_zone:zn,p_fee:null,p_active:true}).then(function(r){
+  sb.rpc('tayar_rest_zone_set',{p_zone:zn,p_fee:null,p_active:true,p_office:(office&&office.id)||null}).then(function(r){
    if(r&&r.error){toast(arMsg(r.error.message),'err');return}
    toast('رجع لسعر طيّار العام','ok');loadZones().then(function(){try{renderZoneBox()}catch(e){}});
   },function(){toast('السيرفر مردش','err')});
@@ -969,7 +969,7 @@ function renderZoneBox(){
   if(nm.length<2){toast('اكتب اسم المنطقة','err');return}
   if(!(f>0)){toast('اكتب سعر صح','err');return}
   ab.disabled=true;
-  sb.rpc('tayar_rest_zone_set',{p_zone:nm,p_fee:f,p_active:true}).then(function(r){
+  sb.rpc('tayar_rest_zone_set',{p_zone:nm,p_fee:f,p_active:true,p_office:(office&&office.id)||null}).then(function(r){
    ab.disabled=false;
    if(r&&r.error){toast(arMsg(r.error.message),'err');return}
    $('zNewName').value='';$('zNewFee').value='';
