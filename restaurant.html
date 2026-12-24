@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-24-p -->
+<!-- TYBU-2026-12-24-r -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -354,8 +354,9 @@ header .nm{font-size:18.5px}
   <button class="btn s" id="oSave">حفظ بيانات المطعم</button>
  </div>
  <div class="card">
-  <b style="font-size:14.5px">سعر التوصيل</b>
-  <div class="note" style="text-align:right;margin-top:5px">بيتحدد من إدارة طيّار بنها حسب المنطقة. لو محتاج تغييره كلّمنا.</div>
+  <b style="font-size:14.5px">أسعار التوصيل</b>
+  <div class="note" style="text-align:right;margin-top:5px">سعر كل منطقة عند مطعمك. اللي مكتوب عليه «سعرك العام» بياخد سعر طيّار، واللي «سعر المطعم» سعرك انت.</div>
+  <div id="zoneBox" style="margin-top:10px"></div>
  </div>
  <div class="card">
   <b style="font-size:14.5px">مكان المطعم</b>
@@ -917,10 +918,59 @@ function applyOffice(){
 }
 
 async function loadZones(){
- var r=await sb.rpc('tayar_rest_zones');
- if(r.error||!r.data){zones=[]}else{zones=r.data||[]}
+ var r=await sb.rpc('tayar_rest_zone_prices');
+ if(r.error||!r.data||!r.data.zones){
+  var r2=await sb.rpc('tayar_rest_zones');
+  zones=(r2&&!r2.error&&r2.data)?r2.data:[];
+ }else{
+  zones=(r.data.zones||[]).filter(function(z){return z.own_active!==false}).map(function(z){
+   return {name:z.zone,fee:+z.fee,src:z.src,own_fee:z.own_fee,global_fee:z.global_fee};
+  });
+ }
  if(!zone&&zones.length)zone=zones[0].name;
  paintZones();
+ try{renderZoneBox()}catch(e){}
+}
+function renderZoneBox(){
+ var box=$('zoneBox');if(!box)return;
+ if(STAFF){box.innerHTML='<div class="note" style="text-align:right">أسعار التوصيل بتتظبط من صاحب المطعم.</div>';return}
+ box.innerHTML=zones.map(function(z){
+  var badge=z.src==='office'?'<span class="bdg ok">سعر المطعم</span>':'<span class="bdg">سعرك العام</span>';
+  return '<div class="kv" style="align-items:center;gap:8px"><span>'+esc(z.name)+' '+badge+'</span><b style="display:flex;align-items:center;gap:8px">'+n(z.fee)+' ج'+
+   '<button type="button" class="mini-b" data-zedit="'+esc(z.name)+'" data-zfee="'+n(z.fee)+'">تعديل</button>'+
+   (z.src==='office'?'<button type="button" class="mini-b" data-zrst="'+esc(z.name)+'">رجّع للعام</button>':'')+
+   '</b></div>';
+ }).join('')+
+ '<div style="display:flex;gap:6px;margin-top:10px"><input id="zNewName" placeholder="منطقة جديدة" style="flex:2"><input id="zNewFee" type="number" inputmode="decimal" placeholder="السعر" style="flex:1"><button type="button" class="btn s" id="zAdd" style="margin:0;width:auto;padding:10px 14px">إضافة</button></div>'+
+ '<div class="note" style="text-align:right;margin-top:8px">السعر ده بيطبّق على الطلبات الجديدة بس. العمولة بتتحدد من إدارة طيّار ومش بتتأثر بأي حاجة هنا.</div>';
+ [].forEach.call(box.querySelectorAll('[data-zedit]'),function(b){b.onclick=function(){
+  var zn=b.getAttribute('data-zedit'),cur=b.getAttribute('data-zfee');
+  var v=window.prompt('سعر التوصيل لمنطقة «'+zn+'» (ج)',cur);if(v==null)return;
+  var f=+String(v).replace(',','.');if(!(f>0)){toast('اكتب سعر صح','err');return}
+  sb.rpc('tayar_rest_zone_set',{p_zone:zn,p_fee:f,p_active:true}).then(function(r){
+   if(r&&r.error){toast(arMsg(r.error.message),'err');return}
+   toast('السعر اتحدث','ok');loadZones();
+  },function(){toast('السيرفر مردش','err')});
+ }});
+ [].forEach.call(box.querySelectorAll('[data-zrst]'),function(b){b.onclick=function(){
+  var zn=b.getAttribute('data-zrst');
+  sb.rpc('tayar_rest_zone_set',{p_zone:zn,p_fee:null,p_active:true}).then(function(r){
+   if(r&&r.error){toast(arMsg(r.error.message),'err');return}
+   toast('رجع لسعر طيّار العام','ok');loadZones();
+  },function(){toast('السيرفر مردش','err')});
+ }});
+ var ab=$('zAdd');if(ab)ab.onclick=function(){
+  var nm=($('zNewName').value||'').trim(),f=+($('zNewFee').value||0);
+  if(nm.length<2){toast('اكتب اسم المنطقة','err');return}
+  if(!(f>0)){toast('اكتب سعر صح','err');return}
+  ab.disabled=true;
+  sb.rpc('tayar_rest_zone_set',{p_zone:nm,p_fee:f,p_active:true}).then(function(r){
+   ab.disabled=false;
+   if(r&&r.error){toast(arMsg(r.error.message),'err');return}
+   $('zNewName').value='';$('zNewFee').value='';
+   toast('المنطقة اتضافت','ok');loadZones();
+  },function(){ab.disabled=false;toast('السيرفر مردش','err')});
+ };
 }
 function paintZones(){
  var box=$('zoneChips');
