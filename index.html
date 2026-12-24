@@ -2237,7 +2237,7 @@ function ofvReject(rid,btn){
   try{await boot('after-offer-reject')}catch(e){}
  }).catch(function(){})
 }
-function ofvOffer(x){return !!(x&&x.offer_cap&&x.offer_cap===S.uid&&!OFVDEC[String(x.id)]&&num(x.offer_until)>Date.now())}
+function ofvOffer(x){return !!(x&&((x.offer_cap&&x.offer_cap===S.uid)||x.__mine)&&!OFVDEC[String(x.id)]&&num(x.__until||x.offer_until)>Date.now())}
 function ofvAvail(){
  if(!S.uid||OFV.open)return false;
  for(var i=0;i<S.avail.length;i++){if(ofvOffer(S.avail[i]))return ofvShow(S.avail[i])}
@@ -2254,6 +2254,16 @@ function ofvCheck(){
   if(!row){
    try{var q=await Promise.race([sb.from('rest_orders').select('*').eq('offer_cap',S.uid).gt('offer_until',Date.now()).limit(1),new Promise(function(res){setTimeout(function(){res({error:{message:'timeout'}})},12000)})]);
     if(q&&!q.error&&Array.isArray(q.data)&&q.data[0]&&!OFVDEC[String(q.data[0].id)])row=q.data[0]}catch(e){}
+   if(!row){
+    try{
+     var m=await sb.from('rest_offers').select('order_id,until_ts').eq('cap_id',S.uid).eq('state','open').gt('until_ts',Date.now()).limit(1);
+     if(m&&!m.error&&Array.isArray(m.data)&&m.data[0]&&!OFVDEC[String(m.data[0].order_id)]){
+      var q2=await sb.from('rest_orders').select('*').eq('id',m.data[0].order_id).limit(1);
+      var r2=(q2&&!q2.error&&q2.data&&q2.data[0])||null;
+      if(r2){r2.__mine=1;r2.__until=m.data[0].until_ts;row=r2}
+     }
+    }catch(e){}
+   }
   }
   if(row)return ofvShow(row);
   return false
@@ -2330,7 +2340,21 @@ function addBtnMode(){
   rtPatch=function(p){
    try{
     var row=(p&&p.new)||{},t=p&&p.table;
-    if(t==='rest_orders'&&MODE!=='indep'&&ofvOffer(row)&&!OFV.open)ofvShow(row);
+    if(t==='rest_orders'&&MODE!=='indep'&&!OFV.open){
+     if(ofvOffer(row))ofvShow(row);
+     else if(row&&row.status==='new'){
+      (function(rid){
+       try{sb.rpc('tayar_cap_has_offer',{p_order:rid}).then(function(rr){
+        if(rr&&!rr.error&&rr.data===true&&!OFV.open){
+         sb.from('rest_orders').select('*').eq('id',rid).limit(1).then(function(g){
+          var x=(g&&!g.error&&g.data&&g.data[0])||null;
+          if(x){x.__mine=1;x.__until=Date.now()+60000;if(ofvOffer(x))ofvShow(x)}
+         },function(){});
+        }
+       },function(){})}catch(e){}
+      })(row.id);
+     }
+    }
    }catch(e){}
    return _rt(p)
   };
