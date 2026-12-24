@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-24-k -->
+<!-- TYBU-2026-12-24-l -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -287,6 +287,7 @@ label{font-size:12.5px;font-weight:700}
 <div id="vAcc" hidden>
   <div class="search"><input id="qAcc2" placeholder="دوّر بالاسم أو الرقم"><button class="btn" style="margin:0;width:auto;padding:12px 16px;font-size:14px" id="newAcc">＋</button></div>
   <div class="seg" id="accSeg"><button data-a="all" class="on">الكل</button><button data-a="cap">كباتن</button><button data-a="of">مكاتب</button></div>
+  <div class="seg" id="accShift"><button data-s="all" class="on">كل الشيفتات</button><button data-s="on">فاتح شيفت</button><button data-s="off">مقفول</button></div>
   <div class="seg" id="accDays"><button data-d="1">النهاردة</button><button data-d="7" class="on">٧ أيام</button><button data-d="30">٣٠ يوم</button></div>
   <div class="kpi2" id="accKpi"></div>
   <div id="accList"></div>
@@ -988,6 +989,10 @@ var qCapT=null;if($('qCap'))$('qCap').oninput=function(){var v=this.value;clearT
 $('capClose').onclick=function(){$('shCap').classList.remove('on')};
 if($('accSeg'))$('accSeg').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-a]');var a=bt&&bt.dataset.a;if(!a)return;ACCSEG=a;
  [].forEach.call(this.children,function(b){b.classList.toggle('on',b.dataset.a===a)});renderAcc()};
+if($('accShift'))$('accShift').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-s]');var sv=bt&&bt.dataset.s;if(!sv)return;ACCSHIFT=sv;
+ try{localStorage.setItem('tayar_acc_shift',sv)}catch(_){}
+ [].forEach.call(this.children,function(b){b.classList.toggle('on',b.dataset.s===sv)});renderAcc()};
+try{var _accSh=localStorage.getItem('tayar_acc_shift');if(_accSh&&$('accShift')){ACCSHIFT=_accSh;[].forEach.call($('accShift').children,function(b){b.classList.toggle('on',b.dataset.s===_accSh)})}}catch(_){}
 if($('accDays'))$('accDays').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-d]');var d=bt&&bt.dataset.d;if(!d||+d===ACCDAYS)return;ACCDAYS=+d;ACC_TS=0;
  [].forEach.call(this.children,function(b){b.classList.toggle('on',+b.dataset.d===ACCDAYS)});refreshAcc()};
 document.addEventListener('click',function(ev){
@@ -1109,7 +1114,7 @@ function renderOf(){
 }
 
 /* ---------------- الحسابات ---------------- */
-var ACCDAYS=7,ACCSEG='all',STM={},ACCSE='';
+var ACCDAYS=7,ACCSEG='all',STM={},ACCSE='',ACCSHIFT='all',SHIFTM={},SHIFTSE='';
 var OFPLAN='all',ORDVIEW='all',STVIEW='cap';
 var ARD={1:'النهاردة',7:'آخر ٧ أيام',30:'آخر ٣٠ يوم'};
 function accPer(){return ARD[ACCDAYS]||('آخر '+ACCDAYS+' يوم')}
@@ -1138,17 +1143,26 @@ async function refreshAcc(){
  ACC_TS=Date.now();
  try{
   await loadKinds();
-  var res=await Promise.all([api('accounts',{q:qAcc}),sb.rpc('tayar_admin_settle',{p_days:ACCDAYS})]);
+  var res=await Promise.all([api('accounts',{q:qAcc}),sb.rpc('tayar_admin_settle',{p_days:ACCDAYS}),sb.rpc('tayar_admin_shift_states')]);
   ACC=res[0].accounts||[];
-  STM={};
+  STM={};SHIFTM={};SHIFTSE='';
   ACCSE=((res[1]&&res[1].error)?String((res[1].error&&(res[1].error.message||res[1].error))||'مش راجع'):'');
+  if(res[2]&&res[2].error){SHIFTSE=String((res[2].error&&(res[2].error.message||res[2].error))||'مش راجع')}
+  else if(res[2]&&res[2].data&&Array.isArray(res[2].data.captains)){(res[2].data.captains||[]).forEach(function(c){if(c&&c.user_id)SHIFTM[c.user_id]=+c.start_ts||1})}
   if(!ACCSE&&res[1]&&res[1].data&&Array.isArray(res[1].data.captains))res[1].data.captains.forEach(function(c){if(c.user_id)STM[c.user_id]=c});
   ERR.acc='';
   renderAcc();
  }catch(e){ERR.acc=arMsg(e);fail(e);if(!ACC.length)renderAcc()}
 }
+function accShiftLine(a){
+ if(SHIFTSE)return '<div class="sub" style="color:var(--bad)">حالة الشيفت مش راجعة من السيرفر</div>';
+ var t0=SHIFTM[a.user_id];
+ if(t0)return '<div class="sub" style="color:var(--ok)">🟢 فاتح شيفت'+(+t0>1?(' من '+dtm(+t0)):'')+'</div>';
+ return '<div class="sub">⚪ مقفول — مش فاتح شيفت دلوقتي</div>';
+}
 function accCapCard(a,st,noRow){
  var comm=nn(st.comm),due=accDue(st),cleared=Math.max(0,comm-due);
+ var shB=SHIFTSE?'<span class="badge warn">شيفت؟</span>':(SHIFTM[a.user_id]?'<span class="badge ok">فاتح شيفت</span>':'<span class="badge">مقفول</span>');
  var nm=a.name||st.name||'كابتن',ords=nn(st.orders),done=nn(st.done),fee=nn(st.fee)||nn(st.gmv);
  var late=(st.timed?Math.round(nn(st.late)*100/(+st.timed||1))+'%':'—');
  var pay='';
@@ -1159,8 +1173,9 @@ function accCapCard(a,st,noRow){
    '<div class="leg"><span>اتصفّى <b>'+n(cleared)+' ج</b></span><span>عمولة الفترة <b>'+n(comm)+' ج</b></span></div></div>'}
  return '<div class="o acc" data-set="'+esc(a.user_id)+'" style="cursor:pointer"><div class="r1"><div class="hd">'+accAv(a)+'<div>'+
   '<div class="ad">'+esc(nm)+'</div><div class="sub" dir="ltr" style="text-align:right">'+esc(phOf(a.email))+'</div></div></div>'+
-  ((a.banned?'<span class="badge warn">موقوف</span>':(noRow?'<span class="badge">مفيش نشاط</span>':(due>0?'<span class="badge warn">مستحق</span>':'<span class="badge ok">متصفّي</span>')))+(isNewAcc(a)?'<span class="badge pr">جديد</span>':''))+'</div>'+
+  shB+((a.banned?'<span class="badge warn">موقوف</span>':(noRow?'<span class="badge">مفيش نشاط</span>':(due>0?'<span class="badge warn">مستحق</span>':'<span class="badge ok">متصفّي</span>')))+(isNewAcc(a)?'<span class="badge pr">جديد</span>':''))+'</div>'+
   pay+
+  accShiftLine(a)+
   '<div class="grid4">'+
    '<div><div class="t">أوردرات</div><div class="v">'+ords+'</div></div>'+
    '<div><div class="t">اتسلّم</div><div class="v">'+done+'</div></div>'+
@@ -1184,13 +1199,15 @@ function renderAcc(){
  try{if(ACC&&ACC.length)accFresh()}catch(e){}
  if(ERR.acc&&!ACC.length){if($('accKpi'))$('accKpi').innerHTML='';$('accList').innerHTML=errBox(ERR.acc,'acc');return}
  var L=ACC.filter(function(a){if(ACCSEG==='cap')return isCapAcc(a)||isNewAcc(a);if(ACCSEG==='of')return !isCapAcc(a);return true});
+ if(ACCSHIFT!=='all'&&!SHIFTSE)L=L.filter(function(a){if(!isCapAcc(a))return false;var on=!!SHIFTM[a.user_id];return ACCSHIFT==='on'?on:!on});
  var qA=String(qAcc||'').trim().toLowerCase();
  if(qA)L=L.filter(function(a){var hay=(String(a.name||'')+' '+String(a.email||'')+' '+((a.offices||[]).map(function(x){return x.name||''}).join(' '))).toLowerCase();return hay.indexOf(qA)>-1});
  L.sort(function(x,y){return (isNewAcc(y)?1:0)-(isNewAcc(x)?1:0)});
  var totFee=0,totDue=0,nCap=0;
  Object.keys(STM).forEach(function(k){var c=STM[k];totFee+=(nn(c.fee)||nn(c.gmv));totDue+=accDue(c);nCap++});
  if($('accKpi'))$('accKpi').innerHTML='<div class="st hl"><span>محصّل '+accPer()+'</span><b>'+(totFee?n(totFee)+' ج':'—')+'</b><em>'+nCap+' كابتن</em></div>'+
-  '<div class="st"><span>عمولة مستحقة</span><b>'+n(totDue)+' ج</b><em>'+(ACCSE?'أرقام التصفية مش راجعة دلوقتي':'لسه ما اتصفّتش')+'</em></div>';
+  '<div class="st"><span>عمولة مستحقة</span><b>'+n(totDue)+' ج</b><em>'+(ACCSE?'أرقام التصفية مش راجعة دلوقتي':'لسه ما اتصفّتش')+'</em></div>'+
+  '<div class="st"><span>فاتحين شيفت دلوقتي</span><b>'+(SHIFTSE?'—':Object.keys(SHIFTM).length)+'</b><em>'+(SHIFTSE?'حالة الشيفت مش راجعة':'من '+nCap+' كابتن')+'</em></div>';
  $('accList').innerHTML=L.length?L.map(function(a){var st=STM[a.user_id];if(st)return accCapCard(a,st);if(isCapAcc(a))return accCapCard(a,{user_id:a.user_id,name:a.name,orders:0,done:0,comm:0,paid:0,due:0},1);return accOfCard(a)}).join('')
   :empty('👥',qAcc?'مفيش نتايج للبحث':(ACCSEG==='cap'?'مفيش كباتن في الفلتر ده':(ACCSEG==='of'?'مفيش مكاتب في الفلتر ده':'مفيش حسابات')),qAcc?'جرّب كلمة تانية أو امسح البحث':(ACCSEG==='all'?'':'دوس «الكل» تشوف الكل'));
 }
