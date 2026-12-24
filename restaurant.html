@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-23-d -->
+<!-- TYBU-2026-12-24-a -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -1051,8 +1051,33 @@ $('notiX').onclick=function(){$('shNoti').classList.remove('on')};
 
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}}
 function pushState(t){var e=$('pushSub');if(e)e.textContent=t}
+function isNativeApp(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
+function pnPlugin(){try{var C=window.Capacitor;return (C&&C.Plugins&&C.Plugins.PushNotifications)||null}catch(e){return null}}
+function nsPlugin(){try{var C=window.Capacitor;return (C&&C.Plugins&&C.Plugins.NativeSettings)||null}catch(e){return null}}
+function openAppNotifSettings(){
+ var NS=nsPlugin();
+ try{if(NS&&NS.openAndroid){NS.openAndroid({option:'app_notification'});return true}}catch(e){}
+ try{if(window.TayarNative&&window.TayarNative.notifSettings){window.TayarNative.notifSettings();return true}}catch(e){}
+ toast('افتح إعدادات الموبايل ثم التطبيقات ثم طيّار ثم الإشعارات','warn',7000);
+ return false;
+}
+async function nativeState(){
+ var PN=pnPlugin();
+ if(!PN)return 'noplugin';
+ try{var p=await PN.checkPermissions();return (p&&p.receive)||'prompt'}catch(e){return 'prompt'}
+}
+async function nativeRequest(){
+ var PN=pnPlugin();
+ if(!PN)return 'noplugin';
+ try{
+  var p=await PN.requestPermissions();
+  var st=(p&&p.receive)||'denied';
+  if(st==='granted'){try{await PN.register()}catch(e){}}
+  return st;
+ }catch(e){return 'error'}
+}
 function b64u8(s){var b=atob(String(s).replace(/-/g,'+').replace(/_/g,'/'));var a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
-async function pushRegister(){
+async function webPushRegister(){
  try{
   if(!('serviceWorker' in navigator)||!('PushManager' in window)||typeof Notification==='undefined')return 'no'
   if(Notification.permission==='denied')return 'denied'
@@ -1069,17 +1094,51 @@ async function pushRegister(){
   return 'ok'
  }catch(e){return 'err'}
 }
+function nativePaint(st){
+ var b=$('pushOn');
+ if(st==='granted'){
+  pushState('الإشعارات مسموحة ✓ — بتوصلك حتى لو التطبيق مقفول');
+  if(b){b.textContent='فتح إعدادات الإشعارات';b.disabled=false;b.style.display=''}
+ }else if(st==='denied'){
+  pushState('الإشعارات مرفوضة — افتحها من إعدادات الموبايل');
+  if(b){b.textContent='فتح إعدادات الإشعارات';b.disabled=false;b.style.display=''}
+ }else if(st==='noplugin'){
+  pushState('إشعارات الموبايل مش متاحة في النسخة دي من التطبيق');
+  if(b)b.style.display='none';
+ }else{
+  pushState('لسه مش مسموح — دوس «اسمح بالإشعارات»');
+  if(b){b.textContent='اسمح بالإشعارات';b.disabled=false;b.style.display=''}
+ }
+}
 function pushCheck(){
+ if(isNativeApp()){
+  nativeState().then(function(st){nativePaint(st)},function(){});
+  return;
+ }
  try{
   if(!('serviceWorker' in navigator)||!('PushManager' in window)||typeof Notification==='undefined'){pushState('الإشعارات دي بتشتغل من المتصفح بس، مش من التطبيق');return}
-  if(Notification.permission==='granted'){pushState('الإشعارات شغالة على الجهاز ده ✓');pushRegister().then(function(r){if(r==='ok')pushState('الإشعارات شغالة على الجهاز ده ✓')},function(){})}
+  if(Notification.permission==='granted'){pushState('الإشعارات شغالة على الجهاز ده ✓');webPushRegister().then(function(r){if(r==='ok')pushState('الإشعارات شغالة على الجهاز ده ✓')},function(){})}
   else if(Notification.permission==='denied'){pushState('الإشعارات مرفوضة — افتحها من إعدادات الموبايل')}
   else{pushState('عشان يوصلك إشعار على الموبايل حتى لو الصفحة مقفولة.')}
  }catch(e){}
 }
 if($('pushOn'))$('pushOn').onclick=function(){
- var b=this;b.disabled=true;b.textContent='بنشغّل…';
- pushRegister().then(function(r){
+ var b=this;
+ if(isNativeApp()){
+  nativeState().then(function(st){
+   if(st==='granted'||st==='denied'){openAppNotifSettings();return}
+   b.disabled=true;b.textContent='بنجهز…';
+   nativeRequest().then(function(s2){
+    b.disabled=false;
+    if(s2==='granted'){nativePaint('granted');toast('تم تشغيل الإشعارات ✓','ok',3000)}
+    else if(s2==='denied'){nativePaint('denied');toast('الإشعارات مرفوضة','err',6000)}
+    else{nativePaint(s2);toast('مش قادر أشغّل الإشعارات','err',6000)}
+   });
+  });
+  return;
+ }
+ b.disabled=true;b.textContent='بنشغّل…';
+ webPushRegister().then(function(r){
   b.disabled=false;b.textContent='شغّل الإشعارات';
   if(r==='ok'){pushState('الإشعارات شغالة على الجهاز ده ✓');toast('تم تشغيل الإشعارات ✓','ok',3000)}
   else if(r==='denied'){pushState('الإشعارات مقفولة — افتحها من إعدادات الموبايل');toast('الإشعارات مرفوضة','err',6000)}
@@ -1088,9 +1147,6 @@ if($('pushOn'))$('pushOn').onclick=function(){
   else{toast('مش قادر أشغّل الإشعارات','err',6000)}
  },function(){b.disabled=false;b.textContent='شغّل الإشعارات'});
 };
-pushCheck();
-
-
 function locPaint(d){
  var s=$('locSub'),a=$('locMap');
  if(!s)return;
