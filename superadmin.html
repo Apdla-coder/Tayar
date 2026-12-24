@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-24-p -->
+<!-- TYBU-2026-12-24-q -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -2285,19 +2285,31 @@ TN.audience=function(){return {role:'platform_admin'}};
 /* ==== طبقة اللايف + جرس سوبر أدمن ==== */
 (function(){
  var ITK='tayar_sa_items',OSNAP='tayar_sa_osnap',RSNAP='tayar_sa_rsnap';
- var IT=[];try{IT=JSON.parse(localStorage.getItem(ITK)||'[]')||[]}catch(e){IT=[]}
- function save(){try{localStorage.setItem(ITK,JSON.stringify(IT.slice(0,60)))}catch(e){}}
+ var IT=[];
+ try{localStorage.removeItem(ITK);localStorage.removeItem(OSNAP);localStorage.removeItem(RSNAP)}catch(e){}
+ function save(){}
+ var BELLSEEN='';
  function unread(){var n=0;IT.forEach(function(x){if(!x.seen)n++});return n}
  function badge(){var b=document.getElementById('ntN');if(!b)return;var n=unread();if(n>0){b.hidden=false;b.textContent=n>9?'9+':''+n}else{b.hidden=true;b.textContent='0'}}
- function push(o){
-  if(!o||!o.k)return;
-  /* لو نفس المفتاح لسه موجود ومحدش قراه، مانعلّقوش تاني بنفس الوقت */
-  var ex=null;for(var i=0;i<IT.length;i++){if(IT[i].k===o.k){ex=IT[i];break}}
-  if(ex&&!ex.seen)return;
-  IT=IT.filter(function(x){return x.k!==o.k});
-  IT.unshift(o);IT=IT.slice(0,60);save();badge();
-  try{if(unread()>0&&window.TN&&TN.recentLocal&&!TN.recentLocal()){}}catch(e){}
+ function push(o){}
+ async function loadBell(){
+  if(!me)return;
+  try{
+   var r=await sb.from('notifications')
+    .select('id,title,body,order_ref,created_ts,seen_ts,office_id')
+    .eq('user_id',me)
+    .order('created_ts',{ascending:false}).limit(40);
+   if(!r||r.error){BELLSEEN='مش قادر أقرا الإشعارات';return}
+   BELLSEEN='';
+   IT=(r.data||[]).map(function(x){
+    return {k:'n'+x.id,t:x.title||'',b:x.body||'',ts:x.created_ts?new Date(x.created_ts).getTime():Date.now(),
+            seen:!!x.seen_ts,ref:x.order_ref,tab:'ord'};
+   });
+   badge();
+   try{var sh=document.getElementById('shNt');if(sh&&sh.classList.contains('on'))paintList()}catch(e){}
+  }catch(e){BELLSEEN=String(e&&e.message||e)}
  }
+ window.__bellReload=loadBell;
  function tm(ts){try{var d=new Date(+ts||ts);var t=arTime(d);var same=d.toDateString()===new Date().toDateString();return same?t:d.toLocaleDateString('ar-EG',{day:'2-digit',month:'2-digit'})+' '+t}catch(e){return ''}}
  function money(v){try{return (+v||0).toLocaleString('ar-EG')}catch(e){return ''+v}}
  var STX={new:'مستني كابتن',assigned:'الكابتن استلم',picked:'في الطريق',done:'اتسلّم',cancelled:'ملغي'};
@@ -2353,15 +2365,21 @@ TN.audience=function(){return {role:'platform_admin'}};
     '<time style="font-size:11px;color:var(--mu);flex:none">'+tm(x.ts)+'</time></div>';
   }).join('');
  }
- function openSheet(){
+ async function openSheet(){
   paintList();
   document.getElementById('shNt').classList.add('on');
-  IT.forEach(function(x){x.seen=1});save();badge();
+  try{
+   await sb.from('notifications').update({seen_ts:new Date().toISOString()})
+    .eq('user_id',me).is('seen_ts',null);
+  }catch(e){}
+  await loadBell();
+  try{paintList()}catch(e){}
  }
  function closeSheet(){var e=document.getElementById('shNt');if(e)e.classList.remove('on')}
 
  /* تحديث الشاشة اللي قدامه على الحدث + تغذية الجرس */
  async function bellSync(){
+  try{await loadBell()}catch(e){}
   try{
    var a=await sb.from('rest_orders').select('id,status,price,addr,phone,office_name,cap_name,ts,assigned_ts,done_ts,cancelled_ts,edited_ts,cancel_reason').order('ts',{ascending:false}).limit(40);
    if(a&&!a.error)diffRest(a.data||[]);
@@ -2412,6 +2430,7 @@ TN.audience=function(){return {role:'platform_admin'}};
   var _rf=refresh;refresh=async function(){var x=await _rf.apply(this,arguments);try{diffAccounts(ACC)}catch(e){}return x};
  }catch(e){}
  badge();
+ try{loadBell()}catch(e){}
 })();
 </script>
 <div id="rrChip" style="display:none;position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:70;align-items:center;gap:8px;background:#ff6b1a;color:#fff;border:0;border-radius:999px;padding:11px 15px;font:800 13px Tajawal,sans-serif;box-shadow:0 10px 26px rgba(255,107,26,.4);cursor:pointer">
