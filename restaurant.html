@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-24-j -->
+<!-- TYBU-2026-12-24-m -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -387,7 +387,7 @@ var sb=window.TAYAR_SB;
 /* «مشغول» = معاه أوردر واحد بس. مفيش رقم بيتقرا من السيرفر، والقرار النهائي على السيرفر في tayar_cap_busy */
 
 var PH_DOMAIN='phone.tayar.app';
-var uid=null,office=null,zones=[],rows=[],zone='',tab='home',cur=null,flt='today',lastActive=-1,tmr=null,caps=[];
+var uid=null,office=null,zones=[],rows=[],zone='',tab='home',cur=null,flt='today',lastActive=-1,tmr=null,caps=[],STAFF=null;
 
 function $(i){return document.getElementById(i)}
 function n(v){return Math.round((+v||0)*100)/100}
@@ -692,9 +692,52 @@ function needTick(){
  }catch(e){}
 })();
 
+function staffKey(){
+ var k='';try{k=new URLSearchParams(location.search).get('k')||''}catch(e){}
+ if(k){try{localStorage.setItem('tayar_staff_k',k)}catch(e){}}
+ if(!k){try{k=localStorage.getItem('tayar_staff_k')||''}catch(e){}}
+ return k;
+}
+async function staffEnter(tok){
+ try{
+  var s=await sb.auth.getSession();
+  if(!(s&&s.data&&s.data.session)){
+   var an=await sb.auth.signInAnonymously();
+   if(an&&an.error)return {error:'دخول الستاف مش مفعّل على السيرفر — إدارة طيّار لازم تشغّله'};
+  }
+  var r=await sb.rpc('tayar_staff_enter',{p_token:tok});
+  if(r&&r.error)return {error:arMsg(r.error.message)};
+  return {data:r.data};
+ }catch(e){return {error:arMsg(e&&e.message||e)}}
+}
+function applyStaffMode(){
+ try{document.body.classList.add('staffmode')}catch(e){}
+ try{if($('ofSub'))$('ofSub').textContent='دخول ستاف · '+(office&&office.name?office.name:'')}catch(e){}
+ try{var tc=$('turnCard');if(tc){tc.hidden=true;var c1=tc.closest('.card');if(c1)c1.style.display='none'}}catch(e){}
+ try{var cp=$('caps');if(cp){var c2=cp.closest('.card');if(c2)c2.style.display='none'}}catch(e){}
+ try{
+  var src=$('setSrc');if(src){
+   [].forEach.call(src.querySelectorAll('.card'),function(cd){
+    var t=String(cd.textContent||'');
+    if(t.indexOf('بيانات المطعم')>-1||t.indexOf('مكان المطعم')>-1)cd.style.display='none';
+   });
+  }
+ }catch(e){}
+ try{if($('lo'))$('lo').textContent='تسجيل خروج من الستاف'}catch(e){}
+}
 async function boot(){
  $('boot').classList.add('on');
+ var K=staffKey();
  var s=null;try{var r=await sb.auth.getSession();s=r&&r.data&&r.data.session}catch(e){}
+ if(K&&!s){
+  var se=await staffEnter(K);
+  if(se.error){showLogin(se.error);return}
+  STAFF=se.data;
+  try{var r2=await sb.auth.getSession();s=r2&&r2.data&&r2.data.session}catch(e){}
+ }else if(K&&s){
+  var se2=await staffEnter(K);
+  if(se2&&!se2.error)STAFF=se2.data;
+ }
  if(!s){location.replace('login.html');return}
  uid=s.user.id;
  var ok=await loadOffice();
@@ -703,6 +746,7 @@ async function boot(){
  loadItems();
  showApp();
  applyOffice();
+ if(STAFF)applyStaffMode();
  await Promise.all([loadZones(),loadOrders(),loadCaps()]);
  renderAll();
  try{pushCheck()}catch(e){}
@@ -821,6 +865,11 @@ function blockedOffice(){
  if(b)b.onclick=function(){try{sb.auth.signOut()}catch(e){}location.replace('login.html')};
 }
 async function loadOffice(){
+ if(STAFF&&STAFF.office&&STAFF.office.id){
+  office=STAFF.office;
+  if(office.rest_mode==='quick'){showLogin();$('lm').innerHTML='<b>الحساب ده مطعم خارجي — طلب سريع بس.</b>';return false}
+  return true;
+ }
  var r=await sb.from('office_members').select('office_id,role,offices(id,name,kind,phone,addr,rest_code,rest_cut,rest_cut_type,rest_mode)').eq('user_id',uid).eq('status','active');
  if(r.error){showLogin('مش قادرين نجيب بيانات الحساب: '+r.error.message);return false}
  var list=(r.data||[]).filter(function(x){return x.role==='admin'&&x.offices&&x.offices.kind==='restaurant'});
@@ -873,11 +922,12 @@ async function sendQuick(){
  var b=$('fGo');if(!b||b.disabled)return;
  if(!zone){toast('اختار المنطقة','err');return}
  b.disabled=true;var sp=TYBU.spin(b),res=null;
- try{res=await sb.rpc('tayar_quick_create',{p_zone:zone,p_price:null,p_phone:'',p_count:1,p_office:office&&office.id})}catch(e){res={error:{message:'مفيش اتصال، جرّب تاني'}}}
+ try{res=STAFF?await sb.rpc('tayar_rest_create',{p_addr:'',p_phone:'',p_price:0,p_zone:zone,p_note:'',p_office:office&&office.id})
+            :await sb.rpc('tayar_quick_create',{p_zone:zone,p_price:null,p_phone:'',p_count:1,p_office:office&&office.id})}catch(e){res={error:{message:'مفيش اتصال، جرّب تاني'}}}
  try{sp()}catch(e){}
  b.disabled=false;
  if(res&&!res.error&&res.data&&res.data.ok!==false){
-  var ids=(res.data.ids||[]);toast('الطلب اتبعت'+(ids[0]?' · رقم '+ids[0]:''),'ok');
+  var ids=(res.data.ids||(res.data.id?[res.data.id]:[]));toast('الطلب اتبعت'+(ids[0]?' · رقم '+ids[0]:''),'ok');
   try{await poll()}catch(e){}
   try{$('shNew').classList.remove('on')}catch(e){}
   return;
@@ -1090,6 +1140,7 @@ async function createOrder(){
 
 function nextCap(){var e=caps.filter(function(c){return c.on_shift&&(c.busy||0)<1&&!c.off}).sort(function(a,b){return (a.last_offered||0)-(b.last_offered||0)});return e[0]||null}
 async function loadCaps(){
+ if(STAFF){caps=[];return}
  var r=await sb.rpc('tayar_rest_caps');
  if(r.error){toast('مش قادرين نحمّل الكباتن: '+r.error.message,'err');return}
  caps=r.data||[];paintCaps();
