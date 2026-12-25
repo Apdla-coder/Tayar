@@ -902,7 +902,7 @@ var VOC=null,VOCREQ=0;
 function loadVoice(){
  if(VOC||VOCREQ)return;VOCREQ=1;
  try{
-  fetch('assets/offer-voice.mp3?v=3').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(b){
+  fetch('assets/offer-voice.mp3?v=4').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(b){
    if(!AC){VOCREQ=0;return}
    var done=function(buf){VOC=buf};
    var p=AC.decodeAudioData(b,done,function(){VOCREQ=0});
