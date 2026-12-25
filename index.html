@@ -2181,6 +2181,7 @@ async function routeByRole(){
  var s=null;try{s=await sb.auth.getSession()}catch(e){}
  if(!s||!s.data||!s.data.session){try{location.replace('login.html');return}catch(e){}document.body.innerHTML='<div class="empty" style="margin:40px 16px">مش مسجل دخول على الجهاز ده · <a href="login.html">سجل دخول</a></div>';return}
  S.uid=s.data.session.user.id;
+ setTimeout(function(){try{if(window.ofvFromPush){var w=ofvWantOrder();if(w)ofvFromPush(w)}}catch(e){}},80);
  if(!/[?&#]home(=1)?(&|$)/.test((location.search||'')+'&'+(location.hash||''))){
   try{if(await routeByRole())return}catch(e){}
  }
@@ -2394,6 +2395,7 @@ function ofvCheck(){
      var r4=(q4&&!q4.error&&q4.data&&q4.data[0])||null;
      if(!r4)continue;
      r4.__mine=1;r4.__until=num(fr.until_ts);
+     if(ofvOffer(r4))return ofvShow(r4);
      if(ofvStaleShow(r4))return true;
     }
    }
@@ -2406,14 +2408,23 @@ function ofvNative(on){
  try{if(window.TayarNative&&window.TayarNative.fullscreen)window.TayarNative.fullscreen(on?1:0)}catch(e){}
 }
 function ofvWantOrder(){
- var id='';
+ var id='',ts=0;
+ try{ts=+localStorage.getItem('tayar_offer_want_ts')||0}catch(e){}
  try{if(window.TayarNative&&window.TayarNative.order)id=String(window.TayarNative.order()||'')}catch(e){}
- if(!id){try{var m=/[?&#]order=([^&#]+)/.exec((location.search||'')+'&'+(location.hash||''));if(m)id=decodeURIComponent(m[1])}catch(e){}}
  if(!id){try{id=String(window.TAYAR_ORDER||'')}catch(e){}}
- return String(id).replace(/[^0-9A-Za-z_-]/g,'');
+ if(!id){try{var m=/[?&#]order=([^&#]+)/.exec((location.search||'')+'&'+(location.hash||''));if(m)id=decodeURIComponent(m[1])}catch(e){}}
+ if(!id){try{id=String(localStorage.getItem('tayar_offer_want')||'')}catch(e){}}
+ id=String(id).replace(/[^0-9A-Za-z_-]/g,'');
+ if(id&&ts&&Date.now()-ts>180000){
+  try{localStorage.removeItem('tayar_offer_want');localStorage.removeItem('tayar_offer_want_ts')}catch(e){}
+  return ''
+ }
+ if(id){try{if(localStorage.getItem('tayar_offer_want')!==id){localStorage.setItem('tayar_offer_want',id);localStorage.setItem('tayar_offer_want_ts',String(Date.now()))}}catch(e){}}
+ return id
 }
 /* الأوردر اللي التطبيق لسه شايله من بوش أو لينك: بيتشال أول ما العرض يخلص عشان المحاولات المتكررة ميبقاش ليها حاجة تلاحقها */
 function ofvClearWant(){
+ try{localStorage.removeItem('tayar_offer_want');localStorage.removeItem('tayar_offer_want_ts')}catch(e){}
  try{if(window.TayarNative&&window.TayarNative.clearOrder)window.TayarNative.clearOrder()}catch(e){}
  try{window.TAYAR_ORDER=''}catch(e){}
  try{
@@ -2426,8 +2437,9 @@ function ofvClearWant(){
  }catch(e){}
 }
 function ofvFromPush(id){
- id=String(id||'');
+ id=String(id||'').replace(/[^0-9A-Za-z_-]/g,'');
  if(!id)return ofvCheck();
+ try{if(localStorage.getItem('tayar_offer_want')!==id){localStorage.setItem('tayar_offer_want',id);localStorage.setItem('tayar_offer_want_ts',String(Date.now()))}}catch(e){}
  if(OFV.open&&String(OFV.rid)===id)return true;
  var i;
  if(OFVDEC[String(id)])return false;
@@ -2444,6 +2456,7 @@ function ofvFromPush(id){
    var mv=await sb.from('rest_offers').select('until_ts').eq('order_id',num(id)).eq('cap_id',S.uid).limit(1);
    if(mv&&!mv.error&&mv.data&&mv.data[0]&&row){
     row.__mine=1;row.__until=num(mv.data[0].until_ts);
+    if(ofvOffer(row))return ofvShow(row);
     if(ofvStaleShow(row))return true;
    }
   }catch(e){}
@@ -2458,7 +2471,7 @@ function ofvFromPush(id){
     }
    }
   }catch(e){}
-  if(known){try{ofvClearWant()}catch(e){}}
+  if(known&&row&&String(row.status)!=='new'){try{ofvClearWant()}catch(e){}}
   return ofvCheck()
  })
 }
@@ -2487,6 +2500,7 @@ setTimeout(ofvFsiNotice,4000);setTimeout(ofvFsiNotice,9000);
    if(!S.uid||OFV.open)return;
    if(!S.shift||S.shift.end_ts)return;
    ofvCheck();
+   try{var w=ofvWantOrder();if(w)ofvFromPush(w)}catch(e){}
    try{sb.rpc('tayar_rest_tick').then(function(){},function(){})}catch(e){}
   }catch(e){}
  }
@@ -2527,7 +2541,7 @@ function addBtnMode(){
   var _boot=boot;
   boot=async function(why){
    var v=await _boot(why);
-   try{if(v){setTimeout(ofvCheck,300);setTimeout(ofvCheck,1500);setTimeout(ofvCheck,4000);setTimeout(ofvCheck,8000);addBtnMode();try{applyMode()}catch(e){};ofvKick()}}catch(e){}
+   try{if(v){setTimeout(ofvCheck,300);setTimeout(ofvCheck,1500);setTimeout(ofvCheck,4000);setTimeout(ofvCheck,8000);addBtnMode();try{applyMode()}catch(e){};ofvKick();[600,2000,5000,10000,16000].forEach(function(d){setTimeout(ofvKick,d)})}}catch(e){}
    return v
   };
  }catch(e){}
