@@ -2071,7 +2071,7 @@ function subscribe(){
    if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){
     rtSet(st==='CLOSED'?'مقفول':'مش متصل');
     startPoll();
-    if(RT.tries<20){var d=Math.min(30000,2000*Math.pow(2,Math.min(RT.tries,4)));RT.tries++;RTT=setTimeout(subscribe,d)}
+    if(RT.tries<20){var d=RT.tries===0?400:Math.min(30000,2000*Math.pow(2,Math.min(RT.tries,4)));RT.tries++;RTT=setTimeout(subscribe,d)}
    }
   })
  }catch(e){rtSet('مش متصل');startPoll()}
@@ -2494,29 +2494,40 @@ function keepAliveSync(){
 /* نبض العرض: كل ١٠ ثواني بنسأل السيرفر لو فيه عرض مفتوح ليّا، حتى لو الريل تايم ساكت */
 (function(){
  var LASTTICK=0,LASTSUB=0;
+ function rtAlive(){try{return !!(CH&&CH.state==='joined'&&RT.state==='متصل')}catch(e){return false}}
+ function rtHeal(force){
+  try{
+   if(!S.uid)return;
+   if(!force&&rtAlive())return;
+   if(Date.now()-LASTSUB<(force?1500:5000))return;
+   LASTSUB=Date.now();RT.tries=0;
+   subscribe();
+  }catch(e){}
+ }
  function beat(){
   try{
    if(document.hidden)return;
    keepAliveSync();
    if(!S.uid||OFV.open)return;
    if(!S.shift||S.shift.end_ts)return;
+   rtHeal(false);
    ofvCheck();
    try{var w=ofvWantOrder();if(w)ofvFromPush(w)}catch(e){}
-   try{if(RT.state!=='متصل'&&RT.state!=='بيتصل…'&&Date.now()-LASTSUB>4000){LASTSUB=Date.now();RT.tries=0;subscribe()}}catch(e){}
-   try{if(Date.now()-LASTTICK>15000){LASTTICK=Date.now();sb.rpc('tayar_rest_tick').then(function(){},function(){})}}catch(e){}
+   try{if(Date.now()-LASTTICK>25000){LASTTICK=Date.now();sb.rpc('tayar_rest_tick').then(function(){},function(){})}}catch(e){}
   }catch(e){}
  }
  function wakeNow(){
   try{
    if(document.hidden)return;
-   if(RT.state!=='متصل'&&RT.state!=='بيتصل…'&&Date.now()-LASTSUB>2500){LASTSUB=Date.now();RT.tries=0;subscribe()}
+   rtHeal(true);
    if(S.uid&&S.shift&&!S.shift.end_ts){ofvCheck();var w=ofvWantOrder();if(w)ofvFromPush(w)}
   }catch(e){}
  }
- setInterval(beat,3000);
+ setInterval(beat,30000);
  try{document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(wakeNow,120)})}catch(e){}
- try{window.addEventListener('focus',function(){setTimeout(wakeNow,200)})}catch(e){}
- try{window.addEventListener('pageshow',function(){setTimeout(wakeNow,200)})}catch(e){}
+ try{window.addEventListener('focus',function(){setTimeout(wakeNow,150)})}catch(e){}
+ try{window.addEventListener('pageshow',function(){setTimeout(wakeNow,150)})}catch(e){}
+ try{window.addEventListener('online',function(){setTimeout(function(){rtHeal(true);try{ofvCheck()}catch(e){}},400)})}catch(e){}
 })();
 function addBtnMode(){
  var b=document.getElementById('add');if(!b)return;
