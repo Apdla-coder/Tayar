@@ -326,8 +326,13 @@ async function loadOffice(){
 }
 
 async function loadZones(){
- var r=await sb.rpc('tayar_rest_zones');
- zones=(r.error||!r.data)?[]:r.data;
+ var r=await sb.rpc('tayar_rest_zone_prices',{p_office:(typeof office!=='undefined'&&office&&office.id)?office.id:null});
+ if(r&&!r.error&&r.data&&r.data.zones){
+  zones=(r.data.zones||[]).filter(function(z){return z.own_active!==false}).map(function(z){return {name:z.zone,fee:+z.fee}});
+ }else{
+  var r2=await sb.rpc('tayar_rest_zones');
+  zones=(r2&&(r2.error||!r2.data))?[]:r2.data;
+ }
  if(!zone&&zones.length)zone=zones[0].name;
  paintZones();
 }
