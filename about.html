@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<!-- TYBU-2026-12-21-174 -->
+<!-- TYBU-2026-12-25-v -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="tayar-build" content="2026-12-21-174">
+<meta name="tayar-build" content="2026-12-25-v">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها · كباتن ومطاعم بنها</title>
 <meta name="description" content="طيّار بنها: تطبيق كباتن ومطاعم بنها — سجّل أوردراتك وشيفتك وأرباحك، وكارنيه كابتن بكود وQR.">
@@ -129,6 +129,7 @@ footer .ver b{font-weight:800;opacity:1;direction:ltr;unicode-bidi:isolate;displ
 <a class="btn s" href="https://tayarbanha.pages.dev/">🌐 جرّبه من المتصفح</a>
 </div>
 <p class="note">التطبيق شغّال في بنها. لو لقيت حاجة محتاجة تتظبط، قولّنا.</p>
+<p class="note" id="apkv" hidden>آخر نسخة أندرويد: <b style="direction:ltr;unicode-bidi:isolate;display:inline-block"></b></p>
 </div>
 <div>
 <div class="ph" id="phone">
@@ -224,7 +225,7 @@ footer .ver b{font-weight:800;opacity:1;direction:ltr;unicode-bidi:isolate;displ
 </div>
 </div>
 </main>
-<footer>تم تطوير طيّار بنها بواسطة شركة العبد للبرمجيات<span class="ver" id="ver">النسخة الحالية: <b>TYBU-2026-12-16-167</b></span></footer>
+<footer>تم تطوير طيّار بنها بواسطة شركة العبد للبرمجيات<span class="ver" id="ver">النسخة الحالية: <b>2026-12-25-v</b></span></footer>
 
 <div class="bar" id="bar"><a class="btn p" href="https://github.com/Apdla-coder/Tayar/releases/latest/download/app-debug.apk">📲 نزّل</a><a class="btn s" href="https://tayarbanha.pages.dev/">🌐 جرّب</a></div>
 
@@ -276,7 +277,7 @@ setTimeout(function(){if(!window.gsap)fallback()},4000);
     build.txt بقى احتياطي بس لو الميتا مش موجود. */
  var el=document.getElementById('ver');
  function show(v){if(el)el.innerHTML='النسخة الحالية: <b>'+v+'</b>'}
- function ok(v){return /^[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]+$/.test(v)}
+ function ok(v){return /^[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]+[a-z]?$/.test(v)}
  var own='';
  try{var m=document.querySelector('meta[name="tayar-build"]');own=m?String(m.getAttribute('content')||'').trim():''}catch(e){}
  if(ok(own)){show(own);return}
@@ -284,6 +285,14 @@ setTimeout(function(){if(!window.gsap)fallback()},4000);
   fetch('build.txt?_='+Date.now(),{cache:'no-store'}).then(function(r){if(!r||!r.ok)throw 0;return r.text()}).then(function(t){
    var v=String(t||'').trim();
    if(ok(v))show(v)
+  }).catch(function(){})
+ }catch(e){}
+ try{
+  fetch('https://api.github.com/repos/Apdla-coder/Tayar/releases/latest',{cache:'no-store'}).then(function(r){if(!r||!r.ok)throw 0;return r.json()}).then(function(j){
+   var m=String((j&&j.tag_name)||'').match(/apk-(\d+)/);
+   if(!m)return;
+   var el=document.getElementById('apkv');
+   if(el){el.hidden=false;var b=el.querySelector('b');if(b)b.textContent='1.0.'+m[1]}
   }).catch(function(){})
  }catch(e){}
 })();
