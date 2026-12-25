@@ -2450,6 +2450,7 @@ setTimeout(ofvFsiNotice,4000);setTimeout(ofvFsiNotice,9000);
    if(!S.uid||OFV.open)return;
    if(!S.shift||S.shift.end_ts)return;
    ofvCheck();
+   try{sb.rpc('tayar_rest_tick').then(function(){},function(){})}catch(e){}
   }catch(e){}
  }
  setInterval(beat,10000);
