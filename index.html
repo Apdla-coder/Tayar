@@ -675,6 +675,7 @@ header small{font-size:10.5px}
 <div class="sgrp" id="stPerm" style="display:none"><div class="sgt">الأذونات</div>
 <div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="12" height="12" rx="2"/><path d="M9 21h12V9"/></svg></div><div class="stx"><b>الظهور فوق التطبيقات</b><small id="stOvS">—</small></div><button class="btn s sbtn" id="stOvB">فتح</button></div>
 <div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h3l5 4V5L7 9z"/><path d="M17 8a5 5 0 0 1 0 8"/></svg></div><div class="stx"><b>الإشعارات بملء الشاشة</b><small id="stFsS">—</small></div><button class="btn s sbtn" id="stFsB">فتح</button></div>
+<div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="18" height="10" rx="3"/><path d="M22 11v2"/><path d="M6 11v2M10 11v2"/></svg></div><div class="stx"><b>البطارية</b><small id="stBtS">—</small></div><button class="btn s sbtn" id="stBtB">فتح</button></div>
 </div>
 <div class="sgrp"><div class="sgt">الحساب</div>
 <div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v4"/></svg></div><div class="stx"><b>تغيير كلمة السر</b></div><button class="btn s sbtn" id="stPw">تغيير</button></div>
@@ -1074,23 +1075,6 @@ function paintHero(){
 function commEff(o){return MODE==='indep'?0:num(o.comm||commOf(o))}
 function commOf(o){if(MODE==='indep')return 0;var c=S.cfg||{};if(c.type==='fix')return num(c.val);var base=(c.base==='price')?num(o.price):num(o.fee);return Math.round(base*num(c.val)/100)}
 function waNum(p){var d=String(p||'').replace(/\D/g,'');if(!d)return '';if(d.indexOf('00')===0)d=d.slice(2);else if(d.charAt(0)==='0')d='20'+d.slice(1);return d}
-function loadRestZones(){
- var ids=[];for(var k in S.rest){if(S.rest[k]&&S.rest[k].id)ids.push(num(S.rest[k].id))}
- if(!ids.length)return;
- try{
-  sb.from('rest_orders').select('id,order_id,zone,addr').in('id',ids).then(function(r){
-   if(!r||r.error||!Array.isArray(r.data))return;
-   r.data.forEach(function(x){
-    if(!x||!x.order_id)return;
-    var t=S.rest[String(x.order_id)];
-    if(!t)return;
-    t.zone=String(x.zone||'');
-    if(!t.caddr)t.caddr=String(x.addr||'');
-   });
-   try{renderAvail();renderMine()}catch(e){}
-  },function(){});
- }catch(e){}
-}
 function waLink(p,o){var d=waNum(p);if(!d)return '';var rj=S.rest[String(o.order_id)]||null;
  var t='أهلاً بحضرتك 👋\nمعاك '+(S.prof&&S.prof.name?('الكابتن '+S.prof.name):'الكابتن')+((rj&&rj.name)?(' من '+rj.name):'')+' 🛵\nطلبك معايا وجاي لحضرتك في الطريق.\n\n🧾 سعر الطلب: '+n(o.price)+' ج\n'+(num(o.fee)?('🚚 الشحن: '+n(o.fee)+' ج\n'):'')+'💰 الإجمالي: '+n(num(o.price)+num(o.fee))+' ج';
  return 'https://wa.me/'+d+'?text='+encodeURIComponent(t)}
@@ -1679,9 +1663,14 @@ function permRefresh(){
  if($('stOvS'))$('stOvS').textContent=o?'مفعّل ✓':'مش مفعّل — دوس فتح واسمح';
  if($('stOvB'))$('stOvB').textContent=o?'تم':'فتح';
  if($('stFsS'))$('stFsS').textContent=f?'مفعّل ✓':'مش مفعّل — دوس فتح واسمح';
- if($('stFsB'))$('stFsB').textContent=f?'تم':'فتح'}
+ if($('stFsB'))$('stFsB').textContent=f?'تم':'فتح';
+ var bt=true;
+ try{bt=(typeof N.batteryExempt==='function')?N.batteryExempt()!==false:true}catch(e){}
+ if($('stBtS'))$('stBtS').textContent=bt?'مفعّل ✓':'مقفول — دوس فتح واسمح';
+ if($('stBtB'))$('stBtB').textContent=bt?'تم':'فتح'}
 try{if($('stOvB'))$('stOvB').onclick=function(){try{window.TayarNative.overlaySettings()}catch(e){}};
  if($('stFsB'))$('stFsB').onclick=function(){try{window.TayarNative.fsiSettings()}catch(e){}};
+ if($('stBtB'))$('stBtB').onclick=function(){try{window.TayarNative.batterySettings()}catch(e){}};
  document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(permRefresh,400)})}catch(e){}
 
 /* ===== صورة الكابتن ===== */
@@ -2492,11 +2481,23 @@ function ofvFsiNotice(){
  }catch(e){}
 }
 setTimeout(ofvFsiNotice,4000);setTimeout(ofvFsiNotice,9000);
+/* الشفت المفتوح: التطبيق يفضل حي في الخلفية بخدمة خفيفة، وتقف لما الشفت يقفل */
+var KA=-1;
+function keepAliveSync(){
+ try{
+  var N=window.TayarNative;
+  if(!N||typeof N.keepAlive!=='function')return;
+  var want=(S.uid&&S.shift&&!S.shift.end_ts)?1:0;
+  if(want===KA)return;
+  KA=want;N.keepAlive(want);
+ }catch(e){}
+}
 /* نبض العرض: كل ١٠ ثواني بنسأل السيرفر لو فيه عرض مفتوح ليّا، حتى لو الريل تايم ساكت */
 (function(){
  function beat(){
   try{
    if(document.hidden)return;
+   keepAliveSync();
    if(!S.uid||OFV.open)return;
    if(!S.shift||S.shift.end_ts)return;
    ofvCheck();
@@ -2541,7 +2542,7 @@ function addBtnMode(){
   var _boot=boot;
   boot=async function(why){
    var v=await _boot(why);
-   try{if(v){setTimeout(ofvCheck,300);setTimeout(ofvCheck,1500);setTimeout(ofvCheck,4000);setTimeout(ofvCheck,8000);addBtnMode();try{applyMode()}catch(e){};ofvKick();[600,2000,5000,10000,16000].forEach(function(d){setTimeout(ofvKick,d)})}}catch(e){}
+   try{if(v){setTimeout(ofvCheck,300);setTimeout(ofvCheck,1500);setTimeout(ofvCheck,4000);setTimeout(ofvCheck,8000);addBtnMode();try{applyMode()}catch(e){};keepAliveSync();ofvKick();[600,2000,5000,10000,16000].forEach(function(d){setTimeout(ofvKick,d)})}}catch(e){}
    return v
   };
  }catch(e){}
