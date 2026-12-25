@@ -1,4 +1,4 @@
-const C='delivery-v301';
+const C='delivery-v302';
 const ASSETS=['./','./login.html','./reset.html','./index.html','./restaurant.html','./quick.html','./admin.html','./superadmin.html','./about.html','./offline.html','./manifest.json','./app-tour.js','./autofill.js','./install.js','./native-notify.js','./push-register.js','./update-bar.js','./tayar-map.js','./tayar-auth.js','./icon-192.png','./icon-512.png','./logo-orange.png','./logo-dark.png','./supabase.js','./tayar-notify.js','./tayar-bars.js','./pilot.png','./onboard.js','./cap-card.js','./c.html','./x9k2.html','./x9k2.webmanifest','./x9k2-maskable-512.png','./vendor/qrcode.js','./vendor/jsqr.js','./assets/poses/01-wave.png','./assets/poses/02-point.png','./assets/poses/03-think.png','./assets/poses/04-clipboard.png','./assets/poses/05-phone.png','./assets/poses/06-salute.png','./assets/poses/07-crossed.png','./assets/poses/08-celebrate.png','./assets/poses/09-present.png','./assets/poses/10-thumb.png'];
 const NET_MS=8000;
 /* الصفحات بتتحول 308 من /x.html لـ/x على الاستضافة، فالرد المحول كان بيترمي ومش بيتكاش.
