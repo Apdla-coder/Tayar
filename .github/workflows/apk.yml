@@ -101,6 +101,9 @@ jobs:
           print('MANIFEST-HAS-SERVICE:', 'TayarFcmService' in io.open(m, encoding='utf-8').read())
           print('MANIFEST-HAS-FSI:', 'USE_FULL_SCREEN_INTENT' in io.open(m, encoding='utf-8').read())
           PY
+          mkdir -p android/app/src/main/res/raw
+          if [ -f assets/offer-voice.mp3 ]; then cp assets/offer-voice.mp3 android/app/src/main/res/raw/tayar_offer.mp3; fi
+          ls -l android/app/src/main/res/raw
           npx cap sync android
       - name: App icon
         run: |
