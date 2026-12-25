@@ -2063,6 +2063,19 @@ function subscribe(){
   try{sb.auth.getSession().then(function(r){try{var t=r&&r.data&&r.data.session&&r.data.session.access_token;if(t&&sb.realtime&&sb.realtime.setAuth)sb.realtime.setAuth(t)}catch(e){}})}catch(e){}
   CH=sb.channel('cap-'+S.uid)
    .on('postgres_changes',{event:'*',schema:'public',table:'rest_orders'},later)
+   .on('postgres_changes',{event:'INSERT',schema:'public',table:'rest_offers',filter:'cap_id=eq.'+S.uid},function(p){
+    try{
+     var f=(p&&p.new)||{};var rid=num(f.order_id);
+     if(!rid||OFV.open||OFVDEC[String(rid)])return;
+     sb.from('rest_orders').select('*').eq('id',rid).limit(1).then(function(g){
+      var x=(g&&!g.error&&g.data&&g.data[0])||null;
+      if(!x)return;
+      x.__mine=1;x.__until=num(f.until_ts)||(Date.now()+30000);
+      if(ofvOffer(x))ofvShow(x);
+      try{loadAvail()}catch(e){}
+     },function(){});
+    }catch(e){}
+   })
    .on('postgres_changes',{event:'*',schema:'public',table:'orders',filter:'user_id=eq.'+S.uid},later)
    .on('postgres_changes',{event:'*',schema:'public',table:'shifts',filter:'user_id=eq.'+S.uid},later);
   CH.subscribe(function(st){
