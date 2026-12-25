@@ -147,6 +147,16 @@ public class MainActivity extends BridgeActivity {
             return TayarKeepAliveService.running;
         }
 
+        /* توكن الإشعارات اللي الـAPK حفظه بنفسه لو الفايربيز جدّده والتطبيق مقفول */
+        @JavascriptInterface
+        public String pushToken() {
+            try {
+                return getSharedPreferences(PREF, MODE_PRIVATE).getString("fcm_token", "");
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
         /* استثناء البطارية: من غيره أندرويد بيقفل الخدمة على شاومي وسامسونج */
         @JavascriptInterface
         public boolean batteryExempt() {
