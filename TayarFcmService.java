@@ -136,7 +136,7 @@ public class TayarFcmService extends FirebaseMessagingService {
             }
         }
 
-        NotificationCompat.Builder b = new NotificationCompat.Builder(this, cancelled ? CHANNEL : CHANNEL_V2)
+        NotificationCompat.Builder b = new NotificationCompat.Builder(this, (cancelled || promo) ? CHANNEL : CHANNEL_V2)
                 .setSmallIcon(R.drawable.ic_stat_tayar)
                 .setContentTitle(title)
                 .setContentText(body)
