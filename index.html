@@ -2541,7 +2541,9 @@ function ofvFromPush0(id){
     if(ofvOffer(row)){ofvMark('res','فتحت (صف) · '+id);return ofvShow(row)}
     if(ofvStaleShow(row)){ofvMark('res','فتحت (جولة سابقة) · '+id);return true}
     ofvMark('res','صف موجود بس مش ظاهر · '+id)
-   }else{ofvMark('res','مالكش صف · '+id)}
+   }else if(mv&&!mv.error&&mv.data&&mv.data[0]){ofvMark('res','الصف موجود والأوردر مش مقروء · '+id)}
+   else if(mv&&mv.error){ofvMark('res','خطأ صفوف · '+String((mv.error&&mv.error.message)||mv.error).slice(0,40))}
+   else{ofvMark('res','مالكش صف · '+id)}
   }catch(e){ofvMark('res','خطأ استعلام · '+id)}
   try{
    var oid=num(id);
