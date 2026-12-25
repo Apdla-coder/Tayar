@@ -2182,7 +2182,7 @@ async function routeByRole(){
 setInterval(function(){if(!document.hidden&&!KICKED)sessCheck()},12000)
 setInterval(function(){if(!document.hidden&&!KICKED){boot('timer');if(!POLLT)loadAvail()}},60000)})();
 </script>
-<script src="push-register.js?v=j"></script>
+<script src="push-register.js?v=2026-12-25-q"></script>
 <script src="update-bar.js?v=2026-12-20-b"></script>
 <div class="sh" id="shNotes"><div class="pn"><h3>ملاحظات الكابتن</h3><div class="note" style="margin:0 0 10px">الكلام اللي الناس كتبته عنك بعد ما قيّموك — من غير أسماء.</div><div id="ntList"></div><button class="btn s" id="ntX" style="margin-top:12px">رجوع</button></div></div>
 <div class="ofv" id="ofv"></div>
@@ -2242,6 +2242,7 @@ function ofvPaint(d){
  return h;
 }
 function ofvShow(row){
+ if(OFV.open)return false;
  if(row&&row.status&&String(row.status)!=='new')return false;
  var d=ofvData(row);
  if(!d.rid)return false;
@@ -2281,6 +2282,7 @@ function ofvHide(){
  try{document.documentElement.style.overflow=''}catch(e){}
  var el=ofvEl();if(el){el.classList.remove('on');el.style.cssText='';el.innerHTML=''}
  try{document.body.style.overflow=''}catch(e){}
+ setTimeout(function(){try{ofvCheck()}catch(e){}},800)
 }
 function ofvBusy(btn,txt){if(btn){btn.disabled=true;btn.textContent=txt}}
 function ofvAccept(rid,btn){
@@ -2348,7 +2350,7 @@ function ofvAvail(){
  for(var i=0;i<S.avail.length;i++){if(ofvOffer(S.avail[i]))return ofvShow(S.avail[i])}
  return false
 }
-function ofvCheck(){
+function ofvCheck0(){
  return Promise.resolve().then(async function(){
   if(!S.uid||OFV.open)return false;
   if(MODE!=='indep'){
@@ -2391,6 +2393,12 @@ function ofvCheck(){
   return false
  })
 }
+var OFVBUSY=false;
+function ofvCheck(){
+ if(OFVBUSY||OFV.open)return Promise.resolve(false);
+ OFVBUSY=true;
+ return Promise.resolve().then(function(){return ofvCheck0()}).then(function(r){OFVBUSY=false;return r},function(e){OFVBUSY=false;return false})
+}
 /* ===== شاشة العرض تملأ الشاشة وتفتح من الإشعار (أندرويد) ===== */
 function ofvNative(on){
  try{if(window.TayarNative&&window.TayarNative.fullscreen)window.TayarNative.fullscreen(on?1:0)}catch(e){}
@@ -2424,7 +2432,7 @@ function ofvClearWant(){
   history.replaceState(null,'',location.pathname+(ns?'?'+ns:'')+nh)
  }catch(e){}
 }
-function ofvFromPush(id){
+function ofvFromPush0(id){
  id=String(id||'').replace(/[^0-9A-Za-z_-]/g,'');
  if(!id)return ofvCheck();
  try{if(localStorage.getItem('tayar_offer_want')!==id){localStorage.setItem('tayar_offer_want',id);localStorage.setItem('tayar_offer_want_ts',String(Date.now()))}}catch(e){}
@@ -2462,6 +2470,12 @@ function ofvFromPush(id){
   if(known&&row&&String(row.status)!=='new'){try{ofvClearWant()}catch(e){}}
   return ofvCheck()
  })
+}
+function ofvFromPush(id){
+ if(OFV.open&&String(OFV.rid)===String(id))return true;
+ if(OFVBUSY)return Promise.resolve(false);
+ OFVBUSY=true;
+ return Promise.resolve().then(function(){return ofvFromPush0(id)}).then(function(r){OFVBUSY=false;return r},function(e){OFVBUSY=false;return false})
 }
 function ofvKick(){
  if(!ofvWantOrder())return;
@@ -2563,7 +2577,7 @@ function addBtnMode(){
   var _boot=boot;
   boot=async function(why){
    var v=await _boot(why);
-   try{if(v){setTimeout(ofvCheck,300);setTimeout(ofvCheck,1500);setTimeout(ofvCheck,4000);setTimeout(ofvCheck,8000);addBtnMode();try{applyMode()}catch(e){};keepAliveSync();ofvKick();[600,2000,5000,10000,16000].forEach(function(d){setTimeout(ofvKick,d)})}}catch(e){}
+   try{if(v){setTimeout(ofvCheck,300);setTimeout(ofvCheck,1500);setTimeout(ofvCheck,4000);setTimeout(ofvCheck,8000);addBtnMode();try{applyMode()}catch(e){};keepAliveSync();try{if(window.TayarPush&&TayarPush.reset)TayarPush.reset()}catch(e){};ofvKick();[600,2000,5000,10000,16000].forEach(function(d){setTimeout(ofvKick,d)})}}catch(e){}
    return v
   };
  }catch(e){}
