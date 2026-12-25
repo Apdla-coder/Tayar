@@ -22,6 +22,7 @@ import java.util.Map;
 public class TayarFcmService extends FirebaseMessagingService {
 
     public static final String CHANNEL = "tayar_full";
+    public static final String CHANNEL_V2 = "tayar_offer_v2";
 
     public static void ensureChannel(Context c) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
@@ -46,6 +47,33 @@ public class TayarFcmService extends FirebaseMessagingService {
             } catch (Exception ignored) {
             }
             nm.createNotificationChannel(ch);
+        }
+        NotificationChannel c2 = nm.getNotificationChannel(CHANNEL_V2);
+        if (c2 == null) {
+            c2 = new NotificationChannel(CHANNEL_V2, "أوردرات جديدة (صوت طيّار)", NotificationManager.IMPORTANCE_HIGH);
+            c2.setDescription("إشعار الأوردر الجديد — صوت طيّار");
+            c2.enableLights(true);
+            c2.enableVibration(true);
+            c2.setVibrationPattern(new long[]{0, 400, 200, 400});
+            c2.setBypassDnd(false);
+            c2.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+            c2.setShowBadge(true);
+            Uri snd = null;
+            try {
+                int rid = c.getResources().getIdentifier("tayar_offer", "raw", c.getPackageName());
+                if (rid != 0) snd = Uri.parse("android.resource://" + c.getPackageName() + "/" + rid);
+            } catch (Exception ignored) {
+            }
+            if (snd == null) snd = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+            try {
+                AudioAttributes aa = new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build();
+                c2.setSound(snd, aa);
+            } catch (Exception ignored) {
+            }
+            nm.createNotificationChannel(c2);
         }
     }
 
@@ -108,7 +136,7 @@ public class TayarFcmService extends FirebaseMessagingService {
             }
         }
 
-        NotificationCompat.Builder b = new NotificationCompat.Builder(this, CHANNEL)
+        NotificationCompat.Builder b = new NotificationCompat.Builder(this, cancelled ? CHANNEL : CHANNEL_V2)
                 .setSmallIcon(R.drawable.ic_stat_tayar)
                 .setContentTitle(title)
                 .setContentText(body)
