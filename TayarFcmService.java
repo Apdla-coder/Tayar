@@ -126,5 +126,9 @@ public class TayarFcmService extends FirebaseMessagingService {
     @Override
     public void onNewToken(String token) {
         super.onNewToken(token);
+        try {
+            getSharedPreferences("tayar_prefs", Context.MODE_PRIVATE).edit().putString("fcm_token", token).apply();
+        } catch (Exception ignored) {
+        }
     }
 }
