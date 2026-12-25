@@ -1074,6 +1074,23 @@ function paintHero(){
 function commEff(o){return MODE==='indep'?0:num(o.comm||commOf(o))}
 function commOf(o){if(MODE==='indep')return 0;var c=S.cfg||{};if(c.type==='fix')return num(c.val);var base=(c.base==='price')?num(o.price):num(o.fee);return Math.round(base*num(c.val)/100)}
 function waNum(p){var d=String(p||'').replace(/\D/g,'');if(!d)return '';if(d.indexOf('00')===0)d=d.slice(2);else if(d.charAt(0)==='0')d='20'+d.slice(1);return d}
+function loadRestZones(){
+ var ids=[];for(var k in S.rest){if(S.rest[k]&&S.rest[k].id)ids.push(num(S.rest[k].id))}
+ if(!ids.length)return;
+ try{
+  sb.from('rest_orders').select('id,order_id,zone,addr').in('id',ids).then(function(r){
+   if(!r||r.error||!Array.isArray(r.data))return;
+   r.data.forEach(function(x){
+    if(!x||!x.order_id)return;
+    var t=S.rest[String(x.order_id)];
+    if(!t)return;
+    t.zone=String(x.zone||'');
+    if(!t.caddr)t.caddr=String(x.addr||'');
+   });
+   try{renderAvail();renderMine()}catch(e){}
+  },function(){});
+ }catch(e){}
+}
 function waLink(p,o){var d=waNum(p);if(!d)return '';var rj=S.rest[String(o.order_id)]||null;
  var t='أهلاً بحضرتك 👋\nمعاك '+(S.prof&&S.prof.name?('الكابتن '+S.prof.name):'الكابتن')+((rj&&rj.name)?(' من '+rj.name):'')+' 🛵\nطلبك معايا وجاي لحضرتك في الطريق.\n\n🧾 سعر الطلب: '+n(o.price)+' ج\n'+(num(o.fee)?('🚚 الشحن: '+n(o.fee)+' ج\n'):'')+'💰 الإجمالي: '+n(num(o.price)+num(o.fee))+' ج';
  return 'https://wa.me/'+d+'?text='+encodeURIComponent(t)}
@@ -1123,7 +1140,7 @@ function card(o,kind){
  var rest=String(o.notes||'').indexOf('توصيل مطعم')===0||!!rj;
  var nm=(rj&&rj.name)||o.office_name||'';
  var ad=o.addr||'';
- var znn=String(o.zone||'').trim();
+ var znn=String((rj&&rj.zone)||o.zone||'').trim();
  var title=nm?esc(nm):esc(ad||znn||'بدون عنوان');
  var badge=rest?'<span class="bdg r">مطعم</span>':'<span class="bdg q">طلب سريع</span>';
  var stTxt='',stCol='';
