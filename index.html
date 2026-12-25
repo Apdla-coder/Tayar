@@ -1500,11 +1500,25 @@ function openEdit(oid){
  var o=S.orders.filter(function(x){return x.id===oid})[0];if(!o)return;
  $('r_pr').value=num(o.price)||'';$('r_fe').value=num(o.fee)||'';$('r_ad').value=o.addr||'';
  $('r_ph').value=o.phone||'';$('r_ph2').value=o.phone2||'';$('r_cm').value=commEff(o)||'';
- $('edr').dataset.oid=oid;$('r_tot').textContent='الإجمالي على العميل: '+money(num(o.price)+num(o.fee));
+ $('edr').dataset.oid=oid;$('edr').dataset.zone='';
+ $('r_tot').textContent='الإجمالي على العميل: '+money(num(o.price)+num(o.fee));
+ try{
+  sb.from('rest_orders').select('zone').eq('order_id',oid).limit(1).then(function(r){
+   var zn=(r&&!r.error&&r.data&&r.data[0]&&r.data[0].zone)?String(r.data[0].zone).trim():'';
+   if(!zn)return;
+   var ed=$('edr');if(!ed||ed.dataset.oid!==String(oid))return;
+   ed.dataset.zone=zn;
+   var cur=String($('r_ad').value||'').trim();
+   if(cur.indexOf(zn)!==0)$('r_ad').value=zn+(cur?(' — '+cur):'');
+   $('r_ad').placeholder='المنطقة: '+zn+' — زوّد باقي العنوان';
+  },function(){});
+ }catch(e){}
  $('edr').classList.add('on')}
 function saveEdit(){
  var oid=+$('edr').dataset.oid;if(!oid)return;
  var price=+$('r_pr').value,addr=$('r_ad').value.trim(),phone=$('r_ph').value.trim(),ph2=$('r_ph2').value.trim();
+ var zfix=$('edr').dataset.zone||'';
+ if(zfix&&addr.indexOf(zfix)!==0)addr=zfix+(addr?(' — '+addr):'');
  if(!(price>0)){toast('اكتب سعر الطلب','err',4000);return}
  if(!/^0?1\d{9}$/.test(phone.replace(/\s/g,''))){toast('رقم العميل مش مظبوط','err',4000);return}
  $('edr').classList.remove('on');
