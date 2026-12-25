@@ -676,6 +676,11 @@ header small{font-size:10.5px}
 <div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h3l5 4V5L7 9z"/><path d="M17 8a5 5 0 0 1 0 8"/></svg></div><div class="stx"><b>الإشعارات بملء الشاشة</b><small id="stFsS">—</small></div><button class="btn s sbtn" id="stFsB">فتح</button></div>
 <div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="18" height="10" rx="3"/><path d="M22 11v2"/><path d="M6 11v2M10 11v2"/></svg></div><div class="stx"><b>البطارية</b><small id="stBtS">—</small></div><button class="btn s sbtn" id="stBtB">فتح</button></div>
 </div>
+<div class="sgrp" id="stDiag"><div class="sgt">تشخيص</div>
+<div class="srow"><div class="stx"><b>آخر أوردر وصل</b><small id="stDgW">—</small></div></div>
+<div class="srow"><div class="stx"><b>آخر محاولة عرض</b><small id="stDgR">—</small></div></div>
+<div class="srow"><div class="stx"><b>الحالة دلوقتي</b><small id="stDgS">—</small></div></div>
+</div>
 <div class="sgrp"><div class="sgt">الحساب</div>
 <div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v4"/></svg></div><div class="stx"><b>تغيير كلمة السر</b></div><button class="btn s sbtn" id="stPw">تغيير</button></div>
 <div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.4-1.7 1.6-2.6 3-2.6s2.6.9 3 2.6"/><path d="M14 10h4M14 14h4"/></svg></div><div class="stx"><b>كارنيه الكابتن</b><small>كودك وQR — اطبعه أو شاركه</small></div><button class="btn s sbtn" id="stCard">افتح</button></div><div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></div><div class="stx"><b>ملاحظات الكابتن</b><small id="stNotesSub">اللي الناس كتبته عنك</small></div><button class="btn s sbtn" id="stNotes">افتح</button></div><div class="srow" id="stLinkRow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6.5 8-6.5S20 17 20 21"/></svg></div><div class="stx"><b>نوع الحساب</b><small>—</small></div><button class="btn s sbtn" id="stMode">تبديل</button></div>
@@ -1650,6 +1655,7 @@ function openSettings(){
  try{if(window.TayarUpdateBar&&TayarUpdateBar.relabel)TayarUpdateBar.relabel()}catch(e){}
  rtSet(RT.state);
  permRefresh();
+ diagRefresh();
  $('cf').classList.add('on')}
 function permRefresh(){
  var g=$('stPerm');if(!g)return;
@@ -2404,6 +2410,40 @@ function ofvLog(k,d){
   sb.from('app_debug').insert({user_id:S.uid||null,kind:('ofv_'+k).slice(0,40),detail:String(d==null?'':d).slice(0,400),ua:String(navigator.userAgent||'').slice(0,200)}).then(function(){},function(){});
  }catch(e){}
 }
+var OFVLAST={};
+try{OFVLAST=JSON.parse(localStorage.getItem('tayar_ofv_last')||'{}')||{}}catch(e){OFVLAST={}}
+function ofvMark(k,v){
+ try{
+  var sv=String(v==null?'':v).slice(0,120),pv=OFVLAST[k];
+  if(pv&&pv.v===sv){ofvLog(k,sv);return}
+  OFVLAST[k]={v:sv,ts:Date.now()};
+  localStorage.setItem('tayar_ofv_last',JSON.stringify(OFVLAST));
+ }catch(e){}
+ ofvLog(k,String(v==null?'':v));
+}
+function ofvAgo(ts){
+ var d=Date.now()-num(ts);
+ if(!ts)return '—';
+ if(d<60000)return Math.round(d/1000)+' ث';
+ return Math.round(d/60000)+' د';
+}
+function diagRefresh(){
+ try{
+  var w=OFVLAST.want||null,r=OFVLAST.res||null;
+  if($('stDgW'))$('stDgW').textContent=w?((w.v||'')+' · من '+(w.ts?ofvAgo(w.ts):'—')):'ولا حاجة';
+  if($('stDgR'))$('stDgR').textContent=r?((r.v||'')+' · '+(r.ts?ofvAgo(r.ts):'—')):'—';
+  var bits=[];
+  bits.push('نسخة '+(typeof BUILD!=='undefined'&&BUILD?String(BUILD).replace('TYBU-',''):'?'));
+  bits.push(S.uid?'جلسة ✓':'جلسة ✗');
+  bits.push((S.shift&&!S.shift.end_ts)?'شفت ✓':'شفت ✗');
+  bits.push('مستقل؟ '+(MODE==='indep'?'نعم':'لأ'));
+  bits.push('شاشة '+(OFV.open?'مفتوحة':'مقفولة'));
+  bits.push('قفل '+(OFVBUSY?'مشغول':'فاضي'));
+  bits.push('جسر '+(window.TayarNative?'✓':'✗'));
+  bits.push('ريال '+(RT.state||'?'));
+  if($('stDgS'))$('stDgS').textContent=bits.join(' · ');
+ }catch(e){}
+}
 function ofvResetAll(why){
  try{
   OFVBUSY=false;OFVBUSYAT=0;
@@ -2449,6 +2489,7 @@ function ofvWantOrder(){
  if(!id){try{var m=/[?&#]order=([^&#]+)/.exec((location.search||'')+'&'+(location.hash||''));if(m)id=decodeURIComponent(m[1])}catch(e){}}
  if(!id){try{id=String(localStorage.getItem('tayar_offer_want')||'')}catch(e){}}
  id=String(id).replace(/[^0-9A-Za-z_-]/g,'');
+ if(id)ofvMark('want',id);
  if(id&&ts&&Date.now()-ts>180000){
   try{localStorage.removeItem('tayar_offer_want');localStorage.removeItem('tayar_offer_want_ts')}catch(e){}
   return ''
@@ -2479,21 +2520,22 @@ function ofvFromPush0(id){
  if(OFVDEC[String(id)]){ofvLog('local_declined',id);return false}
  for(i=0;i<S.avail.length;i++){if(String(S.avail[i].id)===id){if(ofvOffer(S.avail[i]))return ofvShow(S.avail[i]);break}}
  return Promise.resolve().then(async function(){
-  if(!S.uid)return false;
+  if(!S.uid){ofvMark('res','مفيش جلسة · '+id);return false}
   var row=null,q=null,known=false;
   try{
    q=await Promise.race([sb.from('rest_orders').select('*').eq('id',id).limit(1),new Promise(function(res){setTimeout(function(){res({error:{message:'timeout'}})},12000)})]);
    if(q&&!q.error){known=true;if(Array.isArray(q.data)&&q.data[0])row=q.data[0]}
   }catch(e){}
-  if(row&&ofvOffer(row))return ofvShow(row);
+  if(row&&ofvOffer(row)){ofvMark('res','فتحت · '+id);return ofvShow(row)}
   try{
    var mv=await sb.from('rest_offers').select('until_ts').eq('order_id',num(id)).eq('cap_id',S.uid).limit(1);
    if(mv&&!mv.error&&mv.data&&mv.data[0]&&row){
     row.__mine=1;row.__until=num(mv.data[0].until_ts);
-    if(ofvOffer(row))return ofvShow(row);
-    if(ofvStaleShow(row))return true;
-   }
-  }catch(e){}
+    if(ofvOffer(row)){ofvMark('res','فتحت (صف) · '+id);return ofvShow(row)}
+    if(ofvStaleShow(row)){ofvMark('res','فتحت (جولة سابقة) · '+id);return true}
+    ofvMark('res','صف موجود بس مش ظاهر · '+id)
+   }else{ofvMark('res','مالكش صف · '+id)}
+  }catch(e){ofvMark('res','خطأ استعلام · '+id)}
   try{
    var oid=num(id);
    if(oid&&!OFVDEC[String(oid)]){
