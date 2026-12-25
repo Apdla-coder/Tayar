@@ -128,6 +128,53 @@ public class MainActivity extends BridgeActivity {
             }
         }
 
+        /* الخدمة الخفيفة: بتشتغل لما الشفت يفتح وبتقف لما يقفل */
+        @JavascriptInterface
+        public void keepAlive(final int on) {
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    try {
+                        if (on == 1) TayarKeepAliveService.start(MainActivity.this);
+                        else TayarKeepAliveService.stop(MainActivity.this);
+                    } catch (Exception ignored) {
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public boolean keepAliveOn() {
+            return TayarKeepAliveService.running;
+        }
+
+        /* استثناء البطارية: من غيره أندرويد بيقفل الخدمة على شاومي وسامسونج */
+        @JavascriptInterface
+        public boolean batteryExempt() {
+            try {
+                if (Build.VERSION.SDK_INT < 23) return true;
+                android.os.PowerManager pm = (android.os.PowerManager) getSystemService(android.content.Context.POWER_SERVICE);
+                return pm != null && pm.isIgnoringBatteryOptimizations(getPackageName());
+            } catch (Exception e) {
+                return true;
+            }
+        }
+
+        @JavascriptInterface
+        public void batterySettings() {
+            try {
+                if (Build.VERSION.SDK_INT >= 23) {
+                    startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                            Uri.parse("package:" + getPackageName())));
+                    return;
+                }
+            } catch (Exception ignored) {
+            }
+            try {
+                startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+            } catch (Exception ignored) {
+            }
+        }
+
         /* إذن «الإشعارات بملء الشاشة» (أندرويد ١٤+): الحالة + شاشتها */
         @JavascriptInterface
         public boolean fsi() {
