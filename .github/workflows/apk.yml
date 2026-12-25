@@ -82,7 +82,7 @@ jobs:
               io.open(b, 'w', encoding='utf-8').write(t)
           jd = 'android/app/src/main/java/com/apdla/tayar'
           os.makedirs(jd, exist_ok=True)
-          for f in ['TayarFcmService.java', 'MainActivity.java']:
+          for f in ['TayarFcmService.java', 'MainActivity.java', 'TayarKeepAliveService.java']:
               io.open(os.path.join(jd, f), 'w', encoding='utf-8').write(io.open(f, encoding='utf-8').read())
           m = 'android/app/src/main/AndroidManifest.xml'
           x = io.open(m, encoding='utf-8').read()
@@ -90,6 +90,10 @@ jobs:
               x = x.replace('</manifest>', '<uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/><uses-permission android:name="android.permission.WAKE_LOCK"/></manifest>')
           if 'TayarFcmService' not in x:
               x = x.replace('</application>', '<service android:name=".TayarFcmService" android:exported="false"><intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT"/></intent-filter></service></application>')
+          if 'FOREGROUND_SERVICE_DATA_SYNC' not in x:
+              x = x.replace('</manifest>', '<uses-permission android:name="android.permission.FOREGROUND_SERVICE"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/><uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/></manifest>')
+          if 'TayarKeepAliveService' not in x:
+              x = x.replace('</application>', '<service android:name=".TayarKeepAliveService" android:exported="false" android:foregroundServiceType="dataSync"/></application>')
           io.open(m, 'w', encoding='utf-8').write(x)
           print('GMS-JSON:', os.path.exists('android/app/google-services.json'))
           print('APP-GRADLE-HAS-FCM:', 'firebase-messaging' in io.open(g, encoding='utf-8').read())
