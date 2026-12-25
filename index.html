@@ -2359,6 +2359,9 @@ function ofvAvail(){
 function ofvCheck0(){
  return Promise.resolve().then(async function(){
   if(!S.uid||OFV.open)return false;
+  var rq=null;
+  try{rq=await Promise.race([sb.rpc('tayar_cap_offer'),new Promise(function(res){setTimeout(function(){res({error:{message:'timeout'}})},8000)})])}catch(e){rq=null}
+  if(rq&&!rq.error&&rq.data&&rq.data.id&&!OFVDEC[String(rq.data.id)]){ofvMark('res','فتحت · عرض السيرفر '+rq.data.id);return ofvShow(rq.data)}
   if(MODE!=='indep'){
    if(ofvAvail())return true;
    if(!S.avail.length){try{await loadAvail()}catch(e){};if(ofvAvail())return true}
@@ -2521,6 +2524,10 @@ function ofvFromPush0(id){
  for(i=0;i<S.avail.length;i++){if(String(S.avail[i].id)===id){if(ofvOffer(S.avail[i]))return ofvShow(S.avail[i]);break}}
  return Promise.resolve().then(async function(){
   if(!S.uid){ofvMark('res','مفيش جلسة · '+id);return false}
+  try{
+   var rp=await Promise.race([sb.rpc('tayar_cap_offer'),new Promise(function(res){setTimeout(function(){res({error:{message:'timeout'}})},8000)})]);
+   if(rp&&!rp.error&&rp.data&&rp.data.id&&!OFVDEC[String(rp.data.id)]){ofvMark('res','فتحت · عرض السيرفر '+rp.data.id);return ofvShow(rp.data)}
+  }catch(e){}
   var row=null,q=null,known=false;
   try{
    q=await Promise.race([sb.from('rest_orders').select('*').eq('id',id).limit(1),new Promise(function(res){setTimeout(function(){res({error:{message:'timeout'}})},12000)})]);
