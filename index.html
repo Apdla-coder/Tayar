@@ -2067,7 +2067,7 @@ function subscribe(){
    .on('postgres_changes',{event:'*',schema:'public',table:'orders',filter:'user_id=eq.'+S.uid},later)
    .on('postgres_changes',{event:'*',schema:'public',table:'shifts',filter:'user_id=eq.'+S.uid},later);
   CH.subscribe(function(st){
-   if(st==='SUBSCRIBED'){RT.tries=0;rtSet('متصل');stopPoll();return}
+   if(st==='SUBSCRIBED'){RT.tries=0;rtSet('متصل');stopPoll();try{setTimeout(ofvCheck,150)}catch(e){};return}
    if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){
     rtSet(st==='CLOSED'?'مقفول':'مش متصل');
     startPoll();
@@ -2493,6 +2493,7 @@ function keepAliveSync(){
 }
 /* نبض العرض: كل ١٠ ثواني بنسأل السيرفر لو فيه عرض مفتوح ليّا، حتى لو الريل تايم ساكت */
 (function(){
+ var LASTTICK=0,LASTSUB=0;
  function beat(){
   try{
    if(document.hidden)return;
@@ -2501,11 +2502,21 @@ function keepAliveSync(){
    if(!S.shift||S.shift.end_ts)return;
    ofvCheck();
    try{var w=ofvWantOrder();if(w)ofvFromPush(w)}catch(e){}
-   try{sb.rpc('tayar_rest_tick').then(function(){},function(){})}catch(e){}
+   try{if(RT.state!=='متصل'&&RT.state!=='بيتصل…'&&Date.now()-LASTSUB>4000){LASTSUB=Date.now();RT.tries=0;subscribe()}}catch(e){}
+   try{if(Date.now()-LASTTICK>15000){LASTTICK=Date.now();sb.rpc('tayar_rest_tick').then(function(){},function(){})}}catch(e){}
   }catch(e){}
  }
- setInterval(beat,10000);
- try{document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(beat,700)})}catch(e){}
+ function wakeNow(){
+  try{
+   if(document.hidden)return;
+   if(RT.state!=='متصل'&&RT.state!=='بيتصل…'&&Date.now()-LASTSUB>2500){LASTSUB=Date.now();RT.tries=0;subscribe()}
+   if(S.uid&&S.shift&&!S.shift.end_ts){ofvCheck();var w=ofvWantOrder();if(w)ofvFromPush(w)}
+  }catch(e){}
+ }
+ setInterval(beat,3000);
+ try{document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(wakeNow,120)})}catch(e){}
+ try{window.addEventListener('focus',function(){setTimeout(wakeNow,200)})}catch(e){}
+ try{window.addEventListener('pageshow',function(){setTimeout(wakeNow,200)})}catch(e){}
 })();
 function addBtnMode(){
  var b=document.getElementById('add');if(!b)return;
