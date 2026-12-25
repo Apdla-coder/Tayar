@@ -81,6 +81,13 @@ public class TayarFcmService extends FirebaseMessagingService {
         if (body == null) body = "";
         ensureChannel(this);
 
+        try {
+            if (oid != null && !oid.isEmpty()) {
+                getSharedPreferences("tayar_prefs", Context.MODE_PRIVATE).edit().putString("pending_order", oid).apply();
+            }
+        } catch (Exception ignored) {
+        }
+
         Intent open = new Intent(this, MainActivity.class);
         open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         if (oid != null && !oid.isEmpty()) {
