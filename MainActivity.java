@@ -400,21 +400,30 @@ public class MainActivity extends BridgeActivity {
                 + "}catch(e){}"
                 + "if(n>120)clearInterval(t);"
                 + "},500);})();";
-        int[] delays = new int[]{400, 1500, 4000, 9000};
-        for (int k = 0; k < delays.length; k++) {
-            try {
-                if (getBridge() != null && getBridge().getWebView() != null) {
-                    getBridge().getWebView().postDelayed(new Runnable() {
-                        public void run() {
-                            try {
-                                getBridge().getWebView().evaluateJavascript(js, null);
-                            } catch (Exception ignored) {
-                            }
+        int[] delays = new int[]{300, 1500, 4000, 9000};
+        for (int k = 0; k < delays.length; k++) postJs(js, delays[k], 0);
+    }
+
+    /* بنرمي السكربت على الـdecorView (موجود دايمًا) وبندوّر على الـWebView وقت التنفيذ،
+       فلو الـWebView لسه مش جاهز بنعيد المحاولة بدل ما الحقن كله يضيع */
+    private void postJs(final String js, final long delay, final int attempt) {
+        try {
+            Runnable r = new Runnable() {
+                public void run() {
+                    try {
+                        if (getBridge() != null && getBridge().getWebView() != null) {
+                            getBridge().getWebView().evaluateJavascript(js, null);
+                            return;
                         }
-                    }, delays[k]);
+                    } catch (Exception ignored) {
+                    }
+                    if (attempt < 30) postJs(js, 600, attempt + 1);
                 }
-            } catch (Exception ignored) {
-            }
+            };
+            android.view.View dv = (getWindow() != null) ? getWindow().getDecorView() : null;
+            if (dv != null) dv.postDelayed(r, delay);
+            else new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(r, delay);
+        } catch (Exception ignored) {
         }
     }
 
