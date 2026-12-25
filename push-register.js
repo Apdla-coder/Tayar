@@ -25,6 +25,7 @@
 
  function save(){
   if(window.TAYAR_OFF)return;
+  if(!TOK){try{if(window.TayarNative&&TayarNative.pushToken){var pt=String(TayarNative.pushToken()||'');if(pt){TOK=pt;try{localStorage.setItem('tayar_ptok',pt)}catch(e){}}}}catch(e){}}
   if(!TOK||typeof sb==='undefined'||!sb)return;
   var uid=uidOf();
   if(!uid)return;
