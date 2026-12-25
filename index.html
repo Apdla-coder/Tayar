@@ -2285,6 +2285,7 @@ function ofvTick(){
  if(left<=0){ofvHide();toast('الوقت خلص، الأوردر راح لكابتن تاني','err',5000);try{boot('after-offer-timeout')}catch(e){}}
 }
 function ofvHide(){
+ try{if(OFV.rid)OFVSNZ[String(OFV.rid)]=Date.now()+9000}catch(e){}
  clearInterval(OFV.t);OFV.t=null;OFV.open=false;OFV.rid=null;OFV.until=0;
  try{ofvClearWant()}catch(e){}
  try{ofvNative(0)}catch(e){}
@@ -2338,6 +2339,21 @@ function ofvReject(rid,btn){
  }).catch(function(){})
 }
 function ofvOffer(x){return !!(x&&((x.offer_cap&&x.offer_cap===S.uid)||x.__mine)&&!OFVDEC[String(x.id)]&&num(x.__until||x.offer_until)>Date.now())}
+var OFVSNZ={};
+function ofvMine(x){
+ if(!x)return false;
+ if(!(x.__mine||(x.offer_cap&&x.offer_cap===S.uid)))return false;
+ if(String(x.status||'')!=='new')return false;
+ if(OFVDEC[String(x.id)])return false;
+ if(num(OFVSNZ[String(x.id)])>Date.now())return false;
+ return true
+}
+function ofvStaleShow(x){
+ if(!ofvMine(x))return false;
+ if(num(x.__until||x.offer_until)>Date.now())return false;
+ x.__mine=1;x.__until=Date.now()+30000;x.offer_until=Date.now()+30000;
+ return ofvShow(x)
+}
 function ofvAvail(){
  if(!S.uid||OFV.open)return false;
  for(var i=0;i<S.avail.length;i++){if(ofvOffer(S.avail[i]))return ofvShow(S.avail[i])}
@@ -2368,6 +2384,20 @@ function ofvCheck(){
    }
   }
   if(row)return ofvShow(row);
+  try{
+   var mf2=await sb.from('rest_offers').select('order_id,until_ts').eq('cap_id',S.uid).order('created_ts',{ascending:false}).limit(2);
+   if(mf2&&!mf2.error&&Array.isArray(mf2.data)){
+    for(var i2=0;i2<mf2.data.length;i2++){
+     var fr=mf2.data[i2]||{},oid2=num(fr.order_id);
+     if(!oid2||OFVDEC[String(oid2)])continue;
+     var q4=await sb.from('rest_orders').select('*').eq('id',oid2).limit(1);
+     var r4=(q4&&!q4.error&&q4.data&&q4.data[0])||null;
+     if(!r4)continue;
+     r4.__mine=1;r4.__until=num(fr.until_ts);
+     if(ofvStaleShow(r4))return true;
+    }
+   }
+  }catch(e){}
   return false
  })
 }
@@ -2410,6 +2440,13 @@ function ofvFromPush(id){
    if(q&&!q.error){known=true;if(Array.isArray(q.data)&&q.data[0])row=q.data[0]}
   }catch(e){}
   if(row&&ofvOffer(row))return ofvShow(row);
+  try{
+   var mv=await sb.from('rest_offers').select('until_ts').eq('order_id',num(id)).eq('cap_id',S.uid).limit(1);
+   if(mv&&!mv.error&&mv.data&&mv.data[0]&&row){
+    row.__mine=1;row.__until=num(mv.data[0].until_ts);
+    if(ofvStaleShow(row))return true;
+   }
+  }catch(e){}
   try{
    var oid=num(id);
    if(oid&&!OFVDEC[String(oid)]){
