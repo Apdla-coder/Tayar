@@ -57,12 +57,21 @@ public class MainActivity extends BridgeActivity {
 
         @JavascriptInterface
         public String order() {
-            return pendingOrder == null ? "" : pendingOrder;
+            try {
+                if (pendingOrder != null && pendingOrder.length() > 0) return pendingOrder;
+                return getSharedPreferences(PREF, MODE_PRIVATE).getString("pending_order", "");
+            } catch (Exception e) {
+                return pendingOrder == null ? "" : pendingOrder;
+            }
         }
 
         @JavascriptInterface
         public void clearOrder() {
             pendingOrder = null;
+            try {
+                getSharedPreferences(PREF, MODE_PRIVATE).edit().remove("pending_order").apply();
+            } catch (Exception ignored) {
+            }
         }
 
         /* صلاحية «الظهور فوق التطبيقات»: بنقراها وبنفتح شاشتها من الإعدادات */
@@ -264,6 +273,14 @@ public class MainActivity extends BridgeActivity {
         TayarFcmService.ensureChannel(this);
         pendingOrder = orderFrom(getIntent());
         try {
+            if (pendingOrder == null || pendingOrder.length() == 0) {
+                pendingOrder = getSharedPreferences(PREF, MODE_PRIVATE).getString("pending_order", null);
+            } else {
+                getSharedPreferences(PREF, MODE_PRIVATE).edit().putString("pending_order", pendingOrder).apply();
+            }
+        } catch (Exception ignored) {
+        }
+        try {
             if (getBridge() != null && getBridge().getWebView() != null) {
                 getBridge().getWebView().addJavascriptInterface(new TayarBridge(), "TayarNative");
             }
@@ -279,7 +296,13 @@ public class MainActivity extends BridgeActivity {
         setIntent(intent);
         showOverLock();
         String o = orderFrom(intent);
-        if (o != null && o.length() > 0) pendingOrder = o;
+        if (o != null && o.length() > 0) {
+            pendingOrder = o;
+            try {
+                getSharedPreferences(PREF, MODE_PRIVATE).edit().putString("pending_order", o).apply();
+            } catch (Exception ignored) {
+            }
+        }
         pushOrder();
     }
 
@@ -335,6 +358,12 @@ public class MainActivity extends BridgeActivity {
     private String orderFrom(Intent it) {
         try {
             if (it == null) return null;
+            try {
+                String ex = it.getStringExtra("order_id");
+                if (ex == null) ex = it.getStringExtra("order");
+                if (ex != null && ex.length() > 0) return ex.replace("'", "").replace("\"", "").trim();
+            } catch (Exception ignored) {
+            }
             Uri u = it.getData();
             if (u == null) return null;
             String s = String.valueOf(u);
@@ -360,8 +389,18 @@ public class MainActivity extends BridgeActivity {
             }
         } catch (Exception ignored) {
         }
-        final String js = "window.TAYAR_ORDER='" + o + "';(function(){try{if(window.ofvFromPush)window.ofvFromPush(window.TAYAR_ORDER)}catch(e){}})();";
-        int[] delays = new int[]{600, 1500, 3000, 6000, 10000, 16000};
+        final String js = "(function(){var id='" + o + "';"
+                + "if(window.__TAYAR_WANT===id)return;window.__TAYAR_WANT=id;"
+                + "var n=0;var t=setInterval(function(){"
+                + "n++;try{"
+                + "window.TAYAR_ORDER=id;"
+                + "try{if(!/[?&]order=/.test(location.search))history.replaceState(null,'',location.pathname+location.search+(location.search?'&':'?')+'order='+id)}catch(e){}"
+                + "if(window.OFV&&OFV.open&&String(OFV.rid)===id){clearInterval(t);return}"
+                + "if(window.ofvFromPush&&n%4===1)window.ofvFromPush(id);"
+                + "}catch(e){}"
+                + "if(n>120)clearInterval(t);"
+                + "},500);})();";
+        int[] delays = new int[]{400, 1500, 4000, 9000};
         for (int k = 0; k < delays.length; k++) {
             try {
                 if (getBridge() != null && getBridge().getWebView() != null) {
