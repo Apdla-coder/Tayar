@@ -1014,10 +1014,8 @@ function cfgMode(){
  if(m==='captain'||m==='rest'||m==='restaurant'||m==='office'||m==='linked')return 'captain';
  return ''
 }
-function modeStore(v){try{localStorage.setItem(modeKey(),v)}catch(e){}}
 function modeResolve(){
- var stored=modeRead(),acc=cfgMode();
- if(acc){if(stored!==acc)modeStore(acc);modeSet(acc);return}
+ var stored=modeRead();
  if(stored){modeSet(stored);return}
  if(!S.uid){modeSet(cfgMode()||'captain');return}
  try{
@@ -2444,6 +2442,19 @@ function ofvFsiNotice(){
  }catch(e){}
 }
 setTimeout(ofvFsiNotice,4000);setTimeout(ofvFsiNotice,9000);
+/* نبض العرض: كل ١٠ ثواني بنسأل السيرفر لو فيه عرض مفتوح ليّا، حتى لو الريل تايم ساكت */
+(function(){
+ function beat(){
+  try{
+   if(document.hidden)return;
+   if(!S.uid||OFV.open)return;
+   if(!S.shift||S.shift.end_ts)return;
+   ofvCheck();
+  }catch(e){}
+ }
+ setInterval(beat,10000);
+ try{document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(beat,700)})}catch(e){}
+})();
 function addBtnMode(){
  var b=document.getElementById('add');if(!b)return;
  if(MODE){b.style.display=(MODE==='indep')?'flex':'none';return}
