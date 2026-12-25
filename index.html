@@ -1014,8 +1014,10 @@ function cfgMode(){
  if(m==='captain'||m==='rest'||m==='restaurant'||m==='office'||m==='linked')return 'captain';
  return ''
 }
+function modeStore(v){try{localStorage.setItem(modeKey(),v)}catch(e){}}
 function modeResolve(){
- var stored=modeRead();
+ var stored=modeRead(),acc=cfgMode();
+ if(acc){if(stored!==acc)modeStore(acc);modeSet(acc);return}
  if(stored){modeSet(stored);return}
  if(!S.uid){modeSet(cfgMode()||'captain');return}
  try{
@@ -2345,9 +2347,11 @@ function ofvAvail(){
 }
 function ofvCheck(){
  return Promise.resolve().then(async function(){
-  if(!S.uid||OFV.open||MODE==='indep')return false;
-  if(ofvAvail())return true;
-  if(!S.avail.length){try{await loadAvail()}catch(e){};if(ofvAvail())return true}
+  if(!S.uid||OFV.open)return false;
+  if(MODE!=='indep'){
+   if(ofvAvail())return true;
+   if(!S.avail.length){try{await loadAvail()}catch(e){};if(ofvAvail())return true}
+  }
   var row=null,r=null;
   try{r=await Promise.race([sb.rpc('tayar_cap_offer'),new Promise(function(res){setTimeout(function(){res({error:{message:'timeout'}})},12000)})])}catch(e){r={error:{message:String((e&&e.message)||e)}}}
   if(r&&!r.error&&r.data&&r.data.id&&!OFVDEC[String(r.data.id)])row=r.data;
@@ -2408,6 +2412,17 @@ function ofvFromPush(id){
    if(q&&!q.error){known=true;if(Array.isArray(q.data)&&q.data[0])row=q.data[0]}
   }catch(e){}
   if(row&&ofvOffer(row))return ofvShow(row);
+  try{
+   var oid=num(id);
+   if(oid&&!OFVDEC[String(oid)]){
+    var mo=await sb.from('rest_offers').select('order_id,until_ts').eq('order_id',oid).eq('cap_id',S.uid).eq('state','open').gt('until_ts',Date.now()).limit(1);
+    if(mo&&!mo.error&&mo.data&&mo.data[0]){
+     var ro=row;
+     if(!ro){var q3=await sb.from('rest_orders').select('*').eq('id',oid).limit(1);ro=(q3&&!q3.error&&q3.data&&q3.data[0])||null}
+     if(ro){ro.__mine=1;ro.__until=mo.data[0].until_ts;if(ofvOffer(ro))return ofvShow(ro)}
+    }
+   }
+  }catch(e){}
   if(known){try{ofvClearWant()}catch(e){}}
   return ofvCheck()
  })
@@ -2440,9 +2455,9 @@ function addBtnMode(){
   rtPatch=function(p){
    try{
     var row=(p&&p.new)||{},t=p&&p.table;
-    if(t==='rest_orders'&&MODE!=='indep'&&!OFV.open){
+    if(t==='rest_orders'&&!OFV.open){
      if(ofvOffer(row))ofvShow(row);
-     else if(row&&row.status==='new'){
+     else if(row&&row.status==='new'&&MODE!=='indep'){
       (function(rid){
        try{sb.rpc('tayar_cap_has_offer',{p_order:rid}).then(function(rr){
         if(rr&&!rr.error&&rr.data===true&&!OFV.open){
