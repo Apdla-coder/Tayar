@@ -820,6 +820,29 @@ function wrapSheets(){
    btns.forEach(function(b){ft.appendChild(b)});pn.appendChild(ft)}}
 }
 try{wrapSheets()}catch(e){}
+function promoSeenKey(){return 'tayar_promo_seen_'+String((S&&S.uid)||'')}
+async function promoCheck(){
+ try{
+  if(!S||!S.uid)return;
+  var last=+(localStorage.getItem(promoSeenKey())||0);
+  var r=await sb.from('promos').select('id,title,body,link').eq('active',true).gt('id',last).order('id',{ascending:true}).limit(3);
+  if(!r||r.error)return;
+  var L=r.data||[];
+  if(!L.length)return;
+  var p=L[L.length-1];
+  try{localStorage.setItem(promoSeenKey(),String(p.id))}catch(e){}
+  var txt=String(p.body||'');
+  var lk=p.link?String(p.link):'';
+  if(lk)txt+=(txt?'\n\n':'')+lk;
+  modal({title:String(p.title||'رسالة من طيّار'),msg:txt,ok:lk?'افتح':'تمام',cancel:!!lk,no:'بعدين',onOk:function(){
+   if(!lk)return;
+   try{
+    if(lk.indexOf('http')===0){try{window.open(lk,'_system')}catch(e){try{location.href=lk}catch(x){}}}
+    else location.href=lk;
+   }catch(e){}
+  }});
+ }catch(e){}
+}
 function modal(o){
  o=o||{};MDCB=o.onOk||null;MDPICK='';MDNEED=!!(o.pick&&o.pick.length);
  var pk=$('mdPick');
@@ -2198,11 +2221,11 @@ async function routeByRole(){
  var b=$('boot');if(b)b.classList.remove('on');
  sessCheck();sessWatch(S.uid);
  try{if(window.TayarNative&&window.TayarNative.setSignedIn)window.TayarNative.setSignedIn(1)}catch(e){}
- await boot('boot');await loadAvail();subscribe();
+ await boot('boot');await loadAvail();subscribe();try{promoCheck()}catch(e){}
  try{if(!localStorage.getItem('tayar_tour2'))openTour()}catch(e){}
  try{sb.auth.onAuthStateChange(function(ev,ss){try{if(ss&&ss.access_token&&sb.realtime&&sb.realtime.setAuth)sb.realtime.setAuth(ss.access_token);if(ev==='SIGNED_OUT'&&!KICKED){try{location.replace('login.html')}catch(e){}}if(ev==='TOKEN_REFRESHED'&&RT.state!=='متصل'){RT.tries=0;subscribe()}}catch(e){}})}catch(e){}
 setInterval(function(){if(!document.hidden&&!KICKED)sessCheck()},12000)
-setInterval(function(){if(!document.hidden&&!KICKED){boot('timer');if(!POLLT)loadAvail()}},60000)})();
+setInterval(function(){if(!document.hidden&&!KICKED){boot('timer');if(!POLLT)loadAvail();try{promoCheck()}catch(e){}}},60000)})();
 </script>
 <script src="push-register.js?v=2026-12-25-q"></script>
 <script src="update-bar.js?v=2026-12-20-b"></script>
