@@ -270,6 +270,15 @@ label{font-size:12.5px;font-weight:700}
  <button class="pcb" id="perGo" type="button">فعّل</button>
  <button class="pcx" id="perNo" type="button">مش دلوقتي</button>
 </div>
+<div class="card" id="promoCard" style="margin:12px 16px 0;padding:14px;border:1px solid var(--br);border-radius:16px;background:var(--card)">
+ <b style="font-size:14px">رسالة لكل المستخدمين</b>
+ <div style="font-size:11.5px;color:var(--mu);margin-top:3px;line-height:1.6">تظهر لكل اللي فاتح التطبيق، وتوصل إشعار على الموبايلات المسجلة.</div>
+ <input id="promoT" placeholder="عنوان الرسالة" style="margin-top:10px">
+ <textarea id="promoB" rows="3" placeholder="نص الرسالة" style="width:100%;margin-top:8px;padding:13px 14px;border-radius:14px;border:1px solid var(--br);background:var(--bg);color:var(--tx);font:inherit;font-size:15px;resize:vertical"></textarea>
+ <input id="promoL" placeholder="لينك (اختياري)" dir="ltr" style="margin-top:8px">
+ <button class="btn" id="promoGo" style="margin-top:10px">ابعت للكل</button>
+ <div id="promoMsg" style="font-size:12px;color:var(--mu);margin-top:8px;line-height:1.6"></div>
+</div>
 <div class="netc" id="netStrip">
  <div><div class="ncT">أوردرات النهاردة</div><div class="ncV" id="nsOrd">0</div></div>
  <div class="ncd"></div>
@@ -1804,6 +1813,31 @@ $('prSave').onclick=async function(){
 };
 /* حل مشكلة أوردر مطعم: مين الغلطان + الأجر + مصير الأوردر */
 var PROB=null;
+if($('promoGo'))$('promoGo').onclick=async function(){
+ var b=this;
+ var t=String(($('promoT')||{}).value||'').trim();
+ var bo=String(($('promoB')||{}).value||'').trim();
+ var li=String(($('promoL')||{}).value||'').trim();
+ var msg=$('promoMsg');
+ if(!t){toast('اكتب عنوان الرسالة','err');return}
+ var ok=false;
+ try{ok=await TY.confirm({icon:'📣',kind:'warn',title:'ابعت الرسالة للكل؟',text:'هتوصل لكل مستخدمي التطبيق دلوقتي — مفيش رجوع بعد الإرسال.'})}catch(e){}
+ if(!ok)return;
+ b.disabled=true;b.textContent='بنبعت…';
+ if(msg){msg.textContent='';msg.style.color=''}
+ try{
+  var r=await sb.rpc('tayar_promo_send',{p_title:t,p_body:bo,p_link:(li||null)});
+  if(r&&r.error){toast(arMsg(r.error.message),'err',7000);if(msg){msg.textContent=arMsg(r.error.message);msg.style.color='var(--bad)'}}
+  else{
+   var d=(r&&r.data)||{};
+   var dev=(d.devices==null?0:d.devices);
+   toast('اتبعتت · '+dev+' جهاز','ok',4000);
+   if(msg){msg.textContent='اتبعتت · '+(d.pushed?'الإشعار اتبعت لـ ':'الإشعار مطلعش · ')+dev+' جهاز'+(d.err?(' · '+d.err):'');msg.style.color=d.err?'var(--bad)':'var(--ok)'}
+   $('promoT').value='';$('promoB').value='';$('promoL').value='';
+  }
+ }catch(e){toast(arMsg(e&&e.message||e),'err',7000)}
+ b.disabled=false;b.textContent='ابعت للكل';
+};
 function ntIcon(t){
  var s=String(t||'');
  if(/مشكل|متأخر|اتلغ|رفض|خطأ/.test(s))return {bg:'rgba(220,38,38,.12)',svg:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round"><path d="M12 8v5M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>'};
