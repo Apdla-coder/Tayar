@@ -277,7 +277,7 @@ setTimeout(function(){if(!window.gsap)fallback()},4000);
     build.txt بقى احتياطي بس لو الميتا مش موجود. */
  var el=document.getElementById('ver');
  function show(v){if(el)el.innerHTML='النسخة الحالية: <b>'+v+'</b>'}
- function ok(v){return /^[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]+[a-z]?$/.test(v)}
+ function ok(v){return /^[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9a-z]+$/.test(v)}
  var own='';
  try{var m=document.querySelector('meta[name="tayar-build"]');own=m?String(m.getAttribute('content')||'').trim():''}catch(e){}
  try{
