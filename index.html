@@ -672,13 +672,15 @@ header small{font-size:10.5px}
 <div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h3l5 4V5L7 9z"/><path d="M17 8a5 5 0 0 1 0 8"/></svg></div><div class="stx"><b>الصوت والاهتزاز</b></div><select id="stSnd" class="ssel"><option value="1">شغال</option><option value="0">مقفول</option></select></div>
 <div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></div><div class="stx"><b>صوت عرض الأوردر</b><small id="stOSndS">—</small></div><select id="stOSnd" class="ssel"><option value="auto">زي الإدارة</option><option value="voice">صوت «طيار»</option><option value="tone">نغمة بسيطة</option></select></div>
 <div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg></div><div class="stx"><b>تنبيهات النظام</b></div><select id="stNt" class="ssel"><option value="1">شغالة</option><option value="0">موقوفة</option></select></div>
-<div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></div><div class="stx"><b>إشعارات الموبايل</b><small id="stPushS">إشعارات الأوردر الجديدة على الموبايل</small></div><button class="btn s sbtn" id="stPush">شغّل</button></div>
+
 <div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></div><div class="stx"><b>أوقات هادية</b><small>مفيش صوت ولا اهتزاز في الوقت ده</small></div><div class="stq"><input type="time" id="stQFrom" value="00:00"><span>←</span><input type="time" id="stQTo" value="07:00"></div></div>
 </div>
-<div class="sgrp" id="stPerm" style="display:none"><div class="sgt">الأذونات</div>
+<div class="sgrp" id="stPerm"><div class="sgt">الأذونات</div>
+<div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg></div><div class="stx"><b>الإشعارات</b><small id="stPushS">عشان الأوردر الجديد يوصلك حتى والتطبيق مقفول</small></div><button class="btn s sbtn" id="stPush">تشغيل</button></div>
 <div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="12" height="12" rx="2"/><path d="M9 21h12V9"/></svg></div><div class="stx"><b>الظهور فوق التطبيقات</b><small id="stOvS">—</small></div><button class="btn s sbtn" id="stOvB">فتح</button></div>
 <div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h3l5 4V5L7 9z"/><path d="M17 8a5 5 0 0 1 0 8"/></svg></div><div class="stx"><b>الإشعارات بملء الشاشة</b><small id="stFsS">—</small></div><button class="btn s sbtn" id="stFsB">فتح</button></div>
 <div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="18" height="10" rx="3"/><path d="M22 11v2"/><path d="M6 11v2M10 11v2"/></svg></div><div class="stx"><b>البطارية</b><small id="stBtS">—</small></div><button class="btn s sbtn" id="stBtB">فتح</button></div>
+<div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M10 6v4M14 6v4"/></svg></div><div class="stx"><b>الاهتزاز</b><small id="pmVibS">مفيش إذن بيتطلب — بيتظبط من إعدادات الموبايل</small></div><button class="btn s sbtn" id="pmVibB">فتح</button></div>
 </div>
 <div class="sgrp" id="stDiag"><div class="sgt">تشخيص</div>
 <div class="srow"><div class="stx"><b>آخر أوردر وصل</b><small id="stDgW">—</small></div></div>
@@ -1828,13 +1830,20 @@ function openSettings(){
  try{if(window.TayarUpdateBar&&TayarUpdateBar.relabel)TayarUpdateBar.relabel()}catch(e){}
  rtSet(RT.state);
  permRefresh();
+ try{pushShow()}catch(e){}
  diagRefresh();
  $('cf').classList.add('on')}
 function permRefresh(){
  var g=$('stPerm');if(!g)return;
- var N=window.TayarNative;
- if(!N||typeof N.overlay!=='function'){g.style.display='none';return}
  g.style.display='';
+ var N=window.TayarNative;
+ if(!N||typeof N.overlay!=='function'){
+  ['stOvS','stFsS','stBtS'].forEach(function(k){if($(k))$(k).textContent='بتتظبط من جوه تطبيق طيّار'});
+  ['stOvB','stFsB','stBtB'].forEach(function(k){if($(k))$(k).style.display='none'});
+  if($('pmVibS'))$('pmVibS').textContent='مفيش إذن بيتطلب — بيتظبط من إعدادات الموبايل';
+  return;
+ }
+ ['stOvB','stFsB','stBtB'].forEach(function(k){if($(k))$(k).style.display=''});
  var o=true,f=true;
  try{o=N.overlay()!==false}catch(e){}
  try{f=(typeof N.fsi==='function')?N.fsi()!==false:(window.TAYAR_FSI!==false)}catch(e){}
@@ -1928,11 +1937,11 @@ if($('stPush'))$('stPush').onclick=function(){
    var PN=pnPlugin();if(!PN){openAppNotifSettings();return}
    b.disabled=true;b.textContent='بنجهز…';
    PN.requestPermissions().then(function(p){
-    b.disabled=false;b.textContent='شغّل إشعارات الموبايل';
+    b.disabled=false;b.textContent='تشغيل';
     var s2=(p&&p.receive)||'denied';
     if(s2==='granted'){try{PN.register()}catch(e){};nativePushPaint('granted');toast('تم تشغيل الإشعارات ✓','ok',3000)}
     else{nativePushPaint('denied');toast('الإشعارات مرفوضة','err',6000)}
-   },function(){b.disabled=false;b.textContent='شغّل إشعارات الموبايل'});
+   },function(){b.disabled=false;b.textContent='تشغيل'});
   });
   return;
  }
@@ -1953,8 +1962,8 @@ if($('stPush'))$('stPush').onclick=function(){
    pushState('الإشعارات شغالة على الجهاز ده ✓');
    toast('تم تشغيل الإشعارات ✓','ok',3000)
   }catch(e){toast('مش قادر أشغل الإشعارات: '+String((e&&e.message)||e),'err',7000)}
-  finally{b.disabled=false;b.textContent='شغّل إشعارات الموبايل'}
- }).catch(function(){b.disabled=false;b.textContent='شغّل إشعارات الموبايل'})};
+  finally{b.disabled=false;b.textContent='تشغيل'}
+ }).catch(function(){b.disabled=false;b.textContent='تشغيل'})};
 pushShow();
 if($('stPw'))$('stPw').onclick=function(){
  modal({title:'تغيير كلمة السر',msg:'اكتب كلمة السر الجديدة (٦ حروف على الأقل).',input:true,type:'password',ok:'غيّرها',cancel:true,no:'رجوع',
@@ -2083,6 +2092,10 @@ if($('stShare'))$('stShare').onclick=function(){
  if(viaWeb(copy))return;
  if(viaApp())return;
  copy()};
+if($('pmVibB'))$('pmVibB').onclick=function(){
+ if(openAppNotifSettings())return;
+ toast('الاهتزاز مالوش إذن بيتطلب — بيتظبط من إعدادات الموبايل ثم التطبيقات ثم طيّار','warn',7000);
+};
 if($('stWa'))$('stWa').onclick=function(e){
  var url=this.getAttribute('href')||'';if(!url)return;
  try{var B=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Browser;if(B&&B.open){e.preventDefault();B.open({url:url});return}}catch(x){}
