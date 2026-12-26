@@ -938,10 +938,61 @@ function loadVoice(){
 }
 function playVoice(){
  if(!VOC||!AC||AC.state!=='running')return false;
- try{var s=AC.createBufferSource(),g=AC.createGain();s.buffer=VOC;g.gain.value=1;s.connect(g);g.connect(AC.destination);s.start(0);return true}catch(e){return false}
+ try{var s=AC.createBufferSource(),g=AC.createGain();s.buffer=VOC;g.gain.value=0.4;s.connect(g);g.connect(AC.destination);s.start(0);return true}catch(e){return false}
 }
+var RING={on:false,t:null};
+function ringWant(){
+ try{if(typeof OFV!=='undefined'&&OFV&&OFV.open&&OFV.until&&OFV.until>Date.now())return true}catch(e){}
+ try{if(typeof shownAvail==='function'&&shownAvail().length)return true}catch(e){}
+ return false;
+}
+function ringTone(){
+ try{
+  if(!AC||AC.state!=='running')return;
+  var t0=AC.currentTime+0.02;
+  for(var k=0;k<2;k++){
+   var s=t0+k*1.15;
+   [440,480].forEach(function(f){
+    var o=AC.createOscillator(),g=AC.createGain();
+    o.type='sine';o.frequency.value=f;
+    g.gain.setValueAtTime(.0001,s);
+    g.gain.exponentialRampToValueAtTime(.16,s+.03);
+    g.gain.setValueAtTime(.16,s+.52);
+    g.gain.exponentialRampToValueAtTime(.0001,s+.6);
+    o.connect(g);g.connect(AC.destination);
+    o.start(s);o.stop(s+.62);
+   });
+  }
+ }catch(e){}
+}
+function ringPulse(){
+ if(!RING.on)return;
+ if(document.hidden||SND===false||!ringWant()){ringStop();return}
+ if(window.tayarQuiet&&window.tayarQuiet())return;
+ try{unlock()}catch(e){}
+ try{ringTone()}catch(e){}
+ try{navigator.vibrate([300,150,300])}catch(e){}
+}
+function ringStart(){
+ if(RING.on)return;
+ if(SND===false)return;
+ if(window.tayarQuiet&&window.tayarQuiet())return;
+ if(!ringWant())return;
+ RING.on=true;
+ ringPulse();
+ try{clearInterval(RING.t)}catch(e){}
+ RING.t=setInterval(ringPulse,3000);
+}
+function ringStop(){
+ RING.on=false;
+ try{clearInterval(RING.t)}catch(e){}
+ RING.t=null;
+ try{navigator.vibrate(0)}catch(e){}
+}
+document.addEventListener('visibilitychange',function(){if(document.hidden)ringStop()});
 function alertNew(){if(window.tayarQuiet&&window.tayarQuiet())return;try{navigator.vibrate([400,140,400,140,400])}catch(e){}
- try{if(SND!==false){unlock();if(AC&&AC.state==='running'&&!playVoice()){tone(880,0,.3,.9);tone(1175,.32,.3,.9)}}}catch(e){}}
+ try{if(SND!==false){unlock();if(AC&&AC.state==='running'&&!playVoice()){tone(880,0,.3,.9);tone(1175,.32,.3,.9)}}}catch(e){}
+ try{if(SND!==false&&ringWant())ringStart()}catch(e){}}
 
 (function(){
  var CODE=20261242;
@@ -1031,6 +1082,7 @@ function availSweep(){
  try{loadAvail()}catch(e){}
  var stillShown=shownAvail().length;
  if(wasShown&&!stillShown&&!(typeof OFV!=='undefined'&&OFV.open))toast('خلص وقت العرض، الأوردر راح لكابتن تاني','err',5000);
+ try{if(!ringWant())ringStop()}catch(e){}
 }
 setInterval(availSweep,1000);
 function queueReveal(ids){
@@ -1410,8 +1462,10 @@ function take(rid,btn){
    try{loadAvail()}catch(e){}
    if(btn){btn.disabled=false;btn.textContent='استلم الأوردر'}return}
   delete HIDE[String(rid)];
+  try{ringStop()}catch(e){}
   S.avail=S.avail.filter(function(x){return x.id!==rid});renderAvail();
   toast('الطلب بقى معاك · استلمه من المطعم','ok',4000);
+  try{ringStop()}catch(e){}
   await boot('after-accept')}).catch(function(){})}
 function pick(oid,btn){
  var rid=ridFor(oid);
@@ -2394,7 +2448,7 @@ function ofvTick(){
  var left=OFV.until-Date.now();
  if(clk)clk.textContent=ofvClock(left);
  if(bar)bar.style.width=Math.max(0,Math.min(100,left/OFV.total*100))+'%';
- if(left<=0){ofvHide();toast('الوقت خلص، الأوردر راح لكابتن تاني','err',5000);try{boot('after-offer-timeout')}catch(e){}}
+ if(left<=0){ringStop();ofvHide();toast('الوقت خلص، الأوردر راح لكابتن تاني','err',5000);try{boot('after-offer-timeout')}catch(e){}}
 }
 function ofvHide(){
  try{if(OFV.rid)OFVSNZ[String(OFV.rid)]=Date.now()+9000}catch(e){}
@@ -2421,6 +2475,7 @@ function ofvAccept(rid,btn){
    var b=document.getElementById('ofvOk');if(b){b.disabled=false;b.textContent='اقبل الأوردر'}
    return
   }
+  ringStop();
   ofvHide();
   try{delete HIDE[String(rid)]}catch(e){}
   S.avail=S.avail.filter(function(x){return x.id!==rid});renderAvail();
