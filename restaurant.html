@@ -346,6 +346,14 @@ header .nm{font-size:18.5px}
  </div>
 </div></div>
 
+<div class="sh" id="shPromo"><div class="pn">
+ <div class="grab"></div>
+ <div class="sh-h"><h2 id="pmTtl">رسالة من طيّار</h2><div class="x" id="pmX"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div></div>
+ <div id="pmBody" style="white-space:pre-wrap;font-size:14px;line-height:1.85;margin:8px 0 4px"></div>
+ <div id="pmLnk" style="display:none;margin-top:8px;font-size:12.5px;color:var(--acc);font-weight:800;word-break:break-all"></div>
+ <button class="cta" id="pmOk" style="margin-top:14px">تمام</button>
+</div></div>
+
 <div class="sh" id="shProb"><div class="pn">
  <div class="grab"></div>
  <div class="sh-h"><h2>فيه مشكلة إيه؟</h2><div class="x" id="pClose"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div></div>
@@ -799,6 +807,7 @@ async function boot(){
  await Promise.all([loadZones(),loadOrders(),loadCaps()]);
  renderAll();
  try{pushCheck()}catch(e){}
+ try{promoCheck()}catch(e){}
  try{perCardPaint()}catch(e){}
  try{locLoad()}catch(e){}
  try{diffOrders()}catch(e){}
@@ -1062,8 +1071,32 @@ async function loadOrders(){
  rows=(r.data||[]).filter(function(x){return x&&String(x.office_id)===String(office.id)});
  try{capScan(CAP_BASE===1)}catch(e){}
 }
+function promoSeenKey(){return 'tayar_promo_seen_'+String(uid||'')}
+async function promoCheck(){
+ try{
+  if(!uid)return;
+  if(Date.now()-(window.__pmAt||0)<240000)return;
+  window.__pmAt=Date.now();
+  var last=+(localStorage.getItem(promoSeenKey())||0);
+  var r=await sb.from('promos').select('id,title,body,link,target').eq('active',true).in('target',['restaurants','all']).gt('id',last).order('id',{ascending:true}).limit(3);
+  if(!r||r.error)return;
+  var L=r.data||[];
+  if(!L.length)return;
+  var p=L[L.length-1];
+  try{localStorage.setItem(promoSeenKey(),String(p.id))}catch(e){}
+  if($('pmTtl'))$('pmTtl').textContent=String(p.title||'رسالة من طيّار');
+  if($('pmBody'))$('pmBody').textContent=String(p.body||'');
+  var lk=$('pmLnk');
+  if(lk){if(p.link){lk.textContent=String(p.link);lk.style.display=''}else{lk.textContent='';lk.style.display='none'}}
+  if($('shPromo'))$('shPromo').classList.add('on');
+ }catch(e){}
+}
+if($('pmX'))$('pmX').onclick=function(){if($('shPromo'))$('shPromo').classList.remove('on')};
+if($('pmOk'))$('pmOk').onclick=function(){if($('shPromo'))$('shPromo').classList.remove('on')};
+if($('shPromo'))$('shPromo').onclick=function(e){if(e.target===this)this.classList.remove('on')};
 async function poll(){
  try{TYBU.mute(6000)}catch(e){}
+ try{promoCheck()}catch(e){}
  try{await sb.rpc('tayar_rest_tick')}catch(e){}
  await loadOrders();
  if(tab==='caps')await loadCaps();
