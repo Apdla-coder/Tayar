@@ -1477,6 +1477,7 @@ function renderAnn(){
   var open=S.orders.filter(function(o){return !o.done&&!o.cancelled}).length;
   if(S.blocked){t='حسابك موقوف — كلم إدارة طيّار'}
   else if(open>0){t='عندك '+n(open)+' أوردر لسه مفتوح — كمّل عليه'}
+  else if(MODE==='indep'){t='مستقل · ضيف أوردراتك بنفسك من زرار +'}
   else if(S.shift&&num(S.shift.start_ts)){t='الشفت شغال من '+tm(S.shift.start_ts)+' — مستنيين أوردر جديد'}
  }catch(e){}
  if(t){e.className='on';e.innerHTML='<span class="adot"></span><b>'+esc(t)+'</b>'}
