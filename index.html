@@ -825,7 +825,7 @@ async function promoCheck(){
  try{
   if(!S||!S.uid)return;
   var last=+(localStorage.getItem(promoSeenKey())||0);
-  var r=await sb.from('promos').select('id,title,body,link').eq('active',true).gt('id',last).order('id',{ascending:true}).limit(3);
+  var r=await sb.from('promos').select('id,title,body,link,target').eq('active',true).in('target',['captains','all']).gt('id',last).order('id',{ascending:true}).limit(3);
   if(!r||r.error)return;
   var L=r.data||[];
   if(!L.length)return;
