@@ -171,6 +171,21 @@ main{max-width:520px;margin:0 auto;padding:12px 16px 6px}
 #shBody .cta{margin-top:2px}
 /* notifications + settings */
 .noti{display:flex;gap:10px;padding:12px 2px;border-bottom:1px solid var(--br);cursor:pointer}
+.percard{display:flex;align-items:center;gap:11px;background:var(--wbg);border:1px solid var(--wbr);border-radius:16px;padding:11px 12px;margin:10px 14px 0}
+.percard .pci{width:36px;height:36px;flex:none;border-radius:12px;background:#ff6b1a1f;display:grid;place-items:center}
+.percard .pct{min-width:0;flex:1}
+.percard .pct b{display:block;font-size:13px}
+.percard .pct span{display:block;font-size:11px;color:#7d6a58;margin-top:1px;line-height:1.5}
+.percard .pcb{border:0;border-radius:11px;padding:9px 12px;font-family:Cairo,system-ui;font-weight:800;font-size:12px;background:linear-gradient(135deg,#ff8a3d,#ff6b1a);color:#fff;white-space:nowrap}
+.percard .pcx{border:0;background:transparent;color:#8a8078;font-family:Cairo,system-ui;font-weight:800;font-size:11.5px;padding:6px 2px;white-space:nowrap}
+.nrow2{display:flex;gap:10px;padding:11px 2px;border-bottom:1px solid var(--br);cursor:pointer;align-items:flex-start}
+.nrow2:last-of-type{border-bottom:0}
+.nrow2 .nic{width:34px;height:34px;flex:none;border-radius:11px;display:grid;place-items:center}
+.nrow2 .nb{font-size:12.5px;font-weight:800}
+.nrow2 .ns{font-size:10.5px;color:var(--mu);margin-top:1px;line-height:1.45}
+.nrow2 time{margin-inline-start:auto;font-size:9.5px;color:var(--mu);white-space:nowrap}
+.noti .nic{width:34px;height:34px;flex:none;border-radius:11px;display:grid;place-items:center}
+.noti .ndot{width:7px;height:7px;border-radius:50%;background:var(--pr);flex:none;margin-top:6px}
 .noti:last-of-type{border-bottom:0}
 .noti .dot{width:8px;height:8px;border-radius:50%;background:var(--pr);margin-top:6px;flex:none}
 .noti .nb{font-size:13.5px;font-weight:800}
@@ -293,7 +308,13 @@ header .nm{font-size:18.5px}
    <button data-t="done">تمّ <b id="nDone">0</b></button>
   </div>
   <div class="bar2"><button class="cta" id="openNew"><span class="plus">+</span><span class="tw">اطلب كابتن</span></button></div>
- </div>
+  </div>
+  <div class="percard" id="perCard" hidden>
+   <div class="pci"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e35a00" stroke-width="1.9" stroke-linecap="round"><path d="M18 8.5a6 6 0 10-12 0c0 6.5-2.5 7-2.5 8.5h17c0-1.5-2.5-2-2.5-8.5"/><path d="M10.3 20.5a2 2 0 003.4 0"/></svg></div>
+   <div class="pct"><b>خلّي الأوردر يوصلك</b><span>من غير الإشعارات الطلب بيقعد مستني على الشاشة.</span></div>
+   <button class="pcb" id="perGo" type="button">فعّل</button>
+   <button class="pcx" id="perNo" type="button">مش دلوقتي</button>
+  </div>
 
  <main>
   <div class="list" id="listNew"></div>
@@ -767,6 +788,7 @@ async function boot(){
  await Promise.all([loadZones(),loadOrders(),loadCaps()]);
  renderAll();
  try{pushCheck()}catch(e){}
+ try{perCardPaint()}catch(e){}
  try{locLoad()}catch(e){}
  try{diffOrders()}catch(e){}
  loadNotes();
@@ -812,10 +834,12 @@ async function openNoti(){
  (rs&&!rs.error?rs.data||[]:[]).forEach(function(x){seenSet[x.id]=1});
  box.innerHTML=L.map(function(x){
   var un=!!seenSet[x.id];
-  var t=x.title||'إشعار';
+  var t=String(x.title||'إشعار');
+  var ic=ntIcon(t);
   return '<div class="noti'+(un?'':' done')+'" data-id="'+x.id+'" data-ord="'+(x.order_ref||'')+'">'+
-   (un?'<span class="dot"></span>':'<span class="dot"></span>')+
+   '<span class="nic" style="background:'+ic.bg+'">'+ic.svg+'</span>'+
    '<div style="min-width:0"><div class="nb">'+esc(t)+'</div>'+(x.body?'<div class="ns">'+esc(x.body)+'</div>':'')+'</div>'+
+   (un?'<span class="ndot"></span>':'')+
    '<time class="nt2">'+nt2(x.due_ts)+'</time></div>';
  }).join('');
  [].forEach.call(box.querySelectorAll('.noti'),function(el){
@@ -1337,6 +1361,25 @@ function nativePaint(st){
   if(b){b.textContent='اسمح بالإشعارات';b.disabled=false;b.style.display=''}
  }
 }
+function ntIcon(t){
+ var s=String(t||'');
+ if(/مشكل|متأخر|اتلغ|رفض/.test(s))return {bg:'rgba(220,38,38,.12)',svg:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round"><path d="M12 8v5M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>'};
+ if(/قبل|كابتن|استلم|وصل/.test(s))return {bg:'rgba(255,107,26,.14)',svg:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e35a00" stroke-width="2" stroke-linecap="round"><circle cx="5.5" cy="17" r="3"/><circle cx="18.5" cy="17" r="3"/><path d="M8.5 17h7M14 6h2l2.5 8"/></svg>'};
+ if(/اتسلّم|تم|سلّم/.test(s))return {bg:'rgba(22,163,74,.12)',svg:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.4" stroke-linecap="round"><path d="M4 12.5l5 5L20 6.5"/></svg>'};
+ return {bg:'rgba(37,99,235,.10)',svg:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round"><path d="M6 2.5h12v19l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>'};
+}
+function perCardPaint(){
+ var el=$('perCard');if(!el)return;
+ var sn=0;try{sn=+(localStorage.getItem('tayar_per_snooze')||0)}catch(e){}
+ if(sn&&Date.now()-sn<259200000){el.hidden=true;return}
+ if(isNativeApp()){nativeState().then(function(st){el.hidden=(st==='granted'||st==='noplugin'||st==='denied')},function(){});return}
+ try{
+  if(typeof Notification==='undefined'){el.hidden=true;return}
+  el.hidden=(Notification.permission==='granted'||Notification.permission==='denied');
+ }catch(e){el.hidden=true}
+}
+if($('perGo'))$('perGo').onclick=function(){try{$('pushOn').click()}catch(e){};setTimeout(perCardPaint,1500)};
+if($('perNo'))$('perNo').onclick=function(){try{localStorage.setItem('tayar_per_snooze',String(Date.now()))}catch(e){};var el=$('perCard');if(el)el.hidden=true};
 function pushCheck(){
  if(isNativeApp()){
   nativeState().then(function(st){nativePaint(st)},function(){});
