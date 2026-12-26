@@ -186,6 +186,7 @@ main{max-width:520px;margin:0 auto;padding:12px 16px 6px}
 .nrow2 time{margin-inline-start:auto;font-size:9.5px;color:var(--mu);white-space:nowrap}
 .noti .nic{width:34px;height:34px;flex:none;border-radius:11px;display:grid;place-items:center}
 .noti .ndot{width:7px;height:7px;border-radius:50%;background:var(--pr);flex:none;margin-top:6px}
+.pbtn{display:block;width:100%;margin-top:9px;border:1px solid #f0d0b3;background:var(--wbg);color:var(--warn);border-radius:12px;padding:9px;font-family:Cairo,system-ui;font-weight:800;font-size:12px}
 .noti:last-of-type{border-bottom:0}
 .noti .dot{width:8px;height:8px;border-radius:50%;background:var(--pr);margin-top:6px;flex:none}
 .noti .nb{font-size:13.5px;font-weight:800}
@@ -343,6 +344,16 @@ header .nm{font-size:18.5px}
   <label class="lbl">ملاحظة للكابتن (اختياري)</label>
   <textarea id="fNote" placeholder="الدور التالت — اسم العميل أم محمد"></textarea>
  </div>
+</div></div>
+
+<div class="sh" id="shProb"><div class="pn">
+ <div class="grab"></div>
+ <div class="sh-h"><h2>فيه مشكلة إيه؟</h2><div class="x" id="pClose"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div></div>
+ <label class="lbl">اختار السبب</label>
+ <div class="zones" id="probChips"></div>
+ <label class="lbl">ملاحظة (اختياري)</label>
+ <input id="probNote" placeholder="اكتب اللي حصل">
+ <button class="cta" id="probGo">ابعت للإدارة</button>
 </div></div>
 
 <div class="sh" id="sh"><div class="pn" id="shBody"></div></div>
@@ -1094,6 +1105,12 @@ function probLine(r){
  var t='⚠️ '+esc(r.problem_reason)+(r.problem_note?' · '+esc(r.problem_note):'')+(r.problem_by_name?' · '+esc(r.problem_by_name):'');
  return '<div class="warn">'+t+(r.escalated_to_office?' · الإدارة بعتت البلاغ للمطعم':'')+'</div>';
 }
+function probBtn(r){
+ if(!r)return '';
+ if(r.problem_ts||r.problem_reason)return '';
+ if(r.status!=='new'&&r.status!=='assigned'&&r.status!=='picked')return '';
+ return '<button type="button" class="pbtn" data-prob="'+r.id+'">فيه مشكلة في الأوردر ده</button>';
+}
 function liveCard(r){
  var pill=(r.status==='new')?newPill(r):stPill(r.status);
  var total=n((+r.price||0)+(+r.fee||0));
@@ -1106,7 +1123,7 @@ function liveCard(r){
   '<div class="r1"><span class="oid">أوردر '+r.id+'</span>'+pill+'</div>'+
   '<div class="addr">'+esc(r.addr||r.zone||'من غير عنوان')+'</div>'+
   '<div class="mny"><b>'+total+' ج</b><span>'+n(r.price)+' أوردر + '+n(r.fee)+' توصيل</span><span class="ago">'+IC.clock+'<b data-wt="'+(+r.ts||0)+'">'+minsAgo(r.ts)+'</b></span></div>'+
-  turn+late+probLine(r)+
+  turn+late+probLine(r)+probBtn(r)+
   (r.cap_name?'<div class="cap"><span class="av">'+esc(String(r.cap_name).charAt(0))+'</span><span class="cn">'+esc(r.cap_name)+'</span><span class="cs">· كابتن طيّار</span></div>':'')+
  '</div>';
 }
@@ -1145,9 +1162,39 @@ function paintHist(){
  if($('hist'))$('hist').innerHTML=h.length?out:'<div class="empty">مفيش أوردرات في الفترة دي</div>';
  bindRows('hist');paintCounts();
 }
+var PROB={id:null,reason:''};
+var PROB_REASONS=['الكابتن اتأخر','الكابتن مشي','الأوردر اتلغى','العميل مش بيرد','حاجة تانية'];
+function probChips(){
+ var b=$('probChips');if(!b)return;
+ b.innerHTML=PROB_REASONS.map(function(x){return '<button type="button" class="zone'+(PROB.reason===x?' on':'')+'" data-pr="'+esc(x)+'">'+esc(x)+'</button>'}).join('');
+ [].forEach.call(b.querySelectorAll('[data-pr]'),function(el){el.onclick=function(){PROB.reason=el.getAttribute('data-pr');probChips()}});
+}
+function openProb(id){
+ PROB.id=id;PROB.reason='';
+ if($('probNote'))$('probNote').value='';
+ probChips();
+ if($('shProb'))$('shProb').classList.add('on');
+}
+async function sendProb(){
+ if(!PROB.id)return;
+ if(!PROB.reason){toast('اختار السبب الأول','err');return}
+ var b=$('probGo');if(b){b.disabled=true;b.textContent='بنبعت…'}
+ var r=null;
+ try{r=await sb.rpc('tayar_rest_problem',{p_id:+PROB.id,p_reason:PROB.reason,p_note:String(($('probNote')||{}).value||''),p_url:null})}
+ catch(e){r={error:{message:String((e&&e.message)||e)}}}
+ if(b){b.disabled=false;b.textContent='ابعت للإدارة'}
+ if(r&&r.error){toast(String(r.error.message||'مش قادر أبعت البلاغ'),'err',7000);return}
+ if($('shProb'))$('shProb').classList.remove('on');
+ toast('البلاغ وصل للإدارة','ok',3500);
+ try{await poll()}catch(e){}
+}
+if($('pClose'))$('pClose').onclick=function(){if($('shProb'))$('shProb').classList.remove('on')};
+if($('probGo'))$('probGo').onclick=sendProb;
+if($('shProb'))$('shProb').onclick=function(e){if(e.target===this)this.classList.remove('on')};
 function bindRows(wrap){
  var box=$(wrap);if(!box)return;
  [].forEach.call(box.querySelectorAll('[data-id]'),function(el){el.onclick=function(){openOrder(+el.getAttribute('data-id'))}});
+ [].forEach.call(box.querySelectorAll('[data-prob]'),function(el){el.onclick=function(e){if(e&&e.stopPropagation)e.stopPropagation();openProb(+el.getAttribute('data-prob'))}});
 }
 
 function steps(r){
