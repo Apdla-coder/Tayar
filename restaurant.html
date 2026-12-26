@@ -315,10 +315,8 @@ header .nm{font-size:18.5px}
  <div class="fld"><input id="fPrice" type="number" inputmode="decimal" min="0" placeholder="0"><span class="cur">ج</span></div>
  <div class="sumline"><span id="fBreak">توصيل</span><b id="fTotal">0 ج</b></div>
  <button class="cta" id="fGo">ابعت الطلب</button>
- <button type="button" class="more" id="fMore">تفاصيل إضافية — عنوان ورقم وملاحظة <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+ <button type="button" class="more" id="fMore">تفاصيل إضافية — رقم وملاحظة <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
  <div id="custFields" hidden>
-  <label class="lbl">عنوان العميل</label>
-  <input id="fAddr" placeholder="مثال: 15 شارع سعد زغلول، جنب صيدلية الحياة">
   <label class="lbl">رقم العميل (اختياري)</label>
   <input id="fPhone" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx">
   <label class="lbl">ملاحظة للكابتن (اختياري)</label>
@@ -1195,7 +1193,7 @@ $('fGo').onclick=function(){
  return sendQuick();
 };
 async function createOrder(){
- var addr=$('fAddr').value.trim(),phone=normPh($('fPhone').value)||$('fPhone').value.trim(),price=+$('fPrice').value||0,note=$('fNote').value.trim();
+ var addr=($('fAddr')?$('fAddr').value:'').trim(),phone=normPh($('fPhone').value)||$('fPhone').value.trim(),price=+$('fPrice').value||0,note=$('fNote').value.trim();
  if(!zone){toast('اختار المنطقة','err');return}
  $('fGo').disabled=true;$('fGo').textContent='بنبعت الطلب...';
  if(window.TN)TN.local();
@@ -1204,7 +1202,7 @@ async function createOrder(){
  if(r.error){toast(r.error.message,'err');return}
  if(window.TN)TN.local();
  toast('الطلب اتبعت للتوزيع','ok');
- $('fAddr').value='';$('fPhone').value='';$('fPrice').value='';$('fNote').value='';
+ if($('fAddr'))$('fAddr').value='';$('fPhone').value='';$('fPrice').value='';$('fNote').value='';
  try{await sb.rpc('tayar_rest_tick')}catch(e){}
  await poll();go('new');try{$('shNew').classList.remove('on')}catch(e){}
 }
@@ -1444,7 +1442,7 @@ function go(t){
 }
 
 $('fPrice').oninput=calc;
-$('fMore').onclick=function(){var f=$('custFields');if(!f)return;f.hidden=!f.hidden;this.innerHTML=(f.hidden?'تفاصيل إضافية — عنوان ورقم وملاحظة':'إخفاء التفاصيل')+' '+IC.chev;this.classList.toggle('open',!f.hidden);try{calc()}catch(e){}};
+$('fMore').onclick=function(){var f=$('custFields');if(!f)return;f.hidden=!f.hidden;this.innerHTML=(f.hidden?'تفاصيل إضافية — رقم وملاحظة':'إخفاء التفاصيل')+' '+IC.chev;this.classList.toggle('open',!f.hidden);try{calc()}catch(e){}};
 [].forEach.call(document.querySelectorAll('nav button'),function(b){b.onclick=function(){go(b.dataset.t);if(b.dataset.t==='orders')poll()}});
 [].forEach.call(document.querySelectorAll('#vOrders .chip'),function(c){c.onclick=function(){
  [].forEach.call(document.querySelectorAll('#vOrders .chip'),function(x){x.classList.remove('on')});c.classList.add('on');flt=c.dataset.f;paintHist()}});
