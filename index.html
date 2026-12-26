@@ -297,6 +297,9 @@ a.btn{display:flex!important;align-items:center;justify-content:center;text-deco
 .dfc button{flex:0 0 auto;background:#E8480C;color:#fff;border:0;border-radius:10px;padding:9px 14px;font:inherit;font-weight:800}
 
 /* ===== الإحصائيات v2 ===== */
+.cdw{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:5px 10px;border-radius:999px;background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3;font-size:11.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cdw b{display:inline-block;min-width:3.6ch;text-align:center;font-variant-numeric:tabular-nums}
+.cdw.warn{background:#fee2e2;border-color:#fca5a5;color:#b91c1c}
 .stats{display:block;padding:0 16px 8px}
 .stSeg{display:flex;gap:6px;background:var(--card);border:1px solid var(--br);border-radius:16px;padding:5px;margin:0 0 10px}
 .stSeg button{flex:1;height:38px;border:0;border-radius:12px;background:transparent;color:var(--mu);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
@@ -1002,6 +1005,21 @@ async function loadAvail(){
  return true}
 
 function shownAvail(){var now=Date.now();return S.avail.filter(function(x){return !HIDE[String(x.id)]&&(!x.__until||+x.__until>now)})}
+function cdTick(){
+ var now=Date.now(),els=document.querySelectorAll('[data-cd]');
+ if(!els.length)return;
+ [].forEach.call(els,function(el){
+  var id=el.getAttribute('data-cd'),x=null;
+  for(var i=0;i<S.avail.length;i++)if(String(S.avail[i].id)===String(id)){x=S.avail[i];break}
+  var u=x?(+x.__until||0):0;
+  if(!u)return;
+  var left=u-now;
+  var b=el.querySelector('b');
+  if(b)b.textContent=ofvClock(Math.max(0,left));
+  if(left<=10000)el.classList.add('warn');else el.classList.remove('warn');
+ });
+}
+setInterval(cdTick,1000);
 function availSweep(){
  var L=shownAvail();
  if(!L.length)return;
@@ -1237,6 +1255,7 @@ function card(o,kind){
   ((rj&&rj.phone)?'<div class="cAddr"><a href="tel:'+esc(rj.phone)+'" style="color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:6px">'+ico('phone')+'<span dir="ltr">'+esc(rj.phone)+'</span><span style="font-size:11px;opacity:.7">المطعم</span></a></div>':'')+
   (fl.length?'<div class="cFl">'+fl.join('')+'</div>':'')+
   '<div class="cMeta">'+meta+'</div>'+
+  ((kind==='av'&&+o.__until>0)?('<div class="cdw" data-cd="'+o.id+'"><span>الوقت المتبقي</span><b>'+ofvClock(+o.__until-Date.now())+'</b></div>'):'')+
   (o.notes&&String(o.notes).indexOf('توصيل مطعم')!==0?'<div class="cNote">ملاحظة: '+esc(o.notes)+'</div>':'')+
   acts+sub+'</div>'}
 
