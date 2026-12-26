@@ -760,7 +760,7 @@ function accFresh(){
 var ST=null,stDays=7,stNoTime=false;
 var RST=null,rstDays=7,DETSET=[];
 var OV=null,OF=[],ACC=[],ORD=[],DET=null,CAP=[],capDays=7,qCapV='',CPD=null,cpDays=30,cpUid='';
-var editId=null,pwUser=null,ordDays=1,qOf='',qAcc='',qOrd='',MODES={},COFF={};
+var editId=null,pwUser=null,ordDays=1,qOf='',qAcc='',qOrd='',MODES={},CAPM={},COFF={};
 var ERR={ov:'',of:'',acc:'',ord:'',rest:'',zones:''};
 var RETRYID={det:''},ACC_TS=0,KINDS=null,KINDS_TS=0;
 
@@ -927,12 +927,14 @@ async function refresh(){
  var bad=[];
  function wrap(p){return Promise.resolve(p).then(function(v){return {ok:1,v:v}},function(e){return {ok:0,e:e}})}
  try{
-  var res=await withTimeout(Promise.all([wrap(api('overview')),wrap(api('offices',{q:qOf})),wrap(api('accounts',{q:qAcc})),wrap(withTimeout(sb.rpc('tayar_rest_modes'),15000,'tayar_rest_modes'))]),40000,'تحديث اللوحة');
+  var res=await withTimeout(Promise.all([wrap(api('overview')),wrap(api('offices',{q:qOf})),wrap(api('accounts',{q:qAcc})),wrap(withTimeout(sb.rpc('tayar_rest_modes'),15000,'tayar_rest_modes')),wrap(withTimeout(sb.rpc('tayar_cap_modes'),15000,'tayar_cap_modes'))]),40000,'تحديث اللوحة');
   if(res[0].ok){OV=res[0].v||{};ERR.ov=''}else{ERR.ov=arMsg(res[0].e);bad.push(res[0].e)}
   if(res[1].ok){OF=(res[1].v||{}).offices||[];ERR.of=''}else{ERR.of=arMsg(res[1].e);bad.push(res[1].e)}
   if(res[2].ok){ACC=(res[2].v||{}).accounts||[];ERR.acc=''}else{ERR.acc=arMsg(res[2].e);bad.push(res[2].e)}
   MODES={};
   if(res[3].ok&&res[3].v&&!res[3].v.error){var mm=res[3].v.data||[];if(!Array.isArray(mm))mm=mm.modes||[];mm.forEach(function(x){MODES[x.id]=x.mode})}
+  CAPM={};
+  if(res[4]&&res[4].ok&&res[4].v&&!res[4].v.error){var cm=res[4].v.data||[];if(!Array.isArray(cm))cm=cm.modes||[];cm.forEach(function(x){if(x&&x.id)CAPM[x.id]=x.mode})}
   paint();
   if(bad.length)fail(bad[0]);
  }catch(e){ERR.ov=ERR.of=ERR.acc=arMsg(e);fail(e);try{paint()}catch(x){}}
@@ -949,6 +951,7 @@ async function refreshCap(){
   renderCap()}
  catch(e){fail(e)}
 }
+function capModeTag(id){var m=CAPM[id];if(!m)return '';return m==='indep'?'<span class="badge">مستقل</span>':'<span class="badge ok">كابتن مطاعم</span>'}
 function hrs(ms){return ms?new Date(ms).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'—'}
 function avatar(a,sz){var nm=a.name||phOf(a.email);return '<div class="av" '+(a.photo?'style="background-image:url('+esc(a.photo)+')"':'')+'>'+(a.photo?'':esc(initial(nm)))+'</div>'}
 var CAPN=40,ORDN=60;
@@ -965,7 +968,7 @@ function renderCap(){
    '<div class="ad">'+(i+1)+'. '+esc(c.name||'بدون اسم')+'</div><div class="sub" dir="ltr" style="text-align:right">'+esc(phOf(c.email))+'</div></div></div>'+
    (COFF[c.user_id]?'<span class="badge warn">الطلبات موقوفة</span>':(c.banned?'<span class="badge warn">موقوف</span>':'<span class="badge ok">'+n(c.net)+' ج</span>'))+'</div>'+
    '<div class="sub">📦 '+c.orders+' أوردر ('+c.done+' اتسلّم)</div>'+
-   '<div class="sub">'+(c.offices?'🏪 '+esc(c.offices):'<span class="muted">كابتن مستقل</span>')+' · آخر أوردر '+hrs(c.last_ts)+'</div></div>'}).join('')+(L.length>CAPN?'<button class="btn" style="margin:6px 0" onclick="moreCap()">عرض '+Math.min(40,L.length-CAPN)+' كابتن كمان ('+(L.length-CAPN)+' فاضل)</button>':'')
+   '<div class="sub">'+(capModeTag(c.user_id)?capModeTag(c.user_id)+' · ':'')+(c.offices?'🏪 '+esc(c.offices):'<span class="muted">من غير مطعم</span>')+' · آخر أوردر '+hrs(c.last_ts)+'</div></div>'}).join('')+(L.length>CAPN?'<button class="btn" style="margin:6px 0" onclick="moreCap()">عرض '+Math.min(40,L.length-CAPN)+' كابتن كمان ('+(L.length-CAPN)+' فاضل)</button>':'')
   :empty('🛵',q?'مفيش نتايج':'مفيش كباتن','');
 }
 async function openCap(uid){
@@ -997,7 +1000,7 @@ function renderCapDet(){
  var d=CPD,u=d.user||{},st=d.stats||{},sh=d.shifts||{},offs=(d.offices||[]).map(function(x){return x.name}).join(' · ');
  var h='<div class="hd" style="margin-bottom:10px">'+avatar(u)+'<div><div class="ad">'+esc(u.name||'بدون اسم')+(u.banned?' <span class="badge warn">موقوف</span>':'')+'</div>'+
   '<div class="sub" dir="ltr" style="text-align:right">🔑 '+esc(loginOf(u.email))+'</div>'+
-  '<div class="sub">'+(offs?'🏪 '+esc(offs):'كابتن مستقل')+' · اتسجل '+(u.created_at?dt(u.created_at):'—')+'</div></div>'+
+  '<div class="sub">'+(capModeTag(u.user_id)?capModeTag(u.user_id)+' · ':'')+(offs?'🏪 '+esc(offs):'من غير مطعم')+' · اتسجل '+(u.created_at?dt(u.created_at):'—')+'</div></div>'+
   (COFF[u.user_id]?'<span class="badge warn">الطلبات موقوفة</span>':'')+'</div>';
  h+='<div class="seg" id="cpSeg" style="padding:0 0 10px"><button data-d="1"'+(cpDays===1?' class="on"':'')+'>النهاردة</button><button data-d="7"'+(cpDays===7?' class="on"':'')+'>٧ أيام</button><button data-d="30"'+(cpDays===30?' class="on"':'')+'>٣٠ يوم</button></div>';
  var O=d.orders||[];
@@ -1025,7 +1028,7 @@ function renderCapDet(){
  if(O.length&&!OF.length){h+=empty('🔎','مفيش أوردرات في الفلتر ده','دوس «الكل» تشوف الـ'+O.length+' كلهم')+'<div style="padding:0 0 12px"><button data-k="all" style="width:100%;border:1px solid var(--pr);background:rgba(255,107,26,.1);color:var(--pr);border-radius:12px;padding:11px;font:inherit;font-size:13px;font-weight:800">اعرض الكل ('+O.length+')</button></div>'}
  h+=(OF.length?OF.map(function(o){
   return '<div class="o"><div class="r1"><div class="ad">'+esc(o.addr||'بدون عنوان')+'</div><span class="badge '+(o.done?'ok':'')+'">'+(o.done?'اتسلّم':'مستني')+'</span></div>'+
-   '<div class="sub" dir="ltr" style="text-align:right">'+esc(o.phone||'—')+'</div><div class="sub">'+dtm(o.ts)+(isR(o)?(' · 🏪 '+(o.office_name?esc(o.office_name):'أوردر مطعم')):(' · <b style="color:#e35a00">كابتن مستقل · أنشأه '+esc(u.name||phOf(u.email))+'</b>'))+' · توصيل '+n(o.fee)+' · عمولة '+n(o.comm)+'</div>'+rstWhy(o)+'</div>'}).join(''):(O.length?'':'<div id="capOrdEmpty">'+empty('📦','مفيش أوردرات في الفترة دي','')+'</div>'));
+   '<div class="sub" dir="ltr" style="text-align:right">'+esc(o.phone||'—')+'</div><div class="sub">'+dtm(o.ts)+(isR(o)?(' · 🏪 '+(o.office_name?esc(o.office_name):'أوردر مطعم')):(' · <b style="color:#e35a00">أوردر خاص · أنشأه '+esc(u.name||phOf(u.email))+'</b>'))+' · توصيل '+n(o.fee)+' · عمولة '+n(o.comm)+'</div>'+rstWhy(o)+'</div>'}).join(''):(O.length?'':'<div id="capOrdEmpty">'+empty('📦','مفيش أوردرات في الفترة دي','')+'</div>'));
  $('capBody').innerHTML=h;
 }
 $('capBody').addEventListener('click',function(e){var bt=e.target.closest&&e.target.closest('button[data-k]');if(!bt)return;ordKind=bt.dataset.k;renderCapDet()});
@@ -1675,9 +1678,10 @@ function renderSt(){
   var comm=nn(c.comm),paid=nn(c.paid),due=Math.max(0,(c.due==null?(comm-paid):nn(c.due)));
   var cleared=Math.max(0,comm-due);
   var isSet=!stNoTime&&comm>0&&due<=0;
-  var chip=isSet?'<span class="badge ok">متصفّي</span>':(due>0?'<span class="badge warn">مستحق</span>':'<span class="badge">مفيش عمولة</span>');
+  var isInd=CAPM[c.user_id]==='indep';
+  var chip=isInd?'<span class="badge">مستقل · مفيش عمولة</span>':(isSet?'<span class="badge ok">متصفّي</span>':(due>0?'<span class="badge warn">مستحق</span>':'<span class="badge">مفيش عمولة</span>'));
   var setLine=isSet?('<div class="sub">اتصفّى'+(c.last_settle_ts?': '+dtm(c.last_settle_ts):'')+(cleared?' · '+n(cleared)+' ج من عمولة الفترة':'')+'</div>'):'';
-  var btn=(!stNoTime&&due>0)?('<button data-settle="'+esc(c.user_id||'')+'" data-nm="'+esc(c.name||'كابتن')+'" style="border:1px solid var(--pr);background:rgba(255,107,26,.1);color:var(--pr);border-radius:10px;padding:8px 12px;font:inherit;font-size:12px;font-weight:800;margin-top:8px">تصفية العمولة</button>'):'';
+  var btn=(!stNoTime&&due>0&&!isInd)?('<button data-settle="'+esc(c.user_id||'')+'" data-nm="'+esc(c.name||'كابتن')+'" style="border:1px solid var(--pr);background:rgba(255,107,26,.1);color:var(--pr);border-radius:10px;padding:8px 12px;font:inherit;font-size:12px;font-weight:800;margin-top:8px">تصفية العمولة</button>'):'';
   return '<div class="o" data-cst="'+esc(c.user_id||'')+'" style="cursor:pointer">'+
    '<div class="r1"><div class="ad">'+esc(c.name||'كابتن')+'</div>'+chip+'</div>'+
    '<div class="sub">أوردرات: '+nn(c.orders)+' · اتسلّم: '+done+' · محصّل: '+((nn(c.fee)||nn(c.gmv))?n(nn(c.fee)||nn(c.gmv))+' ج':'—')+' · عمولة الفترة: '+n(comm)+' ج</div>'+
