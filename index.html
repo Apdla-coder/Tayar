@@ -1792,7 +1792,8 @@ if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'au
 var BUILD='TYBU-2026-12-24-t';
 var BUILT='2026-12-24-t';
 var PBK='tayar_page_build';
-try{
+function buildCheck(){
+ try{
  fetch('./build.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   t=String(t||'').trim();if(!t)return;
   BUILD='TYBU-'+t;
@@ -1805,9 +1806,17 @@ try{
   }
   var seen='';try{seen=localStorage.getItem(PBK)||''}catch(_){}
   if(!seen){try{localStorage.setItem(PBK,t)}catch(_){}return}
-  if(seen!==t&&sessionStorage.getItem('tayar_ub_dismiss')!=='1'){try{ubShow('ubw',true)}catch(_){}}
+  if(seen!==t&&sessionStorage.getItem('tayar_ub_dismiss')!=='1'){
+   try{ubShow('ubw',true)}catch(_){}
+   try{if(!document.getElementById('ubw'))toast('فيه تحديث جديد جاهز — اقفل التطبيق وافتحه','ok',7000)}catch(_){}
+  }
  }).catch(function(){});
 }catch(e){}
+}
+buildCheck();
+setInterval(buildCheck,180000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)buildCheck()});
+setInterval(function(){try{if(window.TayarUpdateBar&&TayarUpdateBar.check)TayarUpdateBar.check()}catch(e){}},600000);
 document.addEventListener('click',function(e){
  try{
   var bar=document.getElementById('ubw');if(!bar||!bar.classList.contains('on'))return;
@@ -2409,7 +2418,7 @@ setInterval(function(){if(!document.hidden&&!KICKED)sessCheck()},12000)
 setInterval(function(){if(!document.hidden&&!KICKED){boot('timer');if(!POLLT)loadAvail();try{promoCheck()}catch(e){}}},60000)})();
 </script>
 <script src="push-register.js?v=2026-12-25-q"></script>
-<script src="update-bar.js?v=2026-12-20-b"></script>
+<script src="update-bar.js?v=2026-12-26-s"></script>
 <div class="sh" id="shNotes"><div class="pn"><h3>ملاحظات الكابتن</h3><div class="note" style="margin:0 0 10px">الكلام اللي الناس كتبته عنك بعد ما قيّموك — من غير أسماء.</div><div id="ntList"></div><button class="btn s" id="ntX" style="margin-top:12px">رجوع</button></div></div>
 <div class="ofv" id="ofv"></div>
 <script>
