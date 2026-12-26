@@ -23,6 +23,7 @@ public class TayarFcmService extends FirebaseMessagingService {
 
     public static final String CHANNEL = "tayar_full";
     public static final String CHANNEL_V2 = "tayar_offer_v2";
+    public static final String CHANNEL_SILENT = "tayar_silent";
 
     public static void ensureChannel(Context c) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
@@ -74,6 +75,17 @@ public class TayarFcmService extends FirebaseMessagingService {
             } catch (Exception ignored) {
             }
             nm.createNotificationChannel(c2);
+        }
+        NotificationChannel c3 = nm.getNotificationChannel(CHANNEL_SILENT);
+        if (c3 == null) {
+            c3 = new NotificationChannel(CHANNEL_SILENT, "أوردرات جديدة (من غير صوت)", NotificationManager.IMPORTANCE_HIGH);
+            c3.setDescription("إشعار الأوردر الجديد والتطبيق مفتوح — الصوت بيطلع من التطبيق نفسه");
+            c3.setSound(null, null);
+            c3.enableVibration(false);
+            c3.setBypassDnd(false);
+            c3.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+            c3.setShowBadge(true);
+            nm.createNotificationChannel(c3);
         }
     }
 
@@ -136,7 +148,8 @@ public class TayarFcmService extends FirebaseMessagingService {
             }
         }
 
-        NotificationCompat.Builder b = new NotificationCompat.Builder(this, (cancelled || promo) ? CHANNEL : CHANNEL_V2)
+        String chan = (cancelled || promo) ? CHANNEL : (MainActivity.visible ? CHANNEL_SILENT : CHANNEL_V2);
+        NotificationCompat.Builder b = new NotificationCompat.Builder(this, chan)
                 .setSmallIcon(R.drawable.ic_stat_tayar)
                 .setContentTitle(title)
                 .setContentText(body)
@@ -150,7 +163,7 @@ public class TayarFcmService extends FirebaseMessagingService {
                 .setContentIntent(pi);
 
         /* الإشعار اللي بيغطي الشاشة: النظام بيستخدمه لما الشاشة مقفولة أو التطبيق مش قدام المستخدم */
-        if (!cancelled) {
+        if (!cancelled && !MainActivity.visible) {
             b.setFullScreenIntent(pi, true);
         }
 
