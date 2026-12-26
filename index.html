@@ -1763,7 +1763,22 @@ function savePhoto(blob){
 /* ===== إشعارات الموبايل (push) ===== */
 function b64u8(s){var b=atob(String(s).replace(/-/g,'+').replace(/_/g,'/'));var a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
 function pushState(t){var e=$('stPushS');if(e)e.textContent=t||''}
+function isNativeApp(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
+function pnPlugin(){try{var C=window.Capacitor;return (C&&C.Plugins&&C.Plugins.PushNotifications)||null}catch(e){return null}}
+function openAppNotifSettings(){
+ try{var NS=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.NativeSettings;if(NS&&NS.openAndroid){NS.openAndroid({option:'app_notification'});return true}}catch(e){}
+ try{if(window.TayarNative&&window.TayarNative.notifSettings){window.TayarNative.notifSettings();return true}}catch(e){}
+ return false;
+}
+async function nativePushState(){var PN=pnPlugin();if(!PN)return 'noplugin';try{var p=await PN.checkPermissions();return (p&&p.receive)||'prompt'}catch(e){return 'prompt'}}
+function nativePushPaint(st){
+ if(st==='granted'){pushState('الإشعارات شغالة على الجهاز ده ✓');return}
+ if(st==='denied'){pushState('الإشعارات مرفوضة — دوس تفتح إعدادات الموبايل');return}
+ if(st==='noplugin'){pushState('الإشعارات في النسخة دي بتتظبط من إعدادات الموبايل');return}
+ pushState('لسه مش مسموحة — دوس اسمح');
+}
 function pushShow(){
+ if(isNativeApp()){nativePushState().then(nativePushPaint,function(){});return}
  try{
   if(!('serviceWorker' in navigator)||!('PushManager' in window)){pushState('الإشعارات دي بتشتغل من المتصفح بس، مش من التطبيق');return}
   if(typeof Notification==='undefined'){pushState('');return}
@@ -1773,6 +1788,20 @@ function pushShow(){
  }catch(e){}}
 if($('stPush'))$('stPush').onclick=function(){
  var b=this;
+ if(isNativeApp()){
+  nativePushState().then(function(st){
+   if(st==='granted'||st==='denied'){if(!openAppNotifSettings())toast('افتح إعدادات الموبايل ثم التطبيقات ثم طيّار ثم الإشعارات','warn',7000);return}
+   var PN=pnPlugin();if(!PN){openAppNotifSettings();return}
+   b.disabled=true;b.textContent='بنجهز…';
+   PN.requestPermissions().then(function(p){
+    b.disabled=false;b.textContent='شغّل إشعارات الموبايل';
+    var s2=(p&&p.receive)||'denied';
+    if(s2==='granted'){try{PN.register()}catch(e){};nativePushPaint('granted');toast('تم تشغيل الإشعارات ✓','ok',3000)}
+    else{nativePushPaint('denied');toast('الإشعارات مرفوضة','err',6000)}
+   },function(){b.disabled=false;b.textContent='شغّل إشعارات الموبايل'});
+  });
+  return;
+ }
  if(!('serviceWorker' in navigator)||!('PushManager' in window)){toast('الإشعارات دي بتشتغل من المتصفح بس','err',6000);return}
  b.disabled=true;b.textContent='بنشغّل…';
  ser(async function(){
@@ -1920,6 +1949,12 @@ if($('stShare'))$('stShare').onclick=function(){
  if(viaWeb(copy))return;
  if(viaApp())return;
  copy()};
+if($('stWa'))$('stWa').onclick=function(e){
+ var url=this.getAttribute('href')||'';if(!url)return;
+ try{var B=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Browser;if(B&&B.open){e.preventDefault();B.open({url:url});return}}catch(x){}
+ try{if(window.TayarNative&&typeof window.TayarNative.openUrl==='function'){e.preventDefault();window.TayarNative.openUrl(url);return}}catch(x){}
+ try{if(window.Capacitor){e.preventDefault();window.open(url,'_system');return}}catch(x){}
+};
 if($('gb'))$('gb').onclick=openSettings;
 if($('stX'))$('stX').onclick=function(){$('cf').classList.remove('on')};
 if($('stSave'))$('stSave').onclick=function(){
@@ -1929,13 +1964,12 @@ if($('stSave'))$('stSave').onclick=function(){
  applyTheme(TH);
  if(NT&&'Notification' in window&&Notification.permission==='default'){try{Notification.requestPermission()}catch(e){}}
  $('cf').classList.remove('on');
- if(!nm){toast('الاسم اتشال','ok',2500);return}
  ser(async function(){
   var r=null;
   try{r=await Promise.race([sb.from('profiles').upsert({user_id:S.uid,name:nm,updated_at:new Date().toISOString()}).select('user_id'),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])}
   catch(e){r={error:{message:String((e&&e.message)||e)}}}
   if(r&&r.error){toast('الاسم ماتحفظش: '+String(r.error.message||r.error),'err',7000);return}
-  S.prof.name=nm;renderAll();toast('اتحفظ','ok',2500);
+  S.prof.name=nm;renderAll();toast(nm?'اتحفظ':'الاسم اتشال','ok',2500);
  }).catch(function(){})};
 if($('stOut'))$('stOut').onclick=function(){
  modal({title:'تسجيل الخروج',msg:'تخرج من الحساب على الجهاز ده؟',ok:'أيوه، اخرج',cancel:true,no:'رجوع',
