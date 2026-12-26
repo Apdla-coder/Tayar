@@ -527,6 +527,7 @@ label{font-size:12.5px;font-weight:700}
    <div style="display:flex;justify-content:space-between;gap:10px;margin-top:10px;font-size:12.5px"><span style="color:var(--mu)">مهلة كباتن المطعم قبل ما الطلب يفتح للكل</span><b style="color:var(--mu)">—</b></div>
    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-size:12.5px"><span style="color:var(--mu)">عمولة طيّار من قيمة التوصيل</span><span style="display:flex;align-items:center;gap:8px"><b id="commV">—</b><button id="commEdit" style="border:1px solid var(--pr);background:rgba(255,107,26,.1);color:var(--pr);border-radius:11px;padding:6px 10px;font:inherit;font-size:12px;font-weight:800">تعديل</button></span></div>
    <div style="display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:12.5px"><span style="color:var(--mu)">الكابتن بياخد من قيمة التوصيل</span><b id="capShareV">—</b></div>
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;font-size:12.5px"><span style="color:var(--mu)">مهلة الكابتن يستلم من المطعم بعد ما يقبل</span><span style="display:flex;align-items:center;gap:8px"><b id="pickV">—</b><button id="pickEdit" style="border:1px solid var(--pr);background:rgba(255,107,26,.1);color:var(--pr);border-radius:11px;padding:6px 10px;font:inherit;font-size:12px;font-weight:800">تعديل</button></span></div>
    <div style="font-size:11px;color:var(--mu);margin-top:8px">النسبة دي بتتطبق على كل طلب مطعم جديد. لو مكتب ليه نسبة مخصوصة، نسبته هي اللي بتتحسب. الطلبات اللي اتاخدت قبل كده بتفضل بنسبتها زي ما هي.</div>
   </div>
   <div id="linkList"></div>
@@ -1987,6 +1988,7 @@ async function loadRest(){
 async function loadSet(){
  await loadZones();
  await loadComm();
+ await loadPickup();
  try{var c=await sb.rpc('tayar_rest_captains');RCAP=(c&&!c.error&&c.data)?c.data:[]}catch(e){RCAP=[]}
  try{var l=await sb.rpc('tayar_rest_links');RLINKS=(l&&!l.error&&l.data)?l.data:[]}catch(e){RLINKS=[]}
  renderLinks();
@@ -2212,6 +2214,31 @@ if($('commEdit'))$('commEdit').onclick=async function(){
  if(Math.abs(COMM-pct)>0.001){toast('القيمة على السيرفر لسه '+COMM+'% — الحفظ مامشيش، جرّب تاني','err',6200);return}
  $('commV').textContent=COMM+'%';$('capShareV').textContent=(100-COMM)+'%';
  toast('العمولة بقت '+COMM+'% ✅');
+};
+var PICK=null;
+function pickTxt(sec){if(sec==null)return '—';if(sec<60)return sec+' ثانية';var m=sec/60;return (Math.round(m*10)/10)+' دقيقة'}
+async function loadPickup(){
+ var v=$('pickV');if(!v)return;
+ var r=null;try{r=await sb.rpc('tayar_pickup_limit')}catch(e){}
+ var got=(r&&!r.error&&r.data!=null&&isFinite(+r.data))?+r.data:null;
+ if(got!=null){PICK=got;v.textContent=pickTxt(PICK);return}
+ PICK=null;v.textContent='مش متاح';
+}
+if($('pickEdit'))$('pickEdit').onclick=async function(){
+ if(PICK==null){toast('الإعداد ده محتاج ملف المدة في سوبابيز يتشغّل الأول.','err',4200);return}
+ var val=await askv({icon:'⏱',title:'مهلة الاستلام من المطعم',text:'بعد ما الكابتن يقبل، لو مااستلمش من المطعم في المدة دي الأوردر بيرجع للوب لوحده. الحالي: '+pickTxt(PICK)+' — اكتب الدقايق (0.5 يعني ٣٠ ثانية)',input:{value:String(Math.round(PICK/6)/10)},ok:'احفظ',cancel:'رجوع'});
+ if(val===null)return;
+ var mins=+String(val).replace(/[^0-9.]/g,'');
+ if(!isFinite(mins)||mins<=0){toast('اكتب رقم دقايق أكبر من صفر','err');return}
+ var sec=Math.round(mins*60);
+ if(sec<30||sec>3600){toast('المدة من ٣٠ ثانية لـ ٦٠ دقيقة','err',4200);return}
+ this.disabled=true;var sp=spinOn(this),r;
+ try{r=await sb.rpc('tayar_admin_set_pickup_limit',{p_seconds:sec})}finally{sp();this.disabled=false}
+ if(r&&r.error){toast(r.error.message,'err');return}
+ await loadPickup();
+ if(PICK==null){toast('الحفظ اتبعت بس مش قادر أقرا القيمة — اضغط تحديث','err',5200);return}
+ if(PICK!==sec){toast('القيمة على السيرفر لسه '+pickTxt(PICK)+' — الحفظ مامشيش، جرّب تاني','err',6200);return}
+ toast('المهلة بقت '+pickTxt(PICK)+' ✅');
 };
 $('sReload').onclick=function(){loadSet()};
 var __saRT=null,__saDirty=false;
