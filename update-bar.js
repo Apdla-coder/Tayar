@@ -9,7 +9,7 @@
 (function () {
  'use strict';
  var KEY = 'tayar_rel_cache';
- var TTL = 6 * 60 * 60 * 1000;
+ var TTL = 20 * 60 * 1000;
  var DISMISSED = false;
  var API = 'https://api.github.com/repos/Apdla-coder/Tayar/releases/latest';
  var APK_LATEST = 'https://github.com/Apdla-coder/Tayar/releases/latest/download/app-debug.apk';
@@ -154,5 +154,7 @@
 
  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
  else run();
+ try { setInterval(run, 10 * 60 * 1000); } catch (e) {}
+ try { document.addEventListener('visibilitychange', function () { if (!document.hidden) run(); }); } catch (e) {}
  try { window.TayarUpdateBar = { check: run, relabel: function () { settingsLine(LAST.cur, LAST.next) } }; } catch (e) {}
 })();
