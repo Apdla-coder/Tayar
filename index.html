@@ -1223,6 +1223,7 @@ function applyMode(){
    }else{rr.style.display='none'}
   }
  }catch(e){}
+ try{if($('shb'))$('shb').style.display=cap?'':'none'}catch(e){}
  try{paintHero()}catch(e){}
  try{renderShift()}catch(e){}
  try{if(VIEW==='stats')renderStats()}catch(e){}
@@ -2162,14 +2163,14 @@ function tourStep(){
  $('trT').textContent=TRS[TRN][0];$('trB').textContent=TRS[TRN][1];$('trNext').textContent=TRN===TRS.length-1?'تمام':'التالي'}
 function openTour(){
  if(document.querySelector('.sh.on')||document.querySelector('.ti')){setTimeout(openTour,1200);return}
- TRN=0;tourStep();$('tr').classList.add('on')}
+ TRN=(MODE==='indep')?1:0;tourStep();$('tr').classList.add('on')}
 if($('trNext'))$('trNext').onclick=function(){TRN++;tourStep()};
 if($('trSkip'))$('trSkip').onclick=function(){try{localStorage.setItem('tayar_tour2','1')}catch(e){};$('tr').classList.remove('on')};
 
 /* ===== إضافة أوردر ===== */
 if($('add')){try{$('add').style.display='flex'}catch(e){}}
 if($('add'))$('add').onclick=function(){
- if(!S.shift||S.shift.end_ts){toast('ابدأ الشفت الأول عشان تسجل أوردر','err',5000);return}
+ if(MODE!=='indep'&&(!S.shift||S.shift.end_ts)){toast('ابدأ الشفت الأول عشان تسجل أوردر','err',5000);return}
  $('nPh').value='';$('nAd').value='';$('nPr').value='';$('nFe').value='';$('nNt').value='';
  $('sh').classList.add('on')};
 if($('nX'))$('nX').onclick=function(){$('sh').classList.remove('on')};
@@ -2181,7 +2182,7 @@ if($('nSave'))$('nSave').onclick=function(){
  $('sh').classList.remove('on');
  var id=Date.now()*1000+Math.floor(Math.random()*1000);
  ser(async function(){
-  var row={id:id,ts:Date.now(),price:pr,fee:fe,comm:commOf({price:pr,fee:fe}),addr:ad,phone:ph,zone:'',notes:nt,done:false,cancelled:false,user_id:S.uid,shift_id:S.shift.id,mode:(MODE==='indep'?'indep':'captain')};
+  var row={id:id,ts:Date.now(),price:pr,fee:fe,comm:commOf({price:pr,fee:fe}),addr:ad,phone:ph,zone:'',notes:nt,done:false,cancelled:false,user_id:S.uid,shift_id:((S.shift&&!S.shift.end_ts)?S.shift.id:null),mode:(MODE==='indep'?'indep':'captain')};
   var r=null;
   try{r=await Promise.race([sb.from('orders').insert(row).select('id'),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])}
   catch(e){r={error:{message:String((e&&e.message)||e)}}}
@@ -2419,7 +2420,7 @@ setInterval(function(){if(!document.hidden&&!KICKED)sessCheck()},12000)
 setInterval(function(){if(!document.hidden&&!KICKED){boot('timer');if(!POLLT)loadAvail();try{promoCheck()}catch(e){}}},60000)})();
 </script>
 <script src="push-register.js?v=2026-12-25-q"></script>
-<script src="update-bar.js?v=2026-12-26-s"></script>
+<script src="update-bar.js?v=2026-12-26-u"></script>
 <div class="sh" id="shNotes"><div class="pn"><h3>ملاحظات الكابتن</h3><div class="note" style="margin:0 0 10px">الكلام اللي الناس كتبته عنك بعد ما قيّموك — من غير أسماء.</div><div id="ntList"></div><button class="btn s" id="ntX" style="margin-top:12px">رجوع</button></div></div>
 <div class="ofv" id="ofv"></div>
 <script>
