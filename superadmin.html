@@ -27,9 +27,17 @@ header small{color:var(--mu);display:block;font-size:12px;margin-top:3px}
 .gear{border:1px solid var(--br);background:var(--card);color:var(--tx);border-radius:12px;font-size:17px;padding:8px 11px}
 .tabs{display:flex;gap:4px;padding:2px 12px 12px;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:1 1 0;border:1px solid var(--br);background:var(--card);color:var(--tx);padding:9px 4px;border-radius:12px;font:inherit;font-size:12.5px;font-weight:700;white-space:nowrap}
+.tabs button{flex:1 1 0;border:1px solid var(--br);background:var(--card);color:var(--tx);padding:9px 3px;border-radius:12px;font:inherit;font-size:11.5px;font-weight:700;white-space:nowrap}
 .tabs button.on{background:var(--pr);border-color:var(--pr);color:#fff;font-weight:800}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px}
+.percard{display:flex;align-items:center;gap:11px;background:var(--wbg);border:1px solid var(--wbr);border-radius:16px;padding:11px 12px;margin:12px 16px 0}
+.percard .pci{width:36px;height:36px;flex:none;border-radius:12px;background:#ff6b1a1f;display:grid;place-items:center}
+.percard .pct{min-width:0;flex:1}
+.percard .pct b{display:block;font-size:13px}
+.percard .pct span{display:block;font-size:11px;color:var(--mu);margin-top:1px;line-height:1.5}
+.percard .pcb{border:0;border-radius:11px;padding:9px 12px;font-family:inherit;font-weight:800;font-size:12px;background:linear-gradient(135deg,#ff8a3d,#ff6b1a);color:#fff;white-space:nowrap}
+.percard .pcx{border:0;background:transparent;color:var(--mu);font-family:inherit;font-weight:800;font-size:11.5px;padding:6px 2px;white-space:nowrap}
+.nic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;flex:none}
 .st{background:var(--card);border:1px solid var(--br);border-radius:16px;padding:12px}
 .st span{display:block;color:var(--mu);font-size:12px}
 .st b{font-size:21px}
@@ -247,6 +255,7 @@ label{font-size:12.5px;font-weight:700}
 </header>
 <div class="tabs" id="tabs">
   <button data-t="ov" class="on">نظرة عامة</button>
+  <button data-t="pb">المشاكل</button>
   <button data-t="of">المكاتب</button>
   <button data-t="acc">الحسابات</button>
   <button data-t="ord">الأوردرات</button>
@@ -255,6 +264,12 @@ label{font-size:12.5px;font-weight:700}
 </div>
 
 <div id="vOv">
+<div class="percard" id="perCard" hidden>
+ <div class="pci"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e35a00" stroke-width="1.9" stroke-linecap="round"><path d="M18 8.5a6 6 0 10-12 0c0 6.5-2.5 7-2.5 8.5h17c0-1.5-2.5-2-2.5-8.5"/><path d="M10.3 20.5a2 2 0 003.4 0"/></svg></div>
+ <div class="pct"><b>خلّي إشعارات الإدارة توصلك</b><span>أوردر جديد اتأخر، مشكلة من مطعم، أو كابتن وصل حدّه — توصل هنا حتى لو الصفحة مقفولة.</span></div>
+ <button class="pcb" id="perGo" type="button">فعّل</button>
+ <button class="pcx" id="perNo" type="button">مش دلوقتي</button>
+</div>
 <div class="netc" id="netStrip">
  <div><div class="ncT">أوردرات النهاردة</div><div class="ncV" id="nsOrd">0</div></div>
  <div class="ncd"></div>
@@ -311,6 +326,12 @@ label{font-size:12.5px;font-weight:700}
   <div class="mini" style="padding:0 16px 8px"><button class="p" id="rReload">تحديث</button><span id="rInfo" style="flex:2;text-align:center;font-size:12px;font-weight:800;color:var(--mu)">—</span></div>
   <div id="restList"></div>
 </div>
+</div>
+
+<div id="vPb" hidden>
+  <div class="netc"><div><div class="ncT">مشاكل على أوردرات شغالة</div><div class="ncV" id="pbN">0</div></div></div>
+  <div id="pbList"></div>
+  <div style="padding:4px 16px 24px" class="mini"><button class="b" id="pbRl">تحديث المشاكل</button></div>
 </div>
 
 <div id="vSt" hidden>
@@ -697,8 +718,8 @@ async function apiB(el,action,payload){var sp=spinOn(btnOf(el));try{return await
 var PH_DOMAIN='phone.tayar.app';
 
 var uid=null,me=null,tab='ov';
-var TABMAP={ov:'ov',overview:'ov',of:'of',offices:'of',acc:'acc',accounts:'acc',ord:'ord',orders:'ord',st:'st',settlements:'st'};
-var TABHASH={ov:'overview',of:'offices',acc:'accounts',ord:'orders',st:'settlements'};
+var TABMAP={ov:'ov',overview:'ov',of:'of',offices:'of',acc:'acc',accounts:'acc',ord:'ord',orders:'ord',st:'st',settlements:'st',pb:'pb',problems:'pb'};
+var TABHASH={ov:'overview',of:'offices',acc:'accounts',ord:'orders',st:'settlements',pb:'problems'};
 function tabFromHash(){var h=String(location.hash||'').replace(/^#\/?/,'').split('?')[0].toLowerCase();if(!h)return null;if(h.indexOf('order-')===0)return 'ord';return TABMAP[h]||null}
 function setHash(t){try{var w='#'+(TABHASH[t]||t);if(location.hash!==w)history.replaceState(null,'',w)}catch(e){}}
 var NAK='tayar_sa_newacc',NADAYS=3;
@@ -1029,7 +1050,9 @@ $('capBody').onclick=function(e){
 function paint(){
  renderOv();renderOf();renderAcc();
  $('vOv').hidden=tab!=='ov';$('vOf').hidden=tab!=='of';$('vAcc').hidden=tab!=='acc';
- $('vOrd').hidden=tab!=='ord';$('vSt').hidden=tab!=='st';
+ $('vOrd').hidden=tab!=='ord';$('vSt').hidden=tab!=='st';$('vPb').hidden=tab!=='pb';
+ try{perCardPaint()}catch(e){}
+ if(tab==='pb'){renderPb();if(!REST.length){loadRest().then(function(){try{renderPb()}catch(e){}},function(){try{renderPb()}catch(e){}})}}
  if(tab==='st'&&STVIEW==='cap')refreshSt();
  if(tab==='st'&&STVIEW==='rest')refreshRst();
  if(tab==='ord'&&ORDVIEW==='dist')loadRest();
@@ -1781,6 +1804,117 @@ $('prSave').onclick=async function(){
 };
 /* حل مشكلة أوردر مطعم: مين الغلطان + الأجر + مصير الأوردر */
 var PROB=null;
+function ntIcon(t){
+ var s=String(t||'');
+ if(/مشكل|متأخر|اتلغ|رفض|خطأ/.test(s))return {bg:'rgba(220,38,38,.12)',svg:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round"><path d="M12 8v5M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>'};
+ if(/قبل|كابتن|استلم|وصل|شفت/.test(s))return {bg:'rgba(255,107,26,.14)',svg:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e35a00" stroke-width="2" stroke-linecap="round"><circle cx="5.5" cy="17" r="3"/><circle cx="18.5" cy="17" r="3"/><path d="M8.5 17h7l-2-6h-4"/></svg>'};
+ if(/اتسلّم|تم|سلّم|دفع|حصّل/.test(s))return {bg:'rgba(22,163,74,.12)',svg:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.4" stroke-linecap="round"><path d="M4 12.5l5 5L20 6.5"/></svg>'};
+ return {bg:'rgba(37,99,235,.10)',svg:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round"><path d="M6 2.5h12v19l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>'};
+}
+/* ---- إذن الإشعارات ---- */
+function isNativeApp(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
+function pnPlugin(){try{var C=window.Capacitor;return (C&&C.Plugins&&C.Plugins.PushNotifications)||null}catch(e){return null}}
+function nsPlugin(){try{var C=window.Capacitor;return (C&&C.Plugins&&C.Plugins.NativeSettings)||null}catch(e){return null}}
+function openAppNotifSettings(){
+ var NS=nsPlugin();
+ try{if(NS&&NS.openAndroid){NS.openAndroid({option:'app_notification'});return true}}catch(e){}
+ try{if(window.TayarNative&&window.TayarNative.notifSettings){window.TayarNative.notifSettings();return true}}catch(e){}
+ toast('افتح إعدادات الموبايل ثم التطبيقات ثم طيّار ثم الإشعارات','warn');
+ return false;
+}
+async function nativeState(){
+ var PN=pnPlugin();
+ if(!PN)return 'noplugin';
+ try{var p=await PN.checkPermissions();return (p&&p.receive)||'prompt'}catch(e){return 'prompt'}
+}
+async function nativeRequest(){
+ var PN=pnPlugin();
+ if(!PN)return 'noplugin';
+ try{
+  var p=await PN.requestPermissions();
+  var st=(p&&p.receive)||'denied';
+  if(st==='granted'){try{await PN.register()}catch(e){}}
+  return st;
+ }catch(e){return 'error'}
+}
+function b64u8(s){var b=atob(String(s).replace(/-/g,'+').replace(/_/g,'/'));var a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+async function webPushRegister(){
+ try{
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||typeof Notification==='undefined')return 'no'
+  if(Notification.permission==='denied')return 'denied'
+  if(Notification.permission!=='granted'){var p=await Notification.requestPermission();if(p!=='granted')return 'denied'}
+  if(!uid)return 'nouid'
+  var kr=await sb.rpc('tayar_push_pub');
+  if(!kr||kr.error||!kr.data)return 'nokey'
+  var reg=await navigator.serviceWorker.ready;
+  var sub=await reg.pushManager.getSubscription();
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u8(kr.data)});
+  var j=sub.toJSON();
+  var r=await sb.from('push_subs').upsert({endpoint:j.endpoint,user_id:uid,p256dh:j.keys.p256dh,auth:j.keys.auth,ua:(navigator.userAgent||'').slice(0,180)},{onConflict:'endpoint'});
+  if(r&&r.error)return 'savefail'
+  return 'ok'
+ }catch(e){return 'err'}
+}
+function perCardPaint(){
+ var el=$('perCard');if(!el)return;
+ var sn=0;try{sn=+(localStorage.getItem('tayar_sa_per_snooze')||0)}catch(e){}
+ if(sn&&Date.now()-sn<259200000){el.hidden=true;return}
+ if(isNativeApp()){nativeState().then(function(st){el.hidden=(st==='granted'||st==='noplugin'||st==='denied')},function(){});return}
+ try{
+  if(typeof Notification==='undefined'){el.hidden=true;return}
+  el.hidden=(Notification.permission==='granted'||Notification.permission==='denied');
+ }catch(e){el.hidden=true}
+}
+if($('perGo'))$('perGo').onclick=function(){
+ var b=this;
+ if(isNativeApp()){
+  nativeState().then(function(st){
+   if(st==='granted'||st==='denied'){openAppNotifSettings();return}
+   b.disabled=true;b.textContent='بنجهز…';
+   nativeRequest().then(function(s2){
+    b.disabled=false;b.textContent='فعّل';
+    if(s2==='granted'){toast('تم تشغيل إشعارات الإدارة','ok');if($('perCard'))$('perCard').hidden=true}
+    else toast('الإشعارات مرفوضة — افتحها من إعدادات الموبايل','err');
+   });
+  });
+  return;
+ }
+ b.disabled=true;b.textContent='بنشغّل…';
+ webPushRegister().then(function(r){
+  b.disabled=false;b.textContent='فعّل';
+  if(r==='ok'){toast('تم تشغيل الإشعارات','ok');if($('perCard'))$('perCard').hidden=true}
+  else if(r==='denied')toast('الإشعارات مرفوضة — افتحها من إعدادات المتصفح','err');
+  else toast('مش قادر أشغّل الإشعارات دلوقتي','err');
+ });
+};
+if($('perNo'))$('perNo').onclick=function(){try{localStorage.setItem('tayar_sa_per_snooze',String(Date.now()))}catch(e){};if($('perCard'))$('perCard').hidden=true};
+/* ---- المشاكل ---- */
+function pbRows(){
+ return (REST||[]).filter(function(o){return (o.problem_ts||o.problem_reason)&&(o.status==='new'||o.status==='assigned'||o.status==='picked')})
+  .sort(function(a,b){return (+b.problem_ts||0)-(+a.problem_ts||0)});
+}
+function pbBadge(n){
+ try{var b=document.querySelector('#tabs button[data-t="pb"]');if(b)b.textContent='المشاكل'+(n?' ('+n+')':'')}catch(e){}
+}
+function renderPb(){
+ var L=pbRows();
+ if($('pbN'))$('pbN').textContent=L.length;
+ pbBadge(L.length);
+ var box=$('pbList');if(!box)return;
+ if(!L.length){box.innerHTML=empty('✅','مفيش مشاكل على أوردرات شغالة','أول ما مطعم أو كابتن يبلّغ عن مشكلة هتلاقيها هنا');return}
+ box.innerHTML=L.map(function(o){
+  return '<div class="o"><div class="r1"><div class="ad">'+esc(o.office_name||'مطعم')+' · أوردر #'+o.id+'</div>'+restPill(o.status)+'</div>'+
+   '<div class="sub" style="color:#b45309;font-weight:800">⚠️ '+esc(o.problem_reason||'مشكلة')+(o.problem_note?' · '+esc(o.problem_note):'')+'</div>'+
+   (o.addr?'<div class="sub">'+esc(o.addr)+'</div>':'')+
+   '<div class="sub">اللي بلّغ: '+esc(o.problem_by_name||'—')+(o.problem_ts?' · '+dtm(o.problem_ts):'')+'</div>'+
+   '<div class="mini" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button data-pr="'+o.id+'" style="border-color:#b45309;color:#b45309">🛠 حل المشكلة</button></div>'+
+  '</div>';
+ }).join('');
+}
+if($('pbRl'))$('pbRl').onclick=function(){
+ var b=this;b.disabled=true;b.textContent='بنحدّث…';
+ loadRest().then(function(){try{renderPb()}catch(e){};b.disabled=false;b.textContent='تحديث المشاكل'},function(){b.disabled=false;b.textContent='تحديث المشاكل';toast('مش قادر أحمّل المشاكل','err')});
+};
 function probBtn(o){return (o&&(o.problem_ts||o.problem_reason))?'<button data-pr="'+o.id+'" style="border-color:#b45309;color:#b45309">\ud83d\udee0 حل المشكلة</button>':''}
 function openProb(id){
  var o=(REST||[]).filter(function(x){return +x.id===+id})[0];
@@ -2386,8 +2520,9 @@ TN.audience=function(){return {role:'platform_admin'}};
   var box=document.getElementById('ntBody');if(!box)return;
   if(!IT.length){box.innerHTML='<div class="empty" style="padding:24px 8px;text-align:center;color:var(--mu)">مفيش إشعارات لسه</div>';return}
   box.innerHTML=IT.map(function(x,i){
+   var ic=ntIcon(x.t+' '+(x.b||''));
    return '<div class="nrow" data-i="'+i+'" style="display:flex;gap:10px;align-items:flex-start;padding:11px 6px;border-bottom:1px solid var(--br);cursor:pointer">'+
-    '<span style="width:7px;height:7px;border-radius:50%;margin-top:6px;flex:none;background:'+(x.seen?'var(--br)':'#e35a00')+'"></span>'+
+    '<span class="nic" style="background:'+ic.bg+';'+(x.seen?'':'box-shadow:0 0 0 2px rgba(227,90,0,.30)')+'">'+ic.svg+'</span>'+
     '<div style="min-width:0;flex:1"><div style="font-weight:800;font-size:13.5px">'+esc(x.t)+'</div>'+(x.b?'<div style="font-size:12px;color:var(--mu);margin-top:2px">'+esc(x.b)+'</div>':'')+'</div>'+
     '<time style="font-size:11px;color:var(--mu);flex:none">'+tm(x.ts)+'</time></div>';
   }).join('');
