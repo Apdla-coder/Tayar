@@ -277,6 +277,7 @@ label{font-size:12.5px;font-weight:700}
 <div class="card" id="promoCard" style="margin:12px 16px 0;padding:14px;border:1px solid var(--br);border-radius:16px;background:var(--card)">
  <b style="font-size:14px">رسالة لكل المستخدمين</b>
  <div style="font-size:11.5px;color:var(--mu);margin-top:3px;line-height:1.6">تظهر لكل اللي فاتح التطبيق، وتوصل إشعار على الموبايلات المسجلة.</div>
+ <div class="pchips" id="promoTgt" style="margin-top:10px"></div>
  <div class="pchips" id="promoChips"></div>
  <input id="promoT" placeholder="عنوان الرسالة" style="margin-top:4px">
  <textarea id="promoB" rows="3" placeholder="نص الرسالة" style="width:100%;margin-top:8px;padding:13px 14px;border-radius:14px;border:1px solid var(--br);background:var(--bg);color:var(--tx);font:inherit;font-size:15px;resize:vertical"></textarea>
@@ -1818,7 +1819,8 @@ $('prSave').onclick=async function(){
 };
 /* حل مشكلة أوردر مطعم: مين الغلطان + الأجر + مصير الأوردر */
 var PROB=null;
-var PROMO_PRESETS=[
+var PROMO_TARGET='captains';
+var PROMO_CAP=[
  {t:'طيّار معاك',b:'سجّل شفتك، وكل أوردر يوصلك في ثانية. طيّار بنها معاك طول اليوم.'},
  {t:'أوردر جديد؟',b:'افتح التطبيق وسيب الشاشة مفتوحة، العرض بيوصلك أول ما ينزل.'},
  {t:'فلوسك محسوبة',b:'كل أوردر مسجل وكل جنيه محسوب. شوف أرباحك في الإحصائيات.'},
@@ -1826,12 +1828,29 @@ var PROMO_PRESETS=[
  {t:'صاحبك كابتن؟',b:'خلّي صاحبك ينزّل طيّار بنها، واشتغلوا مع بعض.'},
  {t:'الإشعارات شغالة؟',b:'اتأكد إن الإشعارات شغالة وإن البطارية مش موقفة التطبيق، عشان ميفوتكش أوردر.'}
 ];
+var PROMO_REST=[
+ {t:'طيّار مجانًا',b:'مطعمك مش بيدفع حاجة. اطلب كابتن من صفحتك والكابتن بيجيلك.'},
+ {t:'كابتن في دقايق',b:'اطلب من صفحتك بدل ما تتصل بمكتب، وشوف الكابتن وهو جاي.'},
+ {t:'كل أوردرك في مكان واحد',b:'من أول الطلب لحد التسليم، كله على صفحتك.'},
+ {t:'في مشكلة في أوردر؟',b:'كلمنا في مكتب طيّار بنها وإحنا نحلها.'},
+ {t:'صفحتك بقت أسهل',b:'طلب الكابتن بقى بضغطة، من غير بيانات كتير.'},
+ {t:'مطعمك على طيّار',b:'حسابك مجاني والكابتن بيوصلك في دقايق. كلمنا لو عايز تبدأ.'}
+];
+function promoTgtPaint(){
+ var box=$('promoTgt');if(!box)return;
+ var T=[['captains','الكباتن'],['restaurants','المطاعم'],['all','الكل']];
+ box.innerHTML=T.map(function(x){return '<button type="button" class="pchip'+(PROMO_TARGET===x[0]?' on':'')+'" data-pt="'+x[0]+'">'+x[1]+'</button>'}).join('');
+ [].forEach.call(box.querySelectorAll('[data-pt]'),function(b){
+  b.onclick=function(){PROMO_TARGET=b.getAttribute('data-pt');promoTgtPaint();promoChipsPaint()};
+ });
+}
 function promoChipsPaint(){
  var box=$('promoChips');if(!box)return;
- box.innerHTML=PROMO_PRESETS.map(function(p,i){return '<button type="button" class="pchip" data-pp="'+i+'">'+esc(p.t)+'</button>'}).join('');
+ var L=(PROMO_TARGET==='restaurants')?PROMO_REST:(PROMO_TARGET==='all'?PROMO_CAP.concat(PROMO_REST):PROMO_CAP);
+ box.innerHTML=L.map(function(p,i){return '<button type="button" class="pchip" data-pp="'+i+'">'+esc(p.t)+'</button>'}).join('');
  [].forEach.call(box.querySelectorAll('[data-pp]'),function(b){
   b.onclick=function(){
-   var p=PROMO_PRESETS[+b.getAttribute('data-pp')];if(!p)return;
+   var p=L[+b.getAttribute('data-pp')];if(!p)return;
    if($('promoT'))$('promoT').value=p.t;
    if($('promoB'))$('promoB').value=p.b;
    [].forEach.call(box.children,function(x){x.classList.toggle('on',x===b)});
@@ -1839,6 +1858,7 @@ function promoChipsPaint(){
   };
  });
 }
+promoTgtPaint();
 promoChipsPaint();
 if($('promoGo'))$('promoGo').onclick=async function(){
  var b=this;
@@ -1848,12 +1868,12 @@ if($('promoGo'))$('promoGo').onclick=async function(){
  var msg=$('promoMsg');
  if(!t){toast('اكتب عنوان الرسالة','err');return}
  var ok=false;
- try{ok=await TY.confirm({icon:'📣',kind:'warn',title:'ابعت الرسالة للكل؟',text:'هتوصل لكل مستخدمي التطبيق دلوقتي — مفيش رجوع بعد الإرسال.'})}catch(e){}
+ try{ok=await TY.confirm({icon:'📣',kind:'warn',title:'ابعت الرسالة؟',text:'هتوصل لـ'+({captains:'الكباتن',restaurants:'المطاعم',all:'كل المستخدمين'}[PROMO_TARGET]||'الكباتن')+' دلوقتي — مفيش رجوع بعد الإرسال.'})}catch(e){}
  if(!ok)return;
  b.disabled=true;b.textContent='بنبعت…';
  if(msg){msg.textContent='';msg.style.color=''}
  try{
-  var r=await sb.rpc('tayar_promo_send',{p_title:t,p_body:bo,p_link:(li||null)});
+  var r=await sb.rpc('tayar_promo_send',{p_title:t,p_body:bo,p_link:(li||null),p_target:PROMO_TARGET});
   if(r&&r.error){toast(arMsg(r.error.message),'err',7000);if(msg){msg.textContent=arMsg(r.error.message);msg.style.color='var(--bad)'}}
   else{
    var d=(r&&r.data)||{};
