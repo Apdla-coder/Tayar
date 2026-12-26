@@ -940,7 +940,13 @@ function playVoice(){
  if(!VOC||!AC||AC.state!=='running')return false;
  try{var s=AC.createBufferSource(),g=AC.createGain();s.buffer=VOC;g.gain.value=0.4;s.connect(g);g.connect(AC.destination);s.start(0);return true}catch(e){return false}
 }
-var RING={on:false,t:null};
+var RING={on:false,t:null},OFFER_SND='voice';
+async function loadOfferSnd(){
+ try{
+  var r=await sb.rpc('tayar_offer_sound');
+  if(r&&!r.error&&r.data!=null){var m=String(r.data);OFFER_SND=(m==='tone')?'tone':'voice'}
+ }catch(e){}
+}
 function ringWant(){
  try{if(typeof OFV!=='undefined'&&OFV&&OFV.open&&OFV.until&&OFV.until>Date.now())return true}catch(e){}
  try{if(typeof shownAvail==='function'&&shownAvail().length)return true}catch(e){}
@@ -975,6 +981,7 @@ function ringPulse(){
 }
 function ringStart(){
  if(RING.on)return;
+ if(OFFER_SND!=='tone')return;
  if(SND===false)return;
  if(window.tayarQuiet&&window.tayarQuiet())return;
  if(!ringWant())return;
@@ -990,9 +997,13 @@ function ringStop(){
  try{navigator.vibrate(0)}catch(e){}
 }
 document.addEventListener('visibilitychange',function(){if(document.hidden)ringStop()});
-function alertNew(){if(window.tayarQuiet&&window.tayarQuiet())return;try{navigator.vibrate([400,140,400,140,400])}catch(e){}
- try{if(SND!==false){unlock();if(AC&&AC.state==='running'&&!playVoice()){tone(880,0,.3,.9);tone(1175,.32,.3,.9)}}}catch(e){}
- try{if(SND!==false&&ringWant())ringStart()}catch(e){}}
+function alertNew(){
+ if(window.tayarQuiet&&window.tayarQuiet())return;
+ if(SND===false)return;
+ if(OFFER_SND==='tone'){try{ringStart()}catch(e){}return}
+ try{navigator.vibrate([400,140,400,140,400])}catch(e){}
+ try{unlock();if(AC&&AC.state==='running'&&!playVoice()){tone(880,0,.3,.9);tone(1175,.32,.3,.9)}}catch(e){}
+}
 
 (function(){
  var CODE=20261242;
@@ -2351,7 +2362,7 @@ async function routeByRole(){
  var b=$('boot');if(b)b.classList.remove('on');
  sessCheck();sessWatch(S.uid);
  try{if(window.TayarNative&&window.TayarNative.setSignedIn)window.TayarNative.setSignedIn(1)}catch(e){}
- await boot('boot');await loadAvail();subscribe();try{promoCheck()}catch(e){}
+ await boot('boot');await loadAvail();subscribe();try{promoCheck()}catch(e){}try{loadOfferSnd()}catch(e){}
  try{if(!localStorage.getItem('tayar_tour2'))openTour()}catch(e){}
  try{sb.auth.onAuthStateChange(function(ev,ss){try{if(ss&&ss.access_token&&sb.realtime&&sb.realtime.setAuth)sb.realtime.setAuth(ss.access_token);if(ev==='SIGNED_OUT'&&!KICKED){try{location.replace('login.html')}catch(e){}}if(ev==='TOKEN_REFRESHED'&&RT.state!=='متصل'){RT.tries=0;subscribe()}}catch(e){}})}catch(e){}
 setInterval(function(){if(!document.hidden&&!KICKED)sessCheck()},12000)
