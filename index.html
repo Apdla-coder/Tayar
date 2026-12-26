@@ -670,6 +670,7 @@ header small{font-size:10.5px}
 <div class="sgrp"><div class="sgt">الشكل والتنبيهات</div>
 <div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></div><div class="stx"><b>المظهر</b></div><select id="stTheme" class="ssel"><option value="auto">تلقائي</option><option value="light">نهاري</option><option value="dark">ليلي</option></select></div>
 <div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h3l5 4V5L7 9z"/><path d="M17 8a5 5 0 0 1 0 8"/></svg></div><div class="stx"><b>الصوت والاهتزاز</b></div><select id="stSnd" class="ssel"><option value="1">شغال</option><option value="0">مقفول</option></select></div>
+<div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></div><div class="stx"><b>صوت عرض الأوردر</b><small id="stOSndS">—</small></div><select id="stOSnd" class="ssel"><option value="auto">زي الإدارة</option><option value="voice">صوت «طيار»</option><option value="tone">نغمة بسيطة</option></select></div>
 <div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg></div><div class="stx"><b>تنبيهات النظام</b></div><select id="stNt" class="ssel"><option value="1">شغالة</option><option value="0">موقوفة</option></select></div>
 <div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></div><div class="stx"><b>إشعارات الموبايل</b><small id="stPushS">إشعارات الأوردر الجديدة على الموبايل</small></div><button class="btn s sbtn" id="stPush">شغّل</button></div>
 <div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></div><div class="stx"><b>أوقات هادية</b><small>مفيش صوت ولا اهتزاز في الوقت ده</small></div><div class="stq"><input type="time" id="stQFrom" value="00:00"><span>←</span><input type="time" id="stQTo" value="07:00"></div></div>
@@ -940,13 +941,39 @@ function playVoice(){
  if(!VOC||!AC||AC.state!=='running')return false;
  try{var s=AC.createBufferSource(),g=AC.createGain();s.buffer=VOC;g.gain.value=0.4;s.connect(g);g.connect(AC.destination);s.start(0);return true}catch(e){return false}
 }
-var RING={on:false,t:null},OFFER_SND='voice';
+var RING={on:false,t:null},OFFER_SND='voice',OSND_MINE='';
+function offerSndPaint(){
+ if($('stOSnd'))$('stOSnd').value=(OSND_MINE||'auto');
+ if($('stOSndS'))$('stOSndS').textContent=(OSND_MINE?'اختيارك: ':'زي الإدارة: ')+(OFFER_SND==='tone'?'نغمة بسيطة':'صوت «طيار»');
+}
 async function loadOfferSnd(){
  try{
-  var r=await sb.rpc('tayar_offer_sound');
-  if(r&&!r.error&&r.data!=null){var m=String(r.data);OFFER_SND=(m==='tone')?'tone':'voice'}
+  var r=await sb.rpc('tayar_offer_sound_me');
+  if(r&&!r.error&&r.data&&r.data.mode!=null){
+   var m=String(r.data.mode);OFFER_SND=(m==='tone')?'tone':'voice';
+   var mi=r.data.mine?String(r.data.mine):'';OSND_MINE=(mi==='tone'||mi==='voice')?mi:'';
+   offerSndPaint();return;
+  }
  }catch(e){}
+ try{
+  var r2=await sb.rpc('tayar_offer_sound');
+  if(r2&&!r2.error&&r2.data!=null){var m2=String(r2.data);OFFER_SND=(m2==='tone')?'tone':'voice'}
+ }catch(e){}
+ OSND_MINE='';
+ offerSndPaint();
 }
+if($('stOSnd'))$('stOSnd').onchange=function(){
+ var v=String(this.value||'auto');
+ var sel=this;
+ sel.disabled=true;
+ ser(async function(){
+  var r=null;
+  try{r=await sb.rpc('tayar_cap_set_offer_sound',{p_mode:v})}catch(e){r={error:{message:String((e&&e.message)||e)}}}
+  sel.disabled=false;
+  if(r&&r.error){toast('الصوت ماتحفظش: '+String(r.error.message||r.error),'err',6000);offerSndPaint();return}
+  await loadOfferSnd();
+  toast(v==='auto'?'الصوت بقى زي الإدارة':(v==='tone'?'صوت العرض بقى نغمة بسيطة':'صوت العرض بقى صوت «طيار»'),'ok',3500);
+ }).catch(function(){sel.disabled=false})};
 function ringWant(){
  try{if(typeof OFV!=='undefined'&&OFV&&OFV.open&&OFV.until&&OFV.until>Date.now())return true}catch(e){}
  try{if(typeof shownAvail==='function'&&shownAvail().length)return true}catch(e){}
