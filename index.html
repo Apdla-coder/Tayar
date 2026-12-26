@@ -2144,6 +2144,7 @@ if($('stOut'))$('stOut').onclick=function(){
 
 /* ===== تنبيهات النظام ===== */
 function notifyNew(o){
+ try{if(isNativeApp())return}catch(e){}
  try{if(!NT||!('Notification' in window)||Notification.permission!=='granted')return;
   var t='طلب توصيل جديد';
   var b=((o.office_name||'مطعم')+' · '+(o.addr||''));
