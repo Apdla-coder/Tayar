@@ -1506,7 +1506,7 @@ function shiftAction(a,btn){
    try{u=await Promise.race([sb.from('shifts').update({end_ts:ts}).eq('id',sid).select('id'),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])}
    catch(e){u={error:{message:String((e&&e.message)||e)}}}
    if(u&&u.error){toast('إنهاء الشفت ماسجلش: '+String(u.error.message||u.error),'err',7000);return}
-   try{S.shift.end_ts=ts}catch(e){};try{locStop(true)}catch(e){}
+   try{S.shift.end_ts=ts}catch(e){};try{ofvResetAll('shift-off')}catch(e){};try{locStop(true)}catch(e){}
    showSummary(S.shift,ts)}
   await boot('after-shift')}).catch(function(){})}
 function showSummary(s,endTs){
@@ -2264,6 +2264,7 @@ function ofvPaint(d){
  return h;
 }
 function ofvShow(row){
+ if(!locShiftOn()){try{ofvMark('skip','مفيش شفت — مفيش عرض')}catch(e){}return false}
  if(OFV.open)return false;
  if(row&&row.status&&String(row.status)!=='new')return false;
  var d=ofvData(row);
