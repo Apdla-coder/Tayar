@@ -572,7 +572,8 @@
   S.role = role === 'rest' ? 'rest' : 'cap';
   S.tab = (opts && opts.tab) || (S.role === 'rest' ? 'rest' : 'cap');
   S.mode = S.tab === 'indep' ? 'indep' : 'captain';
-  S.step = 'hero'; S.err = ''; S.busy = false; S.showPw = false; S.pw = ''; S.uid = ''; S.leaving = false;
+  S.step = (opts && opts.step && STEPS[S.role].indexOf(opts.step) >= 0) ? opts.step : 'hero';
+  S.err = ''; S.busy = false; S.showPw = false; S.pw = ''; S.uid = ''; S.leaving = false;
   render();
   try { document.documentElement.style.overflow = 'hidden'; } catch (e) {}
  }
