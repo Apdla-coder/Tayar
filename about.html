@@ -280,13 +280,13 @@ setTimeout(function(){if(!window.gsap)fallback()},4000);
  function ok(v){return /^[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]+[a-z]?$/.test(v)}
  var own='';
  try{var m=document.querySelector('meta[name="tayar-build"]');own=m?String(m.getAttribute('content')||'').trim():''}catch(e){}
- if(ok(own)){show(own);return}
  try{
   fetch('build.txt?_='+Date.now(),{cache:'no-store'}).then(function(r){if(!r||!r.ok)throw 0;return r.text()}).then(function(t){
    var v=String(t||'').trim();
-   if(ok(v))show(v)
-  }).catch(function(){})
- }catch(e){}
+   if(ok(v)){show(v);return}
+   if(ok(own))show(own)
+  }).catch(function(){if(ok(own))show(own)})
+ }catch(e){if(ok(own))show(own)}
  try{
   fetch('https://api.github.com/repos/Apdla-coder/Tayar/releases/latest',{cache:'no-store'}).then(function(r){if(!r||!r.ok)throw 0;return r.json()}).then(function(j){
    var m=String((j&&j.tag_name)||'').match(/apk-(\d+)/);
