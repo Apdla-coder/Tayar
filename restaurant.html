@@ -1180,7 +1180,7 @@ async function sendProb(){
  if(!PROB.reason){toast('اختار السبب الأول','err');return}
  var b=$('probGo');if(b){b.disabled=true;b.textContent='بنبعت…'}
  var r=null;
- try{r=await sb.rpc('tayar_rest_problem',{p_id:+PROB.id,p_reason:PROB.reason,p_note:String(($('probNote')||{}).value||''),p_url:null})}
+ try{r=await sb.rpc('tayar_rest_order_problem',{p_id:+PROB.id,p_reason:PROB.reason,p_note:String(($('probNote')||{}).value||'')})}
  catch(e){r={error:{message:String((e&&e.message)||e)}}}
  if(b){b.disabled=false;b.textContent='ابعت للإدارة'}
  if(r&&r.error){toast(String(r.error.message||'مش قادر أبعت البلاغ'),'err',7000);return}
