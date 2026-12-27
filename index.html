@@ -298,7 +298,7 @@ a.btn{display:flex!important;align-items:center;justify-content:center;text-deco
 
 /* ===== الإحصائيات v2 ===== */
 .cdw{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:5px 10px;border-radius:999px;background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3;font-size:11.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
-.cdw b{display:inline-block;min-width:3.6ch;text-align:center;font-variant-numeric:tabular-nums}
+.cdw b{display:inline-block;min-width:5.2ch;text-align:center;font-variant-numeric:tabular-nums}
 .cdw.warn{background:#fee2e2;border-color:#fca5a5;color:#b91c1c}
 .stats{display:block;padding:0 16px 8px}
 .stSeg{display:flex;gap:6px;background:var(--card);border:1px solid var(--br);border-radius:16px;padding:5px;margin:0 0 10px}
@@ -1063,14 +1063,14 @@ async function boot(why){
  try{modeResolve()}catch(e){}
  try{paintAv((S.prof&&S.prof.photo)||'')}catch(e){}
  S.shift=d.shift||null;S.orders=Array.isArray(d.orders)?d.orders:[];
- S.rest={};(Array.isArray(d.rest)?d.rest:[]).forEach(function(x){if(x&&x.order_id)S.rest[String(x.order_id)]={id:x.id,status:x.status,name:x.office_name||'',addr:x.office_addr||'',phone:x.office_phone||'',created_by:x.created_by||null,office_lat:x.office_lat||null,office_lng:x.office_lng||null}});
+ S.rest={};(Array.isArray(d.rest)?d.rest:[]).forEach(function(x){if(x&&x.order_id)S.rest[String(x.order_id)]={id:x.id,status:x.status,name:x.office_name||'',addr:x.office_addr||'',phone:x.office_phone||'',created_by:x.created_by||null,office_lat:x.office_lat||null,office_lng:x.office_lng||null,assigned_ts:+x.assigned_ts||0}});
  S.due=num(d.due);S.blocked=!!d.blocked;S.ok=true;
  try{
   var q=await Promise.race([sb.from('orders').select('*').eq('user_id',S.uid).order('ts',{ascending:false}).limit(200),
    new Promise(function(res){setTimeout(function(){res({error:{message:'timeout'}})},20000)})]);
   if(q&&!q.error&&Array.isArray(q.data))S.orders=q.data;
  }catch(e){}
- renderAll();RT.lastBoot=Date.now();try{locSync()}catch(e){}
+ renderAll();RT.lastBoot=Date.now();try{locSync()}catch(e){};try{pickLoad()}catch(e){}
  if(AGAIN){AGAIN=false;setTimeout(function(){boot('again')},800)}
  return true}
 
@@ -1095,10 +1095,45 @@ async function loadAvail(){
  if(fresh.length&&Date.now()-BOOT_TS>25000)queueReveal(fresh.map(function(x){return String(x.id)}));
  return true}
 
+var PICKLIM=1200,PICKTS={};
+function pickLoad(){
+ if(!S.uid||MODE==='indep')return;
+ try{sb.rpc('tayar_pickup_limit').then(function(r){if(r&&!r.error&&+r.data>0){PICKLIM=+r.data;applyPick()}},function(){})}catch(e){}
+ try{
+  sb.from('rest_orders').select('order_id,assigned_ts,status').eq('cap_id',S.uid).eq('status','assigned').then(function(r){
+   if(!r||r.error||!Array.isArray(r.data))return;
+   var m={};(r.data||[]).forEach(function(x){if(x&&x.order_id&&x.assigned_ts)m[String(x.order_id)]=+x.assigned_ts});
+   PICKTS=m;applyPick();
+  },function(){});
+ }catch(e){}
+}
+function applyPick(){
+ var lim=(PICKLIM||1200)*1000,ch=false;
+ (S.orders||[]).forEach(function(o){
+  var rj=S.rest[String(o.id)]||null;
+  var a=+PICKTS[String(o.id)]||+((rj&&rj.assigned_ts)||0)||0;
+  var want=(a&&!o.done&&!o.cancelled)?(a+lim):0;
+  if((+o.__pick||0)!==want){o.__pick=want;ch=true}
+ });
+ if(ch){try{renderMine()}catch(e){}}
+}
 function shownAvail(){var now=Date.now();return S.avail.filter(function(x){return !HIDE[String(x.id)]&&(!x.__until||+x.__until>now)})}
+function cdTickP(now){
+ var els=document.querySelectorAll('[data-cdp]');
+ if(!els.length)return;
+ [].forEach.call(els,function(el){
+  var id=el.getAttribute('data-cdp'),o=null;
+  for(var i=0;i<S.orders.length;i++)if(String(S.orders[i].id)===String(id)){o=S.orders[i];break}
+  var u=o?(+o.__pick||0):0,b=el.querySelector('b');
+  if(!u){if(b)b.textContent='—';el.classList.remove('warn');return}
+  var left=u-now;
+  if(b)b.textContent=ofvClock(Math.max(0,left));
+  if(left<=120000)el.classList.add('warn');else el.classList.remove('warn');
+ });
+}
 function cdTick(){
  var now=Date.now(),els=document.querySelectorAll('[data-cd]');
- if(!els.length)return;
+ if(!els.length){cdTickP(now);return}
  [].forEach.call(els,function(el){
   var id=el.getAttribute('data-cd'),x=null;
   for(var i=0;i<S.avail.length;i++)if(String(S.avail[i].id)===String(id)){x=S.avail[i];break}
@@ -1109,6 +1144,7 @@ function cdTick(){
   if(b)b.textContent=ofvClock(Math.max(0,left));
   if(left<=10000)el.classList.add('warn');else el.classList.remove('warn');
  });
+ cdTickP(now);
 }
 setInterval(cdTick,1000);
 function availSweep(){
@@ -1349,6 +1385,7 @@ function card(o,kind){
   (fl.length?'<div class="cFl">'+fl.join('')+'</div>':'')+
   '<div class="cMeta">'+meta+'</div>'+
   ((kind==='av'&&+o.__until>0)?('<div class="cdw" data-cd="'+o.id+'"><span>الوقت المتبقي</span><b>'+ofvClock(+o.__until-Date.now())+'</b></div>'):'')+
+  ((kind!=='av'&&+o.__pick>0)?('<div class="cdw" data-cdp="'+o.id+'"><span>فاضل لاستلام المطعم</span><b>'+ofvClock(Math.max(0,+o.__pick-Date.now()))+'</b></div>'):'')+
   (o.notes&&String(o.notes).indexOf('توصيل مطعم')!==0?'<div class="cNote">ملاحظة: '+esc(o.notes)+'</div>':'')+
   acts+sub+'</div>'}
 
@@ -2421,7 +2458,7 @@ setInterval(function(){if(!document.hidden&&!KICKED)sessCheck()},12000)
 setInterval(function(){if(!document.hidden&&!KICKED){boot('timer');if(!POLLT)loadAvail();try{promoCheck()}catch(e){}}},60000)})();
 </script>
 <script src="push-register.js?v=2026-12-25-q"></script>
-<script src="update-bar.js?v=2026-12-26-u"></script>
+<script src="update-bar.js?v=2026-12-27-a"></script>
 <div class="sh" id="shNotes"><div class="pn"><h3>ملاحظات الكابتن</h3><div class="note" style="margin:0 0 10px">الكلام اللي الناس كتبته عنك بعد ما قيّموك — من غير أسماء.</div><div id="ntList"></div><button class="btn s" id="ntX" style="margin-top:12px">رجوع</button></div></div>
 <div class="ofv" id="ofv"></div>
 <script>
