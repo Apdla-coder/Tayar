@@ -389,11 +389,6 @@ label{font-size:12.5px;font-weight:700}
   <div><label>النوع</label><select id="fKind"><option value="office">مكتب شحن</option><option value="restaurant">مطعم</option></select></div>
   <div><label>تليفون المكتب</label><input id="fPhone" dir="ltr" type="tel" inputmode="tel" placeholder="اختياري"></div>
 </div>
-<div id="modeRow" hidden>
-  <label>نوع المطعم</label>
-  <select id="fMode"><option value="full">مطعم كامل — له كباتن ولوحة مطعم</option><option value="quick">مطعم خارجي — طلب سريع بس</option></select>
-  <div class="note" style="margin-top:4px">الكامل بيدخل من لوحة المطعم. الخارجي بيدخل من صفحة الطلب السريع. كل واحد مش هيعرف يدخل من صفحة التاني.</div>
-</div>
 <div id="ownerBox">
   <h3 id="ownTtl" style="margin:20px 0 0;font-size:15px">👤 حساب صاحب المكتب</h3>
   <div class="note" style="margin-top:4px">لو الرقم ده مسجل قبل كده، الحساب القديم هو اللي هيبقى مالك المكتب. ولو الحساب ده كان مش متسجل على دور، المكتب أو المطعم اللي هتعمله هنا بيربطه على طول وبيبقى له دور يدخل بيه.</div>
@@ -1155,7 +1150,7 @@ function renderOf(){
  if(qO)L=L.filter(function(o){var hay=(String(o.name||'')+' '+String(o.phone||'')+' '+String(o.owner_name||'')+' '+String(o.owner_email||'')).toLowerCase();return hay.indexOf(qO)>-1});
  $('ofList').innerHTML=L.length?L.map(function(o){
   return '<div class="o"><div class="r1"><div class="hd"><div class="av">'+esc(initial(o.name))+'</div><div>'+
-   '<div class="ad">'+esc(o.name)+'</div><div class="sub">'+(o.kind==='restaurant'?('مطعم'+(MODES[o.id]?(MODES[o.id]==='quick'?' · طلب سريع بس':' · كامل'):'')):'مكتب شحن')+(o.phone?' · '+esc(o.phone):'')+'</div></div></div>'+
+   '<div class="ad">'+esc(o.name)+'</div><div class="sub">'+(o.kind==='restaurant'?'مطعم':'مكتب شحن')+(o.phone?' · '+esc(o.phone):'')+'</div></div></div>'+
    planBadge(o.plan,o.days_left)+'</div>'+
    '<div class="sub">👤 صاحب المكتب: '+esc(o.owner_name||'بدون اسم')+' · <span dir="ltr">'+esc(phOf(o.owner_email))+'</span></div>'+
    '<div class="sub">🧑‍🔧 كباتن '+nn(o.captains)+' من '+nn(o.max_captains)+' · 📦 النهاردة '+nn(o.orders_today)+' · 💰 صافي '+n(nn(o.net_today))+' ج · ٧ أيام '+nn(o.orders_7d)+' أوردر</div>'+
@@ -1368,7 +1363,7 @@ function openOf(id,preset){
  $('ofTtl').textContent=o?'✏️ تعديل '+o.name:(kd==='restaurant'?'🍽️ مطعم جديد':'🏪 مكتب جديد');
  $('fName').placeholder=kd==='restaurant'?'مثلاً: مطعم البركة':'مثلاً: مكتب النور للشحن';
  $('fName').value=o?o.name:'';$('fKind').value=kd;$('fPhone').value=o&&o.phone?o.phone:'';
- $('fMode').value=(o&&MODES[o.id])||'full';modeRow();
+ modeRow();
  $('fPlan').value=o?o.plan:'trial';$('fDays').value=o?(o.days_left||0):14;$('fMax').value=o?o.max_captains:10;
  $('ownerBox').hidden=!!o;
  $('fOwner').value='';$('fOwnerPh').value='';$('fOwnerPw').value='';
@@ -1376,7 +1371,6 @@ function openOf(id,preset){
 }
 function modeRow(){
  var r=$('fKind').value==='restaurant';
- $('modeRow').hidden=!r;
  var w=r?'المطعم':'المكتب';
  if($('ownTtl'))$('ownTtl').textContent='👤 حساب صاحب '+w;
  if($('ownL1'))$('ownL1').textContent='اسم صاحب '+w;
@@ -1385,13 +1379,6 @@ function modeRow(){
  if($('fOwner'))$('fOwner').placeholder='اسم صاحب '+w;
 }
 $('fKind').onchange=modeRow;
-async function saveMode(id){
- if(!id||$('fKind').value!=='restaurant')return;
- var m=$('fMode').value;
- var r=await withTimeout(sb.rpc('tayar_rest_mode_set',{p_office:id,p_mode:m}),20000,'tayar_rest_mode_set');
- if(r.error)throw new Error(r.error.message||String(r.error));
- MODES[id]=m;
-}
 var createdId=null;
 $('ofSave').onclick=async function(){
  var name=$('fName').value.trim();
@@ -1399,12 +1386,12 @@ $('ofSave').onclick=async function(){
  var isR=$('fKind').value==='restaurant';
  if(name.length<2){toast(isR?'اكتب اسم المطعم':'اكتب اسم المكتب');return}
  var p={name:name,kind:$('fKind').value,phone:$('fPhone').value.trim(),
-        plan:$('fPlan').value,max_captains:+$('fMax').value||10,rest_mode:$('fMode').value};
+        plan:$('fPlan').value,max_captains:+$('fMax').value||10};
  var dd=+$('fDays').value||0;
  if(dd>0)p.trial_days=dd; else if(!editId)p.trial_days=14;
  this.disabled=true;var sp=spinOn(this);
  try{
-  if(editId){p.id=editId;await api('update_office',p);await saveMode(editId);toast('اتحفظ ✅')}
+  if(editId){p.id=editId;await api('update_office',p);toast('اتحفظ ✅')}
   else{
    p.owner_phone=$('fOwnerPh').value.trim();
    p.owner_name=$('fOwner').value.trim();
@@ -1416,8 +1403,6 @@ $('ofSave').onclick=async function(){
    var r=await api('create_office',p);
    createdId=r.office_id||null;
    toast(r.created_user?'اتعمل '+who+' والحساب ✅':'اتعمل '+who+' على الحساب الموجود ✅');
-   try{await saveMode(r.office_id)}
-   catch(e2){toast('اتعمل '+who+' ✅ بس نوع المطعم ما اتحفظش: '+((e2&&e2.message)||e2),'err',9000)}
    try{await refresh()}catch(e3){}
    $('shOf').classList.remove('on');
    var made=OF.filter(function(x){return x.id===r.office_id})[0];
@@ -1569,7 +1554,7 @@ async function openDet(id){
 function renderDet(){
  var o=DET.office||{},M=DET.members||[],I=DET.invites||[],R=DET.orders||[];
  $('detTtl').textContent=o.name||'المكتب';
- var h='<div class="o" style="margin:0 0 10px"><div class="r1"><div><div class="sub">'+(o.kind==='restaurant'?('مطعم'+(MODES[o.id]?(MODES[o.id]==='quick'?' · طلب سريع بس':' · كامل'):'')):'مكتب شحن')+(o.phone?' · '+esc(o.phone):'')+'</div>'+
+ var h='<div class="o" style="margin:0 0 10px"><div class="r1"><div><div class="sub">'+(o.kind==='restaurant'?'مطعم':'مكتب شحن')+(o.phone?' · '+esc(o.phone):'')+'</div>'+
   '<div class="sub">👤 '+esc(o.owner_name||'')+' · <span dir="ltr">'+esc(phOf(o.owner_email))+'</span></div></div>'+planBadge(o.plan,o.days_left)+'</div>'+
   '<div class="mini"><button class="p" data-edit="'+esc(o.id)+'">تعديل بيانات المكتب</button><button class="r" data-delof="'+esc(o.id)+'" data-name="'+esc(o.name)+'">حذف المكتب</button></div></div>';
  h+='<h3 style="font-size:15px;margin:16px 0 6px">👥 الأعضاء ('+M.length+')</h3>';
