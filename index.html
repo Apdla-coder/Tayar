@@ -688,7 +688,7 @@ header small{font-size:10.5px}
 <div class="srow"><div class="stx"><b>الحالة دلوقتي</b><small id="stDgS">—</small></div></div>
 </div>
 <div class="sgrp"><div class="sgt">الحساب</div>
-<div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v4"/></svg></div><div class="stx"><b>تغيير كلمة السر</b></div><button class="btn s sbtn" id="stPw">تغيير</button></div>
+<div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v4"/></svg></div><div class="stx"><b>تغيير كلمة السر</b></div><button class="btn s sbtn" id="stPw">تغيير</button></div><div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></div><div class="stx"><b>سياسة الخصوصية</b><small>إيه اللي بنحفظه عنك</small></div><a class="btn s sbtn" id="stPriv" href="privacy.html">افتح</a></div><div class="srow" id="stDelRow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg></div><div class="stx"><b style="color:var(--bad)">احذف حسابي</b><small>مسح الحساب وكل بياناته نهائي</small></div><button class="btn s sbtn" id="stDelAcc" style="color:var(--bad);border-color:var(--bad)">حذف</button></div>
 <div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.4-1.7 1.6-2.6 3-2.6s2.6.9 3 2.6"/><path d="M14 10h4M14 14h4"/></svg></div><div class="stx"><b>كارنيه الكابتن</b><small>كودك وQR — اطبعه أو شاركه</small></div><button class="btn s sbtn" id="stCard">افتح</button></div><div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></div><div class="stx"><b>ملاحظات الكابتن</b><small id="stNotesSub">اللي الناس كتبته عنك</small></div><button class="btn s sbtn" id="stNotes">افتح</button></div><div class="srow" id="stLinkRow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6.5 8-6.5S20 17 20 21"/></svg></div><div class="stx"><b>نوع الحساب</b><small>—</small></div><button class="btn s sbtn" id="stMode">تبديل</button></div>
 <div class="srow" id="stRests" style="display:none"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l2-5h14l2 5"/><path d="M4.5 9v11h15V9"/><path d="M9.5 20v-6h5v6"/></svg></div><div class="stx"><b>بتستلم من مطاعم طيّار</b><small>—</small></div></div>
 </div>
@@ -2030,6 +2030,32 @@ if($('stMode'))$('stMode').onclick=function(){
     toast(m==='indep'?'بقيت مستقل':'بقيت كابتن مطاعم','ok',2500);
     setTimeout(function(){try{location.reload()}catch(e){}},700)
    })}})};
+if($('stDelAcc'))$('stDelAcc').onclick=function(){
+ modal({title:'حذف الحساب نهائي',msg:'هيتم مسح حسابك وكل اللي مرتبط بيه: اسمك ورقمك وصورتك، أوردراتك وشفتاتك، سجل مواقعك، وإشعاراتك. الحذف مبيرجعش.',ok:'فهمت، كمّل',cancel:true,no:'رجوع',
+  onOk:function(){
+   modal({title:'تأكيد بكلمة السر',msg:'اكتب كلمة السر بتاعتك عشان نتأكد إنك انت اللي بتحذف.',input:true,type:'password',placeholder:'كلمة السر',ok:'احذف حسابي',cancel:true,no:'رجوع',
+    onOk:function(v){delMyAccount(String(v||''))}})}})}
+function delMyAccount(pw){
+ if(!pw||pw.length<6){toast('كلمة السر قصيرة','err',5000);return}
+ ser(async function(){
+  var em='';try{var u=await sb.auth.getUser();em=(u&&u.data&&u.data.user&&u.data.user.email)||''}catch(e){}
+  var okPw=false;
+  try{var sg=await sb.auth.signInWithPassword({email:em,password:pw});okPw=!!(sg&&!sg.error)}catch(e){okPw=false}
+  if(!okPw){toast('كلمة السر غلط','err',5000);return}
+  var r=null;
+  try{r=await sb.rpc('tayar_account_delete',{p_user:S.uid,p_confirm:'DELETE'})}catch(e){r={error:{message:String((e&&e.message)||e)}}}
+  var m=String((r&&r.error&&r.error.message)||'');
+  if(r&&r.error){
+   if(/مسموح|مش ممكن تحذف حسابك/.test(m)){
+    modal({title:'الحذف من التطبيق لسه مش مفعّل',msg:'السيرفر بيرفض الحذف الذاتي دلوقتي. كلم إدارة طيّار على واتساب وهما يحذفوا الحساب، أو ابعت الطلب من هنا.',ok:'واتساب',cancel:true,no:'رجوع',
+     onOk:function(){try{window.open('https://wa.me/201220200747?text='+encodeURIComponent('عايز أحذف حسابي على طيّار — رقمي '+((S.prof&&S.prof.phone)||'')),'_blank')}catch(e){}}});
+    return}
+   toast('الحذف ماحصلش: '+m,'err',8000);return}
+  try{await sb.auth.signOut()}catch(e){}
+  try{localStorage.removeItem('tayar_sess_cap');localStorage.removeItem('tayar_ptok');localStorage.removeItem('tayar_push_tok');localStorage.removeItem(modeKey())}catch(e){}
+  location.replace('login.html')
+ })
+}
 if($('stCsv'))$('stCsv').onclick=function(){csv()};
 /* ===== كارنيه الكابتن ===== */
 async function cardInfo(){
@@ -2458,7 +2484,7 @@ setInterval(function(){if(!document.hidden&&!KICKED)sessCheck()},12000)
 setInterval(function(){if(!document.hidden&&!KICKED){boot('timer');if(!POLLT)loadAvail();try{promoCheck()}catch(e){}}},60000)})();
 </script>
 <script src="push-register.js?v=2026-12-25-q"></script>
-<script src="update-bar.js?v=2026-12-27-a"></script>
+<script src="update-bar.js?v=2026-12-27-b"></script>
 <div class="sh" id="shNotes"><div class="pn"><h3>ملاحظات الكابتن</h3><div class="note" style="margin:0 0 10px">الكلام اللي الناس كتبته عنك بعد ما قيّموك — من غير أسماء.</div><div id="ntList"></div><button class="btn s" id="ntX" style="margin-top:12px">رجوع</button></div></div>
 <div class="ofv" id="ofv"></div>
 <script>
