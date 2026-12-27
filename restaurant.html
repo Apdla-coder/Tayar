@@ -511,6 +511,12 @@ function paintCounts(){
 
 function showApp(){ $('lg').classList.remove('on'); $('app').hidden=false; $('boot').classList.remove('on'); }
 function showLogin(msg){ $('app').hidden=true; $('lg').classList.add('on'); $('boot').classList.remove('on'); if(msg)$('lm').textContent=msg }
+function showQuickCard(){
+ $('app').hidden=true; $('lg').classList.add('on'); $('boot').classList.remove('on');
+ try{[].forEach.call($('lg').querySelectorAll('.lbl,#em,#pw,#li'),function(e){e.style.display='none'})}catch(e){}
+ try{document.querySelector('#lg .sub').textContent='حسابك مطعم خارجي'}catch(e){}
+ $('lm').innerHTML='<b>الحساب ده مطعم خارجي — طلب سريع بس.</b><br>لوحة المطعم بتتفعّل لما يتضاف لك كباتن. لحد ساعتها استخدم صفحة الطلب السريع.<br><a href="quick.html" style="color:var(--pr);font-weight:800">افتح صفحة الطلب السريع ←</a>';
+}
 
 var ch=null,fbT=null,fbMs=30000,lastTick=0,lastSync=0;
 /* كل مطعم ليه مفاتيحه: مفيش إشعار محلي ولا سنابشوت بيتشارك بين حسابين مطاعم على نفس الموبايل */
@@ -947,7 +953,7 @@ function blockedOffice(){
 async function loadOffice(){
  if(STAFF&&STAFF.office&&STAFF.office.id){
   office=STAFF.office;
-  if(office.rest_mode==='quick'){showLogin();$('lm').innerHTML='<b>الحساب ده مطعم خارجي — طلب سريع بس.</b>';return false}
+  if(office.rest_mode==='quick'){showQuickCard();return false}
   return true;
  }
  var r=await sb.from('office_members').select('office_id,role,offices(id,name,kind,phone,addr,rest_code,rest_cut,rest_cut_type,rest_mode)').eq('user_id',uid).eq('status','active');
@@ -957,7 +963,7 @@ async function loadOffice(){
  if(list.length>1){blockedOffice();return false}
  office=list[0].offices;
  if(!office||!office.id){showLogin('الحساب ده مش مربوط بمطعم. كلّم إدارة طيّار بنها.');return false}
- if(office.rest_mode==='quick'){showLogin();$('lm').innerHTML='<b>الحساب ده مطعم خارجي — طلب سريع بس.</b><br>لوحة المطعم للمطاعم اللي ليها كباتن.<br><a href="quick.html" style="color:var(--pr);font-weight:800">افتح صفحة الطلب السريع ←</a>';return false}
+ if(office.rest_mode==='quick'){showQuickCard();return false}
  return true;
 }
 function logoFallback(){
