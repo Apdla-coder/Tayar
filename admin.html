@@ -270,7 +270,7 @@ var TY=(function(){
   ].join('\n');
   var done=false;
   function css(){if(done)return;done=true;var s=document.createElement('style');s.id='ty-css';s.textContent=CSS;document.head.appendChild(s)}
-  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function open(o){
     css();
     if(tt)tt.classList.remove('on');
@@ -358,7 +358,7 @@ var uid=null,office=null,members=[],profs={},orders=[],shifts=[],tab='today',q='
 
 function $(i){return document.getElementById(i)}
 function n(v){return Math.round((+v||0)*100)/100}
-function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function tm(t){return new Date(t).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}
 function dt(t){return new Date(t).toLocaleDateString('ar-EG',{day:'numeric',month:'short'})}
 function hm(ms){if(ms<=0)return '—';var m=Math.round(ms/6e4);return Math.floor(m/60)+'س '+m%60+'د'}
@@ -755,7 +755,7 @@ setTimeout(function(){var b=document.getElementById('boot');if(b)b.classList.rem
  var RC=[];
  function q(t){return (window.TY&&TY.prompt)?TY.prompt(t):Promise.resolve(window.prompt(t.title))}
   function msg(m){if(window.TY&&TY.toast)TY.toast(m,'ok');else try{toast(m,'ok')}catch(e){}}
- function e(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+ function e(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
  async function load(){
   var box=document.getElementById('ordList');box.innerHTML='<div style="color:#888">بنحمّل…</div>';
   if(!window.office||!office.id){box.innerHTML='<div style="color:#888">الحساب ده مش مربوط بمكتب</div>';return}
