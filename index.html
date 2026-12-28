@@ -1123,6 +1123,8 @@ async function loadAvail(){
  var fresh=next.filter(function(x){return !known[String(x.id)]});
  fresh.forEach(function(x){var t=num(x.ts);if(t>1e12){var d=Date.now()-t;if(d>=0&&d<600000)RT.lat.push(d)}});
  S.avail=next;renderAvail();
+ try{if(OFV.open){var still=false;for(var z=0;z<next.length;z++){if(String(next[z].id)===String(OFV.rid)){still=true;break}}
+  if(!still&&MODE!=='indep')ofvPull('العرض اتسحب — الأوردر راح لكابتن تاني')}}catch(e){}
  if(fresh.length&&Date.now()-BOOT_TS>25000)queueReveal(fresh.map(function(x){return String(x.id)}));
  return true}
 
@@ -2356,6 +2358,13 @@ function rtPatch(p){
   var row=(p&&p.new)||{},t=p&&p.table;
   if(t==='rest_orders'){
    var rid=row.id,oid=row.order_id,i,k;
+   if(OFV.open&&String(OFV.rid)===String(rid)){
+    var st0=String(row.status||''),pulled=false;
+    if(st0&&st0!=='new'&&st0!=='pool'&&st0!=='offer')pulled=true;
+    if(row.offer_cap&&String(row.offer_cap)!==String(S.uid))pulled=true;
+    if(p&&p.new&&('offer_cap' in p.new)&&!p.new.offer_cap)pulled=true;
+    if(pulled)ofvPull('العرض اتسحب — الأوردر راح لكابتن تاني');
+   }
    for(i=0;i<S.avail.length;i++){if(String(S.avail[i].id)===String(rid)){k=i;break}}
    if(k!==undefined){
     var st=String(row.status||'');
@@ -2650,6 +2659,12 @@ function ofvTick(){
  if(clk)clk.textContent=ofvClock(left);
  if(bar)bar.style.width=Math.max(0,Math.min(100,left/OFV.total*100))+'%';
  if(left<=0){ringStop();ofvHide();toast('الوقت خلص، الأوردر راح لكابتن تاني','err',5000);try{boot('after-offer-timeout')}catch(e){}}
+}
+function ofvPull(msg){
+ if(!OFV.open)return;
+ try{ringStop()}catch(e){}
+ try{ofvHide()}catch(e){}
+ try{toast(msg||'العرض اتسحب — راح لكابتن تاني','err',5000)}catch(e){}
 }
 function ofvHide(){
  try{if(OFV.rid)OFVSNZ[String(OFV.rid)]=Date.now()+9000}catch(e){}
