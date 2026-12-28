@@ -641,7 +641,7 @@ var TY=(function(){
   ].join('\n');
   var done=false;
   function css(){if(done)return;done=true;var s=document.createElement('style');s.id='ty-css';s.textContent=CSS;document.head.appendChild(s)}
-  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function open(o){
     css();
     if(tt)tt.classList.remove('on');
