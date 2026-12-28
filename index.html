@@ -2290,14 +2290,16 @@ if($('nSave'))$('nSave').onclick=function(){
  $('sh').classList.remove('on');
  var id=Date.now()*1000+Math.floor(Math.random()*1000);
  ser(async function(){
-  var row={id:id,ts:Date.now(),price:pr,fee:fe,comm:commOf({price:pr,fee:fe}),addr:ad,phone:ph,zone:'',notes:nt,done:false,cancelled:false,user_id:S.uid,shift_id:((S.shift&&!S.shift.end_ts)?S.shift.id:null),mode:(MODE==='indep'?'indep':'captain')};
+  var row={id:id,ts:Date.now(),price:pr,fee:fe,comm:commOf({price:pr,fee:fe}),addr:ad,phone:ph,notes:nt,done:false,cancelled:false,user_id:S.uid,shift_id:((S.shift&&!S.shift.end_ts)?S.shift.id:null),mode:(MODE==='indep'?'indep':'captain')};
   var r=null;
-  try{r=await Promise.race([sb.from('orders').insert(row).select('id'),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])}
-  catch(e){r={error:{message:String((e&&e.message)||e)}}}
-  if(r&&r.error&&/mode/i.test(String(r.error.message||''))){
-   delete row.mode;r=null;
+  for(var tryN=0;tryN<4;tryN++){
    try{r=await Promise.race([sb.from('orders').insert(row).select('id'),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])}
    catch(e){r={error:{message:String((e&&e.message)||e)}}}
+   var em=String((r&&r.error&&((r.error&&r.error.message)||r.error))||'');
+   var miss=/Could not find the '([A-Za-z0-9_]+)' column/.exec(em)||/column ["']?orders\.([A-Za-z0-9_]+)["']? does not exist/i.exec(em);
+   if(!miss)break;
+   if(!(miss[1] in row))break;
+   delete row[miss[1]];
   }
   if(r&&r.error){toast('الأوردر ماتحفظش: '+String(r.error.message||r.error),'err',7000);return}
   toast('اتحفظ الأوردر','ok',3000);
