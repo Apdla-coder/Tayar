@@ -1612,7 +1612,21 @@ function cancelOrReject(oid,mode){
 function doCancelReject(oid,mode,why){
  ser(async function(){
   var rid=ridFor(oid);
-  if(!rid){toast('مش لاقي بيانات الأوردر على السيرفر، جرّب تحديث القايمة','err',6000);return}
+  if(!rid){
+   if(mode!=='cancel'){toast('الأوردر ده مش أوردر مطعم — مفيش حاجة تترفض','err',6000);return}
+   var oo=S.orders.filter(function(x){return String(x.id)===String(oid)})[0];
+   if(!oo){toast('مش لاقي الأوردر في القايمة — اضغط تحديث وجرّب تاني','err',6000);return}
+   var upd={cancelled:true};
+   if(why)upd.notes=(String(oo.notes||'')?(String(oo.notes)+' · '):'')+'إلغاء: '+why;
+   var rr=null;
+   try{rr=await Promise.race([sb.from('orders').update(upd).eq('id',oid).select('id'),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])}
+   catch(e){rr={error:{message:String((e&&e.message)||e)}}}
+   if(rr&&rr.error){toast('مش قادر ألغي الأوردر: '+String(rr.error.message||rr.error),'err',7000);return}
+   if(!rr||!rr.data||!rr.data.length){toast('الأوردر ماتلغاش — السيرفر مكتبش أي تغيير. اضغط تحديث وجرّب تاني','err',7000);return}
+   oo.cancelled=true;if(why)oo.notes=upd.notes;
+   renderMine();renderStats();toast('الأوردر اتلغى','ok',4000);
+   await boot('after-cancel');return
+  }
   var fn=mode==='cancel'?'tayar_cap_cancel':'tayar_cap_reject',alt=mode==='cancel'?'tayar_rest_cap_cancel':'tayar_rest_cap_reject',r=null;
   try{r=await Promise.race([sb.rpc(fn,{p_rid:rid,p_reason:why}),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])}
   catch(e){r={error:{message:String((e&&e.message)||e)}}}
