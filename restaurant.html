@@ -1550,6 +1550,7 @@ if($('locSet'))$('locSet').onclick=locSetNow;
 
 var BUILD='2026-12-24-j';
 if($('verNow'))$('verNow').textContent=BUILD;
+try{fetch('build.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=String(t||'').trim();if(!t)return;BUILD=t;if($('verNow'))$('verNow').textContent=BUILD}).catch(function(){})}catch(e){}
 if($('verBtn'))$('verBtn').onclick=async function(){
  var b=this;if(b.disabled)return;
  b.disabled=true;var old=b.textContent;b.textContent='بنحدّث…';
