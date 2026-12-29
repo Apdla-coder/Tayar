@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-30-x -->
+<!-- TYBU-2026-12-30-y -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -752,7 +752,7 @@ var ST=null,stDays=7,stNoTime=false;
 var RST=null,rstDays=7,DETSET=[];
 var OV=null,OF=[],ACC=[],ORD=[],DET=null,CAP=[],capDays=7,qCapV='',CPD=null,cpDays=30,cpUid='';
 var editId=null,pwUser=null,ordDays=1,qOf='',qAcc='',qOrd='',MODES={},CAPM={},COFF={};
-var BUILD='TYBU-2026-12-30-x';
+var BUILD='TYBU-2026-12-30-y';
 try{fetch('build.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=String(t||'').trim();if(!t)return;BUILD=t;var e=document.getElementById('saVer');if(e)e.textContent=t}).catch(function(){})}catch(e){}
 var ERR={ov:'',of:'',acc:'',ord:'',rest:'',zones:''};
 var RETRYID={det:''},ACC_TS=0,KINDS=null,KINDS_TS=0;
@@ -3149,6 +3149,7 @@ function linksSheet(officeId,name){
  }
  function lkDiag(t){
   try{
+   if(!/[?&]diag=1/.test(String(location.search||'')))return;
    var d=document.getElementById('lkDiag');
    if(!d){
     d=document.createElement('div');d.id='lkDiag';
@@ -3200,10 +3201,24 @@ function linksSheet(officeId,name){
   paint();
   staffState();
   var _out=document.getElementById('lkStaffOut');
-  lkDiag('الكود='+code+'\nemail='+LKO.email+'\nlink='+String(LK.staff||'')
+  lkDiag('الكود='+code+'\nLKO.code='+String(LKO.code||'')
+    +'\nemail='+LKO.email+'\nlink='+String(LK.staff||'')
     +'\n#lkStaffOut='+(_out?('موجود، طوله '+_out.innerHTML.length):'مفيش عنصر'));
-  var st2=document.getElementById('lkStaffState');
-  if(st2){st2.textContent='الكود اتولد: '+code+' — آخره '+code.slice(-2);st2.style.color=''}
+  /* شبكة أمان: لو الـpaint مرسمش المستطيل، نكتبه بإيدينا في نفس المكان */
+  try{
+   if(!_out||_out.innerHTML.length<5){
+    var _sec=document.getElementById('lkStaffState');
+    var _host=_out||(_sec&&_sec.parentNode)||document.getElementById('lkBody');
+    if(_host){
+     if(_out){_out.innerHTML=staffOutHtml()}
+     else{var _nw=document.createElement('div');_nw.id='lkStaffOut';_nw.innerHTML=staffOutHtml();_host.appendChild(_nw)}
+     try{bindStaffOut()}catch(e){}
+    }
+   }
+  }catch(e){}
+  var _say=function(){var st2=document.getElementById('lkStaffState');if(st2){st2.textContent='الكود اتولد: '+code+' — آخره '+code.slice(-2);st2.style.color=''}};
+  _say();
+  setTimeout(function(){try{if(LKO.code)_say()}catch(e){}},500);
   toast('اتعمل كود ستاف جديد ✅','ok');
  }
  staffState();
