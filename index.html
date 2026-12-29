@@ -2651,8 +2651,22 @@ function ofvPaint(d){
  h+='<div class="ofvFt"><button class="ofvOk" id="ofvOk">اقبل الأوردر</button><button class="ofvNo" id="ofvNo">رفض</button></div>';
  return h;
 }
+function ofvNoShift(){
+ try{ofvMark('skip','مفيش شفت — مفيش عرض')}catch(e){}
+ var now=Date.now();
+ if(window.__ofvNS&&now-window.__ofvNS<20000)return false;
+ window.__ofvNS=now;
+ function goShift(){
+  try{var b=document.querySelector('[data-shift="start"]');if(b&&!b.disabled){b.click();return}}catch(e){}
+  try{toast('افتح شريط الشفت من الشاشة الرئيسية وابدأ الشفت','err',7000)}catch(e){}
+ }
+ try{
+  modal({title:'في أوردر بس مش عامل شفت',msg:'العرض مش بيظهر غير وانت في شفت. ابدأ الشفت عشان يوصلك وتقدر تستلمه.',ok:'ابدأ الشفت',cancel:true,no:'بعدين',onOk:goShift});
+ }catch(e){ try{toast('في أوردر بس مش عامل شفت — ابدأ الشفت عشان يوصلك','err',7000)}catch(x){} }
+ return false;
+}
 function ofvShow(row){
- if(!locShiftOn()){try{ofvMark('skip','مفيش شفت — مفيش عرض')}catch(e){}return false}
+ if(!locShiftOn()){return ofvNoShift()}
  if(OFV.open)return false;
  if(row&&row.status&&String(row.status)!=='new')return false;
  var d=ofvData(row);
