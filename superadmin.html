@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-30-z -->
+<!-- TYBU-2026-12-30-ab -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -11,6 +11,7 @@
 <script src="./vendor/qrcode.js?v=qr1"></script>
 <script src="./supabase.js?v=2026-12-12-b"></script>
 <script src="tayar-auth.js?v=2026-12-30-b" data-role="sa"></script>
+<script src="router.js?v=2026-12-30-a"></script>
 <style>
 :root{--bg:#f4f5f7;--card:#fff;--tx:#1b1f27;--mu:#6b7280;--br:#e5e7eb;--pr:#ff6b1a;--ok:#16a34a;--bad:#dc2626;--bl:#2563eb;--ink:#111827;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#1a1d24;--tx:#f1f3f6;--mu:#9aa3b2;--br:#2a2f3a;color-scheme:dark}}
@@ -752,7 +753,7 @@ var ST=null,stDays=7,stNoTime=false;
 var RST=null,rstDays=7,DETSET=[];
 var OV=null,OF=[],ACC=[],ORD=[],DET=null,CAP=[],capDays=7,qCapV='',CPD=null,cpDays=30,cpUid='';
 var editId=null,pwUser=null,ordDays=1,qOf='',qAcc='',qOrd='',MODES={},CAPM={},COFF={};
-var BUILD='TYBU-2026-12-30-z';
+var BUILD='TYBU-2026-12-30-ab';
 try{fetch('build.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=String(t||'').trim();if(!t)return;BUILD=t;var e=document.getElementById('saVer');if(e)e.textContent=t}).catch(function(){})}catch(e){}
 var ERR={ov:'',of:'',acc:'',ord:'',rest:'',zones:''};
 var RETRYID={det:''},ACC_TS=0,KINDS=null,KINDS_TS=0;
