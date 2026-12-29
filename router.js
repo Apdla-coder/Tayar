@@ -2,8 +2,8 @@
    ملف واحد بيحدد خريطة الأدوار→الصفحات، والتوجيه، والقايمة اللي بتظهر لصاحب المنصة بس.
    مسارات اللينكات المباشرة (?s= / ?k=) مش بتتلمس من هنا. */
 (function(){
- var MAP={sa:'superadmin.html',admin:'admin.html',rest:'restaurant.html',cap:'index.html'};
- var LBL={sa:'لوحة المالك',admin:'لوحة المكتب',rest:'شاشة المطعم',cap:'تطبيق الكابتن'};
+ var MAP={sa:'superadmin.html',rest:'restaurant.html',cap:'index.html'};
+ var LBL={sa:'لوحة المالك',rest:'شاشة المطعم',cap:'تطبيق الكابتن'};
  function SB(){return window.TAYAR_SB||window.sb||null}
  function cur(){var p=String((location.pathname||'')).split('/').pop().toLowerCase();return p||'index.html'}
  function page(r){return MAP[r]||null}
@@ -58,7 +58,7 @@
   box.style.cssText='background:#141a26;color:#e9eefb;border-radius:18px 18px 0 0;padding:14px;width:100%;max-width:460px;direction:rtl;box-shadow:0 -10px 30px rgba(0,0,0,.4)';
   box.innerHTML='<div style="font-size:14px;font-weight:900;margin-bottom:10px">الشاشات</div>';
   var cr=cur();
-  ['sa','admin','rest','cap'].forEach(function(r){
+  ['sa','rest','cap'].forEach(function(r){
    var b=document.createElement('button');
    b.type='button';
    b.textContent=(LBL[r]||r)+(cur()===MAP[r]?'  ✓':'');
