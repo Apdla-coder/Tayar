@@ -274,6 +274,26 @@ header .nm{font-size:18.5px}
 
 .tlgFb{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#FF8A3D,#FF5A1F);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;box-shadow:0 4px 10px rgba(255,90,31,.25)}
 </style>
+<style id="qrCSS">
+body.qrmode>header,body.qrmode>.wrap,body.qrmode>nav,body.qrmode>.tabbar,body.qrmode>#ty,body.qrmode>#sh{display:none!important}
+#qrWrap{position:fixed;inset:0;z-index:99999;background:var(--bg,#f6f2ee);color:var(--tx,#111);overflow:auto;padding:18px 16px calc(24px + env(safe-area-inset-bottom,0px));direction:rtl;display:none}
+body.qrmode #qrWrap{display:block}
+#qrWrap .qrc{max-width:520px;margin:0 auto}
+#qrWrap .qrh{font-size:20px;font-weight:900;margin:6px 0 4px}
+#qrWrap .qrt{font-size:14px;color:var(--mu,#6b6b6b);margin-bottom:14px;line-height:1.7}
+#qrWrap .qrl{font-size:13px;font-weight:800;margin:14px 0 8px}
+#qrWrap .qrzs{display:flex;flex-wrap:wrap;gap:8px}
+#qrWrap .qrz{border:1px solid var(--br,#e7e0d8);background:var(--card,#fff);color:var(--tx,#111);border-radius:12px;padding:10px 12px;font:inherit;font-size:13px;font-weight:700;display:flex;gap:6px;align-items:center}
+#qrWrap .qrz.on{border-color:#ff6b1a;background:rgba(255,107,26,.12);color:#ff6b1a}
+#qrWrap .qrz i{font-style:normal;font-size:11.5px;opacity:.75}
+#qrWrap .qrf{display:block;margin-top:12px;font-size:12.5px;font-weight:700;color:var(--mu,#6b6b6b)}
+#qrWrap .qrf input{width:100%;margin-top:6px;padding:12px;border-radius:12px;border:1px solid var(--br,#e7e0d8);background:var(--card,#fff);color:var(--tx,#111);font:inherit;font-size:14px}
+#qrWrap .qrb{width:100%;margin-top:16px;border:0;border-radius:14px;padding:15px;background:#ff6b1a;color:#fff;font:inherit;font-size:15px;font-weight:900;display:block;text-align:center;text-decoration:none}
+#qrWrap .qrb.s{background:transparent;border:1px solid var(--br,#e7e0d8);color:var(--mu,#6b6b6b);font-weight:800}
+#qrWrap .qre{color:#dc2626;font-size:13px;font-weight:700;margin-top:10px;min-height:18px}
+#qrWrap .qrs{font-size:14px;margin:10px 0}
+#qrWrap .qrcode{margin:12px 0;padding:10px 12px;border:1px dashed var(--br,#e7e0d8);border-radius:12px;font-size:12.5px;color:var(--mu,#6b6b6b);word-break:break-all}
+</style>
 </head>
 <body>
 <div class="boot" id="boot"><span class="sp"></span><span id="bootT">بنجهز لوحة المطعم...</span></div>
@@ -793,6 +813,7 @@ async function boot(){
  var K=staffKey();
  var s=null;try{var r=await sb.auth.getSession();s=r&&r.data&&r.data.session}catch(e){}
  if(K&&!s){
+  qrStart(K);return;
   var se=await staffEnter(K);
   if(se.error){showLogin(se.error);return}
   STAFF=se.data;
@@ -1664,6 +1685,72 @@ if($('perBtn'))$('perBtn').onclick=function(){flt=(flt==='today')?'week':((flt==
 })();
 
 boot();
+
+/* ===== وضع الـQR: طلب من غير أي حساب ===== */
+var QRM={k:'',zones:[],zone:'',office:'',track:'',id:0,phone:''};
+function qrEl(){var d=document.getElementById('qrWrap');if(!d){d=document.createElement('div');d.id='qrWrap';document.body.appendChild(d)}return d}
+function qrSave(){try{localStorage.setItem('tayar_qr_'+QRM.k,JSON.stringify({t:QRM.track,id:QRM.id}))}catch(e){}}
+function qrLoad(){try{var o=JSON.parse(localStorage.getItem('tayar_qr_'+QRM.k)||'{}');return (o&&o.t)?o:null}catch(e){return null}}
+function qrDev(){try{var d=localStorage.getItem('tayar_qr_dev');if(!d){d='q'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('tayar_qr_dev',d)}return d}catch(e){return 'q'}}
+function qrHead(txt){return '<div class="qrc"><div class="qrh">'+esc(QRM.office||'طيّار بنها')+'</div><div class="qrt">'+esc(txt)+'</div>'}
+async function qrStart(k){
+ QRM.k=k;try{document.body.classList.add('qrmode')}catch(e){}
+ try{document.getElementById('boot').classList.remove('on')}catch(e){}
+ qrEl().innerHTML=qrHead('لحظة…')+'</div>';
+ var r=null;try{r=await sb.rpc('tayar_qr_zones',{p_k:k})}catch(e){r={error:{message:String((e&&e.message)||e)}}}
+ if(!r||r.error){
+  var m=(r&&r.error&&r.error.message)||'الرابط مش شغال';
+  qrEl().innerHTML='<div class="qrc"><div class="qrh">الرابط مش شغال</div><div class="qrt">'+esc(arMsg(m))+'</div><a class="qrb" href="login.html">رجوع للدخول</a></div>';
+  return;
+ }
+ QRM.office=(r.data&&r.data.office)||'';QRM.zones=(r.data&&r.data.zones)||[];
+ var saved=qrLoad();
+ if(saved){QRM.track=saved.t;QRM.id=saved.id;qrTrack();return}
+ qrForm();
+}
+function qrForm(){
+ var zh=QRM.zones.map(function(z){return '<button type="button" class="qrz'+(QRM.zone===z.name?' on':'')+'" data-z="'+esc(z.name)+'">'+esc(z.name)+'<i>'+n(+z.fee||0)+' ج</i></button>'}).join('');
+ qrEl().innerHTML=qrHead('اطلب من غير ما تعمل حساب')+
+  '<div class="qrl">اختار منطقتك</div><div class="qrzs" id="qrZs">'+zh+'</div>'+
+  '<label class="qrf">رقم الموبايل<input id="qrPh" type="tel" inputmode="tel" dir="ltr" maxlength="14" placeholder="01xxxxxxxxx" value="'+esc(QRM.phone||'')+'"></label>'+
+  '<label class="qrf">سعر الطلب (اختياري)<input id="qrPr" type="number" inputmode="decimal" placeholder="سيبها فاضية والكابتن يكتبه"></label>'+
+  '<label class="qrf">ملاحظة (اختياري)<input id="qrNt" maxlength="80" placeholder="الدور التالت مثلًا"></label>'+
+  '<button type="button" class="qrb" id="qrGo">ابعت الطلب</button><div class="qre" id="qrErr"></div></div>';
+ var zs=document.getElementById('qrZs');
+ if(zs)zs.onclick=function(e){var b=e.target.closest?e.target.closest('[data-z]'):null;if(!b)return;QRM.zone=b.getAttribute('data-z');[].forEach.call(zs.children,function(x){x.className='qrz'+(x.getAttribute('data-z')===QRM.zone?' on':'')})};
+ var g=document.getElementById('qrGo');
+ if(g)g.onclick=async function(){
+  var er=document.getElementById('qrErr'),b=this;
+  var ph=String((document.getElementById('qrPh')||{}).value||'').replace(/[^0-9]/g,'');
+  var pr=+((document.getElementById('qrPr')||{}).value||0)||0;
+  var nt=String((document.getElementById('qrNt')||{}).value||'').trim();
+  if(er)er.textContent='';
+  if(!QRM.zone){if(er)er.textContent='اختار المنطقة الأول';return}
+  if(!/^01[0125][0-9]{8}$/.test(ph)){if(er)er.textContent='اكتب رقم موبايل صح عشان الكابتن يوصلك';return}
+  QRM.phone=ph;b.disabled=true;b.textContent='بنبعت…';
+  var r=null;
+  try{r=await sb.rpc('tayar_qr_order',{p_k:QRM.k,p_zone:QRM.zone,p_price:pr,p_note:nt,p_phone:ph,p_dev:qrDev()})}
+  catch(e){r={error:{message:String((e&&e.message)||e)}}}
+  if(r&&r.error){b.disabled=false;b.textContent='ابعت الطلب';if(er)er.textContent=arMsg(r.error.message||r.error);return}
+  QRM.track=(r.data&&r.data.track)||'';QRM.id=(r.data&&r.data.id)||0;qrSave();qrTrack();
+ };
+}
+async function qrTrack(){
+ qrEl().innerHTML=qrHead('بنتابع طلبك…')+'</div>';
+ var r=null;try{r=await sb.rpc('tayar_qr_track',{p_t:QRM.track})}catch(e){r={error:{message:String((e&&e.message)||e)}}}
+ if(!r||r.error){QRM.track='';qrForm();return}
+ var x=r.data||{};
+ qrEl().innerHTML=qrHead(x.status_txt||'جاري')+
+  '<div class="qrs">طلب رقم <b dir="ltr">'+esc(String(QRM.id||''))+'</b> · '+esc(x.zone||'')+(+x.fee?(' · توصيل '+n(+x.fee)+' ج'):'')+'</div>'+
+  '<div class="qrcode">كود التتبع: <b dir="ltr">'+esc(QRM.track)+'</b></div>'+
+  '<button type="button" class="qrb" id="qrNew">اطلب تاني</button>'+
+  '<button type="button" class="qrb s" id="qrRef">حدّث الحالة</button></div>';
+ var nb=document.getElementById('qrNew');
+ if(nb)nb.onclick=function(){QRM.track='';QRM.id=0;try{localStorage.removeItem('tayar_qr_'+QRM.k)}catch(e){};qrForm()};
+ var rb=document.getElementById('qrRef');
+ if(rb)rb.onclick=function(){qrTrack()};
+}
+
 </script>
 <script src="tayar-notify.js?v=2026-12-12-b"></script>
 <script>
