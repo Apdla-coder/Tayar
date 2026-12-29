@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-30-y -->
+<!-- TYBU-2026-12-30-z -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -752,7 +752,7 @@ var ST=null,stDays=7,stNoTime=false;
 var RST=null,rstDays=7,DETSET=[];
 var OV=null,OF=[],ACC=[],ORD=[],DET=null,CAP=[],capDays=7,qCapV='',CPD=null,cpDays=30,cpUid='';
 var editId=null,pwUser=null,ordDays=1,qOf='',qAcc='',qOrd='',MODES={},CAPM={},COFF={};
-var BUILD='TYBU-2026-12-30-y';
+var BUILD='TYBU-2026-12-30-z';
 try{fetch('build.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=String(t||'').trim();if(!t)return;BUILD=t;var e=document.getElementById('saVer');if(e)e.textContent=t}).catch(function(){})}catch(e){}
 var ERR={ov:'',of:'',acc:'',ord:'',rest:'',zones:''};
 var RETRYID={det:''},ACC_TS=0,KINDS=null,KINDS_TS=0;
@@ -3092,7 +3092,7 @@ function linksSheet(officeId,name){
   var tab=(d.querySelector('#lkTabs button.on')||{dataset:{}}).dataset.lt||'cust';
   var link=tab==='cust'?LK.cust:LK.staff;
   var box=document.getElementById('lkBody');
-  var cv=link?qrCanvas(link,240):null;
+  var cv=null;try{cv=link?qrCanvas(link,240):null}catch(e){cv=null}
   box.innerHTML=(cv?'':'<div style="font-size:12.5px;color:var(--mu);padding:20px">مفيش رابط لسه — دوس «تحديث» في الإعدادات أو اعمل QR جديد.</div>')+
    (cv?'<div id="lkCv" style="display:flex;justify-content:center;margin-top:8px"></div>':'')+
    '<div style="font-size:15px;font-weight:900;margin-top:10px">'+esc(name||'')+'</div>'+
@@ -3216,6 +3216,7 @@ function linksSheet(officeId,name){
     }
    }
   }catch(e){}
+  try{var _ov=document.getElementById('lkStaffOut');if(_ov&&_ov.scrollIntoView)_ov.scrollIntoView({block:'center'})}catch(e){}
   var _say=function(){var st2=document.getElementById('lkStaffState');if(st2){st2.textContent='الكود اتولد: '+code+' — آخره '+code.slice(-2);st2.style.color=''}};
   _say();
   setTimeout(function(){try{if(LKO.code)_say()}catch(e){}},500);
