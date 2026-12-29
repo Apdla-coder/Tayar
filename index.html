@@ -2551,7 +2551,7 @@ var ROUTED=false;
 function _soft(p){return p.then(function(x){return x},function(){return null})}
 async function routeByRole(){
  if(window.TayarRouter&&TayarRouter.role){
-  try{var _r=await TayarRouter.role();if(_r&&_r!=='cap'){location.replace(TayarRouter.page(_r));return true}return false}catch(e){}
+  try{var _r=await TayarRouter.role();if(_r&&_r!=='cap'){location.replace(TayarRouter.page(_r)||'login.html');return true}return false}catch(e){}
  }
  var paP=null,omP=null;
  try{paP=_soft(Promise.race([sb.from('platform_admins').select('user_id').eq('user_id',S.uid).limit(1),new Promise(function(r){setTimeout(function(){r({data:[]})},6000)})]))}catch(e){}
