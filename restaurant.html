@@ -808,12 +808,14 @@ function applyStaffMode(){
  }catch(e){}
  try{if($('lo'))$('lo').textContent='تسجيل خروج من الستاف'}catch(e){}
 }
+var QRM={k:'',zones:[],zone:'',office:'',track:'',id:0,phone:''};
 async function boot(){
  $('boot').classList.add('on');
+ var QK='';try{var qp=new URLSearchParams(location.search);if(qp.get('qr'))QK=qp.get('k')||''}catch(e){}
+ if(QK){qrStart(QK);return}
  var K=staffKey();
  var s=null;try{var r=await sb.auth.getSession();s=r&&r.data&&r.data.session}catch(e){}
  if(K&&!s){
-  qrStart(K);return;
   var se=await staffEnter(K);
   if(se.error){showLogin(se.error);return}
   STAFF=se.data;
@@ -1687,7 +1689,6 @@ if($('perBtn'))$('perBtn').onclick=function(){flt=(flt==='today')?'week':((flt==
 boot();
 
 /* ===== وضع الـQR: طلب من غير أي حساب ===== */
-var QRM={k:'',zones:[],zone:'',office:'',track:'',id:0,phone:''};
 function qrEl(){var d=document.getElementById('qrWrap');if(!d){d=document.createElement('div');d.id='qrWrap';document.body.appendChild(d)}return d}
 function qrSave(){try{localStorage.setItem('tayar_qr_'+QRM.k,JSON.stringify({t:QRM.track,id:QRM.id}))}catch(e){}}
 function qrLoad(){try{var o=JSON.parse(localStorage.getItem('tayar_qr_'+QRM.k)||'{}');return (o&&o.t)?o:null}catch(e){return null}}
