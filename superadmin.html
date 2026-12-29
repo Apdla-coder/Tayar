@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-29-d -->
+<!-- TYBU-2026-12-29-e -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -339,11 +339,6 @@ label{font-size:12.5px;font-weight:700}
 <div id="vOrd" hidden>
   <div class="seg" id="ordView"><button data-v="all" class="on">كل الأوردرات</button><button data-v="dist">التوزيع</button></div>
   <div id="ordAll">
-  <div class="seg" id="ordSeg">
-    <button data-d="1" class="on">النهاردة</button>
-    <button data-d="7">٧ أيام</button>
-    <button data-d="30">٣٠ يوم</button>
-  </div>
   <div class="search"><input id="qOrd" placeholder="دوّر برقم العميل أو العنوان"></div>
   <div id="ordList"></div>
 </div>
@@ -1081,7 +1076,7 @@ function paint(){
  renderOv();renderOf();renderAcc();
  $('vOv').hidden=tab!=='ov';$('vOf').hidden=tab!=='of';$('vAcc').hidden=tab!=='acc';
  $('vOrd').hidden=tab!=='ord';$('vSt').hidden=tab!=='st';$('vPb').hidden=tab!=='pb';
- if($('perSeg')){$('perSeg').hidden=!(tab==='acc'||tab==='st');paintPer()}
+ if($('perSeg')){$('perSeg').hidden=!(tab==='acc'||tab==='st'||tab==='ord');paintPer()}
  try{perCardPaint()}catch(e){}
  if(tab==='pb'){renderPb();if(!REST.length){loadRest().then(function(){try{renderPb()}catch(e){}},function(){try{renderPb()}catch(e){}})}}
  if(tab==='st'&&STVIEW==='cap')refreshSt();
@@ -1174,11 +1169,12 @@ var ACCDAYS=7,ACCSEG='all',STM={},ACCSE='',ACCSHIFT='all',SHIFTM={},SHIFTSE='';
 window.ACCFK='all';try{var _kf=localStorage.getItem('tayar_acckf');if(_kf==='cap'||_kf==='rest'||_kf==='unk'||_kf==='all')window.ACCFK=_kf}catch(e){}
 function accKindPaint(){var K=window.ACCFK||'all';if(!$('accKind'))return;[].forEach.call($('accKind').children,function(b){b.classList.toggle('on',b.dataset.k===K)})}
 var PERIOD=7;try{var _pd=+localStorage.getItem('tayar_period');if(_pd===1||_pd===7||_pd===30)PERIOD=_pd}catch(e){}
-ACCDAYS=PERIOD;stDays=PERIOD;
+ACCDAYS=PERIOD;stDays=PERIOD;ordDays=PERIOD;
 function paintPer(){if(!$('perSeg'))return;[].forEach.call($('perSeg').children,function(b){b.classList.toggle('on',+b.dataset.d===PERIOD)})}
 function setPeriod(d){d=+d;if(!d)return;PERIOD=d;ACCDAYS=d;stDays=d;try{localStorage.setItem('tayar_period',String(d))}catch(e){}paintPer();
  if(tab==='acc'){ACC_TS=0;refreshAcc()}
  if(tab==='st'&&STVIEW==='cap')refreshSt();
+ if(tab==='ord'){ordDays=d;ORD=[];try{refreshOrders()}catch(e){}}
 }
 var OFPLAN='all',ORDVIEW='all',STVIEW='cap';
 var ARD={1:'النهاردة',7:'آخر ٧ أيام',30:'آخر ٣٠ يوم'};
@@ -1379,7 +1375,8 @@ function renderOrd(){
  var qO2=String(qOrd||'').trim().toLowerCase();
  var LO=qO2?ORD.filter(function(o){var hay=(String(o.addr||'')+' '+String(o.phone||'')+' '+String(o.office_name||'')+' '+String(o.captain_name||'')).toLowerCase();return hay.indexOf(qO2)>-1}):ORD;
  if(!LO.length){$('ordList').innerHTML=empty('📦',qO2?'مفيش نتايج للبحث':'مفيش أوردرات في الفترة دي',qO2?'جرّب كلمة تانية أو امسح البحث':'جرّب فترة تانية');return}
- var headOrd='<div style="margin:2px 16px 8px;color:var(--mu);font-size:12px;font-weight:800">'+LO.length+' أوردر · '+LO.filter(function(o){return o.done}).length+' اتسلّم</div>';
+ var sumOrd=LO.filter(function(o){return !o.cancelled}).reduce(function(a,o){return a+(+o.price||0)+(+o.fee||0)},0);
+ var headOrd='<div style="margin:2px 16px 8px;color:var(--mu);font-size:12px;font-weight:800">'+LO.length+' أوردر · '+LO.filter(function(o){return o.done}).length+' اتسلّم · إجمالي '+n(sumOrd)+' ج</div>';
  $('ordList').innerHTML=headOrd+LO.slice(0,Math.min(ORDN,LO.length)).map(function(o){
   return '<div class="o"><div class="r1"><div><div class="ad">'+esc(o.addr||'بدون عنوان')+'</div>'+
    '<div class="sub" dir="ltr" style="text-align:right">'+esc(o.phone||'')+'</div></div>'+
@@ -2108,7 +2105,7 @@ $('qAcc').onclick=openUsr;
 $('qOf2').oninput=function(){qOf=this.value;clearTimeout(this._h);var v=this;this._h=setTimeout(function(){api('offices',{q:qOf}).then(function(r){OF=r.offices||[];renderOf()}).catch(fail)},350)};
 $('qAcc2').oninput=function(){qAcc=this.value;clearTimeout(this._h);this._h=setTimeout(function(){api('accounts',{q:qAcc}).then(function(r){ACC=r.accounts||[];renderAcc()}).catch(fail)},350)};
 $('qOrd').oninput=function(){qOrd=this.value;clearTimeout(this._h);this._h=setTimeout(refreshOrders,350)};
-$('ordSeg').onclick=function(e){
+if($('ordSeg'))$('ordSeg').onclick=function(e){
  var bt=e.target.closest&&e.target.closest('button[data-d]');var d=bt&&bt.dataset.d;if(!d)return;ordDays=+d;
  [].forEach.call(this.children,function(b){b.classList.toggle('on',b.dataset.d===d)});
  ORD=[];refreshOrders();
