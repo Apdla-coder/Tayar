@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-29-k -->
+<!-- TYBU-2026-12-29-l -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -1208,6 +1208,7 @@ async function refreshAcc(){
    if(a.is_anonymous||a.anonymous)return false;
    var em=String(a.email||'').trim();
    if(!em&&!((a.offices||[]).length))return false;
+   if(/^staff\.[^@]*@staff\.tayar$/i.test(em))return false;
    return true;
   });
   STM={};SHIFTM={};SHIFTSE='';
