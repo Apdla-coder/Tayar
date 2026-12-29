@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-29-i -->
+<!-- TYBU-2026-12-29-j -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -833,10 +833,62 @@ function applyStaffMode(){
  try{if($('lo'))$('lo').textContent='تسجيل خروج من الستاف'}catch(e){}
 }
 var QRM={k:'',zones:[],zone:'',office:'',track:'',id:0,phone:''};
+var SG={office:'',email:'',name:''};
+function staffGateShow(msg){
+ var d=document.getElementById('stGate');
+ if(!d){
+  d=document.createElement('div');d.id='stGate';
+  d.style.cssText='position:fixed;inset:0;z-index:9998;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:22px';
+  d.innerHTML='<div style="background:var(--card);border:1px solid var(--br);border-radius:20px;padding:20px;max-width:360px;width:100%;text-align:center">'+
+   '<div style="font-size:16px;font-weight:900" id="sgTtl">دخول الستاف</div>'+
+   '<div style="font-size:12px;color:var(--mu);margin:6px 0 14px;line-height:1.8" id="sgSub">اكتب كود الستاف اللي إدارة المطعم ادّته لك</div>'+
+   '<input id="sgCode" dir="ltr" autocomplete="off" autocapitalize="characters" placeholder="XXXXXXXX" style="width:100%;text-align:center;letter-spacing:4px;font:inherit;font-size:18px;font-weight:900;padding:12px;border:1px solid var(--br);border-radius:12px;background:var(--bg);color:var(--tx)">'+
+   '<div id="sgMsg" style="font-size:12px;color:var(--bad);min-height:18px;margin:8px 0 0"></div>'+
+   '<button id="sgGo" style="width:100%;margin-top:10px;border:0;border-radius:13px;padding:13px;font:inherit;font-weight:900;color:#fff;background:linear-gradient(135deg,#FF8A3D,#FF5A1F)">دخول</button>'+
+   '<button id="sgX" style="width:100%;margin-top:8px;border:0;background:transparent;color:var(--mu);font:inherit;font-size:12px;padding:8px">رجوع</button>'+
+   '</div>';
+  document.body.appendChild(d);
+  document.getElementById('sgX').onclick=function(){try{history.replaceState({},'',location.pathname)}catch(e){}location.reload()};
+  document.getElementById('sgGo').onclick=staffGateGo;
+  document.getElementById('sgCode').addEventListener('keydown',function(e){if(e.key==='Enter')staffGateGo()});
+ }
+ d.style.display='flex';
+ if(msg){var m=document.getElementById('sgMsg');if(m)m.textContent=msg}
+ setTimeout(function(){var i=document.getElementById('sgCode');if(i)i.focus()},250);
+}
+async function staffGateGo(){
+ var b=document.getElementById('sgGo'),m=document.getElementById('sgMsg');
+ var code=String((document.getElementById('sgCode')||{}).value||'').trim().toUpperCase();
+ if(code.length<6){if(m)m.textContent='اكتب الكود كامل';return}
+ b.disabled=true;if(m)m.textContent='';
+ function say(t){if(m)m.textContent=t||''}
+ try{
+  var r=await sb.rpc('tayar_staff_start',{p_key:SG.office});
+  if(r&&r.error){say(arMsg(r.error.message));b.disabled=false;return}
+  if(!r.data||!r.data.ok){say((r.data&&r.data.why)||'دخول الستاف مش متظبط للمطعم ده');b.disabled=false;return}
+  SG.email=r.data.email;SG.name=r.data.name||'';
+  var ck=await sb.rpc('tayar_staff_check',{p_key:SG.office,p_code:code});
+  if(ck&&ck.error){say(arMsg(ck.error.message));b.disabled=false;return}
+  if(!ck.data||!ck.data.ok){say((ck.data&&ck.data.why)||'الكود مش صح');b.disabled=false;return}
+  var li=await sb.auth.signInWithPassword({email:SG.email,password:code});
+  if(li&&li.error){say('الكود مش صح');b.disabled=false;return}
+  var r2=await sb.rpc('tayar_staff_start',{p_key:SG.office});
+  var tok=(r2&&r2.data&&r2.data.token)||'';
+  if(tok){
+   var se=await sb.rpc('tayar_staff_enter',{p_token:tok});
+   if(se&&se.error){say(arMsg(se.error.message));b.disabled=false;return}
+  }
+  try{localStorage.setItem('tayar_staff_office',SG.office)}catch(e){}
+  try{localStorage.removeItem('tayar_staff_k')}catch(e){}
+  location.replace(location.pathname+'?_='+Date.now());
+ }catch(e){say('مش قادرين ندخّلك دلوقتي');b.disabled=false}
+}
 async function boot(){
  $('boot').classList.add('on');
  var QK='';try{var qp=new URLSearchParams(location.search);if(qp.get('qr'))QK=qp.get('k')||''}catch(e){}
  if(QK){qrStart(QK);return}
+ var SGK='';try{SGK=new URLSearchParams(location.search).get('s')||''}catch(e){}
+ if(SGK){SG.office=SGK;staffGateShow();return}
  var K=staffKey();
  var s=null;try{var r=await sb.auth.getSession();s=r&&r.data&&r.data.session}catch(e){}
  if(K&&!s){
@@ -870,6 +922,7 @@ async function boot(){
  loadItems();
  showApp();
  applyOffice();
+ try{var _so=localStorage.getItem('tayar_staff_office');if(!STAFF&&_so&&office&&office.id===_so){STAFF={office:office}}}catch(e){}
  if(STAFF)applyStaffMode();
  await Promise.all([loadZones(),loadOrders(),loadCaps()]);
  renderAll();
@@ -1671,7 +1724,7 @@ $('li').onclick=async function(){
  if(r.error){$('lm').textContent=/invalid login/i.test(r.error.message)?'رقم الموبايل أو كلمة السر غلط':r.error.message;return}
  $('lm').textContent='';$('pw').value='';boot();
 };
-if($('lo'))$('lo').onclick=function(){window.__bye=true;clearInterval(tmr);try{chStop()}catch(e){}try{var so=sb.auth.signOut({scope:'local'});if(so&&so.catch)so.catch(function(){})}catch(e){}try{var so2=sb.auth.signOut();if(so2&&so2.catch)so2.catch(function(){})}catch(e){}try{localStorage.removeItem('tayar-rest-auth')}catch(e){}try{localStorage.removeItem('tayar_staff_k')}catch(e){}uid=null;office=null;rows=[];NOTES=[];LOCITEMS=[];UNSEEN=0;if($('pw'))$('pw').value='';location.replace('login.html')};
+if($('lo'))$('lo').onclick=function(){window.__bye=true;clearInterval(tmr);try{chStop()}catch(e){}try{var so=sb.auth.signOut({scope:'local'});if(so&&so.catch)so.catch(function(){})}catch(e){}try{var so2=sb.auth.signOut();if(so2&&so2.catch)so2.catch(function(){})}catch(e){}try{localStorage.removeItem('tayar-rest-auth')}catch(e){}try{localStorage.removeItem('tayar_staff_k')}catch(e){}try{localStorage.removeItem('tayar_staff_office')}catch(e){}uid=null;office=null;rows=[];NOTES=[];LOCITEMS=[];UNSEEN=0;if($('pw'))$('pw').value='';location.replace('login.html')};
 window.addEventListener('visibilitychange',function(){if(!document.hidden&&uid){if(ch)resync();else chStart()}});
 setInterval(function(){if(uid&&!document.hidden)try{resync2()}catch(e){}},60000);
 window.addEventListener('online',function(){if(!uid)return;try{chStart()}catch(e){}try{resync2()}catch(e){}});
