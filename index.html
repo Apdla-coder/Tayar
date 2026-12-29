@@ -920,7 +920,10 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)unlo
 window.addEventListener('focus',unlockStale);
 
 var AC=null;
-function unlock(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();loadVoice()}catch(e){}}
+function unlock(){
+ try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();loadVoice()}catch(e){}
+ try{if(NT&&!window.__ntAsked&&'Notification' in window&&Notification.permission==='default'){window.__ntAsked=1;Notification.requestPermission()}}catch(e){}}
+
 ['touchstart','touchend','pointerdown','click','keydown'].forEach(function(e){document.addEventListener(e,unlock,{passive:true})});
 function tone(f,t0,d,v){var o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t0;o.type='square';o.frequency.value=f;
  g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.015);g.gain.setValueAtTime(v,s+d-.04);g.gain.exponentialRampToValueAtTime(.0001,s+d);
