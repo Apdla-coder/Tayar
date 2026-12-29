@@ -2084,12 +2084,26 @@ if($('stPw'))$('stPw').onclick=function(){
 if($('stMode'))$('stMode').onclick=function(){
  modal({title:'تبديل المود',msg:'كابتن مطاعم: أوردرات بتيجي من المطاعم والإدارة من السوبر أدمن. مستقل: بتضيف أوردراتك بنفسك ومفيش عمولة.',pick:['كابتن مطاعم','مستقل'],ok:'بدّل',cancel:true,no:'رجوع',
   onOk:function(v){
-   var m=/مستقل/.test(String((v&&v.pick)||''))?'indep':'captain';
+   var m=(String((v&&v.pick)||'')==='1')?'indep':'captain';
+   var prev=modeRead()||MODE||'captain';
+   function modeRevert(msg,val){
+    var keep=(val==='indep'||val==='captain')?val:prev;
+    try{localStorage.setItem(modeKey(),keep)}catch(e){}
+    modeSet(keep);
+    toast(msg,'err',7000);
+   }
    modeWrite(m).then(function(){
-    MODE=m;applyMode();
-    toast(m==='indep'?'بقيت مستقل':'بقيت كابتن مطاعم','ok',2500);
-    setTimeout(function(){try{location.reload()}catch(e){}},700)
+    sb.rpc('tayar_my_mode').then(function(r){
+     var d=(r&&!r.error)?r.data:null;
+     var sm=String((typeof d==='string')?d:String((d&&(d.mode||d.my_mode))||'')).toLowerCase();
+     if(sm!=='indep'&&sm!=='captain'){modeRevert('التغيير ماحصلش — السيرفر ماردّش. جرّب تاني.');return}
+     if(sm!==m){modeRevert('السيرفر رفض التغيير — المود لسه '+(sm==='indep'?'مستقل':'كابتن مطاعم'),sm);return}
+     MODE=m;applyMode();
+     toast(m==='indep'?'بقيت مستقل':'بقيت كابتن مطاعم','ok',2500);
+     setTimeout(function(){try{location.reload()}catch(e){}},700);
+    },function(){modeRevert('التغيير ماحصلش — السيرفر ماردّش. جرّب تاني.')});
    })}})};
+
 if($('stDelAcc'))$('stDelAcc').onclick=function(){
  modal({title:'حذف الحساب نهائي',msg:'هيتم مسح حسابك وكل اللي مرتبط بيه: اسمك ورقمك وصورتك، أوردراتك وشفتاتك، سجل مواقعك، وإشعاراتك. الحذف مبيرجعش.',ok:'فهمت، كمّل',cancel:true,no:'رجوع',
   onOk:function(){
