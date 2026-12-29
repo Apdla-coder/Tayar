@@ -47,7 +47,7 @@
   say(msg);
   setTimeout(function(){kicked=false},12000);
  }
- var HOME={sa:'superadmin.html',admin:'admin.html',rest:'restaurant.html',cap:'index.html'};
+ var HOME={sa:'superadmin.html',admin:'login.html',rest:'restaurant.html',cap:'index.html'};
  function goHome(got,sess){
   if(homeMode())return false;
   try{
