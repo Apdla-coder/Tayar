@@ -9,10 +9,13 @@
  var WA = '201220200747';
  var POSES = 'assets/poses/';
 
- var STEPS = {
-  cap: ['hero', 'who', 'mode', 'closed'],
-  rest: ['hero', 'who', 'closed']
- };
+ /* التسجيل مقفول دلوقتي، فرحلة الكابتن بقت شاشتين بس (تعريف → مقفول) بدل ما العميل
+    يعدّي «انت مين؟» و«بتشتغل إزاي؟» ويسيب بيانات وبعدين يعرف إن التسجيل مقفول.
+    لما التسجيل يفتح تاني: خلي CLOSED = false وهترجع الرحلة الكاملة. */
+ var CLOSED = true;
+ var STEPS = CLOSED
+  ? { cap: ['hero', 'closed'], rest: ['hero', 'who', 'rest', 'sent'] }
+  : { cap: ['hero', 'who', 'mode', 'name', 'phone', 'city', 'pass', 'done'], rest: ['hero', 'who', 'rest', 'sent'] };
  var META = {
   hero: { pose: '01-wave' },
   who: { pose: '02-point' },
@@ -173,7 +176,10 @@
     '<div class="ob-h1">كل أوردراتك.<br><em>تحت إيدك.</em></div>' +
     '<p class="ob-sub">طيّار بيسجّل أوردراتك وشفتك، وينزّل لك صافي مكسبك أوردر بأوردر — من غير دفتر ولا حسابات على الورق.</p>' +
     '<button class="ob-link" type="button" data-a="have">عندي حساب. دخول</button>';
-   o.cta = 'يلا نبدأ'; o.tag = (S.role === 'rest' ? '٣ خطوات' : '٧ خطوات'); o.left = 'حوالي دقيقتين وتخلص';
+   var nSt = lastStep();
+   o.cta = 'يلا نبدأ';
+   o.tag = nSt === 1 ? 'خطوة واحدة' : (nSt === 2 ? 'خطوتين' : (nSt + ' خطوات'));
+   o.left = nSt <= 2 ? 'حوالي دقيقة' : 'حوالي دقيقتين وتخلص';
 
   } else if (st === 'who') {
    o.body =
