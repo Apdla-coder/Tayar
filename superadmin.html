@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-29-g -->
+<!-- TYBU-2026-12-29-h -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -1248,7 +1248,7 @@ function accOfCard(a){
  return '<div class="o"><div class="r1"><div class="hd">'+accAv(a,'ofav')+'<div><div class="ad">'+esc(a.name||'بدون اسم')+'</div><div class="sub" dir="ltr" style="text-align:right">'+esc(phOf(a.email))+'</div></div></div>'+
   ((a.banned?'<span class="badge warn">موقوف</span>':((a.offices&&a.offices.length)?'<span class="badge ok">مطعم</span>':'<span class="badge">حساب</span>'))+(isNewAcc(a)?'<span class="badge pr">جديد</span>':''))+'</div>'+
   '<div class="sub">'+(offs?('🏪 '+esc(offs)):'<span class="muted">مش تابع لمكتب</span>')+' · 📦 '+nn(a.orders_7d)+' أوردر في ٧ أيام</div>'+
-  '<div class="mini">'+(function(){var nm=(a.offices&&a.offices[0]&&a.offices[0].name)||'';var f='';try{f=(OF||[]).filter(function(o){return String(o.name||'').trim()===String(nm).trim()})[0]}catch(e){}return (f&&f.id)?('<button class="b" data-det="'+esc(f.id)+'">إدارة المطعم</button>'):''})()+
+  '<div class="mini">'+(function(){var nm=(a.offices&&a.offices[0]&&a.offices[0].name)||'';var f='';try{f=(OF||[]).filter(function(o){return String(o.name||'').trim()===String(nm).trim()})[0]}catch(e){}return (f&&f.id)?('<button class="b" data-det="'+esc(f.id)+'">إدارة المطعم</button><button data-lk="'+esc(f.id)+'" data-lkn="'+esc(f.name||nm)+'">اللينكات والـQR</button>'):''})()+
   '<button class="p" data-pw="'+esc(a.user_id)+'" data-who="'+esc(a.name||phOf(a.email))+'">كلمة سر</button>'+
   '<button data-ban="'+esc(a.user_id)+'" data-b="'+(a.banned?0:1)+'">'+(a.banned?'تشغيل':'إيقاف')+'</button>'+
   '<button class="r" data-del="'+esc(a.user_id)+'" data-who2="'+esc(phOf(a.email))+'">حذف</button></div></div>';
@@ -2108,10 +2108,11 @@ if($('ordSeg'))$('ordSeg').onclick=function(e){
 };
 
 document.addEventListener('click',async function(e){
- var el=e.target.closest?e.target.closest('[data-cap],[data-det],[data-edit],[data-pw],[data-lg],[data-ban],[data-del],[data-act],[data-add30],[data-pause],[data-mpw],[data-mrole],[data-mrm],[data-newinv],[data-cp],[data-offinv],[data-delof],[data-loc],[data-kk]'):null;
+ var el=e.target.closest?e.target.closest('[data-cap],[data-det],[data-edit],[data-pw],[data-lg],[data-ban],[data-del],[data-act],[data-add30],[data-pause],[data-mpw],[data-mrole],[data-mrm],[data-newinv],[data-cp],[data-offinv],[data-delof],[data-loc],[data-kk],[data-lk]'):null;
  if(!el)return;
  var g=function(k){return el.getAttribute(k)};
  try{
+  if(g('data-lk')){linksSheet(g('data-lk'),g('data-lkn')||'');return}
   if(g('data-kk')){var kk=g('data-kk'),ku=g('data-ku');var rk=await sb.rpc('tayar_set_account_kind',{p_uid:ku,p_kind:kk});if(rk&&rk.error){toast(rk.error.message,'err');return}KINDS=null;KINDS_TS=0;try{await loadKinds()}catch(e2){}renderAcc();toast('اتحدد','ok');return}
   if(g('data-cap')){openCap(g('data-cap'));return}
   if(g('data-det')){openDet(g('data-det'));return}
@@ -3044,6 +3045,51 @@ function zoneSheet(officeId,name){
  load();
 }
 var QRTICK=0;
+function linksSheet(officeId,name){
+ var oldd=document.getElementById('lkSh');if(oldd)oldd.remove();
+ var d=document.createElement('div');d.id='lkSh';
+ d.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(20,10,4,.6);display:flex;align-items:center;justify-content:center;padding:18px';
+ d.innerHTML='<div style="background:var(--card);color:var(--tx);border:1px solid var(--br);border-radius:20px;padding:16px;max-width:390px;width:100%;max-height:90vh;overflow:auto">'+
+  '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:15px">لينكات ' + esc(name||'المطعم') + '</b><button id="lkX" style="border:0;background:transparent;color:var(--mu);font:inherit;font-size:18px">✕</button></div>'+
+  '<div class="seg" id="lkTabs" style="padding:0;margin:12px 0 4px"><button data-lt="cust" class="on">QR العملاء</button><button data-lt="staff">دخول الستاف</button></div>'+
+  '<div id="lkBody" style="text-align:center"></div>'+
+  '</div>';
+ document.body.appendChild(d);
+ function close(){try{d.remove()}catch(e){}}
+ d.onclick=function(e){if(e.target===d)close()};
+ document.getElementById('lkX').onclick=close;
+ var LK={staff:'',cust:''};
+ function paint(){
+  var tab=(d.querySelector('#lkTabs button.on')||{dataset:{}}).dataset.lt||'cust';
+  var link=tab==='cust'?LK.cust:LK.staff;
+  var box=document.getElementById('lkBody');
+  var cv=link?qrCanvas(link,240):null;
+  box.innerHTML=(cv?'':'<div style="font-size:12.5px;color:var(--mu);padding:20px">مفيش رابط لسه — دوس «تحديث» في الإعدادات أو اعمل QR جديد.</div>')+
+   (cv?'<div id="lkCv" style="display:flex;justify-content:center;margin-top:8px"></div>':'')+
+   '<div style="font-size:15px;font-weight:900;margin-top:10px">'+esc(name||'')+'</div>'+
+   '<div style="font-size:12px;color:var(--mu);margin-top:3px">'+(tab==='cust'?'امسح الكود واطلب من غير حساب':'للعاملين بس — بيفتحوا بيه الطلبات')+'</div>'+
+   '<div dir="ltr" style="font-size:10px;color:var(--mu);word-break:break-all;background:var(--bg);border:1px solid var(--br);border-radius:10px;padding:8px;margin-top:10px">'+esc(link||'—')+'</div>'+
+   '<div class="mini" style="margin-top:10px"><button class="p" id="lkPrint">اطبع الـQR</button><button id="lkCopy">انسخ الرابط</button></div>';
+  if(cv)document.getElementById('lkCv').appendChild(cv);
+  var pr=document.getElementById('lkPrint');
+  if(pr)pr.onclick=function(){
+   if(!link){toast('مفيش رابط','err');return}
+   var c2=qrCanvas(link,520);var img=c2?c2.toDataURL('image/png'):'';
+   var w=window.open('','_blank');if(!w){toast('المتصفح منع نافذة الطباعة','err');return}
+   w.document.write('<html dir="rtl"><head><meta charset="utf-8"><title>QR — '+esc(name||'')+'</title></head><body style="font-family:Tajawal,Arial;text-align:center;padding:24px"><h2 style="margin:0 0 4px">'+esc(name||'')+'</h2><div style="font-size:13px;color:#555;margin-bottom:14px">'+(tab==='cust'?'امسح الكود واطلب من غير حساب':'دخول الستاف')+'</div><img src="'+img+'" style="width:300px;height:300px"></body></html>');
+   w.document.close();setTimeout(function(){try{w.focus();w.print()}catch(e){}},400);
+  };
+  var cp=document.getElementById('lkCopy');
+  if(cp)cp.onclick=function(){if(!link){toast('مفيش رابط','err');return}try{navigator.clipboard.writeText(link);toast('الرابط اتنسخ','ok')}catch(e){window.prompt('انسخ الرابط:',link)}};
+ }
+ document.getElementById('lkTabs').onclick=function(e){var b=e.target.closest&&e.target.closest('button[data-lt]');if(!b)return;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});paint()};
+ paint();
+ sb.rpc('tayar_staff_link',{p_office:officeId}).then(function(r){
+  var link=(r&&!r.error&&r.data&&r.data.link)||'';
+  LK.staff=link;LK.cust=link?(link+'&qr=1'):'';
+  paint();
+ },function(){});
+}
 function qrSheet(officeId,name){
  var __tk=++QRTICK;
  var oldd=document.getElementById('qrSh');if(oldd)oldd.remove();
