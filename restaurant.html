@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-30-r -->
+<!-- TYBU-2026-12-30-v -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#ff6b1a">
 <link rel="icon" href="logo-orange.png">
 <script src="./supabase.js?v=2026-12-12-b"></script>
-<script src="tayar-auth.js?v=2026-12-30-a" data-role="rest"></script>
+<script src="tayar-auth.js?v=2026-12-30-b" data-role="rest"></script>
 <style>:root{--bg:#f6f2ee;--card:#fff;--card2:#f8f4ef;--tx:#241a12;--mu:#8a8078;--br:#eee6de;--pr:#ff6b1a;--acc:#e35a00;--ok:#16a34a;--bad:#dc2626;--warn:#b45309;--wbg:#fff3e6;--wbr:#f3c9a8;--sh:rgba(20,10,4,.5);color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-t="light"]){--bg:#141110;--card:#1e1a17;--card2:#26201c;--tx:#f6efe8;--mu:#a99e94;--br:#302823;--acc:#ff9550;--warn:#f5b754;--wbg:rgba(240,160,32,.10);--wbr:rgba(240,160,32,.30);--sh:rgba(10,7,5,.66);color-scheme:dark}}
 :root[data-t="dark"]{--bg:#141110;--card:#1e1a17;--card2:#26201c;--tx:#f6efe8;--mu:#a99e94;--br:#302823;--acc:#ff9550;--warn:#f5b754;--wbg:rgba(240,160,32,.10);--wbr:rgba(240,160,32,.30);--sh:rgba(10,7,5,.66);color-scheme:dark}
@@ -1029,7 +1029,7 @@ function blockedOffice(){
   '</div>';
  document.body.appendChild(d);
  var b=document.getElementById('ofBlkOut');
- if(b)b.onclick=function(){try{sb.auth.signOut()}catch(e){}location.replace('login.html')};
+ if(b)b.onclick=function(){try{sb.auth.signOut()}catch(e){}try{Object.keys(localStorage).forEach(function(k){if(/^tayar_sess_/.test(k)||k==='tayar_staff_s'){try{localStorage.removeItem(k)}catch(e){}}})}catch(e){}location.replace('login.html')};
 }
 async function loadOffice(){
  if(STAFF&&STAFF.office&&STAFF.office.id){
@@ -1709,7 +1709,7 @@ $('li').onclick=async function(){
  if(r.error){$('lm').textContent=/invalid login/i.test(r.error.message)?'رقم الموبايل أو كلمة السر غلط':r.error.message;return}
  $('lm').textContent='';$('pw').value='';boot();
 };
-if($('lo'))$('lo').onclick=function(){window.__bye=true;clearInterval(tmr);try{chStop()}catch(e){}try{var so=sb.auth.signOut({scope:'local'});if(so&&so.catch)so.catch(function(){})}catch(e){}try{var so2=sb.auth.signOut();if(so2&&so2.catch)so2.catch(function(){})}catch(e){}try{localStorage.removeItem('tayar-rest-auth')}catch(e){}try{localStorage.removeItem('tayar_staff_k')}catch(e){}try{localStorage.removeItem('tayar_staff_office')}catch(e){}uid=null;office=null;rows=[];NOTES=[];LOCITEMS=[];UNSEEN=0;if($('pw'))$('pw').value='';location.replace('login.html')};
+if($('lo'))$('lo').onclick=function(){var _b=$('lo');if(!_b.__c){_b.__c=1;_b.__t=String(_b.textContent||'تسجيل خروج');_b.textContent='متأكد؟ اضغط تاني للخروج';_b.style.background='#c62828';_b.style.color='#fff';setTimeout(function(){try{_b.__c=0;_b.textContent=_b.__t||'تسجيل خروج';_b.style.background='';_b.style.color='#c62828'}catch(e){}},5000);return}window.__bye=true;clearInterval(tmr);try{chStop()}catch(e){}try{var so=sb.auth.signOut({scope:'local'});if(so&&so.catch)so.catch(function(){})}catch(e){}try{var so2=sb.auth.signOut();if(so2&&so2.catch)so2.catch(function(){})}catch(e){}try{localStorage.removeItem('tayar-rest-auth')}catch(e){}try{localStorage.removeItem('tayar_staff_k')}catch(e){}try{localStorage.removeItem('tayar_staff_office')}catch(e){}try{localStorage.removeItem('tayar_staff_s')}catch(e){}try{Object.keys(localStorage).forEach(function(k){if(/^tayar_sess_/.test(k)){try{localStorage.removeItem(k)}catch(e){}}})}catch(e){}uid=null;office=null;rows=[];NOTES=[];LOCITEMS=[];UNSEEN=0;if($('pw'))$('pw').value='';location.replace('login.html')};
 window.addEventListener('visibilitychange',function(){if(!document.hidden&&uid){if(ch)resync();else chStart()}});
 setInterval(function(){if(uid&&!document.hidden)try{resync2()}catch(e){}},60000);
 window.addEventListener('online',function(){if(!uid)return;try{chStart()}catch(e){}try{resync2()}catch(e){}});
