@@ -1803,9 +1803,9 @@ function saveEdit(){
  $('edr').classList.remove('on');
  ser(async function(){
   var r=null;
-  try{r=await Promise.race([sb.from('orders').update({price:price,addr:addr,phone:phone,phone2:ph2}).eq('id',oid).select('id'),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])}
+  try{r=await Promise.race([sb.rpc('tayar_cap_update_order',{p_id:oid,p_price:price,p_addr:addr,p_phone:phone,p_phone2:ph2}),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])}
   catch(e){r={error:{message:String((e&&e.message)||e)}}}
-  if(r&&r.error){toast('الحفظ ماحصلش: '+String(r.error.message||r.error),'err',7000);return}
+  if(r&&r.error){toast(capErr(r.error,'الحفظ ماحصلش'),'err',7000);return}
   var o=S.orders.filter(function(x){return x.id===oid})[0];
   if(o){o.price=price;o.addr=addr;o.phone=phone;o.phone2=ph2}
   renderMine();renderStats();toast('اتحفظ','ok',3000);
