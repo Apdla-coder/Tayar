@@ -848,7 +848,7 @@ async function staffGateGo(){
   if(ck&&ck.error){say(arMsg(ck.error.message));b.disabled=false;return}
   if(!ck.data||!ck.data.ok){say((ck.data&&ck.data.why)||'الكود مش صح');b.disabled=false;return}
   var li=await sb.auth.signInWithPassword({email:SG.email,password:code});
-  if(li&&li.error){say('الكود مش صح');b.disabled=false;return}
+  if(li&&li.error){say('الدخول ماحصلش: '+(li.error.message||'الكود مش صح'));b.disabled=false;return}
   var r2=await sb.rpc('tayar_staff_start',{p_key:SG.office});
   var tok=(r2&&r2.data&&r2.data.token)||'';
   if(tok){
@@ -858,7 +858,7 @@ async function staffGateGo(){
   try{localStorage.setItem('tayar_staff_office',SG.office)}catch(e){}
   try{localStorage.removeItem('tayar_staff_k')}catch(e){}
   try{localStorage.removeItem('tayar_staff_s')}catch(e){}
-  try{var _u=new URL(location.href);_u.searchParams.set('_',String(Date.now()));location.replace(_u.pathname+'?'+_u.searchParams.toString())}catch(_e){location.replace(location.pathname+'?_='+Date.now())}
+  try{var _u=new URL(location.href);_u.searchParams.delete('s');_u.searchParams.set('_',String(Date.now()));location.replace(_u.pathname+'?'+_u.searchParams.toString())}catch(_e){location.replace(location.pathname+'?_='+Date.now())}
  }catch(e){say('مش قادرين ندخّلك دلوقتي');b.disabled=false}
 }
 async function boot(){
@@ -868,7 +868,13 @@ async function boot(){
  var SGK='';try{SGK=new URLSearchParams(location.search).get('s')||''}catch(e){}
  if(SGK){try{localStorage.setItem('tayar_staff_s',SGK)}catch(e){}}
  if(!SGK){try{SGK=localStorage.getItem('tayar_staff_s')||''}catch(e){}}
- if(SGK){SG.office=SGK;staffGateShow();return}
+ if(SGK){
+  var _ss=null;try{var _rr=await sb.auth.getSession();_ss=_rr&&_rr.data&&_rr.data.session}catch(e){}
+  if(!_ss){SG.office=SGK;staffGateShow();return}
+  /* فيه جلسة بالفعل: الكود خلص خلاص — نشيل ?s= ونكمّل عادي */
+  try{localStorage.removeItem('tayar_staff_s')}catch(e){}
+  try{var _uu=new URL(location.href);if(_uu.searchParams.has('s')){_uu.searchParams.delete('s');_uu.searchParams.set('_',String(Date.now()));location.replace(_uu.pathname+'?'+_uu.searchParams.toString());return}}catch(e){}
+ }
  var K=staffKey();
  var s=null;try{var r=await sb.auth.getSession();s=r&&r.data&&r.data.session}catch(e){}
  if(K&&!s){
