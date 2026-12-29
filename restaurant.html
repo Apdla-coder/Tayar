@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-30-q -->
+<!-- TYBU-2026-12-30-r -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -873,7 +873,13 @@ async function boot(){
  var s=null;try{var r=await sb.auth.getSession();s=r&&r.data&&r.data.session}catch(e){}
  if(K&&!s){
   var se=await staffEnter(K);
-  if(se.error){showLogin(se.error);return}
+  if(se.error){
+   /* مفتاح ستاف قديم/مش شغال: نمسحه ونكمّل بالدخول العادي من غير رسالة داخلية */
+   try{localStorage.removeItem('tayar_staff_k')}catch(e){}
+   try{localStorage.removeItem('tayar_staff_s')}catch(e){}
+   showLogin('');try{$('lm').textContent=''}catch(e){}
+   return
+  }
   STAFF=se.data;
   try{var r2=await sb.auth.getSession();s=r2&&r2.data&&r2.data.session}catch(e){}
   try{if(s&&s.user&&!s.user.is_anonymous){STAFF=null;try{localStorage.removeItem('tayar_staff_k')}catch(e){}}}catch(e){}
@@ -887,7 +893,7 @@ async function boot(){
    try{await sb.auth.signOut({scope:'local'})}catch(e){}
    s=null;
    var se3=await staffEnter(K);
-   if(se3.error){showLogin(se3.error);return}
+   if(se3.error){try{localStorage.removeItem('tayar_staff_k')}catch(e){};showLogin('');try{$('lm').textContent=''}catch(e){};return}
    STAFF=se3.data;
    try{var r3=await sb.auth.getSession();s=r3&&r3.data&&r3.data.session}catch(e){}
   }else{
