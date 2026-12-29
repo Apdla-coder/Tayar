@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-29-l -->
+<!-- TYBU-2026-12-30-s -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -3068,6 +3068,26 @@ function linksSheet(officeId,name){
  d.onclick=function(e){if(e.target===d)close()};
  document.getElementById('lkX').onclick=close;
  var LK={staff:'',cust:''};
+ var LKO={code:'',email:'',at:0};
+ function staffOutHtml(){
+  if(!LKO.code)return '';
+  return '<div style="border:1px solid var(--br);border-radius:12px;padding:10px;margin-top:8px">'+
+   '<div style="font-size:11.5px;color:var(--mu)">كود الستاف (بيتعرض مرة واحدة — انسخه أو اطبعه دلوقتي)</div>'+
+   '<div dir="ltr" style="font-size:22px;font-weight:900;letter-spacing:5px;text-align:center;margin:8px 0">'+esc(LKO.code)+'</div>'+
+   '<div class="mini"><button class="p" id="lkCodeCopy">انسخ الكود</button><button id="lkCodePrint">اطبع الكود</button></div>'+
+   (LKO.email?'<div dir="ltr" style="font-size:10px;color:var(--mu);margin-top:6px;word-break:break-all">'+esc(LKO.email)+'</div>':'')+
+   '</div>';
+ }
+ function bindStaffOut(){
+  var cc=document.getElementById('lkCodeCopy');
+  if(cc)cc.onclick=function(){try{navigator.clipboard.writeText(String(LKO.code||''));toast('الكود اتنسخ','ok')}catch(e){window.prompt('انسخ الكود:',String(LKO.code||''))}};
+  var cp=document.getElementById('lkCodePrint');
+  if(cp)cp.onclick=function(){
+   var w=window.open('','_blank');if(!w){toast('المتصفح منع نافذة الطباعة','err');return}
+   w.document.write('<html dir="rtl"><head><meta charset="utf-8"><title>كود ستاف — '+esc(name||'')+'</title></head><body style="font-family:Tajawal,Arial;text-align:center;padding:28px"><h2 style="margin:0 0 6px">'+esc(name||'')+'</h2><div style="font-size:13px;color:#555;margin-bottom:16px">كود دخول الستاف</div><div style="font-size:44px;font-weight:900;letter-spacing:10px;direction:ltr">'+esc(LKO.code||'')+'</div><div style="font-size:12px;color:#777;margin-top:18px">افتح الكود ده من QR الستاف واكتبه — وبيتغير في أي وقت من لوحة الإدارة</div></body></html>');
+   w.document.close();setTimeout(function(){try{w.focus();w.print()}catch(e){}},400);
+  };
+ }
  function paint(){
   var tab=(d.querySelector('#lkTabs button.on')||{dataset:{}}).dataset.lt||'cust';
   var link=tab==='cust'?LK.cust:LK.staff;
@@ -3081,7 +3101,7 @@ function linksSheet(officeId,name){
      '<div style="font-size:12.5px;font-weight:900">كود الستاف</div>'+
      '<div id="lkStaffState" style="font-size:11.5px;color:var(--mu);margin-top:4px;line-height:1.8">…</div>'+
      '<div class="mini" style="margin-top:8px"><button class="p" id="lkStaffNew">كود جديد (٨ حروف)</button></div>'+
-     '<div id="lkStaffOut"></div>'+
+     '<div id="lkStaffOut">'+staffOutHtml()+'</div>'+
      '<div style="font-size:10.5px;color:var(--mu);margin-top:8px;line-height:1.7">الستاف بيمسح الكود ده، بيفتح صفحة المطعم، بيكتب الكود — ويدخل على طلبات المطعم بس. مفيش حساب بيتعمل من برّه.</div>'+
      '</div>':'')+
    '<div dir="ltr" style="font-size:10px;color:var(--mu);word-break:break-all;background:var(--bg);border:1px solid var(--br);border-radius:10px;padding:8px;margin-top:10px">'+esc(link||'—')+'</div>'+
@@ -3097,7 +3117,7 @@ function linksSheet(officeId,name){
   };
   var cp=document.getElementById('lkCopy');
   if(cp)cp.onclick=function(){if(!link){toast('مفيش رابط','err');return}try{navigator.clipboard.writeText(link);toast('الرابط اتنسخ','ok')}catch(e){window.prompt('انسخ الرابط:',link)}};
-  if(tab==='staff'){try{staffState()}catch(e){}}
+  if(tab==='staff'){try{staffState()}catch(e){};try{bindStaffOut()}catch(e){}}
  }
  document.getElementById('lkTabs').onclick=function(e){var b=e.target.closest&&e.target.closest('button[data-lt]');if(!b)return;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});paint()};
  paint();
@@ -3132,22 +3152,20 @@ function linksSheet(officeId,name){
   var btn=document.getElementById('lkStaffNew');
   if(btn)btn.disabled=true;var sp=spinOn(btn),r;
   try{r=await sb.rpc('tayar_staff_make',{p_office:officeId})}finally{sp();if(btn)btn.disabled=false}
-  if(r&&r.error){toast(r.error.message,'err');return}
+  if(r&&r.error){
+   var st0=document.getElementById('lkStaffState');
+   if(st0){st0.textContent='ماحصلش: '+(r.error.message||String(r.error));st0.style.color='var(--bad)'}
+   toast(r.error.message,'err');return
+  }
   var d=r&&r.data||{};
-  LK.staff=d.link||'';
-  var out=document.getElementById('lkStaffOut');
-  if(out)out.innerHTML='<div style="border:1px solid var(--br);border-radius:12px;padding:10px;margin-top:8px">'+
-   '<div style="font-size:11.5px;color:var(--mu)">كود الستاف (بيتعرض مرة واحدة — انسخه أو اطبعه دلوقتي)</div>'+
-   '<div dir="ltr" style="font-size:22px;font-weight:900;letter-spacing:5px;text-align:center;margin:8px 0">'+esc(d.code||'')+'</div>'+
-   '<div class="mini"><button class="p" id="lkCodeCopy">انسخ الكود</button><button id="lkCodePrint">اطبع الكود</button></div></div>';
-  var cc=document.getElementById('lkCodeCopy');
-  if(cc)cc.onclick=function(){try{navigator.clipboard.writeText(String(d.code||''));toast('الكود اتنسخ','ok')}catch(e){window.prompt('انسخ الكود:',String(d.code||''))}};
-  var cp=document.getElementById('lkCodePrint');
-  if(cp)cp.onclick=function(){
-   var w=window.open('','_blank');if(!w){toast('المتصفح منع نافذة الطباعة','err');return}
-   w.document.write('<html dir="rtl"><head><meta charset="utf-8"><title>كود ستاف — '+esc(name||'')+'</title></head><body style="font-family:Tajawal,Arial;text-align:center;padding:28px"><h2 style="margin:0 0 6px">'+esc(name||'')+'</h2><div style="font-size:13px;color:#555;margin-bottom:16px">كود دخول الستاف</div><div style="font-size:44px;font-weight:900;letter-spacing:10px;direction:ltr">'+esc(d.code||'')+'</div><div style="font-size:12px;color:#777;margin-top:18px">افتح الكود ده من QR الستاف واكتبه — وبيتغير في أي وقت من لوحة الإدارة</div></body></html>');
-   w.document.close();setTimeout(function(){try{w.focus();w.print()}catch(e){}},400);
-  };
+  if(!d.code){
+   var st1=document.getElementById('lkStaffState');
+   if(st1){st1.textContent='السيرفر رجّع رد من غير كود — جرّب تاني';st1.style.color='var(--bad)'}
+   return
+  }
+  LK.staff=d.link||LK.staff;
+  LKO={code:String(d.code||''),email:String(d.email||''),at:Date.now()};
+  paint();
   staffState();
   toast('اتعمل كود ستاف جديد ✅','ok');
  }
