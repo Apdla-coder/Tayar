@@ -1563,6 +1563,12 @@ function csv(rng){
  var txt='\ufeff'+rows.map(function(r){return r.map(function(c){var v=String(c==null?'':c);return /[",\n]/.test(v)?('"'+v.replace(/"/g,'""')+'"'):v}).join(',')}).join('\r\n');
  try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));a.download='tayar-'+Date.now()+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},3000);toast('اتنزّل ملف CSV','ok',3000)}catch(e){toast('التصدير ماشتغلش على الجهاز ده','err',4000)}}
 
+function capErr(err,fallback){
+ var m=String((err&&err.message)||err||'');
+ if(/^انت /.test(m))return m;
+ if(/السيرفر اتأخر|timeout|Failed to fetch|NetworkError/i.test(m))return (fallback||'ماحصلش')+' — النت أو السيرفر اتأخر. جرّب تاني.';
+ return (fallback||'ماحصلش')+' — السيرفر مارضيش العملية. اضغط تحديث وجرّب، ولو فضلت كده كلّم طيّار.';
+}
 function ridFor(oid){var rj=S.rest[String(oid)];return (rj&&num(rj.id)>0)?num(rj.id):null}
 function take(rid,btn){
  if(btn){btn.disabled=true;btn.textContent='بنستلم…'}
@@ -1598,12 +1604,10 @@ function deliver(oid,btn){
  if(o&&!(num(o.price)>0)){toast('اكتب سعر الطلب الأول من «تعديل البيانات»','err',6000);return}
  if(btn){btn.disabled=true;btn.textContent='بنسجل…'}
  ser(async function(){
-  var rid=ridFor(oid),r=null;
-  try{
-   r=rid?await Promise.race([sb.rpc('tayar_cap_done',{p_rid:rid,p_url:''}),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])
-        :await Promise.race([sb.from('orders').update({done:true}).eq('id',oid).select('id'),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])}
+  var r=null;
+  try{r=await Promise.race([sb.rpc('tayar_cap_deliver',{p_id:oid}),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])}
   catch(e){r={error:{message:String((e&&e.message)||e)}}}
-  if(r&&r.error){toast('التسليم ماسجلش: '+String(r.error.message||r.error),'err',7000);if(btn){btn.disabled=false;btn.textContent='تم التسليم'}return}
+  if(r&&r.error){toast(capErr(r.error,'التسليم ماسجلش'),'err',7000);if(btn){btn.disabled=false;btn.textContent='تم التسليم'}return}
   if(o)o.done=true;renderMine();renderStats();toast('تم التسليم','ok',3000);
   await boot('after-done')}).catch(function(){})}
 function cancelOrReject(oid,mode){
@@ -1645,9 +1649,9 @@ function undone(oid){
     var o=S.orders.filter(function(x){return x.id===oid})[0];
     if(!o)return;
     var r=null;
-    try{r=await Promise.race([sb.from('orders').update({done:false}).eq('id',oid).select('id'),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])}
+    try{r=await Promise.race([sb.rpc('tayar_cap_undeliver',{p_id:oid}),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])}
     catch(e){r={error:{message:String((e&&e.message)||e)}}}
-    if(r&&r.error){toast('التراجع ماحصلش: '+String(r.error.message||r.error),'err',7000);return}
+    if(r&&r.error){toast(capErr(r.error,'التراجع ماحصلش'),'err',7000);return}
     o.done=false;renderMine();renderStats();toast('رجع لشغال عليه','ok',3000);
     await boot('after-undone')}).catch(function(){})}})}
 function restore(oid){
@@ -1659,9 +1663,9 @@ function doRestore(oid){
   if(!o||!o.cancelled)return;
   if(String(o.notes||'').indexOf('توصيل مطعم')===0){toast('أوردر المطعم اللي اتلغى مينفعش يرجع','err',5000);return}
   var r=null;
-  try{r=await Promise.race([sb.from('orders').update({cancelled:false}).eq('id',oid).select('id'),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])}
+  try{r=await Promise.race([sb.rpc('tayar_cap_restore',{p_id:oid}),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])}
   catch(e){r={error:{message:String((e&&e.message)||e)}}}
-  if(r&&r.error){toast('الرجوع ماحصلش: '+String(r.error.message||r.error),'err',7000);return}
+  if(r&&r.error){toast(capErr(r.error,'الرجوع ماحصلش'),'err',7000);return}
   o.cancelled=false;renderMine();renderStats();toast('رجّع الأوردر','ok',3000);
   await boot('after-restore')}).catch(function(){})}
 function problem(oid){
@@ -1743,17 +1747,19 @@ function shiftAction(a,btn){
  ser(async function(){
   if(a==='start'){
    if(S.due>0&&MODE!=='indep'){toast('عليك مبلغ لسه ماتصفّتش، يصفّيه طيّار الأول','err',6000);return}
-   var id=Date.now()*1000+Math.floor(Math.random()*1000),r=null;
-   try{r=await Promise.race([sb.from('shifts').insert({id:id,start_ts:Date.now(),end_ts:null,user_id:S.uid}).select('id'),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])}
+   var r=null;
+   try{r=await Promise.race([sb.rpc('tayar_cap_shift_start'),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])}
    catch(e){r={error:{message:String((e&&e.message)||e)}}}
-   if(r&&r.error){toast('الشفت مابدأش: '+String(r.error.message||r.error),'err',7000);return}
-   S.shift={id:id,start_ts:Date.now(),end_ts:null};renderShift();toast('بدأ الشفت','ok',3000);LOCBAD=false;try{locSync()}catch(e){}}
+   if(r&&r.error){toast(capErr(r.error,'الشفت مابدأش'),'err',7000);return}
+   var dd=(r&&r.data)||{};
+   S.shift={id:num(dd.id)||0,start_ts:num(dd.start_ts)||Date.now(),end_ts:null};renderShift();toast('بدأ الشفت','ok',3000);LOCBAD=false;try{locSync()}catch(e){}}
   else{
    if(!S.shift||S.shift.end_ts)return;
-   var sid=S.shift.id,ts=Date.now(),u=null;
-   try{u=await Promise.race([sb.from('shifts').update({end_ts:ts}).eq('id',sid).select('id'),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])}
+   var u=null;
+   try{u=await Promise.race([sb.rpc('tayar_cap_shift_end'),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])}
    catch(e){u={error:{message:String((e&&e.message)||e)}}}
-   if(u&&u.error){toast('إنهاء الشفت ماسجلش: '+String(u.error.message||u.error),'err',7000);return}
+   if(u&&u.error){toast(capErr(u.error,'إنهاء الشفت ماسجلش'),'err',7000);return}
+   var ts=num(((u&&u.data)||{}).end_ts)||Date.now();
    try{S.shift.end_ts=ts}catch(e){};try{ofvResetAll('shift-off')}catch(e){};try{locStop(true)}catch(e){}
    showSummary(S.shift,ts)}
   await boot('after-shift')}).catch(function(){})}
