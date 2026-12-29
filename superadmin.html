@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-29-e -->
+<!-- TYBU-2026-12-29-f -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -362,11 +362,6 @@ label{font-size:12.5px;font-weight:700}
   <div class="note" id="stNote" style="margin:0 16px 20px"></div>
 </div>
   <div id="stRest" hidden>
-  <div class="seg" id="rstSeg">
-    <button data-d="1">النهاردة</button>
-    <button data-d="7" class="on">٧ أيام</button>
-    <button data-d="30">٣٠ يوم</button>
-  </div>
   <div class="stats" id="rstKpi"></div>
   <div id="rstList"></div>
   <div class="note" id="rstNote" style="margin:0 16px 20px"></div>
@@ -1169,12 +1164,13 @@ var ACCDAYS=7,ACCSEG='all',STM={},ACCSE='',ACCSHIFT='all',SHIFTM={},SHIFTSE='';
 window.ACCFK='all';try{var _kf=localStorage.getItem('tayar_acckf');if(_kf==='cap'||_kf==='rest'||_kf==='unk'||_kf==='all')window.ACCFK=_kf}catch(e){}
 function accKindPaint(){var K=window.ACCFK||'all';if(!$('accKind'))return;[].forEach.call($('accKind').children,function(b){b.classList.toggle('on',b.dataset.k===K)})}
 var PERIOD=7;try{var _pd=+localStorage.getItem('tayar_period');if(_pd===1||_pd===7||_pd===30)PERIOD=_pd}catch(e){}
-ACCDAYS=PERIOD;stDays=PERIOD;ordDays=PERIOD;
+ACCDAYS=PERIOD;stDays=PERIOD;ordDays=PERIOD;rstDays=PERIOD;
 function paintPer(){if(!$('perSeg'))return;[].forEach.call($('perSeg').children,function(b){b.classList.toggle('on',+b.dataset.d===PERIOD)})}
 function setPeriod(d){d=+d;if(!d)return;PERIOD=d;ACCDAYS=d;stDays=d;try{localStorage.setItem('tayar_period',String(d))}catch(e){}paintPer();
  if(tab==='acc'){ACC_TS=0;refreshAcc()}
  if(tab==='st'&&STVIEW==='cap')refreshSt();
  if(tab==='ord'){ordDays=d;ORD=[];try{refreshOrders()}catch(e){}}
+ if(tab==='st'&&STVIEW==='rest'){rstDays=d;try{refreshRst()}catch(e){}}
 }
 var OFPLAN='all',ORDVIEW='all',STVIEW='cap';
 var ARD={1:'النهاردة',7:'آخر ٧ أيام',30:'آخر ٣٠ يوم'};
