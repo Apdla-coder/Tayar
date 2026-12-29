@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-30-w -->
+<!-- TYBU-2026-12-30-x -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -752,7 +752,7 @@ var ST=null,stDays=7,stNoTime=false;
 var RST=null,rstDays=7,DETSET=[];
 var OV=null,OF=[],ACC=[],ORD=[],DET=null,CAP=[],capDays=7,qCapV='',CPD=null,cpDays=30,cpUid='';
 var editId=null,pwUser=null,ordDays=1,qOf='',qAcc='',qOrd='',MODES={},CAPM={},COFF={};
-var BUILD='TYBU-2026-12-30-w';
+var BUILD='TYBU-2026-12-30-x';
 try{fetch('build.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=String(t||'').trim();if(!t)return;BUILD=t;var e=document.getElementById('saVer');if(e)e.textContent=t}).catch(function(){})}catch(e){}
 var ERR={ov:'',of:'',acc:'',ord:'',rest:'',zones:''};
 var RETRYID={det:''},ACC_TS=0,KINDS=null,KINDS_TS=0;
@@ -3128,7 +3128,8 @@ function linksSheet(officeId,name){
   paint();
  },function(){});
  function staffState(){
-  var st=document.getElementById('lkStaffState');if(!st)return;
+  var st=document.getElementById('lkStaffState');
+  if(!st){lkDiag('staffState: مفيش #lkStaffState — تاب الستاف مش مرسوم');return}
   var sn=document.getElementById('lkStaffNew');
   if(sn&&!sn.__b){sn.__b=1;sn.onclick=makeCode;}
   sb.rpc('tayar_staff_state',{p_office:officeId}).then(function(r){
@@ -3195,6 +3196,7 @@ function linksSheet(officeId,name){
   var dd=(Array.isArray(d)?d[0]:d)||{};
   LK.staff=dd.link||LK.staff;
   LKO={code:code,email:String(dd.email||''),at:Date.now()};
+  try{var _tb=d.querySelector('#lkTabs button[data-lt="staff"]');if(_tb){[].forEach.call(d.querySelectorAll('#lkTabs button'),function(x){x.classList.toggle('on',x===_tb)})}}catch(e){}
   paint();
   staffState();
   var _out=document.getElementById('lkStaffOut');
