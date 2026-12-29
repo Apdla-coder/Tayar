@@ -1292,7 +1292,8 @@ function openOrder(id){
  '</div>';
  var cta='';
  if(r.cap_phone)cta='<a class="cta" href="tel:'+esc(r.cap_phone)+'"><span class="tw">اتصل بالكابتن<small dir="ltr">'+esc(r.cap_phone)+'</small></span></a>';
- else if(r.status==='new')cta='<a class="cta" href="https://wa.me/201220200747" target="_blank" rel="noopener"><span class="tw">كلّم مكتب طيّار<small>لو محتاج تلغي أو تعدّل</small></span></a>';
+ else if(r.status==='new')cta='<button class="cta" id="cxBtn" style="background:transparent;border:1px solid #dc2626;color:#dc2626"><span class="tw">إلغاء الأوردر<small>مش هيتبعت لكابتن</small></span></button>'+
+  '<a class="cta" href="https://wa.me/201220200747" target="_blank" rel="noopener" style="margin-top:8px"><span class="tw">كلّم مكتب طيّار<small>لو محتاج تعدّل</small></span></a>';
  else cta='<button class="cta" id="cls2">تمام</button>';
  $('shBody').innerHTML='<div class="grab"></div>'+
   '<div class="sh-h"><h2>أوردر '+r.id+'</h2><div class="x" id="cls">'+IC.x+'</div></div>'+
@@ -1304,6 +1305,19 @@ function openOrder(id){
  $('sh').classList.add('on');
  if($('cls'))$('cls').onclick=function(){$('sh').classList.remove('on')};
  if($('cls2'))$('cls2').onclick=function(){$('sh').classList.remove('on')};
+ if($('cxBtn'))$('cxBtn').onclick=async function(){
+  var b=this;
+  var okk=false;
+  try{okk=await ask('الأوردر '+r.id+' هيتلغى نهائي ومش هيتعرض على كباتن. تأكد؟')}catch(e){}
+  if(!okk)return;
+  b.disabled=true;b.innerHTML='<span class="tw">بنلغي…</span>';
+  var rr=null;
+  try{rr=await sb.rpc('tayar_rest_cancel',{p_id:r.id,p_reason:''})}catch(e){rr={error:{message:String((e&&e.message)||e)}}}
+  if(rr&&rr.error){b.disabled=false;b.innerHTML='<span class="tw">إلغاء الأوردر<small>مش هيتبعت لكابتن</small></span>';toast('الإلغاء ماحصلش: '+arMsg(rr.error.message||rr.error),'err',7000);return}
+  toast('الأوردر اتلغى','ok',3000);
+  try{$('sh').classList.remove('on')}catch(e){}
+  try{await poll()}catch(e){}
+ };
  if($('moreBtn'))$('moreBtn').onclick=function(){var m=$('ordMore');if(!m)return;m.hidden=!m.hidden;this.classList.toggle('open',!m.hidden)};
 }
 $('sh').onclick=function(e){if(e.target===this)this.classList.remove('on')};
