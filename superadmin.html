@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-29-c -->
+<!-- TYBU-2026-12-29-d -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -321,6 +321,12 @@ label{font-size:12.5px;font-weight:700}
 
 
 <div id="vAcc" hidden>
+  <div class="seg" id="accKind">
+    <button data-k="all" class="on">الكل</button>
+    <button data-k="cap">كباتن</button>
+    <button data-k="rest">مطاعم</button>
+    <button data-k="unk">من غير نوع</button>
+  </div>
   <div class="search"><input id="qAcc2" placeholder="دوّر بالاسم أو الرقم"><button class="btn" style="margin:0;width:auto;padding:12px 16px;font-size:14px" id="newAcc">＋</button></div>
   <div class="mini" style="padding:0 16px 10px"><button class="p" id="addOf">＋ مكتب جديد</button><button class="b" id="addRest">＋ مطعم جديد</button></div>
   <div class="seg" id="accShift"><button data-s="all" class="on">كل الشيفتات</button><button data-s="on">فاتح شيفت</button><button data-s="off">مقفول</button></div>
@@ -927,6 +933,7 @@ async function refresh(){
   if(res[0].ok){OV=res[0].v||{};ERR.ov=''}else{ERR.ov=arMsg(res[0].e);bad.push(res[0].e)}
   if(res[1].ok){OF=(res[1].v||{}).offices||[];ERR.of=''}else{ERR.of=arMsg(res[1].e);bad.push(res[1].e)}
   if(res[2].ok){ACC=(res[2].v||{}).accounts||[];ERR.acc=''}else{ERR.acc=arMsg(res[2].e);bad.push(res[2].e)}
+  try{await loadKinds()}catch(e0){}
   MODES={};
   if(res[3].ok&&res[3].v&&!res[3].v.error){var mm=res[3].v.data||[];if(!Array.isArray(mm))mm=mm.modes||[];mm.forEach(function(x){MODES[x.id]=x.mode})}
   CAPM={};
@@ -1033,6 +1040,7 @@ var qCapT=null;if($('qCap'))$('qCap').oninput=function(){var v=this.value;clearT
 $('capClose').onclick=function(){$('shCap').classList.remove('on')};
 if($('accSeg'))$('accSeg').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-a]');var a=bt&&bt.dataset.a;if(!a)return;ACCSEG=a;
  [].forEach.call(this.children,function(b){b.classList.toggle('on',b.dataset.a===a)});renderAcc()};
+if($('accKind'))$('accKind').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-k]');var k=bt&&bt.dataset.k;if(!k)return;window.ACCFK=k;try{localStorage.setItem('tayar_acckf',k)}catch(x){}accKindPaint();renderAcc()};
 if($('perSeg'))$('perSeg').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-d]');var d=bt&&bt.dataset.d;if(d)setPeriod(+d)};
 if($('accShift'))$('accShift').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-s]');var sv=bt&&bt.dataset.s;if(!sv)return;ACCSHIFT=sv;
  try{localStorage.setItem('tayar_acc_shift',sv)}catch(_){}
@@ -1163,6 +1171,8 @@ function renderOf(){
 
 /* ---------------- الحسابات ---------------- */
 var ACCDAYS=7,ACCSEG='all',STM={},ACCSE='',ACCSHIFT='all',SHIFTM={},SHIFTSE='';
+window.ACCFK='all';try{var _kf=localStorage.getItem('tayar_acckf');if(_kf==='cap'||_kf==='rest'||_kf==='unk'||_kf==='all')window.ACCFK=_kf}catch(e){}
+function accKindPaint(){var K=window.ACCFK||'all';if(!$('accKind'))return;[].forEach.call($('accKind').children,function(b){b.classList.toggle('on',b.dataset.k===K)})}
 var PERIOD=7;try{var _pd=+localStorage.getItem('tayar_period');if(_pd===1||_pd===7||_pd===30)PERIOD=_pd}catch(e){}
 ACCDAYS=PERIOD;stDays=PERIOD;
 function paintPer(){if(!$('perSeg'))return;[].forEach.call($('perSeg').children,function(b){b.classList.toggle('on',+b.dataset.d===PERIOD)})}
@@ -1253,6 +1263,7 @@ function accOfCard(a){
 }
 function renderAcc(){
  try{if(ACC&&ACC.length)accFresh()}catch(e){}
+ if(KINDS===null&&!KINDS_TS){KINDS_TS=Date.now();try{loadKinds().then(function(){try{renderAcc()}catch(e){}},function(){})}catch(e){}}
  if(ERR.acc&&!ACC.length){if($('accKpi'))$('accKpi').innerHTML='';$('accList').innerHTML=errBox(ERR.acc,'acc');return}
  var qA=String(qAcc||'').trim().toLowerCase();
  var base=ACC.filter(function(a){
@@ -1276,9 +1287,13 @@ function renderAcc(){
  var restHtml=rests.length?rests.map(accOfCard).join('')
   :empty('🏪',qAcc?'مفيش مطعم بالاسم ده':'مفيش مطاعم في الفلتر ده',qAcc?'جرّب كلمة تانية أو امسح البحث':'');
  var unkHtml=unk.length?unk.map(function(a){return '<div class="o"><div class="r1"><div><div class="ad">'+esc(a.name||'بدون اسم')+'</div><div class="sub" dir="ltr" style="text-align:right">'+esc(phOf(a.email))+'</div></div><span class="badge">من غير نوع</span></div><div class="sub">الحساب ده مش متسجل كابتن ولا مطعم — حدد نوعه.</div><div class="mini"><button class="p" data-kk="captain" data-ku="'+esc(a.user_id)+'">خليه كابتن</button><button class="b" data-kk="rest" data-ku="'+esc(a.user_id)+'">خليه مطعم</button></div></div>'}).join(''):'';
- $('accList').innerHTML='<div class="secbar"><b>حسابات الكباتن</b><span>'+caps.length+' حساب · '+onShift+' فاتح شيفت</span></div>'+capHtml+
-  '<div class="divider"></div><div class="secbar"><b>حسابات المطاعم</b><span>'+rests.length+' حساب</span></div>'+restHtml+
-  (unk.length?('<div class="divider"></div><div class="secbar"><b>حسابات من غير نوع</b><span>'+unk.length+' حساب</span></div>'+unkHtml):'');
+ var out='';
+ if((window.ACCFK||'all')==='all'||(window.ACCFK||'all')==='cap')out+='<div class="secbar"><b>حسابات الكباتن</b><span>'+caps.length+' حساب · '+onShift+' فاتح شيفت</span></div>'+capHtml;
+ if((window.ACCFK||'all')==='all'||(window.ACCFK||'all')==='rest')out+=(out?'<div class="divider"></div>':'')+'<div class="secbar"><b>حسابات المطاعم</b><span>'+rests.length+' حساب</span></div>'+restHtml;
+ if(((window.ACCFK||'all')==='all'||(window.ACCFK||'all')==='unk')&&unk.length)out+=(out?'<div class="divider"></div>':'')+'<div class="secbar"><b>حسابات من غير نوع</b><span>'+unk.length+' حساب</span></div>'+unkHtml;
+ if(!out)out=empty('👥','مفيش حسابات في الفلتر ده','غيّر الفلتر أو امسح البحث');
+ $('accList').innerHTML=out;
+ accKindPaint();
 }
 function openDelSheet(who,id,chk){
  var b=chk.blockers||[];
