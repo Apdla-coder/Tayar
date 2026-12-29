@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-30-s -->
+<!-- TYBU-2026-12-30-t -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -591,9 +591,8 @@ label{font-size:12.5px;font-weight:700}
 </div>
 <a class="btn bl" href="about.html" style="display:block;text-align:center;text-decoration:none">ℹ️ صفحة التعريف بالتطبيق</a>
 <button class="btn bl" id="setRefresh">🔄 تحديث البيانات</button>
-<button class="btn bl" id="setHome">رجوع للرئيسية</button>
-  <button class="btn r" id="setOut">تسجيل خروج</button>
 <button class="btn s" id="setClose">إغلاق</button>
+<div class="dev">نسخة <span id="saVer">—</span></div>
 <div class="dev">تم تطوير طيّار بنها بواسطة شركة العبد للبرمجيات</div>
 </div></div>
 
@@ -753,6 +752,8 @@ var ST=null,stDays=7,stNoTime=false;
 var RST=null,rstDays=7,DETSET=[];
 var OV=null,OF=[],ACC=[],ORD=[],DET=null,CAP=[],capDays=7,qCapV='',CPD=null,cpDays=30,cpUid='';
 var editId=null,pwUser=null,ordDays=1,qOf='',qAcc='',qOrd='',MODES={},CAPM={},COFF={};
+var BUILD='TYBU-2026-12-30-s';
+try{fetch('build.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=String(t||'').trim();if(!t)return;BUILD=t;var e=document.getElementById('saVer');if(e)e.textContent=t}).catch(function(){})}catch(e){}
 var ERR={ov:'',of:'',acc:'',ord:'',rest:'',zones:''};
 var RETRYID={det:''},ACC_TS=0,KINDS=null,KINDS_TS=0;
 
@@ -1552,7 +1553,7 @@ async function openLg(id,who){
   var m=String(e&&e.message||e);
   if(/could not find the function|schema cache|does not exist/i.test(m)){
    $('lgWarn').hidden=false;
-   $('lgWarn').textContent='الإجراء ده محتاج ملف 78 يتشغّل على الداتابيز الأول.';
+   $('lgWarn').textContent='الإجراء ده مش متاح دلوقتي — جرّب تاني بعد شوية أو كلّم الدعم.';
   }else fail(e);
  }
 }
@@ -1655,7 +1656,7 @@ function stFail(se,fe){
  $('stList').innerHTML='<div class="empty"><div class="ei">⚠️</div><b>مش عارف أجيب التصفيات</b>'+
   '<span style="font-size:12px;word-break:break-word">'+esc(se||fe||'خطأ غير معروف')+'</span></div>'+
   '<div style="padding:0 16px 18px"><button data-stretry="1" style="width:100%;border:1px solid var(--pr);background:rgba(255,107,26,.1);color:var(--pr);border-radius:12px;padding:12px;font:inherit;font-size:14px;font-weight:800">جرّب تاني</button></div>';
- $('stNote').textContent=(se&&fe&&fe!==se)?('ومحاولة الأرقام البديلة رجّعت: '+fe):'لو الخطأ «could not find the function» يبقى سكربت التصفيات محتاج يتشغّل من جديد (ملف 59). لو «مش مصرح» يبقى الحساب اللي داخل مش مالك منصة.';
+ $('stNote').textContent=(se&&fe&&fe!==se)?('ومحاولة الأرقام البديلة رجّعت: '+fe):'حصلت مشكلة في تحميل أرقام التصفية — اضغط تحديث، ولو استمرت كلّم الدعم.';
 }
 async function refreshSt(){
  $('stList').innerHTML='<div class="empty"><div class="ei">⏳</div></div>';
@@ -1681,7 +1682,7 @@ async function refreshSt(){
    stNoTime=true;
    if(!ST.length){$('stKpi').innerHTML='';$('stList').innerHTML=empty('🧾','مفيش كباتن في الفترة دي','الفلتر بيرجع كباتن ليهم أوردرات في الفترة. جرّب ٣٠ يوم.');$('stNote').textContent='خطأ نداء التصفيات: '+(se||'غير معروف');return}
    renderSt();
-   if(se)$('stNote').textContent='أرقام الوقت والعمولة (مطاعم بس) محتاجة ملف 60 يتشغّل. اللي ظاهر دلوقتي عمولة كل الأوردرات مع بعض. سبب الخطأ: '+se;
+   if(se)$('stNote').textContent='أرقام الوقت والعمولة (مطاعم بس) مش متاحة دلوقتي — اللي ظاهر عمولة كل الأوردرات مع بعض.';
    return
   } else fe='الدالة رجعت شكل مش متوقع';
  }catch(e2){fe=String(e2&&e2.message||e2)}
@@ -1720,7 +1721,7 @@ function renderSt(){
    '<div class="sub">أوردرات: '+nn(c.orders)+' · اتسلّم: '+done+' · محصّل: '+((nn(c.fee)||nn(c.gmv))?n(nn(c.fee)||nn(c.gmv))+' ج':'—')+' · عمولة الفترة: '+n(comm)+' ج</div>'+
    (comm>0&&due>0?('<div class="sub">اتصفّى '+n(cleared)+' ج · مستحق '+n(due)+' ج</div>'):'')+
    '<div class="sub">متوسط التسليم: '+((timed!==null&&!timed)?'—':(stNoTime?'—':msec(c.avg_sec)))+' · متأخر: '+lateTxt+'</div>'+timeNote+unNote+setLine+btn+'</div>'}).join('');
- $('stNote').textContent=stNoTime?'أرقام الوقت محتاجة سكربت التصفيات (ملف 59) يتشغّل. الأوردرات والعمولة والمحصّل شغالين من الداتا الحالية.':'الوقت والتأخير بيتحسبوا لأوردرات المطاعم بس. المتأخر = أوردر مطعم خد فوق ٤٥ دقيقة من الاستلام للتسليم.';
+ $('stNote').textContent=stNoTime?'أرقام الوقت مش متاحة دلوقتي — الأوردرات والعمولة والمحصّل شغالين من الداتا الحالية.':'الوقت والتأخير بيتحسبوا لأوردرات المطاعم بس. المتأخر = أوردر مطعم خد فوق ٤٥ دقيقة من الاستلام للتسليم.';
 }
 if($('stSeg'))$('stSeg').onclick=function(e){var bt=e.target.closest&&e.target.closest('button[data-d]');var d=bt&&bt.dataset.d;if(!d)return;stDays=+d;[].forEach.call(this.children,function(b){b.classList.toggle('on',b.dataset.d===d)});refreshSt()};
 async function doSettle(uid,name,days){
@@ -1752,7 +1753,7 @@ async function refreshRst(){
  if(!se&&r&&r.data&&Array.isArray(r.data.offices)){RST=r.data.offices;renderRst();return}
  $('rstList').innerHTML='<div class="empty"><div class="ei">⚠️</div><b>مش عارف أجيب تصفيات المطاعم</b><span style="font-size:12px;word-break:break-word">'+esc(se||'خطأ غير معروف')+'</span></div>'+
   '<div style="padding:0 16px 18px"><button data-rstretry="1" style="width:100%;border:1px solid var(--pr);background:rgba(255,107,26,.1);color:var(--pr);border-radius:12px;padding:12px;font:inherit;font-size:14px;font-weight:800">جرّب تاني</button></div>';
- var rn=$('rstNote');if(rn)rn.textContent='لو الخطأ «could not find the function» يبقى ملف 73 محتاج يتشغّل. لو «مش مصرح» يبقى الحساب اللي داخل مش مالك منصة.';
+ var rn=$('rstNote');if(rn)rn.textContent='حصلت مشكلة في تحميل التسويات — اضغط تحديث، ولو استمرت كلّم الدعم.';
 }
 function renderRst(){
  var L=RST||[];
@@ -1857,7 +1858,7 @@ $('prSave').onclick=async function(){
   var m=String((e&&e.message)||e||'');
   $('prMsg').style.color='var(--pr)';
   $('prMsg').textContent=/could not find the function|PGRST202|schema cache|does not exist/i.test(m)
-   ?'الدالة tayar_rest_problem_resolve لسه مش متسجلة على السيرفر. شغّل ملف الـSQL بتاعها الأول وبعدها جرّب تاني.'
+   ? 'حل المشاكل مش متاح دلوقتي — جرّب تاني بعد شوية أو كلّم الدعم.'
    :(m||'مش قادر أحل المشكلة دلوقتي');
  }finally{b.disabled=false;b.textContent=old}
 };
@@ -2088,7 +2089,7 @@ $('mePwSave').onclick=async function(){
  }catch(e){toast('حصلت مشكلة في الاتصال، جرّب تاني','err')}
  finally{this.disabled=false;this.textContent=old}
 };
-$('setOut').onclick=function(){window.__bye=true;try{var so=sb.auth.signOut({scope:'local'});if(so&&so.catch)so.catch(function(){})}catch(e){}clearAuthStore();try{var so2=sb.auth.signOut();if(so2&&so2.catch)so2.catch(function(){})}catch(e){}$('shSet').classList.remove('on');location.replace('login.html')};
+/* زرار الخروج واحد بس (اللي في القايمة) */
 function ownerUrl(){
  try{
   var base=location.origin+location.pathname.replace(/[^\/]*$/,'');
@@ -2394,7 +2395,7 @@ function renderRest(){
    if(nt===null)return;
    b.disabled=true;var sp=spinOn(b);
    var r;try{r=await sb.rpc('tayar_return_decide',{p_id:+b.dataset.rd,p_fee:+fv||0,p_note:String(nt||'')})}finally{sp();b.disabled=false}
-   if(r&&r.error){var em=String(r.error.message||'');if(/does not exist|schema cache|PGRST202|404/i.test(em)){toast('شغّل ملف الرجوع الأول','warn')}else{toast(em,'err')}return}
+   if(r&&r.error){var em=String(r.error.message||'');if(/does not exist|schema cache|PGRST202|404/i.test(em)){toast('الإجراء ده مش متاح دلوقتي','warn')}else{toast(em,'err')}return}
    toast('القرار اتسجل');loadRest();
   };
  });
@@ -2463,7 +2464,7 @@ async function loadComm(){
  COMM=null;v.textContent='مش متاح';k.textContent='—';
 }
 if($('commEdit'))$('commEdit').onclick=async function(){
- if(COMM==null){toast('الإعداد ده محتاج تحديث السيرفر الأول. شغّل ملف العمولة في سوبابيز وبعدين اضغط تحديث.','err',4200);return}
+ if(COMM==null){toast('الإعداد ده مش متاح دلوقتي — جرّب تحديث الصفحة بعد شوية.','err',4200);return}
  var val=await askv({icon:'٪',title:'عمولة طيّار',text:'نسبة من قيمة التوصيل بتتخصم من الكابتن. الحالي: '+COMM+'%',input:{value:String(COMM)},ok:'احفظ',cancel:'رجوع'});
  if(val===null)return;
  var pct=+String(val).replace('%','').trim();
@@ -2517,7 +2518,7 @@ async function loadPickup(){
  PICK=null;v.textContent='مش متاح';
 }
 if($('pickEdit'))$('pickEdit').onclick=async function(){
- if(PICK==null){toast('الإعداد ده محتاج ملف المدة في سوبابيز يتشغّل الأول.','err',4200);return}
+ if(PICK==null){toast('الإعداد ده مش متاح دلوقتي — جرّب تحديث الصفحة بعد شوية.','err',4200);return}
  var val=await askv({icon:'⏱',title:'مهلة الاستلام من المطعم',text:'بعد ما الكابتن يقبل، لو مااستلمش من المطعم في المدة دي الأوردر بيرجع للوب لوحده. الحالي: '+pickTxt(PICK)+' — اكتب الدقايق (0.5 يعني ٣٠ ثانية)',input:{value:String(Math.round(PICK/6)/10)},ok:'احفظ',cancel:'رجوع'});
  if(val===null)return;
  var mins=+String(val).replace(/[^0-9.]/g,'');
@@ -2598,7 +2599,6 @@ TN.audience=function(){return {role:'platform_admin'}};
 </script>
 <script>window.TAYAR_BARS={veilPe:true,markMs:8000};</script>
 <script src="tayar-bars.js?v=2026-12-12-b"></script>
-<script>try{var _h=document.getElementById('loHome')||document.getElementById('sHome')||document.getElementById('setHome');if(_h)_h.onclick=function(){var u=(window.TayarMenu&&TayarMenu.home)?TayarMenu.home():'index.html?home=1';try{location.replace(u)}catch(e){location.href=u}};}catch(e){}</script>
 
 <script>
 /* ==== طبقة اللايف + جرس سوبر أدمن ==== */
@@ -2879,7 +2879,7 @@ TN.audience=function(){return {role:'platform_admin'}};
    if(r&&r.error)err=String(r.error.message||r.error); else d=r&&r.data;
   }catch(e){err=String(e&&e.message||e)}
   if(err){
-   out.innerHTML=box('⚠️','مش عارف أقرا الكارت',(/find the function|does not exist|schema cache|not found/i.test(err))?'دالة الكارت لسه ما اشتغلتش على السيرفر. محتاجة ملف الـ SQL بتاع الكارت يتشغّل الأول.':'الخطأ: '+err);
+   out.innerHTML=box('⚠️','مش عارف أقرا الكارت',(/find the function|does not exist|schema cache|not found/i.test(err))?'مش قادر أقرا الكارت دلوقتي — جرّب تاني بعد شوية.':'مش قادر أقرا الكارت دلوقتي.');
    note('فشل قراءة الكارت.',1); return;
   }
   if(!d||!d.ok){
@@ -2921,7 +2921,7 @@ TN.audience=function(){return {role:'platform_admin'}};
    '<div class="st"><span>اتسلّم</span><b>'+done+'</b><em>من '+orders+' أوردر</em></div>'+
    '<div class="st"><span>العهدة (محصّل)</span><b>'+n(cust)+' ج</b><em>اللي في إيده من العملاء</em></div></div>';
 
-  if(!uid) h+=box('⚠️','الكارت من غير معرّف الكابتن','الملف اللي بيرجّع بيانات الكارت لازم يتحدّث (نفس ملف الـ SQL) عشان يرجّع معرّف الكابتن للمالك. لحد ما يتحدّث، التصفية من تبويب التصفيات.');
+  if(!uid) h+=box('⚠️','الكارت من غير معرّف الكابتن','بيانات الكارت ناقصة — اضغط تحديث وجرّب تاني، ولو استمرت كلّم الدعم.');
   else if(serr) h+=box('⚠️','أرقام التصفية مش راجعة','نداء التصفية رجّع خطأ، فمش هينفع نأكد مبلغ. جرّب من تبويب التصفيات.\n'+serr);
   else if(!open) h+=box('🌙','مفيش شيفت مفتوح','الكابتن مش في شيفت دلوقتي، فمفيش عهدة مفتوحة تتصفّى من هنا. لو ليه مستحق قديم، اتصفّى من تبويب التصفيات.');
   else if(due<=0) h+=box('✅','مفيش مستحق','عمولة الفترة دي متصفّية خلاص. مفيش حاجة تتدفع.');
@@ -3102,6 +3102,7 @@ function linksSheet(officeId,name){
      '<div id="lkStaffState" style="font-size:11.5px;color:var(--mu);margin-top:4px;line-height:1.8">…</div>'+
      '<div class="mini" style="margin-top:8px"><button class="p" id="lkStaffNew">كود جديد (٨ حروف)</button></div>'+
      '<div id="lkStaffOut">'+staffOutHtml()+'</div>'+
+     (/[?&]s=[0-9a-fA-F]{8}-/.test(String(LK.staff||''))?'<div style="font-size:10.5px;color:#b45309;margin-top:6px;line-height:1.7">المطعم ده لسه من غير كود قصير — ولّد كود من الإعدادات («توليد كود») عشان اللينك يبقى أقصر.</div>':'')+
      '<div style="font-size:10.5px;color:var(--mu);margin-top:8px;line-height:1.7">الستاف بيمسح الكود ده، بيفتح صفحة المطعم، بيكتب الكود — ويدخل على طلبات المطعم بس. مفيش حساب بيتعمل من برّه.</div>'+
      '</div>':'')+
    '<div dir="ltr" style="font-size:10px;color:var(--mu);word-break:break-all;background:var(--bg);border:1px solid var(--br);border-radius:10px;padding:8px;margin-top:10px">'+esc(link||'—')+'</div>'+
