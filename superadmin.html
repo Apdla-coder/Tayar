@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-29-j -->
+<!-- TYBU-2026-12-29-k -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -915,11 +915,18 @@ async function boot(){
  }catch(e){}
 })();
 
+async function apiOv(){
+ try{
+  var r=await sb.rpc('tayar_admin_overview',{p_days:PERIOD});
+  if(r&&!r.error&&r.data&&typeof r.data==='object')return r.data;
+ }catch(e){}
+ return api('overview');
+}
 async function refresh(){
  var bad=[];
  function wrap(p){return Promise.resolve(p).then(function(v){return {ok:1,v:v}},function(e){return {ok:0,e:e}})}
  try{
-  var res=await withTimeout(Promise.all([wrap(api('overview')),wrap(api('offices',{q:qOf})),wrap(api('accounts',{q:qAcc})),wrap(withTimeout(sb.rpc('tayar_rest_modes'),15000,'tayar_rest_modes')),wrap(withTimeout(sb.rpc('tayar_cap_modes'),15000,'tayar_cap_modes'))]),40000,'تحديث اللوحة');
+  var res=await withTimeout(Promise.all([wrap(apiOv()),wrap(api('offices',{q:qOf})),wrap(api('accounts',{q:qAcc})),wrap(withTimeout(sb.rpc('tayar_rest_modes'),15000,'tayar_rest_modes')),wrap(withTimeout(sb.rpc('tayar_cap_modes'),15000,'tayar_cap_modes'))]),40000,'تحديث اللوحة');
   if(res[0].ok){OV=res[0].v||{};ERR.ov=''}else{ERR.ov=arMsg(res[0].e);bad.push(res[0].e)}
   if(res[1].ok){OF=(res[1].v||{}).offices||[];ERR.of=''}else{ERR.of=arMsg(res[1].e);bad.push(res[1].e)}
   if(res[2].ok){ACC=(res[2].v||{}).accounts||[];ERR.acc=''}else{ERR.acc=arMsg(res[2].e);bad.push(res[2].e)}
@@ -1097,7 +1104,7 @@ function renderOv(){
  $('kpi').innerHTML=
   '<div class="st"><span>المكاتب</span><b>'+nn(o.offices_total)+'</b><em>شغال '+nn(o.offices_active)+' · تجريبي '+nn(o.offices_trial)+' · موقوف '+nn(o.offices_paused)+'</em></div>'+
   '<div class="st"><span>الكباتن</span><b>'+nn(o.captains)+'</b><em>أصحاب مكاتب '+nn(o.owners)+'</em></div>'+
-  '<div class="st" style="grid-column:1/-1"><span>أوردرات ٧ أيام</span><b>'+nn(o.orders_7d)+'</b><em>كل الحسابات '+nn(o.users_total)+'</em></div>';
+  '<div class="st" style="grid-column:1/-1"><span>أوردرات آخر '+PERIOD+' يوم</span><b>'+nn(o.orders_period!=null?o.orders_period:o.orders_7d)+'</b><em>كل الحسابات '+nn(o.users_total)+'</em></div>';
  var s=o.series||[],max=1;
  s.forEach(function(x){if(+x.cnt>max)max=+x.cnt});
  $('bars').innerHTML=s.length?s.map(function(x){
@@ -1105,7 +1112,7 @@ function renderOv(){
  var top=o.top||[];
  $('topList').innerHTML=top.length?top.map(function(t,i){
    return '<div class="o"><div class="r1"><div class="hd"><div class="av">'+(i+1)+'</div><div><div class="ad">'+esc(t.name)+'</div>'+
-     '<div class="sub">'+nn(t.orders)+' أوردر في آخر ٧ أيام</div></div></div><div class="tot">'+n(nn(t.net))+' ج</div></div></div>'}).join('')
+     '<div class="sub">'+nn(t.orders)+' أوردر في آخر '+PERIOD+' يوم</div></div></div><div class="tot">'+n(nn(t.net))+' ج</div></div></div>'}).join('')
   :empty('🏆','لسه مفيش أوردرات على المكاتب','أول ما الكباتن يسجلوا أوردرات هتلاقي الترتيب هنا');
 }
 
@@ -1167,6 +1174,7 @@ var PERIOD=7;try{var _pd=+localStorage.getItem('tayar_period');if(_pd===1||_pd==
 ACCDAYS=PERIOD;stDays=PERIOD;ordDays=PERIOD;rstDays=PERIOD;
 function paintPer(){if(!$('perSeg'))return;[].forEach.call($('perSeg').children,function(b){b.classList.toggle('on',+b.dataset.d===PERIOD)})}
 function setPeriod(d){d=+d;if(!d)return;PERIOD=d;ACCDAYS=d;stDays=d;try{localStorage.setItem('tayar_period',String(d))}catch(e){}paintPer();
+ if(tab==='ov'){try{refresh()}catch(e){}}
  if(tab==='acc'){ACC_TS=0;refreshAcc()}
  if(tab==='st'&&STVIEW==='cap')refreshSt();
  if(tab==='ord'){ordDays=d;ORD=[];try{refreshOrders()}catch(e){}}
