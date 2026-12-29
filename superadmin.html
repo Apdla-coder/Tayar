@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-30-v -->
+<!-- TYBU-2026-12-30-w -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -752,7 +752,7 @@ var ST=null,stDays=7,stNoTime=false;
 var RST=null,rstDays=7,DETSET=[];
 var OV=null,OF=[],ACC=[],ORD=[],DET=null,CAP=[],capDays=7,qCapV='',CPD=null,cpDays=30,cpUid='';
 var editId=null,pwUser=null,ordDays=1,qOf='',qAcc='',qOrd='',MODES={},CAPM={},COFF={};
-var BUILD='TYBU-2026-12-30-v';
+var BUILD='TYBU-2026-12-30-w';
 try{fetch('build.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=String(t||'').trim();if(!t)return;BUILD=t;var e=document.getElementById('saVer');if(e)e.textContent=t}).catch(function(){})}catch(e){}
 var ERR={ov:'',of:'',acc:'',ord:'',rest:'',zones:''};
 var RETRYID={det:''},ACC_TS=0,KINDS=null,KINDS_TS=0;
@@ -3146,28 +3146,62 @@ function linksSheet(officeId,name){
    if(prev!==LK.staff)paint();
   },function(){st.textContent='السيرفر مردش'});
  }
+ function lkDiag(t){
+  try{
+   var d=document.getElementById('lkDiag');
+   if(!d){
+    d=document.createElement('div');d.id='lkDiag';
+    d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#111;color:#4ade80;font:11px/1.6 monospace;direction:ltr;text-align:left;padding:8px 10px;border-radius:10px;max-height:38vh;overflow:auto;white-space:pre-wrap;box-shadow:0 8px 24px rgba(0,0,0,.55)';
+    d.title='اضغط للمسح';
+    d.onclick=function(){try{d.remove()}catch(e){}};
+    document.body.appendChild(d);
+   }
+   d.textContent=String(t||'');
+  }catch(e){}
+ }
  async function makeCode(){
   var ok=false;
   try{ok=await TY.confirm({icon:'🔑',kind:'warn',title:'كود ستاف جديد؟',text:'الكود القديم هيتلغي، وأي ستاف داخل بيه هيخرج. المطعم نفسه مش بيتأثر.',ok:'اعمل كود جديد',cancel:'رجوع'})}catch(e){ok=window.confirm('تعمل كود ستاف جديد ويلغي القديم؟')}
-  if(!ok)return;
+  if(!ok){lkDiag('confirm=no — الضغط اتلغى قبل النداء');return}
   var btn=document.getElementById('lkStaffNew');
   if(btn)btn.disabled=true;var sp=spinOn(btn),r;
-  try{r=await sb.rpc('tayar_staff_make',{p_office:officeId})}finally{sp();if(btn)btn.disabled=false}
+  lkDiag('نداء tayar_staff_make …\np_office='+String(officeId));
+  try{r=await sb.rpc('tayar_staff_make',{p_office:officeId})}catch(e){r={error:{message:String((e&&e.message)||e)}}}
+  finally{sp();if(btn)btn.disabled=false}
+  var raw='';try{raw=JSON.stringify(r&&r.data)}catch(e){raw=String(r&&r.data)}
+  lkDiag('ok='+((r&&!r.error)?'yes':'no')
+    +'\nerr='+String((r&&r.error&&(r.error.message||r.error))||'-')
+    +'\ntypeof data='+(typeof (r&&r.data))
+    +'\nraw='+String(raw||'').slice(0,300));
   if(r&&r.error){
    var st0=document.getElementById('lkStaffState');
    if(st0){st0.textContent='ماحصلش: '+(r.error.message||String(r.error));st0.style.color='var(--bad)'}
    toast(r.error.message,'err');return
   }
   var d=r&&r.data||{};
-  if(!d.code){
+  var code='';
+  try{
+   if(Array.isArray(d)&&d[0]&&d[0].code)code=String(d[0].code);
+   else if(d&&typeof d==='object'&&d.code)code=String(d.code);
+   else if(r&&r.code)code=String(r.code);
+   else if(typeof d==='string'){var _o=null;try{_o=JSON.parse(d)}catch(e){}if(_o&&_o.code)code=String(_o.code);else if(/^[A-Z0-9]{6,12}$/.test(String(d).trim()))code=String(d).trim()}
+  }catch(e){}
+  if(!code){
    var st1=document.getElementById('lkStaffState');
-   if(st1){st1.textContent='السيرفر رجّع رد من غير كود — جرّب تاني';st1.style.color='var(--bad)'}
+   if(st1){st1.textContent='السيرفر رد بشكل غير متوقع — التفاصيل في الشريط الأسود تحت';st1.style.color='var(--bad)'}
+   lkDiag('مفيش كود في الرد\nraw='+String(raw||'').slice(0,300));
    return
   }
-  LK.staff=d.link||LK.staff;
-  LKO={code:String(d.code||''),email:String(d.email||''),at:Date.now()};
+  var dd=(Array.isArray(d)?d[0]:d)||{};
+  LK.staff=dd.link||LK.staff;
+  LKO={code:code,email:String(dd.email||''),at:Date.now()};
   paint();
   staffState();
+  var _out=document.getElementById('lkStaffOut');
+  lkDiag('الكود='+code+'\nemail='+LKO.email+'\nlink='+String(LK.staff||'')
+    +'\n#lkStaffOut='+(_out?('موجود، طوله '+_out.innerHTML.length):'مفيش عنصر'));
+  var st2=document.getElementById('lkStaffState');
+  if(st2){st2.textContent='الكود اتولد: '+code+' — آخره '+code.slice(-2);st2.style.color=''}
   toast('اتعمل كود ستاف جديد ✅','ok');
  }
  staffState();
