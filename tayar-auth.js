@@ -16,7 +16,7 @@
  }});
  window.TAYAR_SB=client;
  window.TAYAR_ROLE=ROLE;
- window.TAYAR_BUILD='TYBU-2026-12-29-i';
+ window.TAYAR_BUILD='TYBU-2026-12-30-p';
 
  var refreshing=null,kicked=false,checking=false,lastCheck=0;
 
@@ -130,7 +130,10 @@
 
  var STAFFK='';
  try{STAFFK=(new URLSearchParams(location.search).get('k')||'')||(localStorage.getItem('tayar_staff_k')||'')}catch(e){STAFFK=''}
- function staffWait(){return ROLE==='rest'&&!!STAFFK}
+ /* كود الستاف (?s=): لازم الصفحة تفضل مفتوحة لحد ما يكتب الكود — مش تتحول للوجين */
+ var STAFFS='';
+ try{STAFFS=(new URLSearchParams(location.search).get('s')||'')||(localStorage.getItem('tayar_staff_s')||'')}catch(e){STAFFS=''}
+ function staffWait(){return ROLE==='rest'&&(!!STAFFK||!!STAFFS)}
  try{
   client.auth.onAuthStateChange(function(ev,sess){
    if(!sess){if(staffWait())return;try{location.replace('login.html')}catch(e){}return}
