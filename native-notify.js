@@ -22,6 +22,7 @@
  function now(t,b,id){try{LN.schedule({notifications:[{id:id,title:t,body:b,schedule:{at:new Date(Date.now()+800)},channelId:CH}]})}catch(e){}}
  function remind(){if(!NS().again)return;try{LN.schedule({notifications:[{id:REMIND_ID,title:'☀️ جاهز تفتح شيفت النهاردة؟',body:'عدّى '+(REMIND_MS/36e5)+' ساعات من آخر شيفت. افتح شيفت جديد وابدأ تكسب 💪',schedule:{at:new Date(Date.now()+REMIND_MS),allowWhileIdle:true},channelId:CH}]})}catch(e){}}
  window.ntf=function(t,b,tag){if(tag==='end'&&ok&&NS().on){now(t,b,20);remind()}};
+ window.ntfRemind=function(){try{if(ok&&NS().on)remind()}catch(e){}};
  async function sync(){
   if(busy)return;
   if(!ok&&!(await perm(false)))return;
@@ -29,12 +30,14 @@
   try{
    var S=NS(),LATE=S.late*60000;
    if(!S.on){var p0=(await LN.getPending()).notifications||[],d0=[];p0.forEach(function(n){if(n.id>13)d0.push({id:n.id})});if(d0.length)await LN.cancel({notifications:d0});busy=false;return}
-   var t=Date.now(),want={},s=null;
-   if(typeof uid!=='undefined'&&uid&&typeof act==='function')s=act();
+   var t=Date.now(),want={},s=null,ords=[];
+   try{if(typeof window.TAYAR_NN_CTX==='function'){var c=window.TAYAR_NN_CTX()||{};s=c.shift||null;ords=c.orders||[]}}catch(e){}
+   if(!s&&typeof uid!=='undefined'&&uid&&typeof act==='function')s=act();
+   if(s&&!ords.length){try{ords=(typeof orders!=='undefined'&&orders)||[]}catch(e){}}
    if(s){
     if(S.long)for(var k=1;k<=3;k++){var at=s.start_ts+k*144e5;if(at>t)want[10+k]={t:'🛵 الشفت لسه شغال',b:'بقاله '+(k*4)+' ساعات، لو خلصت إنهيه',at:at}}
     var seen={};try{seen=JSON.parse(localStorage.getItem('nn2')||'{}')}catch(e){}
-    orders.forEach(function(o){
+    ords.forEach(function(o){
      if(o.shift_id!==s.id||o.done||o.cancelled)return;
      var at=o.ts+LATE,id=oid(o.id);
      if(at>t){want[id]={t:'📦 أوردر لسه ماتسلمش',b:o.addr||o.phone,at:at};seen[o.id]=1}
