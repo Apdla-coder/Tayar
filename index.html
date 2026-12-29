@@ -763,7 +763,9 @@ function money(v){return n(v)+' ج'}
 function tm(t){try{return new Date(+t).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
 function dtm(t){try{return new Date(+t).toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
 function hm(ms){var m=Math.max(0,Math.round(ms/60000));return n(Math.floor(m/60))+'س '+n(('0'+(m%60)).slice(-2))+'د'}
-function toast(t,k,ms){var d=$('tst');if(!d){d=document.createElement('div');d.id='tst';document.body.appendChild(d)}
+function toast(t,k,ms){
+ if(k==='err'){try{ofvMark('err',String(t||''))}catch(e){}}
+ var d=$('tst');if(!d){d=document.createElement('div');d.id='tst';document.body.appendChild(d)}
  d.className='ty-tst'+(k==='err'?' err':k==='ok'?' ok':'');d.innerHTML='<div>'+esc(t)+'</div>';d.style.display='';
  requestAnimationFrame(function(){d.classList.add('on')});
  clearTimeout(d._h);d._h=setTimeout(function(){d.classList.remove('on');d.style.display='none'},ms||3500)}
@@ -1127,7 +1129,7 @@ async function loadAvail(){
  fresh.forEach(function(x){var t=num(x.ts);if(t>1e12){var d=Date.now()-t;if(d>=0&&d<600000)RT.lat.push(d)}});
  S.avail=next;renderAvail();
  try{if(OFV.open){var still=false;for(var z=0;z<next.length;z++){if(String(next[z].id)===String(OFV.rid)){still=true;break}}
-  if(!still&&MODE!=='indep')ofvPull('العرض اتسحب — الأوردر راح لكابتن تاني')}}catch(e){}
+  if(!still&&MODE!=='indep'&&Date.now()-num(OFV.at)>4000)ofvPull('العرض اتسحب — الأوردر راح لكابتن تاني')}}catch(e){}
  if(fresh.length&&Date.now()-BOOT_TS>25000)queueReveal(fresh.map(function(x){return String(x.id)}));
  return true}
 
@@ -1193,7 +1195,7 @@ function availSweep(){
  try{renderAvail()}catch(e){}
  try{loadAvail()}catch(e){}
  var stillShown=shownAvail().length;
- if(wasShown&&!stillShown&&!(typeof OFV!=='undefined'&&OFV.open))toast('خلص وقت العرض، الأوردر راح لكابتن تاني','err',5000);
+ if(wasShown&&!stillShown&&!(typeof OFV!=='undefined'&&OFV.open)&&Date.now()-num((typeof OFV!=='undefined'&&OFV.at)||0)>4000)toast('خلص وقت العرض، الأوردر راح لكابتن تاني','err',5000);
  try{if(!ringWant())ringStop()}catch(e){}
 }
 setInterval(availSweep,1000);
@@ -2674,7 +2676,7 @@ function ofvShow(row){
  if(OFVDEC[String(d.rid)])return false;
  if(!d.until||d.until<=Date.now())return false;
  var el=ofvEl();if(!el)return false;
- OFV.open=true;OFV.rid=d.rid;OFV.row=row||{};OFV.until=d.until||0;OFV.total=Math.max(1,(d.until?d.until-Date.now():1));
+ OFV.open=true;OFV.rid=d.rid;OFV.at=Date.now();OFV.row=row||{};OFV.until=d.until||0;OFV.total=Math.max(1,(d.until?d.until-Date.now():1));
  el.innerHTML=ofvPaint(d);
  setTimeout(function(){try{var p=el.querySelector('.ofvP[data-src]');if(p){p.src=p.getAttribute('data-src');p.removeAttribute('data-src')}}catch(e){}},60);
  el.style.cssText='position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;height:100dvh;z-index:2147483000;display:flex;flex-direction:column;background:#FDF4EC;color:#1F2430;direction:rtl;overflow:hidden;overscroll-behavior:none;visibility:visible;opacity:1';
@@ -2868,6 +2870,7 @@ function diagRefresh(){
   bits.push((S.shift&&!S.shift.end_ts)?'شفت ✓':'شفت ✗');
   bits.push('مستقل؟ '+(MODE==='indep'?'نعم':'لأ'));
   bits.push('شاشة '+(OFV.open?'مفتوحة':'مقفولة'));
+  try{if(OFVLAST.err&&OFVLAST.err.v)bits.push('آخر خطأ: '+OFVLAST.err.v);}catch(e){}
   bits.push('قفل '+(OFVBUSY?'مشغول':'فاضي'));
   bits.push('جسر '+(window.TayarNative?'✓':'✗'));
   bits.push('ريال '+(RT.state||'?'));
