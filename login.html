@@ -276,7 +276,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:Tajawal,"Segoe UI
   },150);
  }
  function toCap(){withOb(function(){window.Onboard.open('cap',{tab:'cap'})})}
- function toRest(){try{setTab('rest')}catch(e){}withOb(function(){window.Onboard.open('rest',{step:'rest'})})}
+ function toRest(){try{var _t=document.querySelector('.tab[data-r="rest"]');if(_t)_t.click()}catch(e){}withOb(function(){window.Onboard.open('rest',{step:'rest'})})}
  var c=document.getElementById('jCap'),r=document.getElementById('jRest'),n1=document.getElementById('jNext1'),gr=document.getElementById('jGoRest'),sk=document.getElementById('jSkip');
  if(c)c.onclick=toCap;
  if(r)r.onclick=function(){show(1)};
