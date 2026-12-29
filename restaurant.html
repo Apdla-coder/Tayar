@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-29-n -->
+<!-- TYBU-2026-12-30-p -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -825,7 +825,7 @@ function staffGateShow(msg){
    '<button id="sgX" style="width:100%;margin-top:8px;border:0;background:transparent;color:var(--mu);font:inherit;font-size:12px;padding:8px">رجوع</button>'+
    '</div>';
   document.body.appendChild(d);
-  document.getElementById('sgX').onclick=function(){try{history.replaceState({},'',location.pathname)}catch(e){}location.reload()};
+  document.getElementById('sgX').onclick=function(){try{localStorage.removeItem('tayar_staff_s')}catch(e){};try{history.replaceState({},'',location.pathname)}catch(e){}location.reload()};
   document.getElementById('sgGo').onclick=staffGateGo;
   document.getElementById('sgCode').addEventListener('keydown',function(e){if(e.key==='Enter')staffGateGo()});
  }
@@ -857,7 +857,8 @@ async function staffGateGo(){
   }
   try{localStorage.setItem('tayar_staff_office',SG.office)}catch(e){}
   try{localStorage.removeItem('tayar_staff_k')}catch(e){}
-  location.replace(location.pathname+'?_='+Date.now());
+  try{localStorage.removeItem('tayar_staff_s')}catch(e){}
+  try{var _u=new URL(location.href);_u.searchParams.set('_',String(Date.now()));location.replace(_u.pathname+'?'+_u.searchParams.toString())}catch(_e){location.replace(location.pathname+'?_='+Date.now())}
  }catch(e){say('مش قادرين ندخّلك دلوقتي');b.disabled=false}
 }
 async function boot(){
@@ -865,6 +866,8 @@ async function boot(){
  var QK='';try{var qp=new URLSearchParams(location.search);if(qp.get('qr'))QK=qp.get('k')||''}catch(e){}
  if(QK){qrStart(QK);return}
  var SGK='';try{SGK=new URLSearchParams(location.search).get('s')||''}catch(e){}
+ if(SGK){try{localStorage.setItem('tayar_staff_s',SGK)}catch(e){}}
+ if(!SGK){try{SGK=localStorage.getItem('tayar_staff_s')||''}catch(e){}}
  if(SGK){SG.office=SGK;staffGateShow();return}
  var K=staffKey();
  var s=null;try{var r=await sb.auth.getSession();s=r&&r.data&&r.data.session}catch(e){}
@@ -1651,7 +1654,7 @@ if($('verBtn'))$('verBtn').onclick=async function(){
   try{if('serviceWorker' in navigator){var rs=await navigator.serviceWorker.getRegistrations();for(var i=0;i<rs.length;i++){try{await rs[i].update()}catch(e){}}}}catch(e){}
   if(srv&&srv===BUILD){b.disabled=false;b.textContent=old;toast('انت على آخر نسخة · '+BUILD,'ok',4000);return}
   try{var ks=await caches.keys();for(var j=0;j<ks.length;j++){try{await caches.delete(ks[j])}catch(e){}}}catch(e){}
-  location.replace(location.pathname+'?_='+Date.now());
+  try{var _u=new URL(location.href);_u.searchParams.set('_',String(Date.now()));location.replace(_u.pathname+'?'+_u.searchParams.toString())}catch(_e){location.replace(location.pathname+'?_='+Date.now())}
  }catch(e){b.disabled=false;b.textContent=old;toast('مش قادرين نحدّث دلوقتي','err')}
 };
 function openSettings(){
@@ -1717,7 +1720,7 @@ if($('perBtn'))$('perBtn').onclick=function(){flt=(flt==='today')?'week':((flt==
 
 (function(){
  var KEY='tayar_vreload_'+BUILD;
- function go(){try{location.replace(location.pathname+'?_='+Date.now())}catch(e){try{location.reload()}catch(x){}}}
+ function go(){try{var u=new URL(location.href);u.searchParams.set('_',String(Date.now()));location.replace(u.pathname+'?'+u.searchParams.toString())}catch(e){try{location.reload()}catch(x){}}}
  try{
   fetch('build.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r&&r.ok?r.text():''}).then(function(t){
    t=String(t||'').trim();
