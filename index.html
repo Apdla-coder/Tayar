@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-28-e -->
+<!-- TYBU-2026-12-30-v -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
@@ -1890,7 +1890,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-28-e';
+var BUILD='TYBU-2026-12-30-v';
 var BUILT='2026-12-24-t';
 var PBK='tayar_page_build';
 function buildCheck(){
@@ -2290,6 +2290,7 @@ if($('stOut'))$('stOut').onclick=function(){
     try{if(sb&&sb.removeAllChannels)sb.removeAllChannels()}catch(e){}
     try{if(window.TayarNative&&window.TayarNative.setSignedIn)window.TayarNative.setSignedIn(0)}catch(e){}
     try{await sb.auth.signOut({scope:'local'})}catch(e){}
+    try{Object.keys(localStorage).forEach(function(k){if(/^tayar_sess_/.test(k)||k==='tayar_staff_s'){try{localStorage.removeItem(k)}catch(e){}}})}catch(e){}
     try{if(window.TayarPush)window.TayarPush.reset()}catch(e){}
     location.replace('login.html')}).catch(function(){})}})};
 
@@ -2572,10 +2573,9 @@ async function routeByRole(){
  S.uid=s.data.session.user.id;
  setTimeout(function(){try{if(window.ofvFromPush){var w=ofvWantOrder();if(w)ofvFromPush(w)}}catch(e){}},80);
  var rt=null;
- if(!/[?&#]home(=1)?(&|$)/.test((location.search||'')+'&'+(location.hash||''))){
-  ROUTEPEND=true;
-  try{rt=routeByRole()}catch(e){}
- }
+ /* التحقق من الدور إجباري — home=1 مش بيتخطاه */
+ ROUTEPEND=true;
+ try{rt=routeByRole()}catch(e){}
  /* نوع الحساب بيتحدد الأول: مفيش أي كولات كابتن (أوردرات/شفت/متاح) قبل ما نعرف الدور */
  if(rt){
   try{var _bo=$('boot');if(_bo)_bo.classList.add('on')}catch(e){}
