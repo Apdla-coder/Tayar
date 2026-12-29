@@ -10,8 +10,8 @@
  var POSES = 'assets/poses/';
 
  var STEPS = {
-  cap: ['hero', 'who', 'mode', 'name', 'phone', 'city', 'pass', 'done'],
-  rest: ['hero', 'who', 'rest', 'sent']
+  cap: ['hero', 'who', 'mode', 'closed'],
+  rest: ['hero', 'who', 'closed']
  };
  var META = {
   hero: { pose: '01-wave' },
@@ -23,7 +23,8 @@
   pass: { pose: '07-crossed' },
   done: { pose: '08-celebrate' },
   rest: { pose: '09-present' },
-  sent: { pose: '10-thumb' }
+  sent: { pose: '10-thumb' },
+  closed: { pose: '07-crossed' }
  };
  var CITIES = ['بنها', 'القاهرة', 'الجيزة', 'شبرا الخيمة', 'طنطا', 'الزقازيق', 'المنصورة', 'شبين الكوم', 'الإسكندرية', 'العاشر من رمضان', 'قليوب', 'كفر شكر'];
  var CARRIERS = { '010': ['فودافون', '#e60000'], '011': ['اتصالات', '#3fae2a'], '012': ['أورنج', '#ff7900'], '015': ['وي', '#8a3ffc'] };
@@ -119,6 +120,8 @@
   '.ob-eye{position:absolute;left:0;bottom:10px;background:none;border:0;color:var(--ob-mu);font-size:12.5px;font-weight:800;padding:4px 6px}',
   '.ob-err{color:#ff8a80;font-size:13px;margin-top:10px;min-height:18px;line-height:1.6}',
   '.ob-link{display:block;width:100%;background:none;border:0;color:var(--ob-mu);font-size:13px;font-weight:700;padding:8px 0 0;text-decoration:underline;text-underline-offset:3px}',
+  '.ob-wabtn{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:16px;padding:15px;border-radius:15px;background:#25d366;color:#08321a;font-size:15px;font-weight:900;text-decoration:none}',
+  '.ob-wabtn:active{transform:scale(.99)}',
   '.ob-cardwrap{margin:14px 0 6px}',
   '.ob-cardacts{display:flex;gap:8px;margin-top:10px}',
   '.ob-cardacts button{flex:1;border:1px solid var(--ob-line);background:transparent;color:var(--ob-tx);border-radius:12px;padding:11px;font-size:13px;font-weight:800}',
@@ -279,6 +282,18 @@
    o.cta = 'ابعت الطلب'; o.tag = 'طلب حساب'; o.left = 'هنرد على واتساب في نفس اليوم';
    o.dis = !(words(S.restName).length && phoneNorm(S.restPhone) && words(S.restCity).length); o.act = 'rest';
 
+  } else if (st === 'closed') {
+   var isRest = S.role === 'rest';
+   o.body =
+    '<p class="ob-eyebrow">التسجيل</p>' +
+    '<div class="ob-h1">التسجيل <em>مقفول دلوقتي.</em></div>' +
+    '<p class="ob-sub">' + (isRest
+      ? 'حساب المطعم بيتفتح من إدارة طيّار. كلّمنا على واتساب ونظبط معاك المنطقة والأسعار والعمولة.'
+      : 'بنفتح حسابات الكباتن على دفعات. كلّمنا على واتساب ونسجّلك في الدفعة الجاية.') + '</p>' +
+    '<a class="ob-wabtn" href="' + esc(waHref(isRest)) + '" target="_blank" rel="noopener">كلّمنا على واتساب</a>' +
+    '<div class="ob-hint">بنرد على واتساب في نفس اليوم</div>';
+   o.cta = 'تمام'; o.tag = 'التسجيل مقفول'; o.left = 'كلّمنا على واتساب لو حابب تفتح حساب'; o.act = 'close';
+
   } else if (st === 'sent') {
    var ph = phoneNorm(S.restPhone) || S.restPhone;
    o.body =
@@ -308,20 +323,21 @@
  function lastStep() {
   var f = flow(), i = f.indexOf('done');
   if (i < 0) i = f.indexOf('sent');
+  if (i < 0) i = f.indexOf('closed');
   return i < 0 ? f.length : i;
  }
  function stepNo() {
   var i = flow().indexOf(S.step);
   return i < 0 ? '' : pad(i + 1);
  }
- function final() { return S.step === 'done' || S.step === 'sent'; }
+ function final() { return S.step === 'done' || S.step === 'sent' || S.step === 'closed'; }
  function count() {
   var t = pad(lastStep());
   if (final()) return t + ' / ' + t;
   var s = stepNo();
   return s ? s + ' / ' + t : '';
  }
- function bigNum() { return final() ? '✓' : stepNo(); }
+ function bigNum() { return S.step === 'closed' ? pad(lastStep()) : (final() ? '✓' : stepNo()); }
  function prog() {
   if (final()) return 100;
   var i = flow().indexOf(S.step), t = lastStep();
@@ -331,8 +347,8 @@
 
  function shell(u) {
   var m = META[S.step] || META.hero;
-  var small = (S.step === 'done' || S.step === 'rest' || S.step === 'sent');
-  var canSkip = !(S.step === 'pass' || S.step === 'rest' || S.step === 'done' || S.step === 'sent');
+  var small = (S.step === 'done' || S.step === 'rest' || S.step === 'sent' || S.step === 'closed');
+  var canSkip = !(S.step === 'pass' || S.step === 'rest' || S.step === 'done' || S.step === 'sent' || S.step === 'closed');
   return '<div class="ob-top">' +
    '<span class="ob-brand"><img src="logo-orange.png" alt=""> طيّار بنها</span>' +
    '<span class="ob-cnt">' + count() + '</span>' +
@@ -495,7 +511,14 @@
   }
  }
 
- function waOpen() {
+ function waHref(isRest) {
+  var t = (isRest ? 'عايز أفتح حساب مطعم على طيّار بنها.' : 'عايز أفتح حساب كابتن على طيّار بنها.')
+   + (S.restName ? '\nاسم المطعم: ' + words(S.restName).join(' ') : '')
+   + (S.restPhone ? '\nالموبايل: ' + S.restPhone : '')
+   + (S.restCity ? '\nالمنطقة: ' + words(S.restCity).join(' ') : '');
+  return 'https://wa.me/' + WA + '?text=' + encodeURIComponent(t);
+}
+function waOpen() {
   var t = 'عايز أفتح حساب مطعم على طيّار بنها.'
    + (S.restName ? '\nاسم المطعم: ' + words(S.restName).join(' ') : '')
    + (S.restPhone ? '\nالموبايل: ' + S.restPhone : '')
@@ -523,7 +546,7 @@
   if (a === 'wa') { waOpen(); return; }
   if (a === 'save') { try { window.CapCard.save(cardData()); } catch (e) {} return; }
   if (a === 'share') { try { window.CapCard.share(cardData()); } catch (e) {} return; }
-  if (a === 'close') { close(); try { location.replace('login.html?tab=rest'); } catch (e) {} return; }
+  if (a === 'close') { close(); return; }
  }
  function onInput(e) {
   var id = e.target.id;
@@ -551,7 +574,7 @@
   S.leaving = true;
   var t = document.createElement('div');
   t.className = 'ob-toast'; t.id = 'obSkipMsg';
-  t.textContent = 'تقدر تكمّل التسجيل في أي وقت من زرار «معنديش حساب»';
+  t.textContent = 'التسجيل مقفول دلوقتي — كلّمنا على واتساب لو حابب تفتح حساب';
   el.appendChild(t);
   requestAnimationFrame(function () { t.classList.add('on'); });
   setTimeout(function () { S.leaving = false; close(); }, 2000);
