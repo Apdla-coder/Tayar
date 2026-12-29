@@ -1,267 +1,266 @@
 <!DOCTYPE html>
-<!-- TYBU-2026-12-25-v -->
+<!-- TYBU-2026-12-30-ui -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="tayar-build" content="2026-12-25-v">
+<meta name="tayar-build" content="2026-12-30-ui">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>طيّار بنها · كباتن ومطاعم بنها</title>
-<meta name="description" content="طيّار بنها: تطبيق كباتن ومطاعم بنها — سجّل أوردراتك وشيفتك وأرباحك، وكارنيه كابتن بكود وQR.">
-<meta name="theme-color" content="#ff6b1a">
-<meta property="og:title" content="طيّار بنها · كباتن ومطاعم بنها">
+<title>طيّار بنها · تطبيق كابتن التوصيل</title>
+<meta name="description" content="طيّار بنها: تطبيق كباتن التوصيل في بنها وضواحيها — سجّل أوردراتك وشيفتك وأرباحك، وكارنيه كابتن بكود وQR.">
+<meta name="theme-color" content="#120e0b">
+<meta property="og:title" content="طيّار بنها · تطبيق كابتن التوصيل">
 <meta property="og:description" content="كل أوردراتك وشيفتك وأرباحك تحت إيدك.">
-<meta property="og:image" content="https://tayarbanha.pages.dev/icon-512.png">
+<meta property="og:image" content="https://tayarbanha.pages.dev/assets/about/hero.webp">
+<link rel="canonical" href="https://tayarbanha.pages.dev/about">
 <link rel="icon" href="logo-orange.png">
+<link rel="preload" as="image" href="assets/about/hero.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&family=Cairo:wght@400;600;800&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@700;800&family=Cairo:wght@400;600;800&display=swap">
 <style>
 :root{--o:#ff6b1a;--o2:#ffb380;--bg:#120e0b;--card:#1d1612;--tx:#fff4e6}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth;overflow-x:hidden;max-width:100%}
 html,body{width:100%;max-width:100%;overflow-x:hidden;overflow-x:clip}
-main,section,header,footer{max-width:100%}
-img,svg{max-width:100%}
-body{margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.75;overflow-x:hidden}
+img{max-width:100%;height:auto;display:block}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.75;overflow-x:hidden;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
-.w{max-width:780px;margin:0 auto;padding:0 18px;position:relative}
-.d{font-family:"Baloo Bhaijaan 2",Cairo,sans-serif}
-/* hero */
-.hero{position:relative;min-height:100svh;display:flex;align-items:center;overflow:hidden;padding:36px 0 60px}
-.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;will-change:transform}
-.b1{width:320px;height:320px;background:#ff6b1a;top:-90px;right:-80px}
-.b2{width:260px;height:260px;background:#ff3d00;bottom:-60px;left:-80px;opacity:.35}
-.b3{width:200px;height:200px;background:#ffb380;top:45%;left:35%;opacity:.15}
-.grid{position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:38px 38px;mask-image:radial-gradient(circle at 50% 40%,#000,transparent 70%);-webkit-mask-image:radial-gradient(circle at 50% 40%,#000,transparent 70%)}
-.lg{width:96px;height:96px;border-radius:24px;box-shadow:0 14px 40px #ff6b1a66;display:block;position:relative;z-index:1}
-.flyw{position:relative;display:inline-block;margin-bottom:14px;will-change:transform}
-.sk{position:absolute;right:calc(100% - 10px);height:5px;border-radius:5px;background:linear-gradient(270deg,#ff8a3d,#ff6b1a00);transform-origin:right center;opacity:.6}
-.sk1{top:22px;width:70px}.sk2{top:46px;width:96px}.sk3{top:70px;width:58px}
-.hrow>div:first-child{text-align:center}
-.lead{margin-inline:auto}
-.btns{justify-content:center}
-.tag{display:inline-block;background:#ff6b1a22;border:1px solid #ff6b1a66;color:var(--o2);border-radius:99px;padding:4px 14px;font-size:13px;font-weight:600}
-h1{font-size:clamp(46px,14vw,92px);line-height:1.05;margin:14px 0 8px;font-weight:800}
+.w{max-width:820px;margin:0 auto;padding:0 20px;position:relative}
+.d{font-family:"Baloo Bhaijaan 2",Cairo,sans-serif;font-weight:800}
+h1,h2,h3{margin:0}
+h1{font-size:clamp(46px,15vw,96px);line-height:1.02;font-weight:800;letter-spacing:-1px}
 h1 b{color:var(--o);display:inline-block}
-.lead{font-size:clamp(18px,4.6vw,24px);margin:0 0 24px;max-width:520px;opacity:.95}
-.lead em{font-style:normal;color:var(--o2);font-weight:800}
-.btns{display:flex;gap:10px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:15px 24px;border-radius:16px;font-weight:800;font-size:17px;transition:transform .15s}
-.btn:active{transform:scale(.96)}
-.p{background:linear-gradient(135deg,#ff8a3d,#ff6b1a);color:#fff;box-shadow:0 10px 30px #ff6b1a55}
-.s{border:2px solid #ff6b1a99;color:var(--o2);background:#ff6b1a10}
-.note{margin-top:16px;font-size:13px;opacity:.8}
-.hrow{display:grid;grid-template-columns:1fr;gap:30px;align-items:center}
-@media(min-width:720px){.hrow{grid-template-columns:1.1fr .9fr}}
-/* phone */
-.ph{width:240px;margin:0 auto;border-radius:34px;border:6px solid #2b211a;background:#171210;padding:12px;box-shadow:0 30px 70px #000a,0 0 0 1px #ff6b1a33;position:relative}
-.ph:before{content:"";display:block;width:70px;height:6px;border-radius:9px;background:#2b211a;margin:0 auto 10px}
-.ph h4{margin:0 0 8px;font-size:15px}
-.ph small{color:var(--o2);font-size:11px}
-.oc{background:#241b16;border-radius:14px;padding:9px 11px;margin-bottom:8px;font-size:12px;display:flex;justify-content:space-between;align-items:center}
-.oc b{color:var(--o2)}
-.oc i{font-style:normal;background:var(--o);color:#fff;border-radius:8px;padding:1px 8px;font-size:11px}
-.ex{text-align:center;font-size:10px;opacity:.5;margin-top:6px}
-/* marquee */
-.mq{direction:ltr;overflow:hidden;background:var(--o);color:#1a0d05;font-weight:800;padding:10px 0;transform:rotate(-1.2deg);margin:-12px 0 10px;white-space:nowrap}
-.mq div{display:inline-block;will-change:transform}
-.mq span{margin:0 18px;font-size:18px}
-/* sections */
-section{padding:46px 0}
-h2{font-size:clamp(28px,8vw,40px);margin:0 0 6px;line-height:1.2}
+h2{font-size:clamp(27px,8.2vw,44px);line-height:1.18}
 h2 b{color:var(--o)}
-.sec-sub{opacity:.8;margin:0 0 22px}
-.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
-.c{background:var(--card);border:1px solid #ffffff10;border-radius:20px;padding:18px;position:relative;overflow:hidden}
-.c:before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--o),transparent)}
-.c .e{font-size:30px;line-height:1}
-.c h3{margin:8px 0 2px;font-size:19px}
-.c p{margin:0;font-size:14.5px;opacity:.85}
-.st{display:grid;gap:14px}
+.lead{font-size:clamp(17px,4.6vw,23px);margin:14px 0 22px;max-width:520px;opacity:.95}
+.lead em{font-style:normal;color:var(--o2);font-weight:800}
+.tag{display:inline-block;background:#ff6b1a22;border:1px solid #ff6b1a66;color:var(--o2);border-radius:99px;padding:5px 15px;font-size:13px;font-weight:700;margin-bottom:6px}
+.k{display:inline-block;color:var(--o);font-weight:800;font-size:13px;letter-spacing:.4px;margin-bottom:6px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:15px 22px;border-radius:16px;font-weight:800;font-size:16px;transition:transform .15s;border:0}
+.btn:active{transform:scale(.97)}
+.p{background:linear-gradient(135deg,#ff8a3d,#ff6b1a);color:#fff;box-shadow:0 10px 28px #ff6b1a55}
+.s{border:2px solid #ff6b1a99;color:var(--o2);background:#ff6b1a12}
+.note{margin:14px 0 0;font-size:13px;opacity:.72}
+/* ---- hero ---- */
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;padding:0 0 44px;overflow:hidden}
+.hphoto{position:relative;height:56svh;min-height:290px;flex:none}
+.hphoto img{width:100%;height:100%;object-fit:cover;object-position:52% 38%}
+.hphoto .fade{position:absolute;inset:0;background:linear-gradient(180deg,#120e0b33 0%,#120e0b00 38%,#120e0b 100%)}
+.hbody{margin-top:-54px;position:relative;z-index:2}
+.flyw{position:relative;display:inline-block;margin-bottom:10px}
+.lg{width:74px;height:74px;border-radius:18px;box-shadow:0 14px 40px #ff6b1a66;position:relative;z-index:1}
+.sk{position:absolute;right:calc(100% - 8px);height:4px;border-radius:4px;background:linear-gradient(270deg,#ff8a3d,#ff6b1a00);transform-origin:right center;opacity:.6}
+.s1{top:16px;width:54px}.s2{top:34px;width:74px}.s3{top:52px;width:44px}
+/* ---- marquee ---- */
+.mq{direction:ltr;overflow:hidden;background:var(--o);color:#1a0d05;font-weight:800;padding:9px 0;transform:rotate(-1.2deg);margin:-10px 0 0;white-space:nowrap;position:relative;z-index:2}
+.mq div{display:inline-block;will-change:transform}
+.mq span{margin:0 16px;font-size:17px}
+/* ---- photo blocks ---- */
+.blk{position:relative;min-height:84svh;display:flex;align-items:flex-end;padding:0 0 42px;overflow:hidden;isolation:isolate;margin-top:-1px}
+.blk .bg{position:absolute;inset:-8% 0;width:100%;height:116%;object-fit:cover;z-index:-2}
+.blk .scrim{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#120e0b30 0%,#120e0baa 46%,#120e0b 92%)}
+.blk p{margin:12px 0 0;font-size:16px;opacity:.92;max-width:540px}
+.pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pl span{background:#ff6b1a1f;border:1px solid #ff6b1a44;color:var(--o2);border-radius:99px;padding:5px 13px;font-size:13px;font-weight:700}
+/* ---- sections ---- */
+section{padding:54px 0}
+.sec-sub{opacity:.82;margin:10px 0 24px;max-width:520px}
+/* features */
+.feat{display:grid;gap:12px}
+.f{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start;background:linear-gradient(180deg,#1d1612,#171210);border:1px solid #ffffff10;border-radius:20px;padding:18px 18px 16px}
+.f b{font-family:"Baloo Bhaijaan 2",Cairo,sans-serif;font-size:32px;line-height:.9;color:var(--o);opacity:.95}
+.f h3{font-size:18px;margin:0 0 3px}
+.f p{margin:0;font-size:14.5px;opacity:.82}
+/* rows */
+.st{display:grid;gap:12px}
 .sp{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:20px;padding:16px;border:1px solid #ffffff10}
-.sp .n{flex:none;width:46px;height:46px;border-radius:14px;background:var(--o);display:grid;place-items:center;font-size:22px;font-weight:800;color:#fff}
-.sp p{margin:0;font-weight:600}
-.sp small{display:block;font-weight:400;opacity:.7}
-.cta{text-align:center;background:linear-gradient(135deg,#2a170c,#1d1612);border:1px solid #ff6b1a44;border-radius:28px;padding:34px 18px;margin:20px 0 40px}
-.cta .btns{justify-content:center}
-footer{text-align:center;font-size:12px;opacity:.55;padding:0 0 90px}
-footer .ver{display:block;margin-top:7px;font-size:11px;opacity:.85;letter-spacing:.2px}
+.sp .n{flex:none;width:44px;height:44px;border-radius:14px;background:var(--o);display:grid;place-items:center;font-size:21px;font-weight:800;color:#fff}
+.sp p{margin:0;font-weight:700;font-size:16px}
+.sp small{display:block;font-weight:400;opacity:.72;font-size:13.5px;margin-top:2px}
+/* mascot rows */
+.band{background:radial-gradient(120% 90% at 85% 0%,#ff6b1a2e,#120e0b 62%);border-top:1px solid #ff6b1a22;border-bottom:1px solid #ff6b1a22}
+.mrow{display:grid;gap:6px;align-items:center}
+.mrow img{width:min(205px,54%);margin:0 auto;filter:drop-shadow(0 22px 44px #0009)}
+.mrow p{opacity:.92;margin:12px 0 0;max-width:560px}
+@media(min-width:700px){.feat{grid-template-columns:1fr 1fr}}
+@media(min-width:760px){.mrow{grid-template-columns:300px 1fr;gap:34px}.mrow img{width:100%;margin:0}.mrow.flip{grid-template-columns:1fr 300px}.mrow.flip img{grid-column:2;grid-row:1}.mrow.flip>div{grid-column:1;grid-row:1}}
+/* cta */
+.cta{position:relative;min-height:88svh;display:flex;align-items:flex-end;overflow:hidden;isolation:isolate;padding:0 0 44px}
+.cta .bg{position:absolute;inset:-8% 0;width:100%;height:116%;object-fit:cover;object-position:50% 28%;z-index:-2}
+.cta .scrim{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#120e0b1a 0%,#120e0b66 34%,#120e0be6 68%,#120e0b 94%)}
+.cta .btns{margin-top:22px}
+.cta p{opacity:.85;margin:10px 0 0;max-width:420px}
+footer{text-align:center;font-size:12px;opacity:.55;padding:34px 0 96px}
+footer .ver{display:block;margin-top:8px;font-size:11px;opacity:.9;letter-spacing:.2px}
 footer .ver b{font-weight:800;opacity:1;direction:ltr;unicode-bidi:isolate;display:inline-block}
-.bar{position:fixed;inset:auto 0 0 0;z-index:9;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#120e0bee;backdrop-filter:blur(10px);display:flex;gap:8px;transform:translateY(120%);transition:transform .35s}
+/* bottom bar */
+.bar{position:fixed;inset:auto 0 0 0;z-index:9;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#120e0bee;backdrop-filter:blur(10px);display:flex;gap:8px;transform:translateY(130%);transition:transform .35s}
 .bar.on{transform:none}
-.bar{width:100%;max-width:100%;left:0;right:0;flex-direction:row;flex-wrap:nowrap;justify-content:center;overflow:hidden}
-.bar a{flex:1 1 0;min-width:0;width:auto;text-align:center;justify-content:center;padding:12px 6px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(min-width:720px){.bar{display:none}}
+.bar a{flex:1 1 0;min-width:0;padding:13px 6px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:760px){.bar{display:none}}
+/* motion base */
 .rv{opacity:1}
 .js .rv{opacity:0}
 @media(prefers-reduced-motion:reduce){.js .rv{opacity:1}.mq div{animation:none!important}}
-.sy{margin:8px 0 44px}
-.sy figure{margin:0;position:relative;border-radius:26px;overflow:hidden;border:1px solid #ff6b1a33;box-shadow:0 24px 60px #000a,0 0 0 1px #ffffff08;background:var(--card)}
-.sy img{display:block;width:100%;height:auto}
-.sy figure:after{content:"";position:absolute;inset:auto 0 0 0;height:38%;background:linear-gradient(0deg,#120e0bcc,transparent);pointer-events:none}
-.sy .k{display:inline-block;color:var(--o);font-weight:800;font-size:13px;margin:18px 0 0;letter-spacing:.2px}
-.sy h2{margin:2px 0 8px}
-.sy p{margin:0 0 12px;opacity:.9;max-width:560px}
-.sy .pl{display:flex;flex-wrap:wrap;gap:8px}
-.sy .pl span{background:#ff6b1a1c;border:1px solid #ff6b1a40;color:var(--o2);border-radius:99px;padding:5px 13px;font-size:13px;font-weight:700}
-.sy.pt img{max-height:62vh;object-fit:cover;object-position:50% 22%}
-.sy .big{position:absolute;z-index:1;inset-inline:0;bottom:14px;text-align:center;line-height:1.1}
-.sy .big b{display:block;font-size:54px;color:var(--o);font-weight:800;text-shadow:0 4px 20px #000a}
-.sy .big span{font-weight:800;font-size:15px}
-@media(min-width:720px){.sy{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center}.sy.pt img{max-height:none}}
-@media(max-width:600px){.btns{display:flex;flex-wrap:wrap;gap:8px;width:100%;max-width:100%;justify-content:center}
-.btns .btn{flex:1 1 calc(50% - 4px);min-width:0;max-width:100%;justify-content:center;text-align:center;white-space:nowrap;padding:14px 6px;font-size:15px;gap:6px}
-.cta .btns .btn:nth-child(3){flex-basis:100%}
-.hero .w{padding-inline:14px}}
+@media(max-width:359px){.btns .btn{font-size:13.5px;padding:14px 6px;gap:4px}h1{font-size:44px}}
+@media(max-width:600px){.btns{width:100%}.btns .btn{flex:1 1 calc(50% - 5px);min-width:0}.hero .btns .btn{flex-basis:100%}.cta .btns .btn:nth-child(1){flex-basis:100%}.cta .btns .btn:nth-child(3){flex-basis:100%}}
 </style>
 </head>
 <body>
+
 <header class="hero">
-<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="grid"></div>
-<div class="w">
-<div class="hrow">
-<div>
-<div class="flyw" id="fly"><img class="lg" src="logo-orange.png" alt="طيّار بنها"><i class="sk sk1"></i><i class="sk sk2"></i><i class="sk sk3"></i></div>
+<div class="hphoto"><img src="assets/about/hero.webp" alt="كابتن طيّار واقف على موتوسيكله وباصّ على التطبيق" width="960" height="536" fetchpriority="high" decoding="async"><div class="fade"></div></div>
+<div class="w hbody">
+<div class="flyw" id="fly"><img class="lg" src="logo-orange.png" alt="طيّار بنها"><i class="sk s1"></i><i class="sk s2"></i><i class="sk s3"></i></div>
 <span class="tag">🛵 كباتن ومطاعم بنها</span>
 <h1 id="ttl">طيّار <b>بنها</b></h1>
 <p class="lead">كل أوردراتك. شيفتك. أرباحك.<br><em>تحت إيدك</em> من غير ورقة ولا قلم.</p>
 <div class="btns">
 <a class="btn p" href="https://github.com/Apdla-coder/Tayar/releases/latest/download/app-debug.apk">📲 نزّل التطبيق (أندرويد)</a>
-<a class="btn s" href="https://tayarbanha.pages.dev/">🌐 جرّبه من المتصفح</a>
+<a class="btn s" href="https://wa.me/201220200747?text=%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D9%85%D9%84%20%D8%AD%D8%B3%D8%A7%D8%A8%20%D8%B9%D9%84%D9%89%20%D8%B7%D9%8A%D9%91%D8%A7%D8%B1">💬 كلّمنا على واتساب</a>
 </div>
-<p class="note">التطبيق شغّال في بنها. لو لقيت حاجة محتاجة تتظبط، قولّنا.</p>
-<p class="note" id="apkv" hidden>آخر نسخة أندرويد: <b style="direction:ltr;unicode-bidi:isolate;display:inline-block"></b></p>
-</div>
-<div>
-<div class="ph" id="phone">
-<h4>طيّار بنها</h4><small>شكل توضيحي</small>
-<div class="oc"><span>أوردر #1 · الفلل</span><b>الشحن 25</b><i>جديد</i></div>
-<div class="oc"><span>أوردر #2 · كوبري</span><b>الشحن 30</b><i>جديد</i></div>
-<div class="oc"><span>أوردر #3 · وسط البلد</span><b>الشحن 20</b><i>تم</i></div>
-<p class="ex">الأرقام للتوضيح فقط</p>
-</div>
-</div>
-</div>
+<p class="note">التطبيق شغّال في بنها وضواحيها.</p>
 </div>
 </header>
 
 <div class="mq" aria-hidden="true"><div id="mq"><span>سجّل أوردراتك</span><span>★</span><span>تابع شيفتك</span><span>★</span><span>أرباحك واضحة</span><span>★</span><span>كارنيه باسمك</span><span>★</span><span>سجّل أوردراتك</span><span>★</span><span>تابع شيفتك</span><span>★</span><span>أرباحك واضحة</span><span>★</span><span>كارنيه باسمك</span><span>★</span><span>سجّل أوردراتك</span><span>★</span><span>تابع شيفتك</span><span>★</span><span>أرباحك واضحة</span><span>★</span><span>كارنيه باسمك</span><span>★</span></div></div>
 
-<main class="w">
-
-<section class="sy pt">
-<div class="rv"><span class="k">المشكلة</span>
+<section class="blk">
+<img class="bg" src="assets/about/cash.webp" alt="كابتن بيعد فلوسه في آخر اليوم" width="640" height="954" loading="lazy" decoding="async">
+<div class="scrim"></div>
+<div class="w">
+<span class="k">المشكلة</span>
 <h2 class="d">إنت شغال… <b>بس صافيك كام؟</b></h2>
 <p>الأوردرات في ورقة، والعمولة بتتحسب في الدماغ، وآخر اليوم مش عارف مكسبك الحقيقي.</p>
-<div class="pl"><span>ورقة وذاكرة</span><span>عمولة في الدماغ</span><span>الصافي مش واضح</span></div></div>
-</section>
-
-<section>
-<h2 class="d rv">التطبيق بيعملك <b>إيه؟</b></h2>
-<p class="sec-sub rv">حاجات بسيطة، بس بتفرق في آخر اليوم.</p>
-<div class="g">
-<div class="c rv"><div class="e">📝</div><h3>سجّل أوردراتك</h3><p>رقم العميل والعنوان وسعر الطلب والشحن.</p></div>
-<div class="c rv"><div class="e">⏱️</div><h3>تابع شيفتك</h3><p>افتح الشفت وقفّله، وشوف شغلك النهارده والأسبوع كله.</p></div>
-<div class="c rv"><div class="e">💰</div><h3>أرباحك واضحة</h3><p>الشحن ناقص العمولة. الصافي قدامك على طول، من غير حسابات على الورق.</p></div>
-<div class="c rv"><div class="e">🔒</div><h3>مكسبك مستخبي</h3><p>الأرقام بتظهر نجوم، وبتتفتح بكلمة سرك بس — محدش جنبك يشوفها.</p></div>
-<div class="c rv"><div class="e">📊</div><h3>إحصائيات</h3><p>رسم بعدد أوردراتك في الأسبوع وأحسن يوم عندك.</p></div>
-<div class="c rv"><div class="e">📁</div><h3>صدّر أوردراتك</h3><p>ملف تحمّله وتشاركه وقت ما تحتاج.</p></div>
-<div class="c rv"><div class="e">🪪</div><h3>كارنيه باسمك</h3><p>كود ثابت وQR بيفتح صفحتك العامة — تثبت إنك كابتن طيّار.</p></div>
-<div class="c rv"><div class="e">🌙</div><h3>نهاري وليلي</h3><p>غيّر الشكل على مزاجك.</p></div>
+<div class="pl"><span>ورقة وذاكرة</span><span>عمولة في الدماغ</span><span>الصافي مش واضح</span></div>
 </div>
 </section>
 
 <section>
+<div class="w">
+<span class="k rv">التطبيق</span>
+<h2 class="d rv">بيعملك <b>إيه؟</b></h2>
+<p class="sec-sub rv">حاجات بسيطة، بس بتفرق في آخر اليوم.</p>
+<div class="feat">
+<div class="f rv"><b>01</b><div><h3>سجّل أوردراتك</h3><p>رقم العميل والعنوان والشحن — الأوردر يتسجل في ثانية.</p></div></div>
+<div class="f rv"><b>02</b><div><h3>تابع شيفتك</h3><p>افتح الشفت وقفّله، وشوف شغلك النهارده والأسبوع كله.</p></div></div>
+<div class="f rv"><b>03</b><div><h3>أرباحك واضحة</h3><p>الشحن ناقص العمولة، والصافي قدامك على طول. والأرقام مستخبية ورا نجوم لحد ما تفتحها بكلمة سرك.</p></div></div>
+<div class="f rv"><b>04</b><div><h3>صدّر أوردراتك</h3><p>ملف تحمّله وتشاركه وقت ما تحتاج.</p></div></div>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div class="w mrow rv">
+<img src="assets/poses/09-present.png" alt="شخصية طيّار بتقدّم الكارنيه" width="420" height="541" loading="lazy" decoding="async">
+<div>
+<span class="k">الكارنيه</span>
+<h2 class="d">لكل كابتن <b>كارنيه</b> وكود</h2>
+<p>كود ثابت زي <b>TYR-CAP-XXXXXXXX</b>، والتطبيق بيرسم عليه QR. أي حد يصوّره بيفتح صفحتك: اسمك ومدينتك، وكابتن مع طيّار من إمتى، وعدد الأوردرات اللي سلّمتها، وتقييمك.</p>
+<p>الكارنيه جوه التطبيق في <b>الإعدادات ← كارنيه الكابتن</b>، وتقدر تحفظه صورة أو تطبعه.</p>
+<div class="pl"><span>كود ثابت</span><span>QR في التطبيق</span><span>صفحة عامة</span><span>تقييم</span></div>
+</div>
+</div>
+</section>
+
+<section>
+<div class="w">
 <h2 class="d rv">وضعين <b>للشغل</b></h2>
-<p class="sec-sub rv">اختار وضعك أول ما تعمل الحساب، وتقدر تغيّره بعدين من الإعدادات.</p>
+<p class="sec-sub rv">وضعك بيتحدد أول ما نعملك الحساب، وتقدر تغيّره بعدين من الإعدادات.</p>
 <div class="st">
 <div class="sp rv"><div class="n">01</div><p>كابتن طيّار<small>بتستلم أوردرات مطاعم طيّار، والعمولة بتتصفى مع طيّار. الأوردرات بتوصلك من الإدارة.</small></p></div>
 <div class="sp rv"><div class="n">02</div><p>مستقل<small>بتضيف أوردراتك بنفسك ومفيش عمولة على حد. مناسب لو بتشتغل مع مطعم أو عملاء بتوعك.</small></p></div>
 </div>
+</div>
 </section>
 
-<section class="sy">
-<div class="rv"><span class="k">الكارنيه</span>
-<h2 class="d">لكل كابتن <b>كارنيه</b> وكود</h2>
-<p>كل كابتن طيّار ليه كود ثابت زي <b>TYR-CAP-XXXXXXXX</b>، والتطبيق بيرسم عليه QR. أي حد يصوّر الـQR بيفتح صفحة الكابتن: اسمه ومدينته، كابتن مع طيّار من إمتى، عدد الأوردرات اللي سلّمها، وتقييمه — ويقدر يقيّمه من نفس الصفحة.</p>
-<p>الكارنيه موجود جوه التطبيق في تاب «كابتن»، وتقدر تحفظه صورة أو تطبعه.</p>
-<div class="pl"><span>كود ثابت</span><span>QR بيتولد في التطبيق</span><span>صفحة عامة</span><span>تقييم</span></div>
-<p style="margin-top:14px;font-size:13.5px;opacity:.75">صفحة الكابتن بتتفتح على <b>tayarbanha.pages.dev/c/</b> وبعدها كود الكابتن.</p></div>
-</section>
-
-<section>
-<h2 class="d rv">وللمطاعم <b>كمان</b></h2>
-<p class="sec-sub rv">حساب المطعم بيتفتح من إدارة طيّار، مش تسجيل ذاتي — عشان نضبط المنطقة والأسعار معاك الأول.</p>
-<div class="st">
-<div class="sp rv"><div class="n">1</div><p>المطعم يطلب كابتن<small>من صفحته، طلب واحد بضغطة.</small></p></div>
-<div class="sp rv"><div class="n">2</div><p>الطلب يوصلك<small>تشوفه في التطبيق، وتقبل أو ترفض.</small></p></div>
-<div class="sp rv"><div class="n">3</div><p>تستلم وتسلّم<small>تستلم من المطعم، وتوصّل للعميل، وتقفل الأوردر.</small></p></div>
+<section class="band">
+<div class="w mrow flip rv">
+<img src="assets/poses/04-clipboard.png" alt="شخصية طيّار ماسكة كليب بورد" width="420" height="864" loading="lazy" decoding="async">
+<div>
+<span class="k">للمطاعم</span>
+<h2 class="d">وللمطاعم <b>كمان</b></h2>
+<p>حساب المطعم بيتفتح من إدارة طيّار، مش تسجيل ذاتي — والتطبيق <b>مجاني على المطعم</b>: مفيش رسوم ولا نسبة. وإنت اللي بتحدد سعر التوصيل لكل منطقة.</p>
+<div class="st" style="margin-top:16px">
+<div class="sp"><div class="n">1</div><p>المطعم يطلب كابتن<small>من صفحته، طلب واحد بضغطة.</small></p></div>
+<div class="sp"><div class="n">2</div><p>الطلب يوصلك<small>تشوفه في التطبيق، وتقبل أو ترفض.</small></p></div>
+<div class="sp"><div class="n">3</div><p>تستلم وتسلّم<small>من المطعم للعميل، وتقفل الأوردر.</small></p></div>
+</div>
+</div>
 </div>
 </section>
 
 <section>
-<h2 class="d rv">ابدأ في <b>3 خطوات</b></h2>
-<p class="sec-sub rv">دقيقة وتبقى جاهز.</p>
+<div class="w mrow rv">
+<img src="assets/poses/01-wave.png" alt="شخصية طيّار بتسلّم" width="420" height="698" loading="lazy" decoding="async">
+<div>
+<span class="k">البداية</span>
+<h2 class="d">تبدأ <b>إزاي؟</b></h2>
+<p class="sec-sub" style="margin-bottom:14px">خطوتين وتبقى جاهز.</p>
 <div class="st">
-<div class="sp rv"><div class="n">1</div><p>نزّل التطبيق<small>من زرار «نزّل التطبيق» فوق، أو جرّبه من المتصفح.</small></p></div>
-<div class="sp rv"><div class="n">2</div><p>اعمل حساب كابتن<small>اسمك الثلاثي، رقمك، مدينتك، وكلمة سر. وكارنيهك يطلع لك في نفس اللحظة.</small></p></div>
-<div class="sp rv"><div class="n">3</div><p>ابدأ الشفت<small>وسجّل أول أوردر، وشوف صافي مكسبك.</small></p></div>
+<div class="sp"><div class="n">1</div><p>نزّل التطبيق<small>من زرار «نزّل التطبيق» فوق.</small></p></div>
+<div class="sp"><div class="n">2</div><p>اطلب حسابك<small>كلّمنا على واتساب، ونعملك حساب كابتن على طول — وكارنيهك يطلع لك في نفس اليوم.</small></p></div>
+</div>
+</div>
 </div>
 </section>
 
-<section class="sy">
-<div class="rv"><span class="k">كباتن بنها</span>
-<h2 class="d">بيستخدموه <b>فعلاً</b></h2>
-<p>كباتن حقيقيين في بنها بيسجّلوا شغلهم بيه كل يوم، ولقوه مفيد.</p>
-<p style="opacity:.8">طيّار بنها شركة توصيل في بنها وضواحيها، والتطبيق ده بتاعها.</p></div>
-</section>
-
-<div class="cta rv">
-<h2 class="d">جرّب <b>وقولّنا رأيك</b></h2>
-<p class="sec-sub">إيه عاجبك وإيه ناقص؟ ده اللي بيطوّر التطبيق.</p>
+<section class="cta">
+<img class="bg" src="assets/about/group.webp" alt="كباتن طيّار بنها" width="960" height="536" loading="lazy" decoding="async">
+<div class="scrim"></div>
+<div class="w">
+<h2 class="d">عايز تبقى <b>كابتن طيّار؟</b></h2>
+<p>ابعتلنا على واتساب، ونعملك حسابك على طول — وإيه ناقص في التطبيق قولّنا عليه.</p>
 <div class="btns">
-<a class="btn p" href="https://github.com/Apdla-coder/Tayar/releases/latest/download/app-debug.apk">📲 نزّل التطبيق</a>
-<a class="btn s" href="https://tayarbanha.pages.dev/">🌐 جرّبه من المتصفح</a>
+<a class="btn p" href="https://wa.me/201220200747?text=%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D9%85%D9%84%20%D8%AD%D8%B3%D8%A7%D8%A8%20%D8%B9%D9%84%D9%89%20%D8%B7%D9%8A%D9%91%D8%A7%D8%B1">💬 كلّمنا على واتساب</a>
+<a class="btn s" href="https://github.com/Apdla-coder/Tayar/releases/latest/download/app-debug.apk">📲 نزّل التطبيق</a>
 <a class="btn s" href="https://chat.whatsapp.com/INaKBAsopFe7kl2k52NWSK">💬 جروب الكباتن</a>
 </div>
+<p class="note" id="apkv" hidden>آخر نسخة أندرويد: <b style="direction:ltr;unicode-bidi:isolate;display:inline-block"></b></p>
 </div>
-</main>
-<footer>تم تطوير طيّار بنها بواسطة شركة العبد للبرمجيات · <a href="privacy.html" style="color:inherit;text-decoration:underline">سياسة الخصوصية</a><span class="ver" id="ver">النسخة الحالية: <b>2026-12-25-v</b></span></footer>
+</section>
 
-<div class="bar" id="bar"><a class="btn p" href="https://github.com/Apdla-coder/Tayar/releases/latest/download/app-debug.apk">📲 نزّل</a><a class="btn s" href="https://tayarbanha.pages.dev/">🌐 جرّب</a></div>
+<footer>تم تطوير طيّار بنها بواسطة شركة العبد للبرمجيات · <a href="privacy.html" style="color:inherit;text-decoration:underline">سياسة الخصوصية</a><span class="ver" id="ver">النسخة الحالية: <b>2026-12-30-ui</b></span></footer>
 
-
+<div class="bar" id="bar"><a class="btn p" href="https://github.com/Apdla-coder/Tayar/releases/latest/download/app-debug.apk">📲 نزّل</a><a class="btn s" href="https://wa.me/201220200747?text=%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D9%85%D9%84%20%D8%AD%D8%B3%D8%A7%D8%A8%20%D8%B9%D9%84%D9%89%20%D8%B7%D9%8A%D9%91%D8%A7%D8%B1">💬 كلّمنا</a></div>
 
 <script>
 document.documentElement.classList.add('js');
 (function(){
 var bar=document.getElementById('bar');
-addEventListener('scroll',function(){bar.classList.toggle('on',scrollY>innerHeight*.6)},{passive:true});
-function fallback(){document.querySelectorAll('.rv').forEach(function(e){e.style.opacity=1});
- document.getElementById('mq').style.animation='mq 22s linear infinite'}
-var st=document.createElement('style');st.textContent='@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-33.3%)}}';document.head.appendChild(st);
+addEventListener('scroll',function(){bar.classList.toggle('on',scrollY>innerHeight*.75)},{passive:true});
+function fallback(){
+ document.querySelectorAll('.rv').forEach(function(e){e.style.opacity=1});
+ var mq=document.getElementById('mq');
+ if(mq){var st=document.createElement('style');st.textContent='@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-33.3%)}}';document.head.appendChild(st);mq.style.animation='mq 24s linear infinite'}
+}
 function go(){
  if(!window.gsap){fallback();return}
  var rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
- if(rm){fallback();document.getElementById('mq').style.animation='none';return}
+ if(rm){fallback();return}
  if(window.ScrollTrigger)gsap.registerPlugin(ScrollTrigger);
- var h=gsap.utils.toArray('.hero .rv');
- gsap.fromTo(h,{y:40,opacity:0},{y:0,opacity:1,duration:.8,stagger:.12,ease:'power3.out'});
- gsap.fromTo('#fly',{x:-460,opacity:0,skewX:-20,scale:.8},{x:0,opacity:1,skewX:0,scale:1,duration:1,ease:'expo.out'});
- gsap.fromTo('.sk',{scaleX:3.4,opacity:.95},{scaleX:1,opacity:.6,duration:1,ease:'power3.out'});
- gsap.to('#fly .lg',{y:-9,rotation:2.5,duration:1.7,yoyo:true,repeat:-1,ease:'sine.inOut',delay:1});
- gsap.to('.sk',{scaleX:'random(.45,1.35)',opacity:'random(.25,.75)',duration:.45,yoyo:true,repeat:-1,stagger:.11,ease:'sine.inOut',delay:1});
- var fl=gsap.timeline({repeat:-1,delay:4.5,repeatDelay:5});
- fl.to('#fly',{x:520,skewX:-16,opacity:0,duration:.45,ease:'power3.in'}).set('#fly',{x:-520}).to('#fly',{x:0,skewX:0,opacity:1,duration:.9,ease:'expo.out'});
- gsap.fromTo('#ttl b',{rotate:-8,scale:.7},{rotate:0,scale:1,duration:.9,ease:'back.out(2.2)',delay:.2});
- gsap.to('#phone',{y:-14,duration:2.2,yoyo:true,repeat:-1,ease:'sine.inOut'});
- gsap.fromTo('#phone .oc',{x:-30,opacity:0},{x:0,opacity:1,stagger:.25,delay:.9,duration:.6,ease:'power2.out'});
- gsap.to('.b1',{x:-40,y:30,duration:6,yoyo:true,repeat:-1,ease:'sine.inOut'});
- gsap.to('.b2',{x:50,y:-30,duration:7,yoyo:true,repeat:-1,ease:'sine.inOut'});
- gsap.to('#mq',{xPercent:-33.3,duration:22,ease:'none',repeat:-1});
- var rest=gsap.utils.toArray('main .rv');
+ gsap.fromTo('#fly',{x:-420,opacity:0,skewX:-18,scale:.82},{x:0,opacity:1,skewX:0,scale:1,duration:1,ease:'expo.out'});
+ gsap.fromTo('.sk',{scaleX:3.2,opacity:.95},{scaleX:1,opacity:.6,duration:1,ease:'power3.out'});
+ gsap.to('#fly .lg',{y:-8,rotation:2.5,duration:1.8,yoyo:true,repeat:-1,ease:'sine.inOut',delay:1});
+ gsap.to('.sk',{scaleX:'random(.45,1.3)',opacity:'random(.25,.7)',duration:.5,yoyo:true,repeat:-1,stagger:.11,ease:'sine.inOut',delay:1});
+ var fl=gsap.timeline({repeat:-1,delay:5,repeatDelay:7});
+ fl.to('#fly',{x:460,skewX:-14,opacity:0,duration:.45,ease:'power3.in'}).set('#fly',{x:-460}).to('#fly',{x:0,skewX:0,opacity:1,duration:.9,ease:'expo.out'});
+ gsap.fromTo('#ttl',{y:26,opacity:0},{y:0,opacity:1,duration:.9,ease:'power3.out',delay:.15});
+ gsap.fromTo('.hero .tag,.hero .lead,.hero .btns,.hero .note',{y:22,opacity:0},{y:0,opacity:1,duration:.7,stagger:.1,ease:'power2.out',delay:.35});
+ gsap.fromTo('.hphoto img',{scale:1.1},{scale:1,duration:2.6,ease:'power2.out'});
+ gsap.to('#mq',{xPercent:-33.3,duration:24,ease:'none',repeat:-1});
  if(window.ScrollTrigger){
-  rest.forEach(function(e){gsap.fromTo(e,{y:36,opacity:0},{y:0,opacity:1,duration:.7,ease:'power3.out',scrollTrigger:{trigger:e,start:'top 92%',once:true}})});
- }else{gsap.to(rest,{opacity:1,duration:.6})}
+  gsap.utils.toArray('.rv').forEach(function(e){
+   gsap.fromTo(e,{y:34,opacity:0},{y:0,opacity:1,duration:.7,ease:'power3.out',scrollTrigger:{trigger:e,start:'top 90%',once:true}});
+  });
+  gsap.utils.toArray('.blk,.cta').forEach(function(s){
+   var im=s.querySelector('.bg');
+   gsap.fromTo(im,{yPercent:-7},{yPercent:5,ease:'none',scrollTrigger:{trigger:s,start:'top bottom',end:'bottom top',scrub:.6}});
+   var tx=s.querySelector('.w');
+   gsap.fromTo(tx,{yPercent:12,opacity:.4},{yPercent:0,opacity:1,ease:'none',scrollTrigger:{trigger:s,start:'top bottom',end:'center center',scrub:.6}});
+  });
+ }else{gsap.to('.rv',{opacity:1,duration:.6})}
 }
 var n=0;function load(u,cb){var s=document.createElement('script');s.src=u;s.onload=cb;s.onerror=function(){cb(1)};document.head.appendChild(s)}
 load('https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js',function(err){
@@ -273,8 +272,6 @@ setTimeout(function(){if(!window.gsap)fallback()},4000);
 </script>
 <script>
 (function(){
- /* الرقم بيتقري من الصفحة نفسها (ميتا تاج) — يعني بيوري النسخة اللايف فعلاً ومش بيقدر يفوّت تحديث.
-    build.txt بقى احتياطي بس لو الميتا مش موجود. */
  var el=document.getElementById('ver');
  function show(v){if(el)el.innerHTML='النسخة الحالية: <b>'+v+'</b>'}
  function ok(v){return /^[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9a-z]+$/.test(v)}
@@ -291,11 +288,11 @@ setTimeout(function(){if(!window.gsap)fallback()},4000);
   fetch('https://api.github.com/repos/Apdla-coder/Tayar/releases/latest',{cache:'no-store'}).then(function(r){if(!r||!r.ok)throw 0;return r.json()}).then(function(j){
    var m=String((j&&j.tag_name)||'').match(/apk-(\d+)/);
    if(!m)return;
-   var el=document.getElementById('apkv');
-   if(el){el.hidden=false;var b=el.querySelector('b');if(b)b.textContent='1.0.'+m[1]}
+   var e=document.getElementById('apkv');
+   if(e){e.hidden=false;var b=e.querySelector('b');if(b)b.textContent='1.0.'+m[1]}
   }).catch(function(){})
  }catch(e){}
 })();
 </script>
 </body>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  </html>
+</html>
