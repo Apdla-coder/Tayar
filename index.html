@@ -2576,13 +2576,15 @@ async function routeByRole(){
   ROUTEPEND=true;
   try{rt=routeByRole()}catch(e){}
  }
- var bt=boot('boot');
+ /* نوع الحساب بيتحدد الأول: مفيش أي كولات كابتن (أوردرات/شفت/متاح) قبل ما نعرف الدور */
  if(rt){
+  try{var _bo=$('boot');if(_bo)_bo.classList.add('on')}catch(e){}
   var rr=false;
-  try{rr=await Promise.race([rt,new Promise(function(res){setTimeout(function(){res(false)},1200)})])}catch(e){}
+  try{rr=await Promise.race([rt,new Promise(function(res){setTimeout(function(){res('slow')},8000)})])}catch(e){}
   ROUTEPEND=false;
-  if(rr)return;
+  if(rr===true)return;
  }
+ var bt=boot('boot');
  var b=$('boot');if(b)b.classList.remove('on');
  sessCheck();sessWatch(S.uid);
  try{if(window.TayarNative&&window.TayarNative.setSignedIn)window.TayarNative.setSignedIn(1)}catch(e){}
