@@ -134,9 +134,20 @@
  var STAFFS='';
  try{STAFFS=(new URLSearchParams(location.search).get('s')||'')||(localStorage.getItem('tayar_staff_s')||'')}catch(e){STAFFS=''}
  function staffWait(){return ROLE==='rest'&&(!!STAFFK||!!STAFFS)}
- try{
+ var HADSESS=false;
+try{
   client.auth.onAuthStateChange(function(ev,sess){
-   if(!sess){if(staffWait())return;try{location.replace('login.html')}catch(e){}return}
+   if(sess)HADSESS=true;
+   if(!sess){
+    /* جلسة خلصت أو اتطرد بعد ما كان فيه جلسة: امسح مفاتيح الستاف وروح للوجين
+       (لو الصفحة لسه على شاشة كود الستاف من غير جلسة خالص، سيبها زي ما هي) */
+    if(ev==='SIGNED_OUT'||HADSESS){
+     try{localStorage.removeItem('tayar_staff_k');localStorage.removeItem('tayar_staff_s')}catch(e){}
+     STAFFK='';STAFFS='';
+     try{location.replace('login.html')}catch(e){}
+     return;
+    }
+    if(staffWait())return;try{location.replace('login.html')}catch(e){}return}
    if(ev==='INITIAL_SESSION'||ev==='SIGNED_IN'||ev==='TOKEN_REFRESHED'||ev==='USER_UPDATED'){
     setTimeout(function(){checkRole(sess)},0);
    }
@@ -199,6 +210,7 @@
   try{sessionStorage.clear()}catch(e){}
   try{if(window.indexedDB&&indexedDB.databases){indexedDB.databases().then(function(dbs){(dbs||[]).forEach(function(d){try{if(d&&d.name&&/supabase/i.test(d.name))indexedDB.deleteDatabase(d.name)}catch(e){}})})}}catch(e){}
  }
+ try{window.TayarWipe=wipeSession}catch(e){}
  function tayarMenuHome(){return homeURL()}
 function tayarMenuOut(){try{wipeSession()}catch(e){};setTimeout(function(){try{location.replace('login.html')}catch(e){try{location.href='login.html'}catch(e2){}}},120)}
 try{window.TayarMenu={home:tayarMenuHome,out:tayarMenuOut}}catch(e){}
