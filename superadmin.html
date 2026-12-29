@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-29-h -->
+<!-- TYBU-2026-12-29-i -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -3068,6 +3068,7 @@ function linksSheet(officeId,name){
    (cv?'<div id="lkCv" style="display:flex;justify-content:center;margin-top:8px"></div>':'')+
    '<div style="font-size:15px;font-weight:900;margin-top:10px">'+esc(name||'')+'</div>'+
    '<div style="font-size:12px;color:var(--mu);margin-top:3px">'+(tab==='cust'?'امسح الكود واطلب من غير حساب':'للعاملين بس — بيفتحوا بيه الطلبات')+'</div>'+
+   (tab==='staff'?'<div style="font-size:11px;color:var(--bad);margin-top:6px;line-height:1.8;text-align:right">لو الكود ده فتح صفحة دخول بدل طلبات المطعم، يبقى دخول الستاف لسه مقفول على السيرفر — محتاج تفعيل الدخول المجهول في إعدادات سوبابيز.</div>':'')+
    '<div dir="ltr" style="font-size:10px;color:var(--mu);word-break:break-all;background:var(--bg);border:1px solid var(--br);border-radius:10px;padding:8px;margin-top:10px">'+esc(link||'—')+'</div>'+
    '<div class="mini" style="margin-top:10px"><button class="p" id="lkPrint">اطبع الـQR</button><button id="lkCopy">انسخ الرابط</button></div>';
   if(cv)document.getElementById('lkCv').appendChild(cv);
