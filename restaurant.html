@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-25-b -->
+<!-- TYBU-2026-12-29-h -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -9,6 +9,7 @@
 <link rel="icon" href="logo-orange.png">
 <script src="./supabase.js?v=2026-12-12-b"></script>
 <script src="tayar-auth.js?v=2026-12-12-b" data-role="rest"></script>
+<script src="./vendor/qrcode.js?v=qr1"></script>
 <style>:root{--bg:#f6f2ee;--card:#fff;--card2:#f8f4ef;--tx:#241a12;--mu:#8a8078;--br:#eee6de;--pr:#ff6b1a;--acc:#e35a00;--ok:#16a34a;--bad:#dc2626;--warn:#b45309;--wbg:#fff3e6;--wbr:#f3c9a8;--sh:rgba(20,10,4,.5);color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-t="light"]){--bg:#141110;--card:#1e1a17;--card2:#26201c;--tx:#f6efe8;--mu:#a99e94;--br:#302823;--acc:#ff9550;--warn:#f5b754;--wbg:rgba(240,160,32,.10);--wbr:rgba(240,160,32,.30);--sh:rgba(10,7,5,.66);color-scheme:dark}}
 :root[data-t="dark"]{--bg:#141110;--card:#1e1a17;--card2:#26201c;--tx:#f6efe8;--mu:#a99e94;--br:#302823;--acc:#ff9550;--warn:#f5b754;--wbg:rgba(240,160,32,.10);--wbr:rgba(240,160,32,.30);--sh:rgba(10,7,5,.66);color-scheme:dark}
@@ -273,6 +274,19 @@ header .nm{font-size:18.5px}
 
 
 .tlgFb{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#FF8A3D,#FF5A1F);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;box-shadow:0 4px 10px rgba(255,90,31,.25)}
+
+/* لينكات المطعم */
+#lkCard{margin:10px 16px 4px;background:var(--card);border:1px solid var(--br);border-radius:18px;padding:14px}
+#lkCard .lkt{font-size:15px;font-weight:900;margin:0}
+#lkCard .lksub{font-size:12px;color:var(--mu);margin:4px 0 10px;line-height:1.7}
+#lkCard .lks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#lkCard .lk{border:1px solid var(--br);background:var(--bg);border-radius:14px;padding:10px;text-align:center}
+#lkCard .lk canvas{width:100%;max-width:118px;height:auto;display:block;margin:0 auto}
+#lkCard .lk b{display:block;font-size:12.5px;font-weight:900;margin-top:7px}
+#lkCard .lk span{display:block;font-size:10.5px;color:var(--mu);margin-top:2px;line-height:1.6}
+#lkCard .lkacts{display:flex;gap:8px;margin-top:12px}
+#lkCard .lkacts button{flex:1;border-radius:13px;padding:11px;font:inherit;font-size:13px;font-weight:900;border:1px solid var(--br);background:var(--card);color:var(--tx)}
+#lkCard .lkacts button.p{border:0;background:linear-gradient(135deg,#FF8A3D,#FF5A1F);color:#fff;box-shadow:0 8px 18px rgba(255,90,31,.24)}
 </style>
 <style id="qrCSS">
 body.qrmode>header,body.qrmode>.wrap,body.qrmode>nav,body.qrmode>.tabbar,body.qrmode>#ty,body.qrmode>#sh{display:none!important}
@@ -338,6 +352,15 @@ body.qrmode #qrWrap{display:block}
   </div>
 
  <main>
+  <div id="lkCard" hidden>
+   <p class="lkt">لينكات مطعمك</p>
+   <div class="lksub">اطبع اللي محتاجه وعلّقه في المطعم. لينك الستاف للعاملين، ولينك العملاء للزبون يطلب من غير حساب.</div>
+   <div class="lks">
+    <div class="lk"><div id="lkQrStaff"></div><b>دخول الستاف</b><span>للعاملين بس — بيفتحوا بيه الطلبات</span></div>
+    <div class="lk"><div id="lkQrCust"></div><b>طلبات العملاء</b><span>الزبون يمسح ويطلب من غير حساب</span></div>
+   </div>
+   <div class="lkacts"><button class="p" id="lkPrint">اطبع الاتنين</button><button id="lkCopy">انسخ اللينكات</button></div>
+  </div>
   <div class="list" id="listNew"></div>
   <div class="list" id="listLive" hidden></div>
   <div id="listDone" hidden>
@@ -855,6 +878,7 @@ async function boot(){
  try{locLoad()}catch(e){}
  try{diffOrders()}catch(e){}
  loadNotes();
+ if(!STAFF){try{loadMyLinks()}catch(e){}}
  if(!window.__ntT){window.__ntT=setInterval(function(){try{loadNotes()}catch(e){}},60000)}
  clearInterval(tmr);tmr=null;chStart();
 }
@@ -1694,6 +1718,45 @@ function qrSave(){try{localStorage.setItem('tayar_qr_'+QRM.k,JSON.stringify({t:Q
 function qrLoad(){try{var o=JSON.parse(localStorage.getItem('tayar_qr_'+QRM.k)||'{}');return (o&&o.t)?o:null}catch(e){return null}}
 function qrDev(){try{var d=localStorage.getItem('tayar_qr_dev');if(!d){d='q'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('tayar_qr_dev',d)}return d}catch(e){return 'q'}}
 function qrHead(txt){return '<div class="qrc"><div class="qrh">'+esc(QRM.office||'طيّار بنها')+'</div><div class="qrt">'+esc(txt)+'</div>'}
+var MYK={staff:'',cust:''};
+function qrCv(text,size){
+ if(typeof qrcode!=='function'||!text)return null;
+ var q=qrcode(0,'M');q.addData(text);q.make();
+ var n=q.getModuleCount(),pad=4,tot=n+pad*2,px=Math.max(2,Math.floor(size/tot));
+ var cv=document.createElement('canvas');cv.width=cv.height=tot*px;
+ var g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.fillStyle='#000';
+ for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))g.fillRect((c+pad)*px,(r+pad)*px,px,px);
+ return cv;
+}
+function myLinksPaint(){
+ var card=document.getElementById('lkCard');if(!card)return;
+ if(typeof STAFF!=='undefined'&&STAFF){card.hidden=true;return}
+ var a=document.getElementById('lkQrStaff'),b=document.getElementById('lkQrCust');
+ if(a){a.innerHTML='';var c1=qrCv(MYK.staff,240);if(c1)a.appendChild(c1)}
+ if(b){b.innerHTML='';var c2=qrCv(MYK.cust,240);if(c2)b.appendChild(c2)}
+ card.hidden=!(MYK.staff||MYK.cust);
+}
+async function loadMyLinks(){
+ try{
+  var r=await sb.rpc('tayar_my_links');
+  if(r&&!r.error&&r.data&&r.data.ok){MYK.staff=r.data.staff_link||'';MYK.cust=r.data.cust_link||'';myLinksPaint()}
+ }catch(e){}
+}
+try{
+ var _lp=document.getElementById('lkPrint');
+ if(_lp)_lp.onclick=function(){
+  var w=window.open('','_blank');if(!w){toast('المتصفح منع نافذة الطباعة','err');return}
+  var nm=(document.getElementById('ofName')||{}).textContent||'';
+  function img(t){var c=qrCv(t,520);return c?c.toDataURL('image/png'):''}
+  w.document.write('<html dir="rtl"><head><meta charset="utf-8"><title>QR — '+nm+'</title></head><body style="font-family:Tajawal,Arial;text-align:center;padding:20px"><h2 style="margin:0 0 6px">'+nm+'</h2><div style="display:flex;gap:18px;justify-content:center;flex-wrap:wrap"><div><img src="'+img(MYK.cust)+'" style="width:260px;height:260px"><div style="font-size:14px;font-weight:800;margin-top:6px">اطلب من غير حساب</div></div><div><img src="'+img(MYK.staff)+'" style="width:260px;height:260px"><div style="font-size:14px;font-weight:800;margin-top:6px">دخول الستاف</div></div></div></body></html>');
+  w.document.close();setTimeout(function(){try{w.focus();w.print()}catch(e){}},400);
+ };
+ var _lc=document.getElementById('lkCopy');
+ if(_lc)_lc.onclick=function(){
+  var t='ستاف: '+MYK.staff+'\nعملاء: '+MYK.cust;
+  try{navigator.clipboard.writeText(t);toast('اللينكات اتنسخت','ok')}catch(e){window.prompt('انسخ اللينكات:',t)}
+ };
+}catch(e){}
 async function qrStart(k){
  QRM.k=k;try{document.body.classList.add('qrmode')}catch(e){}
  try{document.getElementById('boot').classList.remove('on')}catch(e){}
