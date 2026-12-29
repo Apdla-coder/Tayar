@@ -1764,6 +1764,7 @@ function shiftAction(a,btn){
    if(u&&u.error){toast(capErr(u.error,'إنهاء الشفت ماسجلش'),'err',7000);return}
    var ts=num(((u&&u.data)||{}).end_ts)||Date.now();
    try{S.shift.end_ts=ts}catch(e){};try{ofvResetAll('shift-off')}catch(e){};try{locStop(true)}catch(e){}
+   try{if(window.ntfRemind)window.ntfRemind()}catch(e){}
    showSummary(S.shift,ts)}
   await boot('after-shift')}).catch(function(){})}
 function showSummary(s,endTs){
@@ -2575,6 +2576,8 @@ async function routeByRole(){
 setInterval(function(){if(!document.hidden&&!KICKED)sessCheck()},12000)
 setInterval(function(){if(!document.hidden&&!KICKED){boot('timer');if(!POLLT)loadAvail();try{promoCheck()}catch(e){}}},60000)})();
 </script>
+<script>window.TAYAR_NN_CTX=function(){try{return {shift:(S&&S.shift&&!S.shift.end_ts)?S.shift:null,orders:(S&&S.orders)||[]}}catch(e){return null}};</script>
+<script src="native-notify.js?v=2026-12-29-h"></script>
 <script src="push-register.js?v=2026-12-25-q"></script>
 <script src="update-bar.js?v=2026-12-27-b"></script>
 <div class="sh" id="shNotes"><div class="pn"><h3>ملاحظات الكابتن</h3><div class="note" style="margin:0 0 10px">الكلام اللي الناس كتبته عنك بعد ما قيّموك — من غير أسماء.</div><div id="ntList"></div><button class="btn s" id="ntX" style="margin-top:12px">رجوع</button></div></div>
