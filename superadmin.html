@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-29-f -->
+<!-- TYBU-2026-12-29-g -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -2606,7 +2606,7 @@ TN.audience=function(){return {role:'platform_admin'}};
   try{
    var r=await sb.from('notifications')
     .select('id,title,body,order_ref,created_ts,seen_ts,office_id')
-    .eq('user_id',me)
+    .eq('user_id',uid)
     .order('created_ts',{ascending:false}).limit(40);
    if(!r||r.error){BELLSEEN='مش قادر أقرا الإشعارات';return}
    BELLSEEN='';
@@ -2680,7 +2680,7 @@ TN.audience=function(){return {role:'platform_admin'}};
   document.getElementById('shNt').classList.add('on');
   try{
    await sb.from('notifications').update({seen_ts:new Date().toISOString()})
-    .eq('user_id',me).is('seen_ts',null);
+    .eq('user_id',uid).is('seen_ts',null);
   }catch(e){}
   await loadBell();
   try{paintList()}catch(e){}
