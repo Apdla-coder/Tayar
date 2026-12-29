@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-29-b -->
+<!-- TYBU-2026-12-29-c -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -411,18 +411,21 @@ label{font-size:12.5px;font-weight:700}
 
 <!-- ==================== شيت: حساب جديد ==================== -->
 <div class="sh" id="shUsr"><div class="pn">
-<h3>👥 حساب جديد</h3>
+<h3>حساب جديد</h3>
+<div class="note" style="margin-top:0">فورم واحد لكل الأنواع — اختار النوع الأول وباقي الحقول بتتغيّر معاه.</div>
+<div class="seg" id="uKind" style="padding:0;margin:12px 0 2px">
+  <button data-k="captain" class="on">كابتن</button>
+  <button data-k="rest">مطعم</button>
+</div>
 <label>الاسم</label>
 <input id="uName" placeholder="اسم صاحب الحساب">
 <label>رقم الموبايل</label>
 <input id="uPh" dir="ltr" type="tel" inputmode="tel" placeholder="01xxxxxxxxx">
 <label>كلمة السر</label>
 <input id="uPw" dir="ltr" type="text" placeholder="٦ حروف على الأقل">
-<div class="row">
-  <div><label>الدور</label><select id="uRole"><option value="admin">صاحب مكتب</option><option value="rest_owner">صاحب مطعم</option><option value="captain">كابتن</option></select></div>
-  <div><label>المكتب أو المطعم</label><select id="uOffice"><option value="">بدون مكتب</option></select></div>
-</div>
-<div class="note">صاحب المكتب بيدخل من لوحة المكتب (admin.html)، وصاحب المطعم بيدخل من لوحة المطعم (restaurant.html)، والكابتن بيدخل من تطبيق الكابتن (index.html).</div>
+<div id="uRestBox" hidden><label>المطعم</label><select id="uOffice"><option value="">اختار المطعم</option></select></div>
+<div id="uCapBox"><div class="note">الكابتن بيدخل من تطبيق الكابتن (index.html) وبيشوف أوردرات المنصة.</div></div>
+<select id="uRole" hidden><option value="captain">كابتن</option><option value="rest_owner">صاحب مطعم</option></select>
 <button class="btn" id="uSave">إنشاء الحساب</button>
 <button class="btn s" id="uClose">إلغاء</button>
 </div></div>
@@ -1272,7 +1275,7 @@ function renderAcc(){
   :empty('🛵',qAcc?'مفيش كابتن بالاسم ده':'مفيش كباتن في الفلتر ده',qAcc?'جرّب كلمة تانية أو امسح البحث':'غيّر فلتر الشيفت');
  var restHtml=rests.length?rests.map(accOfCard).join('')
   :empty('🏪',qAcc?'مفيش مطعم بالاسم ده':'مفيش مطاعم في الفلتر ده',qAcc?'جرّب كلمة تانية أو امسح البحث':'');
- var unkHtml=unk.length?unk.map(function(a){return '<div class="o"><div class="r1"><div><div class="ad">'+esc(a.name||'بدون اسم')+'</div><div class="sub" dir="ltr" style="text-align:right">'+esc(phOf(a.email))+'</div></div><span class="badge">من غير نوع</span></div><div class="sub">الحساب ده مش متسجل كابتن ولا مطعم — هيتحدد من فورم الإنشاء أو من تحديد النوع.</div></div>'}).join(''):'';
+ var unkHtml=unk.length?unk.map(function(a){return '<div class="o"><div class="r1"><div><div class="ad">'+esc(a.name||'بدون اسم')+'</div><div class="sub" dir="ltr" style="text-align:right">'+esc(phOf(a.email))+'</div></div><span class="badge">من غير نوع</span></div><div class="sub">الحساب ده مش متسجل كابتن ولا مطعم — حدد نوعه.</div><div class="mini"><button class="p" data-kk="captain" data-ku="'+esc(a.user_id)+'">خليه كابتن</button><button class="b" data-kk="rest" data-ku="'+esc(a.user_id)+'">خليه مطعم</button></div></div>'}).join(''):'';
  $('accList').innerHTML='<div class="secbar"><b>حسابات الكباتن</b><span>'+caps.length+' حساب · '+onShift+' فاتح شيفت</span></div>'+capHtml+
   '<div class="divider"></div><div class="secbar"><b>حسابات المطاعم</b><span>'+rests.length+' حساب</span></div>'+restHtml+
   (unk.length?('<div class="divider"></div><div class="secbar"><b>حسابات من غير نوع</b><span>'+unk.length+' حساب</span></div>'+unkHtml):'');
@@ -1442,6 +1445,16 @@ $('ofSave').onclick=async function(){
 $('ofClose').onclick=function(){$('shOf').classList.remove('on')};
 
 /* ---------------- شيت الحساب ---------------- */
+var USRKIND='captain';
+function usrKind(k){
+ USRKIND=(k==='rest'?'rest':'captain');
+ if($('uRole'))$('uRole').value=(USRKIND==='rest'?'rest_owner':'captain');
+ if($('uKind'))[].forEach.call($('uKind').children,function(b){b.classList.toggle('on',b.dataset.k===USRKIND)});
+ if($('uRestBox'))$('uRestBox').hidden=(USRKIND!=='rest');
+ if($('uCapBox'))$('uCapBox').hidden=(USRKIND==='rest');
+ usrRole();
+}
+if(document.getElementById('uKind'))document.getElementById('uKind').onclick=function(e){var b=e.target.closest&&e.target.closest('button[data-k]');if(b)usrKind(b.dataset.k)};
 function usrRole(){
  var r=$('uRole').value;
  var kind=r==='rest_owner'?'restaurant':(r==='admin'?'office':null);
@@ -1454,8 +1467,8 @@ function usrRole(){
  }
 }
 function openUsr(){
- $('uName').value='';$('uPh').value='';$('uPw').value='';$('uRole').value='admin';
- usrRole();
+ $('uName').value='';$('uPh').value='';$('uPw').value='';$('uRole').value='captain';
+ usrKind('captain');
  $('shUsr').classList.add('on');
 }
 $('uRole').onchange=usrRole;
@@ -1473,7 +1486,10 @@ $('uSave').onclick=async function(){
  }
  this.disabled=true;var sp=spinOn(this);
  try{
+  var em2=idToEmail(ph),ph2=normPh(ph)||ph;
+  try{await sb.rpc('tayar_signup_preauth',{p_email:em2,p_phone:ph2,p_note:(USRKIND==='rest'?'حساب مطعم':'حساب كابتن')})}catch(e0){}
   var res=await api('create_user',{phone:ph,name:$('uName').value.trim(),password:pw,role:r,office_id:ofid});
+  try{await sb.rpc('tayar_set_account_kind',{p_phone:ph2,p_kind:(USRKIND==='rest'?'rest':'captain')});KINDS=null;KINDS_TS=0}catch(e1){}
   toast('اتعمل الحساب ✅ · '+phOf(res.email));
   $('shUsr').classList.remove('on');
   try{await refresh()}catch(e2){}
@@ -2084,10 +2100,11 @@ $('ordSeg').onclick=function(e){
 };
 
 document.addEventListener('click',async function(e){
- var el=e.target.closest?e.target.closest('[data-cap],[data-det],[data-edit],[data-pw],[data-lg],[data-ban],[data-del],[data-act],[data-add30],[data-pause],[data-mpw],[data-mrole],[data-mrm],[data-newinv],[data-cp],[data-offinv],[data-delof],[data-loc]'):null;
+ var el=e.target.closest?e.target.closest('[data-cap],[data-det],[data-edit],[data-pw],[data-lg],[data-ban],[data-del],[data-act],[data-add30],[data-pause],[data-mpw],[data-mrole],[data-mrm],[data-newinv],[data-cp],[data-offinv],[data-delof],[data-loc],[data-kk]'):null;
  if(!el)return;
  var g=function(k){return el.getAttribute(k)};
  try{
+  if(g('data-kk')){var kk=g('data-kk'),ku=g('data-ku');var rk=await sb.rpc('tayar_set_account_kind',{p_uid:ku,p_kind:kk});if(rk&&rk.error){toast(rk.error.message,'err');return}KINDS=null;KINDS_TS=0;try{await loadKinds()}catch(e2){}renderAcc();toast('اتحدد','ok');return}
   if(g('data-cap')){openCap(g('data-cap'));return}
   if(g('data-det')){openDet(g('data-det'));return}
   if(g('data-loc')){setOfLoc(g('data-loc'));return}
