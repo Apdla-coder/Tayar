@@ -88,11 +88,9 @@ var TN=(function(){
  function play(t){
   var k=TONE[t]||t;
   if(RINGED[k]&&ringSound(0.95)){
-   try{if(navigator.vibrate)navigator.vibrate([1000,300,1000,300,1000])}catch(e){}
    return;
   }
   if(BRANDED[k]&&brand(0.5)){
-   try{if(navigator.vibrate)navigator.vibrate([120,60,120])}catch(e){}
    return;
   }
   var P=PAT[k]||PAT.attention;
@@ -101,7 +99,6 @@ var TN=(function(){
    o.type='triangle';o.frequency.value=p[0];
    g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.45,s+.015);g.gain.exponentialRampToValueAtTime(.0001,s+.18);
    o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+.19)});
-  try{if(navigator.vibrate)navigator.vibrate([120,60,120])}catch(e){}
  }
  function seenMap(){try{return JSON.parse(localStorage.getItem(SKEY)||'{}')}catch(e){return{}}}
  function claim(k){
