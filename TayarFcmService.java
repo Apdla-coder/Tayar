@@ -23,6 +23,7 @@ public class TayarFcmService extends FirebaseMessagingService {
 
     public static final String CHANNEL = "tayar_full";
     public static final String CHANNEL_V2 = "tayar_offer_v2";
+    public static final String CHANNEL_V3 = "tayar_offer_v3";
     public static final String CHANNEL_SILENT = "tayar_silent";
 
     public static void ensureChannel(Context c) {
@@ -75,6 +76,38 @@ public class TayarFcmService extends FirebaseMessagingService {
             } catch (Exception ignored) {
             }
             nm.createNotificationChannel(c2);
+        }
+        NotificationChannel c4 = nm.getNotificationChannel(CHANNEL_V3);
+        if (c4 == null) {
+            c4 = new NotificationChannel(CHANNEL_V3, "أوردرات جديدة (رنة طيّار)", NotificationManager.IMPORTANCE_HIGH);
+            c4.setDescription("إشعار الأوردر الجديد — رنة موبايل");
+            c4.enableLights(true);
+            c4.enableVibration(true);
+            c4.setVibrationPattern(new long[]{0, 700, 250, 700});
+            c4.setBypassDnd(false);
+            c4.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+            c4.setShowBadge(true);
+            Uri snd2 = null;
+            try {
+                int rid2 = c.getResources().getIdentifier("tayar_ring", "raw", c.getPackageName());
+                if (rid2 != 0) snd2 = Uri.parse("android.resource://" + c.getPackageName() + "/" + rid2);
+            } catch (Exception ignored) {
+            }
+            if (snd2 == null) snd2 = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
+            try {
+                AudioAttributes aa = new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build();
+                c4.setSound(snd2, aa);
+            } catch (Exception ignored) {
+            }
+            nm.createNotificationChannel(c4);
+        }
+        /* القناة القديمة (صوت «طيااار») بتتشال بعد ما الجديدة اتخلقت، عشان ميبقاش فيه قناتين لنفس الأوردر */
+        try {
+            if (nm.getNotificationChannel(CHANNEL_V2) != null) nm.deleteNotificationChannel(CHANNEL_V2);
+        } catch (Exception ignored) {
         }
         NotificationChannel c3 = nm.getNotificationChannel(CHANNEL_SILENT);
         if (c3 == null) {
@@ -148,7 +181,7 @@ public class TayarFcmService extends FirebaseMessagingService {
             }
         }
 
-        String chan = (cancelled || promo) ? CHANNEL : (MainActivity.visible ? CHANNEL_SILENT : CHANNEL_V2);
+        String chan = (cancelled || promo) ? CHANNEL : (MainActivity.visible ? CHANNEL_SILENT : CHANNEL_V3);
         NotificationCompat.Builder b = new NotificationCompat.Builder(this, chan)
                 .setSmallIcon(R.drawable.ic_stat_tayar)
                 .setContentTitle(title)
