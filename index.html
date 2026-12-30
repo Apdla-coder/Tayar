@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-30-ad -->
+<!-- TYBU-2026-12-30-ae -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
@@ -985,13 +985,16 @@ function ringWant(){
 function ringTone(){
  try{if(!AC||AC.state!=='running')return false;return orderSound(0.95)}catch(e){return false}
 }
+/* الرنة + الاهتزاز مستمرين لحد ما الكابتن يقبل/يرفض أو العرض يخلص أو الشاشة تتقفل */
 function ringPulse(){
  if(!RING.on)return;
  if(document.hidden||SND===false||!ringWant()){ringStop();return}
- if(window.tayarQuiet&&window.tayarQuiet())return;
+ if(window.tayarQuiet&&window.tayarQuiet()){ringStop();return}
  try{unlock()}catch(e){}
  try{ringTone()}catch(e){}
  try{navigator.vibrate([1000,300,1000,300,1000])}catch(e){}
+ try{clearTimeout(RING.t)}catch(e){}
+ RING.t=setTimeout(ringPulse,2150);
 }
 function ringStart(){
  if(RING.on)return;
@@ -1000,16 +1003,17 @@ function ringStart(){
  if(!ringWant())return;
  RING.on=true;
  ringPulse();
- try{clearInterval(RING.t)}catch(e){}
- RING.t=setInterval(ringPulse,3000);
 }
 function ringStop(){
  RING.on=false;
+ try{clearTimeout(RING.t)}catch(e){}
  try{clearInterval(RING.t)}catch(e){}
  RING.t=null;
  try{navigator.vibrate(0)}catch(e){}
 }
 document.addEventListener('visibilitychange',function(){if(document.hidden)ringStop()});
+window.addEventListener('pagehide',function(){try{ringStop()}catch(e){}});
+window.addEventListener('blur',function(){try{if(document.hidden)ringStop()}catch(e){}});
 function alertNew(){
  if(window.tayarQuiet&&window.tayarQuiet())return;
  if(SND===false)return;
@@ -1872,7 +1876,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-30-ad';
+var BUILD='TYBU-2026-12-30-ae';
 var BUILT='2026-12-24-t';
 var PBK='tayar_page_build';
 function buildCheck(){
@@ -2696,6 +2700,7 @@ function ofvPull(msg){
  try{toast(msg||'العرض اتسحب — راح لكابتن تاني','err',5000)}catch(e){}
 }
 function ofvHide(){
+ try{ringStop()}catch(e){}
  try{if(OFV.rid)OFVSNZ[String(OFV.rid)]=Date.now()+9000}catch(e){}
  clearInterval(OFV.t);OFV.t=null;OFV.open=false;OFV.rid=null;OFV.until=0;
  try{ofvClearWant()}catch(e){}
