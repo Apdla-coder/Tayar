@@ -2552,7 +2552,8 @@ setInterval(function(){
 },3000);
 function ubShow(id,on){var e=document.getElementById(id);if(e)e.classList[on?'add':'remove']('on')}
 try{
- if('serviceWorker' in navigator){
+ /* جوه التطبيق (Capacitor/file) مفيش service worker — الملفات محزومة جواه أصلًا */
+ if('serviceWorker' in navigator && !(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())&&!/^(capacitor|file):/i.test(location.protocol)){
   navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(function(reg){
    SWREG=reg;
    try{setTimeout(function(){try{reg.update()}catch(e){}},2500);setInterval(function(){try{reg.update()}catch(e){}},60000)}catch(e){}
