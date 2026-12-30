@@ -2009,6 +2009,67 @@ try{if($('stOvB'))$('stOvB').onclick=function(){try{window.TayarNative.overlaySe
  if($('stBtB'))$('stBtB').onclick=function(){try{window.TayarNative.batterySettings()}catch(e){}};
  document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(permRefresh,400)})}catch(e){}
 
+/* ===== إعدادات لازم تتعمل مرة واحدة على الموبايل (منتج، مش حل لجهاز واحد) ===== */
+function permGateRows(){
+ var N=window.TayarNative,rows=[];
+ var o=true,f=true,bt=true;
+ try{o=(N&&typeof N.overlay==='function')?N.overlay()!==false:true}catch(e){}
+ try{f=(N&&typeof N.fsi==='function')?N.fsi()!==false:true}catch(e){}
+ try{bt=(N&&typeof N.batteryExempt==='function')?N.batteryExempt()!==false:true}catch(e){}
+ if(!o)rows.push({k:'ov',t:'الظهور فوق التطبيقات',w:'من غيرها شاشة العرض مش بتطلع والموبايل مقفول أو التطبيق مش قدامك.',fn:function(){try{N.overlaySettings()}catch(e){}}});
+ if(!f)rows.push({k:'fsi',t:'الإشعارات ملء الشاشة',w:'دي اللي بتخلي شاشة العرض تفتح لوحدها والشاشة مقفولة.',fn:function(){try{N.fsiSettings()}catch(e){}}});
+ if(!bt)rows.push({k:'bt',t:'البطارية مش مقيّدة',w:'لو النظام قيّد التطبيق، الإشعارات بتتأخر أو بتقف خالص.',fn:function(){try{N.batterySettings()}catch(e){}}});
+ return rows;
+}
+function permGatePaint(){
+ try{
+  var d=document.getElementById('pgSh');if(!d)return;
+  var box=document.getElementById('pgRows');if(!box)return;
+  var rows=permGateRows();
+  if(!rows.length){d.remove();toast('تمام — إعدادات الموبايل مظبوطة ✓','ok',3500);return}
+  box.innerHTML=rows.map(function(r,i){
+   return '<div style="border:1px solid var(--br);border-radius:14px;padding:11px;margin-bottom:9px;text-align:right">'+
+    '<div style="font-weight:900;font-size:13.5px">'+(i+1)+'. '+r.t+'</div>'+
+    '<div style="font-size:11.5px;color:var(--mu);line-height:1.8;margin:4px 0 8px">'+r.w+'</div>'+
+    '<button data-pg="'+r.k+'" style="width:100%;border:0;border-radius:11px;padding:11px;font:inherit;font-weight:900;color:#fff;background:linear-gradient(135deg,#FF8A3D,#FF5A1F)">افتح الإعدادات</button>'+
+    '</div>';
+  }).join('');
+  [].forEach.call(box.querySelectorAll('button[data-pg]'),function(b){
+   b.onclick=function(){
+    var k=b.getAttribute('data-pg');
+    for(var i=0;i<rows.length;i++){if(rows[i].k===k){rows[i].fn();return}}
+   };
+  });
+ }catch(e){}
+}
+function permGate(){
+ try{
+  if(!isNativeApp())return;
+  if(!window.TayarNative)return;
+  if(permGateRows().length===0)return;
+  var today=new Date().toISOString().slice(0,10);
+  var seen='';try{seen=localStorage.getItem('tayar_pg')||''}catch(e){}
+  if(seen===today)return;
+  var d=document.getElementById('pgSh');
+  if(!d){
+   d=document.createElement('div');d.id='pgSh';
+   d.style.cssText='position:fixed;inset:0;z-index:9997;background:rgba(8,12,20,.72);display:flex;align-items:flex-end;justify-content:center;padding:0';
+   d.innerHTML='<div style="background:var(--card);color:var(--tx);border:1px solid var(--br);border-radius:20px 20px 0 0;padding:16px;width:100%;max-width:460px;max-height:88vh;overflow:auto;direction:rtl;text-align:right">'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:15.5px">خطوتين عشان الأوردر يوصلك والموبايل مقفول</b>'+
+    '<button id="pgX" style="border:0;background:transparent;color:var(--mu);font:inherit;font-size:18px">✕</button></div>'+
+    '<div style="font-size:11.5px;color:var(--mu);line-height:1.9;margin:6px 0 12px">من غير الإعدادات دي، الأوردر بيوصل صوته بس وشاشة العرض مش بتفتح. هتلاقيها تاني في «الإعدادات ← صلاحيات الموبايل».</div>'+
+    '<div id="pgRows"></div>'+
+    '<button id="pgDone" style="width:100%;border:1px solid var(--br);background:transparent;color:var(--mu);border-radius:12px;padding:11px;font:inherit;font-size:13px;margin-top:2px">قفلت الإعدادات — تحقق تاني</button>'+
+    '</div>';
+   document.body.appendChild(d);
+   document.getElementById('pgX').onclick=function(){try{localStorage.setItem('tayar_pg',today)}catch(e){};d.remove()};
+   document.getElementById('pgDone').onclick=function(){permGatePaint()};
+   document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(permGatePaint,500)});
+  }
+  d.style.display='flex';
+  permGatePaint();
+ }catch(e){}
+}
 /* ===== صورة الكابتن ===== */
 function paintAv(u){
  var h=u?('<img src="'+esc(u)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">'):'👤';
@@ -2631,7 +2692,7 @@ async function routeByRole(){
  var b=$('boot');if(b)b.classList.remove('on');
  sessCheck();sessWatch(S.uid);
  try{if(window.TayarNative&&window.TayarNative.setSignedIn)window.TayarNative.setSignedIn(1)}catch(e){}
- await bt;await loadAvail();subscribe();try{promoCheck()}catch(e){}
+ await bt;try{setTimeout(permGate,1400)}catch(e){}await loadAvail();subscribe();try{promoCheck()}catch(e){}
  try{if(!localStorage.getItem('tayar_tour2'))openTour()}catch(e){}
  try{sb.auth.onAuthStateChange(function(ev,ss){try{if(ss&&ss.access_token&&sb.realtime&&sb.realtime.setAuth)sb.realtime.setAuth(ss.access_token);if(ev==='SIGNED_OUT'&&!KICKED){try{location.replace('login.html')}catch(e){}}if(ev==='TOKEN_REFRESHED'&&RT.state!=='متصل'){RT.tries=0;subscribe()}}catch(e){}})}catch(e){}
 setInterval(function(){if(!document.hidden&&!KICKED)sessCheck()},12000)
