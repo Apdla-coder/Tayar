@@ -172,15 +172,20 @@ public class TayarFcmService extends FirebaseMessagingService {
 
         boolean cancelled = "order_cancelled".equals(kind);
 
-        /* لو معاه صلاحية الظهور فوق التطبيقات: الشاشة تفتح على طول بدل ما تستنى النظام */
+        /* المسار الأساسي: نفتح شاشة العرض بنفسنا من الخدمة.
+           أندرويد ١٠+ بيمنع بدء Activity من الخلفية إلا لو فيه «الظهور فوق التطبيقات»،
+           فبنستخدمها لو موجودة — وfull-screen intent بقى خطة تانية بس. */
+        boolean opened = false;
         if (!cancelled && !MainActivity.visible && canOverlay(this)) {
             try {
                 startActivity(open);
-                return;
+                opened = true;
             } catch (Exception ignored) {
             }
         }
 
+        /* الإشعار بيتعمل في كل الحالات: لو الشاشة فتحت يبقى تاب بديل لو النظام خبّاها،
+           ولو الصلاحية ناقصة يبقى ده المسار اللي بيوصله — بصوت وضغطة تفتح الأوردر نفسه */
         String chan = (cancelled || promo) ? CHANNEL : (MainActivity.visible ? CHANNEL_SILENT : CHANNEL_V3);
         NotificationCompat.Builder b = new NotificationCompat.Builder(this, chan)
                 .setSmallIcon(R.drawable.ic_stat_tayar)
@@ -195,9 +200,9 @@ public class TayarFcmService extends FirebaseMessagingService {
                 .setShowWhen(true)
                 .setContentIntent(pi);
 
-        /* الإشعار اللي بيغطي الشاشة: النظام بيستخدمه لما الشاشة مقفولة أو التطبيق مش قدام المستخدم */
-        if (!cancelled && !MainActivity.visible) {
-            b.setFullScreenIntent(pi, true);
+        /* full-screen intent خطة تانية: بنستخدمه بس لما الشاشة مفتحتش من عندنا */
+        if (!cancelled && !MainActivity.visible && !opened) {
+            try { b.setFullScreenIntent(pi, true); } catch (Exception ignored) { }
         }
 
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
