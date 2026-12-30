@@ -933,14 +933,17 @@ function tone(f,t0,d,v){var o=AC.createOscillator(),g=AC.createGain(),s=AC.curre
 /* رنة الأوردر: رنة موبايل (440+480Hz) برعشة 18Hz، رن-رن كل 3 ثواني */
 function ringBurst(t0,dur,vol){
  var MG=AC.createGain(),EG=AC.createGain(),L=AC.createOscillator(),LG=AC.createGain();
- MG.gain.value=0.72;LG.gain.value=0.28;L.type='sine';L.frequency.value=18;
+ MG.gain.value=0.82;LG.gain.value=0.18;L.type='sine';L.frequency.value=18;
  L.connect(LG);LG.connect(MG.gain);
  EG.gain.setValueAtTime(0.0001,t0);
  EG.gain.linearRampToValueAtTime(vol,t0+0.02);
  EG.gain.setValueAtTime(vol,t0+dur-0.08);
  EG.gain.linearRampToValueAtTime(0.0001,t0+dur);
  MG.connect(EG);EG.connect(AC.destination);
- [440,480].forEach(function(f){var o=AC.createOscillator();o.type='sine';o.frequency.value=f;o.connect(MG);o.start(t0);o.stop(t0+dur+0.02)});
+ [[440,.30],[480,.30],[880,.14],[960,.14],[1320,.05],[1440,.05]].forEach(function(pr){
+  var o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=pr[0];g.gain.value=pr[1];
+  o.connect(g);g.connect(MG);o.start(t0);o.stop(t0+dur+0.02)
+ });
  L.start(t0);L.stop(t0+dur+0.02);
 }
 var RING={on:false,t:null};
@@ -953,8 +956,8 @@ function ringTone(){
  try{
   if(!AC||AC.state!=='running')return false;
   var t0=AC.currentTime+0.02;
-  ringBurst(t0,0.85,0.62);
-  ringBurst(t0+1.15,0.85,0.62);
+  ringBurst(t0,0.85,0.95);
+  ringBurst(t0+1.15,0.85,0.95);
   return true;
  }catch(e){return false}
 }
@@ -964,7 +967,7 @@ function ringPulse(){
  if(window.tayarQuiet&&window.tayarQuiet())return;
  try{unlock()}catch(e){}
  try{ringTone()}catch(e){}
- try{navigator.vibrate([700,250,700])}catch(e){}
+ try{navigator.vibrate([1000,300,1000,300,1000])}catch(e){}
 }
 function ringStart(){
  if(RING.on)return;
@@ -986,7 +989,7 @@ document.addEventListener('visibilitychange',function(){if(document.hidden)ringS
 function alertNew(){
  if(window.tayarQuiet&&window.tayarQuiet())return;
  if(SND===false)return;
- try{navigator.vibrate([700,250,700])}catch(e){}
+ try{navigator.vibrate([1000,300,1000,300,1000])}catch(e){}
  try{unlock()}catch(e){}
  try{ringStart()}catch(e){}
  try{if(!RING.on&&AC&&AC.state==='running')ringTone()}catch(e){}
