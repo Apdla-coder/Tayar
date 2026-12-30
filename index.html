@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-31-h -->
+<!-- TYBU-2026-12-31-i -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
@@ -1930,7 +1930,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-31-h';
+var BUILD='TYBU-2026-12-31-i';
 var BUILT='2026-12-24-t';
 var PBK='tayar_page_build';
 function buildCheck(){
@@ -2177,6 +2177,7 @@ function openAppNotifSettings(){
 }
 async function nativePushState(){var PN=pnPlugin();if(!PN)return 'noplugin';try{var p=await PN.checkPermissions();var v=p?(p.receive||p.display):null;if(v===null||v===undefined||v==='')return 'unknown';return String(v)}catch(e){return 'unknown'}}
 function nativePushPaint(st){
+ if(st==='unknown'){pushState('الإشعارات — دوس «تشغيل» لو مش متأكد');return}
  if(st==='granted'){pushState('الإشعارات شغالة على الجهاز ده ✓');return}
  if(st==='denied'){pushState('الإشعارات مرفوضة — دوس تفتح إعدادات الموبايل');return}
  if(st==='noplugin'){pushState('الإشعارات في النسخة دي بتتظبط من إعدادات الموبايل');return}
