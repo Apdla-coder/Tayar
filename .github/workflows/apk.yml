@@ -26,9 +26,13 @@ jobs:
       - name: Prepare web files
         run: |
           mkdir www
-          for f in *.html *.js *.json *.png; do
+          for f in *.html *.js *.json *.png *.webp *.jpg *.jpeg *.svg *.mp3 *.ico *.txt *.webmanifest; do
             if [ -f "$f" ]; then cp "$f" www/; fi
           done
+          for d in assets vendor; do
+            if [ -d "$d" ]; then cp -R "$d" www/; fi
+          done
+          echo "www files: $(find www -type f | wc -l)"
           # لسه بنحقن native-notify جوه نسخة الويب المحلية (احتياطي لو رجعنا للتحميل المحلي)
           sed -i 's#</body>#<script src="native-notify.js"></script></body>#' www/index.html
       - name: Create Android project
@@ -44,7 +48,6 @@ jobs:
             "appName": "Tayar Banha",
             "webDir": "www",
             "server": {
-              "url": "https://tayarbanha.pages.dev/",
               "errorPath": "offline.html"
             },
             "plugins": {
