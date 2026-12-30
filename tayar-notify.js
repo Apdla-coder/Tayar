@@ -37,26 +37,29 @@ var TN=(function(){
  /* رنة الأوردر الجديد: نفس رنة شاشة العرض في تطبيق الكابتن */
  function ringBurst(t0,dur,vol){
   var MG=AC.createGain(),EG=AC.createGain(),L=AC.createOscillator(),LG=AC.createGain();
-  MG.gain.value=0.72;LG.gain.value=0.28;L.type='sine';L.frequency.value=18;
+  MG.gain.value=0.82;LG.gain.value=0.18;L.type='sine';L.frequency.value=18;
   L.connect(LG);LG.connect(MG.gain);
   EG.gain.setValueAtTime(0.0001,t0);
   EG.gain.linearRampToValueAtTime(vol,t0+0.02);
   EG.gain.setValueAtTime(vol,t0+dur-0.08);
   EG.gain.linearRampToValueAtTime(0.0001,t0+dur);
   MG.connect(EG);EG.connect(AC.destination);
-  [440,480].forEach(function(f){var o=AC.createOscillator();o.type='sine';o.frequency.value=f;o.connect(MG);o.start(t0);o.stop(t0+dur+0.02)});
+  [[440,.30],[480,.30],[880,.14],[960,.14],[1320,.05],[1440,.05]].forEach(function(pr){
+   var o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=pr[0];g.gain.value=pr[1];
+   o.connect(g);g.connect(MG);o.start(t0);o.stop(t0+dur+0.02)
+  });
   L.start(t0);L.stop(t0+dur+0.02);
  }
  function ringSound(vol){
   if(!canPlay())return false;
-  try{var t0=AC.currentTime+0.02;ringBurst(t0,0.85,vol==null?0.62:+vol);ringBurst(t0+1.15,0.85,vol==null?0.62:+vol);return true}catch(e){return false}
+  try{var t0=AC.currentTime+0.02;ringBurst(t0,0.85,vol==null?0.95:+vol);ringBurst(t0+1.15,0.85,vol==null?0.95:+vol);return true}catch(e){return false}
  }
  var RINGED={order_new:1,offer_new:1,reopened:1};
  var BRANDED={cap_accepted:1,delivered:1,reassigned:1,attention:1,office_new:1,captain_new:1};
  function play(t){
   var k=TONE[t]||t;
-  if(RINGED[k]&&ringSound(0.62)){
-   try{if(navigator.vibrate)navigator.vibrate([700,250,700])}catch(e){}
+  if(RINGED[k]&&ringSound(0.95)){
+   try{if(navigator.vibrate)navigator.vibrate([1000,300,1000,300,1000])}catch(e){}
    return;
   }
   if(BRANDED[k]&&brand(0.5)){
