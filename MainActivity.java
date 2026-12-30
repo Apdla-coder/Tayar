@@ -292,6 +292,11 @@ public class MainActivity extends BridgeActivity {
         }
         try {
             if (getBridge() != null && getBridge().getWebView() != null) {
+                /* الصوت: نسمح بالتشغيل من غير لمسة، عشان رنة الأوردر تطلع والشاشة لسه مفتوحة */
+                try {
+                    getBridge().getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);
+                } catch (Exception ignored) {
+                }
                 getBridge().getWebView().addJavascriptInterface(new TayarBridge(), "TayarNative");
             }
         } catch (Exception ignored) {
