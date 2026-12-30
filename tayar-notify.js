@@ -1,7 +1,7 @@
 /* محرّك إشعارات طيّار الموحّد: حدث ثم رسالة ثم قنوات التوصيل (صوت، توست، إشعار نظام).
    الصفحة تقدر تحدد نوع الصوت بتاعها قبل التحميل: window.TAYAR_TN_KIND و window.TAYAR_TN_TONE. */
 var TN=(function(){
- var KEY='tayar_ntf',SKEY='tayar_nseen',AC=null,touched=false,CH=[],LOC=0,MUTE={};
+ var KEY='tayar_ntf',SKEY='tayar_nseen',AC=null,touched=false,CH=[],LOC=0,MUTE={},BUF=null,BREQ=0,BRAND='assets/tayar-chime.mp3?v=1';
  var PAT={
   order_new:[[660,0],[880,.12],[660,.24],[880,.36]],
   cap_accepted:[[523,0],[659,.1],[784,.2]],
@@ -16,11 +16,54 @@ var TN=(function(){
  var TONE=(window.TAYAR_TN_TONE)||{order_cancelled:'cancelled',order_reassigned:'released',order_taken_back:'released',order_changed:'released',order_new:'order_new',offer_new:'order_new',office_new:'attention',captain_new:'attention',rejected:'released',released:'released',reassigned:'released',reopened:'order_new',cap_cancel:'cancelled',expired:'cancelled',delivered:'order_new',cap_accepted:'order_new'};
  function S(){var d={on:true,snd:true};try{var s=JSON.parse(localStorage.getItem(KEY)||'{}');for(var k in s)d[k]=s[k]}catch(e){}return d}
  function put(k,v){var s={};try{s=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}s[k]=v;try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
- function unlock(){touched=true;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+ function unlock(){touched=true;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){};loadBrand()}
  ['touchstart','click','keydown'].forEach(function(e){document.addEventListener(e,unlock,{passive:true})});
  function canPlay(){return touched&&!!AC&&AC.state==='running'}
+ /* نغمة طيّار: ملف واحد (assets/tayar-chime.mp3) لكل تنبيه مش أوردر جديد */
+ function loadBrand(){
+  if(BUF||BREQ||!AC)return;BREQ=1;
+  try{fetch(BRAND).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(b){
+   if(!AC){BREQ=0;return}
+   var done=function(buf){BUF=buf};
+   var pr=AC.decodeAudioData(b,done,function(){BREQ=0});
+   if(pr&&pr.then)pr.then(done,function(){BREQ=0});
+  }).catch(function(){BREQ=0})}catch(e){BREQ=0}
+ }
+ function brand(vol){
+  if(!canPlay())return false;
+  if(!BUF){loadBrand();return false}
+  try{var s=AC.createBufferSource(),g=AC.createGain();s.buffer=BUF;g.gain.value=(vol==null?0.5:+vol);s.connect(g);g.connect(AC.destination);s.start(0);return true}catch(e){return false}
+ }
+ /* رنة الأوردر الجديد: نفس رنة شاشة العرض في تطبيق الكابتن */
+ function ringBurst(t0,dur,vol){
+  var MG=AC.createGain(),EG=AC.createGain(),L=AC.createOscillator(),LG=AC.createGain();
+  MG.gain.value=0.72;LG.gain.value=0.28;L.type='sine';L.frequency.value=18;
+  L.connect(LG);LG.connect(MG.gain);
+  EG.gain.setValueAtTime(0.0001,t0);
+  EG.gain.linearRampToValueAtTime(vol,t0+0.02);
+  EG.gain.setValueAtTime(vol,t0+dur-0.08);
+  EG.gain.linearRampToValueAtTime(0.0001,t0+dur);
+  MG.connect(EG);EG.connect(AC.destination);
+  [440,480].forEach(function(f){var o=AC.createOscillator();o.type='sine';o.frequency.value=f;o.connect(MG);o.start(t0);o.stop(t0+dur+0.02)});
+  L.start(t0);L.stop(t0+dur+0.02);
+ }
+ function ringSound(vol){
+  if(!canPlay())return false;
+  try{var t0=AC.currentTime+0.02;ringBurst(t0,0.85,vol==null?0.62:+vol);ringBurst(t0+1.15,0.85,vol==null?0.62:+vol);return true}catch(e){return false}
+ }
+ var RINGED={order_new:1,offer_new:1,reopened:1};
+ var BRANDED={cap_accepted:1,delivered:1,reassigned:1,attention:1,office_new:1,captain_new:1};
  function play(t){
-  var P=PAT[TONE[t]||t]||PAT.attention;
+  var k=TONE[t]||t;
+  if(RINGED[k]&&ringSound(0.62)){
+   try{if(navigator.vibrate)navigator.vibrate([700,250,700])}catch(e){}
+   return;
+  }
+  if(BRANDED[k]&&brand(0.5)){
+   try{if(navigator.vibrate)navigator.vibrate([120,60,120])}catch(e){}
+   return;
+  }
+  var P=PAT[k]||PAT.attention;
   P.forEach(function(p){
    var o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+p[1];
    o.type='triangle';o.frequency.value=p[0];
@@ -76,7 +119,7 @@ var TN=(function(){
   b.onclick=function(){var on=!S().snd;put('snd',on);unlock();paint();if(on&&canPlay())play('test')};
   paint();
  }
- var api={notify:notify,addChannel:addChannel,mute:mute,muted:muted,local:local,recentLocal:recentLocal,bell:bell,settings:S,me:null,audience:null};
+ var api={notify:notify,brand:brand,ringSound:ringSound,addChannel:addChannel,mute:mute,muted:muted,local:local,recentLocal:recentLocal,bell:bell,settings:S,me:null,audience:null};
  return api;
 })();
 
