@@ -1506,7 +1506,7 @@ $('bell').onclick=openNoti;
 $('notiX').onclick=function(){$('shNoti').classList.remove('on')};
 if($('notiClr'))$('notiClr').onclick=function(){clearNotes()};
 
-if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}}
+if('serviceWorker' in navigator && !(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())&&!/^(capacitor|file):/i.test(location.protocol)){try{navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}}
 function pushState(t){var e=$('pushSub');if(e)e.textContent=t}
 function isNativeApp(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
 function pnPlugin(){try{var C=window.Capacitor;return (C&&C.Plugins&&C.Plugins.PushNotifications)||null}catch(e){return null}}
