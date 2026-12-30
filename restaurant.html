@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-30-ad -->
+<!-- TYBU-2026-12-30-af -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -743,7 +743,7 @@ function needTick(){
  function doRefresh(){
   if(busy)return;busy=true;
   var d=mk();d.style.height='44px';d.textContent='بنحدّث…';
-  var fin=function(){busy=false;if(ind)ind.style.height='0px';try{if(navigator.vibrate)navigator.vibrate(18)}catch(e){}};
+  var fin=function(){busy=false;if(ind)ind.style.height='0px'};
   try{Promise.resolve(function(){return boot()}()).then(function(){setTimeout(fin,300)},function(){setTimeout(fin,300)})}catch(e){fin()}
   setTimeout(function(){if(busy)fin()},9000)
  }
@@ -1831,7 +1831,7 @@ async function qrTrack(){
 }
 
 </script>
-<script src="tayar-notify.js?v=2026-12-30-d"></script>
+<script src="tayar-notify.js?v=2026-12-30-e"></script>
 <script>
 /* === إشعارات طيّار الموحّدة: حدث ثم رسالة ثم قنوات التوصيل === */
 /* محرّك الإشعارات TN اتنقل لملف tayar-notify.js */
