@@ -1159,7 +1159,7 @@ async function loadAvail(){
   var mf=await sb.from('rest_offers').select('order_id,until_ts').eq('cap_id',S.uid).eq('state','open').gt('until_ts',Date.now());
   if(mf&&!mf.error&&Array.isArray(mf.data)){
    var om={};mf.data.forEach(function(f){om[String(f.order_id)]=+f.until_ts});
-   next=next.filter(function(x){return om[String(x.id)]>Date.now()}).map(function(x){x.__mine=1;x.__until=om[String(x.id)];return x});
+   next=next.map(function(x){var u=om[String(x.id)];if(u&&u>Date.now()){x.__mine=1;x.__until=u}return x});
   }
  }catch(e){}
  S.avail.forEach(function(x){known[String(x.id)]=1});
@@ -1168,7 +1168,8 @@ async function loadAvail(){
  S.avail=next;renderAvail();
  try{if(OFV.open){var still=false;for(var z=0;z<next.length;z++){if(String(next[z].id)===String(OFV.rid)){still=true;break}}
   if(!still&&MODE!=='indep'&&Date.now()-num(OFV.at)>4000)ofvPull('العرض اتسحب — الأوردر راح لكابتن تاني')}}catch(e){}
- if(fresh.length&&Date.now()-BOOT_TS>25000)queueReveal(fresh.map(function(x){return String(x.id)}));
+ var freshOffer=fresh.filter(function(x){return !!x.__mine});
+ if(freshOffer.length&&Date.now()-BOOT_TS>25000)queueReveal(freshOffer.map(function(x){return String(x.id)}));
  return true}
 
 var PICKLIM=1200,PICKTS={};
