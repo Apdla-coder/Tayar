@@ -7,7 +7,12 @@
  /* مدة تنبيه الأوردر المتأخر بتتغير من الإعدادات (الافتراضي ١٥ دقيقة) */
  var REMIND_MS=8*60*60*1000;      /* تذكير فتح شيفت جديد بعد انتهاء الشيفت بـ ٨ ساعات */
  var REMIND_ID=21;                  /* لازم بين 14 و 999 */
- var ok=false,busy=false,CH='tayar',cnt=0;
+ var ok=false,busy=false,cnt=0;
+ /* نغمة طيّار لقناة الإشعارات المحلية: بنعمل القناة بس لو الملف موجود في الـAPK (نسخة جديدة)،
+    عشان الأجهزة على APK قديم ميتحولش إشعارها لصامت */
+ var BRAND=false;
+ try{if(window.TayarNative&&TayarNative.brandSound)BRAND=!!TayarNative.brandSound()}catch(e){}
+ var CH=BRAND?'tayar_chime':'tayar';
  function NS(){var d={on:true,late:15,long:true,again:true};try{var s=JSON.parse(localStorage.getItem('tayar_ntf')||'{}');for(var k in s)d[k]=s[k]}catch(e){}d.late=+d.late||15;return d}
  function oid(id){return 1000+(id%2000000000)}
  async function perm(ask){
@@ -15,7 +20,7 @@
    var p=await LN.checkPermissions();
    if(p.display!=='granted'&&ask)p=await LN.requestPermissions();
    var g=p.display==='granted';
-   if(g&&!ok)await LN.createChannel({id:CH,name:'تنبيهات الشفت والأوردرات',importance:4,vibration:true,visibility:1});
+   if(g&&!ok){var copt={id:CH,name:'تنبيهات طيّار',importance:4,vibration:true,visibility:1};if(BRAND)copt.sound='tayar_chime';await LN.createChannel(copt)}
    ok=g;
   }catch(e){}
   return ok}
