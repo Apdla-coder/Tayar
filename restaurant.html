@@ -1147,11 +1147,14 @@ async function sendQuick(){
  b.disabled=true;var sp=TYBU.spin(b),res=null;
  var zsel=null;for(var zi=0;zi<zones.length;zi++){if(zones[zi].name===zone){zsel=zones[zi];break}}
  var useRest=!!(STAFF||(zsel&&zsel.src==='office'));
- try{res=useRest?await sb.rpc('tayar_rest_create',{p_addr:'',p_phone:'',p_price:0,p_zone:zone,p_note:'',p_office:office&&office.id})
-            :await sb.rpc('tayar_quick_create',{p_zone:zone,p_price:null,p_phone:'',p_count:1,p_office:office&&office.id})}catch(e){res={error:{message:'مفيش اتصال، جرّب تاني'}}}
+ if(!CK)CK=ckNew();
+ try{res=useRest?await rpcTo(sb.rpc('tayar_rest_create',{p_addr:'',p_phone:'',p_price:0,p_zone:zone,p_note:'',p_office:office&&office.id,p_ck:CK}))
+               :await rpcTo(sb.rpc('tayar_quick_create',{p_zone:zone,p_price:null,p_phone:'',p_count:1,p_office:office&&office.id,p_ck:CK}))}
+ catch(e){res={error:{message:'مفيش اتصال، جرّب تاني'}}}
  try{sp()}catch(e){}
  b.disabled=false;
  if(res&&!res.error&&res.data&&res.data.ok!==false){
+  CK=null;
   var ids=(res.data.ids||(res.data.id?[res.data.id]:[]));toast('الطلب اتبعت'+(ids[0]?' · رقم '+ids[0]:''),'ok');
   try{await poll()}catch(e){}
   try{$('shNew').classList.remove('on')}catch(e){}
@@ -1422,16 +1425,23 @@ $('fGo').onclick=function(){
  if(pr>0||a||ph||nt)return createOrder();
  return sendQuick();
 };
+var CK=null;
+function ckNew(){try{return 'ck-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10)}catch(e){return null}}
+function rpcTo(p,ms){return Promise.race([p,new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر — اضغط ابعت تاني'}})},ms||25000)})])}
 async function createOrder(){
  var addr=($('fAddr')?$('fAddr').value:'').trim(),phone=normPh($('fPhone').value)||$('fPhone').value.trim(),price=+$('fPrice').value||0,note=$('fNote').value.trim();
  if(!zone){toast('اختار المنطقة','err');return}
  $('fGo').disabled=true;$('fGo').textContent='بنبعت الطلب...';
  if(window.TN)TN.local();
- var r=await sb.rpc('tayar_rest_create',{p_addr:addr,p_phone:phone,p_price:price,p_zone:zone,p_note:note,p_office:office&&office.id});
+ if(!CK)CK=ckNew();
+ var r=null;
+ try{r=await rpcTo(sb.rpc('tayar_rest_create',{p_addr:addr,p_phone:phone,p_price:price,p_zone:zone,p_note:note,p_office:office&&office.id,p_ck:CK}))}
+ catch(e){r={error:{message:String((e&&e.message)||e)}}}
  $('fGo').disabled=false;$('fGo').innerHTML='ابعت الطلب';try{calc()}catch(e){}
- if(r.error){toast(r.error.message,'err');return}
+ if(!r||r.error){toast((r&&r.error&&r.error.message)||'مش قادر أبعت الطلب — جرّب تاني','err',7000);return}
+ CK=null;
  if(window.TN)TN.local();
- toast('الطلب اتبعت للتوزيع','ok');
+ toast((r.data&&r.data.dup)?'الطلب ده اتبعت خلاص — مكررناه':'الطلب اتبعت للتوزيع','ok');
  if($('fAddr'))$('fAddr').value='';$('fPhone').value='';$('fPrice').value='';$('fNote').value='';
  try{await sb.rpc('tayar_rest_tick')}catch(e){}
  await poll();go('new');try{$('shNew').classList.remove('on')}catch(e){}
