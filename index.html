@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-30-af -->
+<!-- TYBU-2026-12-30-ag -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
@@ -685,6 +685,7 @@ header small{font-size:10.5px}
 <div class="srow"><div class="stx"><b>آخر أوردر وصل</b><small id="stDgW">—</small></div></div>
 <div class="srow"><div class="stx"><b>آخر محاولة عرض</b><small id="stDgR">—</small></div></div>
 <div class="srow"><div class="stx"><b>الحالة دلوقتي</b><small id="stDgS">—</small></div></div>
+<div class="srow"><div class="stx"><b>آخر خطأ صوت</b><small id="stDgA">—</small></div></div>
 </div>
 <div class="sgrp"><div class="sgt">الحساب</div>
 <div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v4"/></svg></div><div class="stx"><b>تغيير كلمة السر</b></div><button class="btn s sbtn" id="stPw">تغيير</button></div><div class="srow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></div><div class="stx"><b>سياسة الخصوصية</b><small>إيه اللي بنحفظه عنك</small></div><a class="btn s sbtn" id="stPriv" href="privacy.html">افتح</a></div><div class="srow" id="stDelRow"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg></div><div class="stx"><b style="color:var(--bad)">احذف حسابي</b><small>مسح الحساب وكل بياناته نهائي</small></div><button class="btn s sbtn" id="stDelAcc" style="color:var(--bad);border-color:var(--bad)">حذف</button></div>
@@ -921,9 +922,56 @@ function unlockStale(){try{if(BUSY>0&&T0&&Date.now()-T0>20000){BUSY=0;T0=0;paint
 document.addEventListener('visibilitychange',function(){if(!document.hidden)unlockStale()});
 window.addEventListener('focus',unlockStale);
 
-var AC=null;
+var AC=null,ORD=null,ORDPRIMED=false,ORDPEND=false;
+function ordNote(k,d){
+ try{window.__ordErr=(new Date()).toLocaleTimeString('ar-EG')+' · '+k+(d?(' · '+String(d).slice(0,90)):'')}catch(e){}
+ try{if(window.console&&console.log)console.log('[tayar-sound]',k,d||'')}catch(e){}
+ try{if(typeof sb!=='undefined'&&sb&&sb.from)sb.from('app_debug').insert({user_id:(S&&S.uid)||null,kind:('snd_'+String(k)).slice(0,40),detail:String(d==null?'':d).slice(0,300),ua:String(navigator.userAgent||'').slice(0,200)}).then(function(){},function(){})}catch(e){}
+}
+function ordAudio(){
+ if(ORD)return ORD;
+ try{
+  ORD=new Audio('assets/tayar-ring.mp3?v=1');
+  ORD.preload='auto';ORD.loop=true;ORD.volume=0.95;
+  try{ORD.setAttribute('playsinline','')}catch(e){}
+  ORD.addEventListener('error',function(){ordNote('audio_error',(ORD.error&&ORD.error.code)||'')});
+ }catch(e){ordNote('audio_create',e&&e.message);ORD=null}
+ return ORD;
+}
+/* أول لمسة: نفتح صلاحية الصوت ونحمّي الملف (تشغيل صامت ثم وقف) */
+function ordUnlock(){
+ try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}
+ var a=ordAudio();
+ if(!a||ORDPRIMED)return;
+ try{
+  a.muted=true;
+  var p=a.play();
+  var done=function(){try{if(!a.paused&&!a.muted)return; /* رنة شغالة خلاص — متقفهاش */ a.pause();a.currentTime=0;a.muted=false;ORDPRIMED=true}catch(e){}};
+  if(p&&p.then)p.then(done,function(e){try{a.muted=false}catch(x){};ordNote('prime_blocked',e&&e.message)});
+  else done();
+ }catch(e){try{a.muted=false}catch(x){};ordNote('prime_throw',e&&e.message)}
+}
+/* تشغيل الملف؛ لو المتصفح رفض، نسلّح مستمع أول لمسة ونرجع للويب أوديو */
+function ordPlay(loop){
+ var a=ordAudio();
+ if(!a)return false;
+ try{
+  a.loop=!!loop;a.volume=0.95;a.muted=false;
+  try{a.currentTime=0}catch(e){}
+  var p=a.play();
+  if(p&&p.catch)p.catch(function(e){ordNote('play_blocked',e&&e.message);ordArm();try{ringTone()}catch(x){}});
+  return true;
+ }catch(e){ordNote('play_throw',e&&e.message);ordArm();return false}
+}
+function ordArm(){
+ if(ORDPEND)return;ORDPEND=true;
+ ['touchstart','click','pointerdown'].forEach(function(ev){
+  document.addEventListener(ev,function(){ORDPEND=false;if(RING.on){try{ordPlay(true)}catch(e){}}},{passive:true,once:true});
+ });
+}
 function unlock(){
  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}
+ try{ordUnlock()}catch(e){}
  try{if(NT&&!window.__ntAsked&&'Notification' in window&&Notification.permission==='default'){window.__ntAsked=1;Notification.requestPermission()}}catch(e){}}
 
 ['touchstart','touchend','pointerdown','click','keydown'].forEach(function(e){document.addEventListener(e,unlock,{passive:true})});
@@ -990,11 +1038,8 @@ function ringPulse(){
  if(!RING.on)return;
  if(document.hidden||SND===false||!ringWant()){ringStop();return}
  if(window.tayarQuiet&&window.tayarQuiet()){ringStop();return}
- try{unlock()}catch(e){}
- try{ringTone()}catch(e){}
  try{navigator.vibrate([1000,300,1000,300,1000])}catch(e){}
- try{clearTimeout(RING.t)}catch(e){}
- RING.t=setTimeout(ringPulse,2150);
+ try{if(!ORD||ORD.paused){if(!ordPlay(true))ringTone()}}catch(e){try{ringTone()}catch(x){}}
 }
 function ringStart(){
  if(RING.on)return;
@@ -1002,13 +1047,20 @@ function ringStart(){
  if(window.tayarQuiet&&window.tayarQuiet())return;
  if(!ringWant())return;
  RING.on=true;
- ringPulse();
+ try{ordUnlock()}catch(e){}
+ var ok=false;
+ try{ok=ordPlay(true)}catch(e){}
+ if(!ok){try{ringTone()}catch(e){}}
+ try{navigator.vibrate([1000,300,1000,300,1000])}catch(e){}
+ try{clearInterval(RING.t)}catch(e){}
+ RING.t=setInterval(ringPulse,3500);
 }
 function ringStop(){
  RING.on=false;
  try{clearTimeout(RING.t)}catch(e){}
  try{clearInterval(RING.t)}catch(e){}
  RING.t=null;
+ try{if(ORD){ORD.pause();ORD.currentTime=0}}catch(e){}
  try{navigator.vibrate(0)}catch(e){}
 }
 document.addEventListener('visibilitychange',function(){if(document.hidden)ringStop()});
@@ -1876,7 +1928,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-30-af';
+var BUILD='TYBU-2026-12-30-ag';
 var BUILT='2026-12-24-t';
 var PBK='tayar_page_build';
 function buildCheck(){
@@ -2866,6 +2918,7 @@ function diagRefresh(){
   bits.push('قفل '+(OFVBUSY?'مشغول':'فاضي'));
   bits.push('جسر '+(window.TayarNative?'✓':'✗'));
   bits.push('ريال '+(RT.state||'?'));
+  if($('stDgA'))$('stDgA').textContent=(window.__ordErr||'مفيش')+' · ملف '+(ORD?(ORD.readyState>=3?'جاهز':('حالة '+ORD.readyState)):'مش متحمّل');
   if($('stDgS'))$('stDgS').textContent=bits.join(' · ');
  }catch(e){}
 }
