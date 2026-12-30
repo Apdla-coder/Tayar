@@ -1148,8 +1148,8 @@ async function sendQuick(){
  var zsel=null;for(var zi=0;zi<zones.length;zi++){if(zones[zi].name===zone){zsel=zones[zi];break}}
  var useRest=!!(STAFF||(zsel&&zsel.src==='office'));
  if(!CK)CK=ckNew();
- try{res=useRest?await rpcTo(sb.rpc('tayar_rest_create',{p_addr:'',p_phone:'',p_price:0,p_zone:zone,p_note:'',p_office:office&&office.id,p_ck:CK}))
-               :await rpcTo(sb.rpc('tayar_quick_create',{p_zone:zone,p_price:null,p_phone:'',p_count:1,p_office:office&&office.id,p_ck:CK}))}
+ try{res=useRest?await rpcTo(sb.rpc('tayar_rest_create',{p_addr:'',p_phone:'',p_price:0,p_zone:zone,p_note:'',p_office:office&&office.id}))
+               :await rpcTo(sb.rpc('tayar_quick_create',{p_zone:zone,p_price:null,p_phone:'',p_count:1,p_office:office&&office.id}))}
  catch(e){res={error:{message:'مفيش اتصال، جرّب تاني'}}}
  try{sp()}catch(e){}
  b.disabled=false;
@@ -1435,7 +1435,7 @@ async function createOrder(){
  if(window.TN)TN.local();
  if(!CK)CK=ckNew();
  var r=null;
- try{r=await rpcTo(sb.rpc('tayar_rest_create',{p_addr:addr,p_phone:phone,p_price:price,p_zone:zone,p_note:note,p_office:office&&office.id,p_ck:CK}))}
+ try{r=await rpcTo(sb.rpc('tayar_rest_create',{p_addr:addr,p_phone:phone,p_price:price,p_zone:zone,p_note:note,p_office:office&&office.id}))}
  catch(e){r={error:{message:String((e&&e.message)||e)}}}
  $('fGo').disabled=false;$('fGo').innerHTML='ابعت الطلب';try{calc()}catch(e){}
  if(!r||r.error){toast((r&&r.error&&r.error.message)||'مش قادر أبعت الطلب — جرّب تاني','err',7000);return}
