@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-30-ad -->
+<!-- TYBU-2026-12-30-af -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -753,7 +753,7 @@ var ST=null,stDays=7,stNoTime=false;
 var RST=null,rstDays=7,DETSET=[];
 var OV=null,OF=[],ACC=[],ORD=[],DET=null,CAP=[],capDays=7,qCapV='',CPD=null,cpDays=30,cpUid='';
 var editId=null,pwUser=null,ordDays=1,qOf='',qAcc='',qOrd='',MODES={},CAPM={},COFF={};
-var BUILD='TYBU-2026-12-30-ad';
+var BUILD='TYBU-2026-12-30-af';
 try{fetch('build.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=String(t||'').trim();if(!t)return;BUILD=t;var e=document.getElementById('saVer');if(e)e.textContent=t}).catch(function(){})}catch(e){}
 var ERR={ov:'',of:'',acc:'',ord:'',rest:'',zones:''};
 var RETRYID={det:''},ACC_TS=0,KINDS=null,KINDS_TS=0;
@@ -882,7 +882,7 @@ async function boot(){
  function doRefresh(){
   if(busy)return;busy=true;
   var d=mk();d.style.height='44px';d.textContent='بنحدّث…';
-  var fin=function(){busy=false;if(ind)ind.style.height='0px';try{if(navigator.vibrate)navigator.vibrate(18)}catch(e){}};
+  var fin=function(){busy=false;if(ind)ind.style.height='0px'};
   try{Promise.resolve(function(){return refresh()}()).then(function(){setTimeout(fin,300)},function(){setTimeout(fin,300)})}catch(e){fin()}
   setTimeout(function(){if(busy)fin()},9000)
  }
@@ -2547,7 +2547,7 @@ document.addEventListener('visibilitychange',function(){
 saRestLoop();
 </script>
 
-<script src="tayar-notify.js?v=2026-12-30-d"></script>
+<script src="tayar-notify.js?v=2026-12-30-e"></script>
 <script>
 /* === إشعارات طيّار الموحّدة: حدث ثم رسالة ثم قنوات التوصيل === */
 /* محرّك الإشعارات TN اتنقل لملف tayar-notify.js */
