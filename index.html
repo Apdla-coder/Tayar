@@ -1154,10 +1154,11 @@ async function loadAvail(){
  try{r=await Promise.race([sb.rpc('tayar_cap_available'),new Promise(function(res){setTimeout(function(){res({error:{message:'timeout'}})},20000)})])}
  catch(e){r={error:{message:String((e&&e.message)||e)}}}
  if(!r||r.error||!r.data||!Array.isArray(r.data.orders))return false;
- var next=r.data.orders,known={};
+ var next=r.data.orders,known={},MINEQ=false;
  try{
   var mf=await sb.from('rest_offers').select('order_id,until_ts').eq('cap_id',S.uid).eq('state','open').gt('until_ts',Date.now());
   if(mf&&!mf.error&&Array.isArray(mf.data)){
+   MINEQ=true;
    var om={};mf.data.forEach(function(f){om[String(f.order_id)]=+f.until_ts});
    next=next.map(function(x){var u=om[String(x.id)];if(u&&u>Date.now()){x.__mine=1;x.__until=u}return x});
   }
@@ -1168,7 +1169,9 @@ async function loadAvail(){
  S.avail=next;renderAvail();
  try{if(OFV.open){var still=false;for(var z=0;z<next.length;z++){if(String(next[z].id)===String(OFV.rid)){still=true;break}}
   if(!still&&MODE!=='indep'&&Date.now()-num(OFV.at)>4000)ofvPull('العرض اتسحب — الأوردر راح لكابتن تاني')}}catch(e){}
- var freshOffer=fresh.filter(function(x){return !!x.__mine});
+ /* لو عرفنا مين صاحب العرض (MINEQ) نرن لللي ليّا بس؛ لو الاستعلام فشل أو رجع فاضي
+    نرجع للسلوك القديم ونعرض كل جديد — عشان الصوت والاهتزاز ما يقفوش على كل الأجهزة. */
+ var freshOffer=MINEQ?fresh.filter(function(x){return !!x.__mine}):fresh;
  if(freshOffer.length&&Date.now()-BOOT_TS>25000)queueReveal(freshOffer.map(function(x){return String(x.id)}));
  return true}
 
