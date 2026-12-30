@@ -103,6 +103,8 @@ jobs:
           PY
           mkdir -p android/app/src/main/res/raw
           if [ -f assets/offer-voice.mp3 ]; then cp assets/offer-voice.mp3 android/app/src/main/res/raw/tayar_offer.mp3; fi
+          if [ -f assets/tayar-ring.mp3 ]; then cp assets/tayar-ring.mp3 android/app/src/main/res/raw/tayar_ring.mp3; fi
+          if [ -f assets/tayar-chime.mp3 ]; then cp assets/tayar-chime.mp3 android/app/src/main/res/raw/tayar_chime.mp3; fi
           ls -l android/app/src/main/res/raw
           npx cap sync android
       - name: App icon
