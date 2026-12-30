@@ -1739,6 +1739,13 @@ if($('perBtn'))$('perBtn').onclick=function(){flt=(flt==='today')?'week':((flt==
   fetch('build.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r&&r.ok?r.text():''}).then(function(t){
    t=String(t||'').trim();
    if(!t||t===BUILD)return;
+   /* مش كل جلسة: نتذكر آخر نسخة شفناها. أول زيارة تسجّل بس، والنسخة الجديدة تعمل reload مرة واحدة. */
+   try{
+    var _seen=localStorage.getItem('tayar_bseen');
+    if(_seen===t)return;
+    localStorage.setItem('tayar_bseen',t);
+    if(!_seen)return;
+   }catch(e){}
    try{if(sessionStorage.getItem(KEY))return;sessionStorage.setItem(KEY,'1')}catch(e){}
    var done=false;
    var once=function(){if(done)return;done=true;go()};
