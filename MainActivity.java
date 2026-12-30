@@ -90,6 +90,16 @@ public class MainActivity extends BridgeActivity {
             }
         }
 
+        /* هل نغمة طيّار موجودة في الـAPK؟ (الصفحة بتعمل قناة إشعارات بصوتها بس لو موجودة) */
+        @JavascriptInterface
+        public boolean brandSound() {
+            try {
+                return getResources().getIdentifier("tayar_chime", "raw", getPackageName()) != 0;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
         @JavascriptInterface
         public boolean signedIn() {
             try {
