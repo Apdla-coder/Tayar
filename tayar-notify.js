@@ -1,7 +1,7 @@
 /* محرّك إشعارات طيّار الموحّد: حدث ثم رسالة ثم قنوات التوصيل (صوت، توست، إشعار نظام).
    الصفحة تقدر تحدد نوع الصوت بتاعها قبل التحميل: window.TAYAR_TN_KIND و window.TAYAR_TN_TONE. */
 var TN=(function(){
- var KEY='tayar_ntf',SKEY='tayar_nseen',AC=null,touched=false,CH=[],LOC=0,MUTE={},BUF=null,BREQ=0,BRAND='assets/tayar-chime.mp3?v=1';
+ var KEY='tayar_ntf',SKEY='tayar_nseen',AC=null,touched=false,CH=[],LOC=0,MUTE={},BUF=null,BREQ=0,BRAND='assets/tayar-chime.mp3?v=1',OA=null,OAPRIMED=false;
  var PAT={
   order_new:[[660,0],[880,.12],[660,.24],[880,.36]],
   cap_accepted:[[523,0],[659,.1],[784,.2]],
@@ -16,9 +16,23 @@ var TN=(function(){
  var TONE=(window.TAYAR_TN_TONE)||{order_cancelled:'cancelled',order_reassigned:'released',order_taken_back:'released',order_changed:'released',order_new:'order_new',offer_new:'order_new',office_new:'attention',captain_new:'attention',rejected:'released',released:'released',reassigned:'released',reopened:'order_new',cap_cancel:'cancelled',expired:'cancelled',delivered:'order_new',cap_accepted:'order_new'};
  function S(){var d={on:true,snd:true};try{var s=JSON.parse(localStorage.getItem(KEY)||'{}');for(var k in s)d[k]=s[k]}catch(e){}return d}
  function put(k,v){var s={};try{s=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}s[k]=v;try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
- function unlock(){touched=true;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){};loadBrand()}
+ function unlock(){touched=true;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){};loadBrand();oaPrime()}
  ['touchstart','click','keydown'].forEach(function(e){document.addEventListener(e,unlock,{passive:true})});
  function canPlay(){return touched&&!!AC&&AC.state==='running'}
+ /* رنة الأوردر: ملف mp3 (نفس مسار الصفحة) — أضمن من الـoscillators لو الـAudioContext واقف */
+ function oa(){
+  if(OA)return OA;
+  try{OA=new Audio('assets/tayar-ring.mp3?v=1');OA.preload='auto';OA.loop=false;OA.volume=0.95;try{OA.setAttribute('playsinline','')}catch(e){}}catch(e){OA=null}
+  return OA;
+ }
+ function oaPrime(){
+  var a=oa();if(!a||OAPRIMED)return;
+  try{
+   a.muted=true;var p=a.play();
+   var done=function(){try{if(!a.paused&&!a.muted)return;a.pause();a.currentTime=0;a.muted=false;OAPRIMED=true}catch(e){}};
+   if(p&&p.then)p.then(done,function(){try{a.muted=false}catch(x){}});else done();
+  }catch(e){try{a.muted=false}catch(x){}}
+ }
  /* نغمة طيّار: ملف واحد (assets/tayar-chime.mp3) لكل تنبيه مش أوردر جديد */
  function loadBrand(){
   if(BUF||BREQ||!AC)return;BREQ=1;
@@ -80,6 +94,15 @@ var TN=(function(){
   }catch(e){return false}
  }
  function ringSound(vol){
+  var a=oa();
+  if(a){
+   try{
+    a.volume=(vol==null?0.95:+vol);a.muted=false;try{a.currentTime=0}catch(e){}
+    var p=a.play();
+    if(p&&p.catch)p.catch(function(){try{orderSound(vol)}catch(e){}});
+    return true;
+   }catch(e){}
+  }
   if(!canPlay())return false;
   return orderSound(vol==null?0.95:+vol);
  }
