@@ -34,25 +34,54 @@ var TN=(function(){
   if(!BUF){loadBrand();return false}
   try{var s=AC.createBufferSource(),g=AC.createGain();s.buffer=BUF;g.gain.value=(vol==null?0.5:+vol);s.connect(g);g.connect(AC.destination);s.start(0);return true}catch(e){return false}
  }
- /* رنة الأوردر الجديد: نفس رنة شاشة العرض في تطبيق الكابتن */
- function ringBurst(t0,dur,vol){
-  var MG=AC.createGain(),EG=AC.createGain(),L=AC.createOscillator(),LG=AC.createGain();
-  MG.gain.value=0.82;LG.gain.value=0.18;L.type='sine';L.frequency.value=18;
-  L.connect(LG);LG.connect(MG.gain);
-  EG.gain.setValueAtTime(0.0001,t0);
-  EG.gain.linearRampToValueAtTime(vol,t0+0.02);
-  EG.gain.setValueAtTime(vol,t0+dur-0.08);
-  EG.gain.linearRampToValueAtTime(0.0001,t0+dur);
-  MG.connect(EG);EG.connect(AC.destination);
-  [[440,.30],[480,.30],[880,.14],[960,.14],[1320,.05],[1440,.05]].forEach(function(pr){
-   var o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=pr[0];g.gain.value=pr[1];
-   o.connect(g);g.connect(MG);o.start(t0);o.stop(t0+dur+0.02)
-  });
-  L.start(t0);L.stop(t0+dur+0.02);
+ /* رنة الأوردر الجديد: توقيع طيّار — زووم سكوتر (نويز مفلتر + سفارة 680→1520Hz) وبعده E6 ثم G5 */
+ var NBUF=null,CURVE=null;
+ function noiseBuf(){
+  if(NBUF)return NBUF;
+  var n=Math.floor(AC.sampleRate*0.5);NBUF=AC.createBuffer(1,n,AC.sampleRate);
+  var d=NBUF.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1;
+  return NBUF;
+ }
+ function softCurve(){
+  if(CURVE)return CURVE;
+  var n=1024,c=new Float32Array(n);
+  for(var i=0;i<n;i++){var x=i*2/(n-1)-1;c[i]=Math.tanh(x*1.25)/Math.tanh(1.25)}
+  CURVE=c;return c;
+ }
+ function bellAt(dest,t0,f,parts,amp,dur){
+  for(var k=0;k<parts.length;k++){
+   var p=parts[k],o=AC.createOscillator(),g=AC.createGain(),end=t0+Math.min(dur,4.2/p[2]);
+   o.type='sine';o.frequency.value=f*p[0];
+   g.gain.setValueAtTime(0.0001,t0);
+   g.gain.linearRampToValueAtTime(amp*p[1],t0+0.004);
+   g.gain.exponentialRampToValueAtTime(0.0001,end);
+   o.connect(g);g.connect(dest);o.start(t0);o.stop(end+0.02);
+  }}
+ function orderSound(vol){
+  if(!AC||AC.state!=='running')return false;
+  try{
+   var t0=AC.currentTime+0.03,V=(vol==null?0.95:+vol);
+   var master=AC.createGain(),sh=AC.createWaveShaper();
+   sh.curve=softCurve();master.gain.value=V;master.connect(sh);sh.connect(AC.destination);
+   var ns=AC.createBufferSource(),bp=AC.createBiquadFilter(),ng=AC.createGain();
+   ns.buffer=noiseBuf();bp.type='bandpass';bp.frequency.value=2000;bp.Q.value=0.8;
+   ng.gain.setValueAtTime(0.0001,t0);ng.gain.linearRampToValueAtTime(0.22,t0+0.05);
+   ng.gain.exponentialRampToValueAtTime(0.0001,t0+0.34);
+   ns.connect(bp);bp.connect(ng);ng.connect(master);ns.start(t0);ns.stop(t0+0.36);
+   var so=AC.createOscillator(),sg=AC.createGain(),am=AC.createOscillator(),amg=AC.createGain();
+   so.type='sine';so.frequency.setValueAtTime(680,t0);so.frequency.exponentialRampToValueAtTime(1520,t0+0.26);
+   sg.gain.setValueAtTime(0.0001,t0);sg.gain.linearRampToValueAtTime(0.42,t0+0.03);
+   sg.gain.exponentialRampToValueAtTime(0.0001,t0+0.30);
+   am.frequency.value=7;amg.gain.value=0.12;am.connect(amg);amg.connect(sg.gain);
+   so.connect(sg);sg.connect(master);so.start(t0);so.stop(t0+0.31);am.start(t0);am.stop(t0+0.32);
+   bellAt(master,t0+0.30,1318.51,[[1,1.0,5.5],[2,0.35,8],[3,0.15,12]],0.60,0.45);
+   bellAt(master,t0+0.42,783.99,[[1,1.0,2.6],[4,0.28,7],[9.2,0.05,15]],0.68,1.35);
+   return true;
+  }catch(e){return false}
  }
  function ringSound(vol){
   if(!canPlay())return false;
-  try{var t0=AC.currentTime+0.02;ringBurst(t0,0.85,vol==null?0.95:+vol);ringBurst(t0+1.15,0.85,vol==null?0.95:+vol);return true}catch(e){return false}
+  return orderSound(vol==null?0.95:+vol);
  }
  var RINGED={order_new:1,offer_new:1,reopened:1};
  var BRANDED={cap_accepted:1,delivered:1,reassigned:1,attention:1,office_new:1,captain_new:1};
