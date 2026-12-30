@@ -1,4 +1,4 @@
-<!-- TYBU-2026-12-30-ab -->
+<!-- TYBU-2026-12-30-ac -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -660,6 +660,7 @@ function onRow(p){
 }
 var CAP_POP={},CAP_POP_T=null,CAP_BASE=0,CAP_AC=null;
 function capBeep(){
+ try{if(window.TN&&TN.brand&&TN.brand(0.5))return}catch(e){}
  try{
   var C=window.AudioContext||window.webkitAudioContext;if(!C)return;
   CAP_AC=CAP_AC||new C();
@@ -1823,7 +1824,7 @@ async function qrTrack(){
 }
 
 </script>
-<script src="tayar-notify.js?v=2026-12-12-b"></script>
+<script src="tayar-notify.js?v=2026-12-30-c"></script>
 <script>
 /* === إشعارات طيّار الموحّدة: حدث ثم رسالة ثم قنوات التوصيل === */
 /* محرّك الإشعارات TN اتنقل لملف tayar-notify.js */
