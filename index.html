@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-31-j -->
+<!-- TYBU-2026-12-31-k -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
@@ -2959,12 +2959,14 @@ function ofvAvail(){
  for(var i=0;i<S.avail.length;i++){if(ofvOffer(S.avail[i]))return ofvShow(S.avail[i])}
  return false
 }
-function ofvCheck0(){
+function ofvCheck0(deep){
  return Promise.resolve().then(async function(){
   if(!S.uid||OFV.open)return false;
   var rq=null;
   try{rq=await Promise.race([sb.rpc('tayar_cap_offer'),new Promise(function(res){setTimeout(function(){res({error:{message:'timeout'}})},8000)})])}catch(e){rq=null}
   if(rq&&!rq.error&&rq.data&&rq.data.id&&!OFVDEC[String(rq.data.id)]){ofvMark('res','فتحت · عرض السيرفر '+rq.data.id);return ofvShow(rq.data)}
+  /* الريل تايم متصل = الطلب الواحد ده كفاية. السلسلة الطويلة بقت احتياطي للوقت اللي السوكيت فيه مش متصل. */
+  if(!deep&&rtLive()){try{if(ofvAvail())return true}catch(e){};return false}
   if(MODE!=='indep'){
    if(ofvAvail())return true;
    if(!S.avail.length){try{await loadAvail()}catch(e){};if(ofvAvail())return true}
@@ -3065,11 +3067,13 @@ function ofvResetAll(why){
  }catch(e){}
  if(why)ofvLog('reset',why);
 }
-function ofvCheck(){
+function rtLive(){try{return !!(CH&&CH.state==='joined'&&RT.state==='متصل')}catch(e){return false}}
+function ofvCheck(deep){
  if(OFV.open){ofvLog('blocked','open');return Promise.resolve(false)}
  if(OFVBUSY){ofvLog('blocked','busy');return Promise.resolve(false)}
+ if(typeof deep!=='boolean')deep=!rtLive();
  OFVBUSY=true;OFVBUSYAT=Date.now();
- return Promise.resolve().then(function(){return ofvCheck0()}).then(function(r){OFVBUSY=false;return r},function(e){OFVBUSY=false;ofvLog('check_err',String((e&&e.message)||e));return false})
+ return Promise.resolve().then(function(){return ofvCheck0(deep)}).then(function(r){OFVBUSY=false;return r},function(e){OFVBUSY=false;ofvLog('check_err',String((e&&e.message)||e));return false})
 }
 setInterval(function(){
  try{
@@ -3202,7 +3206,7 @@ function keepAliveSync(){
 }
 /* نبض العرض: كل ١٠ ثواني بنسأل السيرفر لو فيه عرض مفتوح ليّا، حتى لو الريل تايم ساكت */
 (function(){
- var LASTTICK=0,LASTSUB=0;
+ var LASTTICK=0,LASTSUB=0,BEATN=0;
  function rtAlive(){try{return !!(CH&&CH.state==='joined'&&RT.state==='متصل')}catch(e){return false}}
  function rtHeal(force){
   try{
@@ -3221,7 +3225,8 @@ function keepAliveSync(){
    if(OFV.open)return;
    if(!S.shift||S.shift.end_ts){ofvLog('no_shift','');return}
    rtHeal(false);
-   ofvCheck();
+   BEATN++;
+   ofvCheck(BEATN%5===0);
    try{var w=ofvWantOrder();if(w)ofvFromPush(w)}catch(e){}
    try{if(Date.now()-LASTTICK>25000){LASTTICK=Date.now();sb.rpc('tayar_rest_tick').then(function(){},function(){})}}catch(e){}
   }catch(e){}
