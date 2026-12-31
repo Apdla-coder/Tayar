@@ -7,8 +7,10 @@
   try{if(window.ME&&(ME.user_id||ME.id))return ME.user_id||ME.id}catch(e){}
   return null;
  }
+ var QUIET={plugin_ok:1,perm:1,register_called:1,token_got:1,token_saved:1,token_saved_table:1,not_native:1};
  function log(kind,detail){
   try{
+   if(QUIET[kind])return;
    if(typeof sb==='undefined'||!sb)return;
    var uid=uidOf();
    sb.from('app_debug').insert({user_id:uid,kind:kind,detail:String(detail||'').slice(0,500),ua:String(navigator.userAgent||'').slice(0,200)}).then(function(){},function(){});
