@@ -1,4 +1,4 @@
-const C='delivery-v414';
+const C='delivery-v415';
 const ASSETS=['./','./login.html','./reset.html','./index.html','./offline.html','./manifest.json','./install.js','./native-notify.js','./push-register.js','./update-bar.js','./router.js','./supabase.js','./icon-192.png','./icon-512.png','./logo-orange.png','./logo-dark.png','./pilot.webp','./assets/tayar-chime.mp3','./assets/tayar-ring.mp3'];
 const NET_MS=8000;
 /* الصفحات بتتحول 308 من /x.html لـ/x على الاستضافة، فالرد المحول كان بيترمي ومش بيتكاش.
