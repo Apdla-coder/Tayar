@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-31-i -->
+<!-- TYBU-2026-12-31-j -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
@@ -1737,6 +1737,18 @@ function doProblem(oid,reason,note){
 /* ===== مشاركة الموقع مع التوزيع: سطر واحد لكل كابتن، وانت في شفت والتطبيق مفتوح ===== */
 var LOCW=null,LOCLAST=0,LOCPOS=null,LOCBAD=false,LOCROW=false,LOCCHK=null;
 function locShiftOn(){try{return !!(S.uid&&MODE==='captain'&&S.shift&&!S.shift.end_ts)}catch(e){return false}}
+/* حالة الشفت للعرض بس: من غير شرط المود — العرض بيتقرر من الشفت نفسه */
+function shiftOpen(){try{return !!(S.uid&&S.shift&&!S.shift.end_ts)}catch(e){return false}}
+/* قبل أي تنبيه «افتح الشفت»: بنسأل السيرفر بدل ما نصدّق فلاج قديم */
+function shiftVerify(cb){
+ try{
+  sb.from('shifts').select('id,start_ts,end_ts').eq('user_id',S.uid).is('end_ts',null).order('start_ts',{ascending:false}).limit(1).then(function(r){
+   var row=(r&&!r.error&&Array.isArray(r.data)&&r.data[0])||null;
+   if(row){try{S.shift={id:num(row.id)||0,start_ts:num(row.start_ts)||Date.now(),end_ts:null}}catch(e){};try{renderShift()}catch(e){}}
+   try{cb(!!row)}catch(e){}
+  },function(){try{cb(false)}catch(e){}});
+ }catch(e){try{cb(false)}catch(e){}}
+}
 function locMetres(a,b){
  var R=6371000,r=Math.PI/180,dlat=(b.lat-a.lat)*r,dlng=(b.lng-a.lng)*r;
  var h=Math.sin(dlat/2)*Math.sin(dlat/2)+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dlng/2)*Math.sin(dlng/2);
@@ -1930,7 +1942,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-31-i';
+var BUILD='TYBU-2026-12-31-j';
 var BUILT='2026-12-24-t';
 var PBK='tayar_page_build';
 function buildCheck(){
@@ -2467,6 +2479,7 @@ function tourStep(){
  $('trT').textContent=TRS[TRN][0];$('trB').textContent=TRS[TRN][1];$('trNext').textContent=TRN===TRS.length-1?'تمام':'التالي'}
 function openTour(){
  if(document.querySelector('.sh.on')||document.querySelector('.ti')){setTimeout(openTour,1200);return}
+ try{localStorage.setItem('tayar_tour2','1')}catch(e){}
  TRN=(MODE==='indep')?1:0;tourStep();$('tr').classList.add('on')}
 if($('trNext'))$('trNext').onclick=function(){TRN++;tourStep()};
 if($('trSkip'))$('trSkip').onclick=function(){try{localStorage.setItem('tayar_tour2','1')}catch(e){};$('tr').classList.remove('on')};
@@ -2816,20 +2829,19 @@ function ofvPaint(d){
 }
 function ofvNoShift(){
  try{ofvMark('skip','مفيش شفت — مفيش عرض')}catch(e){}
- var now=Date.now();
- if(window.__ofvNS&&now-window.__ofvNS<20000)return false;
- window.__ofvNS=now;
- function goShift(){
-  try{var b=document.querySelector('[data-shift="start"]');if(b&&!b.disabled){b.click();return}}catch(e){}
-  try{toast('افتح شريط الشفت من الشاشة الرئيسية وابدأ الشفت','err',7000)}catch(e){}
- }
+ /* العرض مش بيظهر غير وانت في شفت — تنبيه واحد بس في العمر، ومفيش مودال ولا فتح شفت لوحده */
  try{
-  modal({title:'في أوردر بس مش عامل شفت',msg:'العرض مش بيظهر غير وانت في شفت. ابدأ الشفت عشان يوصلك وتقدر تستلمه.',ok:'ابدأ الشفت',cancel:true,no:'بعدين',onOk:goShift});
- }catch(e){ try{toast('في أوردر بس مش عامل شفت — ابدأ الشفت عشان يوصلك','err',7000)}catch(x){} }
+  if(localStorage.getItem('tayar_noshift'))return false;
+  localStorage.setItem('tayar_noshift','1');
+  toast('العرض مش بيظهر غير وانت في شفت — ابدأ الشفت عشان يوصلك','warn',6000);
+ }catch(e){}
  return false;
 }
 function ofvShow(row){
- if(!locShiftOn()){return ofvNoShift()}
+ if(!shiftOpen()){
+  try{shiftVerify(function(on){if(on){try{ofvShow(row)}catch(e){}}})}catch(e){}
+  return ofvNoShift()
+ }
  if(OFV.open)return false;
  if(row&&row.status&&String(row.status)!=='new')return false;
  var d=ofvData(row);
