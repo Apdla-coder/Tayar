@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-31-s -->
+<!-- TYBU-2026-12-31-t -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
@@ -1133,7 +1133,7 @@ async function boot(why){
  S.prof=d.profile||{};S.cfg=Object.assign({type:'pct',base:'fee',val:0},(d.profile&&d.profile.cfg)||{});
  try{modeResolve()}catch(e){}
  try{paintAv((S.prof&&S.prof.photo)||'')}catch(e){}
- S.shift=d.shift||null;S.orders=Array.isArray(d.orders)?d.orders:[];
+ applyShiftFromServer(d.shift);S.orders=Array.isArray(d.orders)?d.orders:[];
  S.rest={};(Array.isArray(d.rest)?d.rest:[]).forEach(function(x){if(x&&x.order_id)S.rest[String(x.order_id)]={id:x.id,status:x.status,name:x.office_name||'',addr:x.office_addr||'',phone:x.office_phone||'',created_by:x.created_by||null,office_lat:x.office_lat||null,office_lng:x.office_lng||null,assigned_ts:+x.assigned_ts||0}});
  S.due=num(d.due);S.blocked=!!d.blocked;S.ok=true;
  try{
@@ -1744,6 +1744,32 @@ function doProblem(oid,reason,note){
 /* ===== مشاركة الموقع مع التوزيع: سطر واحد لكل كابتن، وانت في شفت والتطبيق مفتوح ===== */
 var LOCW=null,LOCLAST=0,LOCPOS=null,LOCBAD=false,LOCROW=false,LOCCHK=null;
 function locShiftOn(){try{return !!(S.uid&&MODE==='captain'&&S.shift&&!S.shift.end_ts)}catch(e){return false}}
+/* الشفت جاي من السيرفر: ممنوع يمسح شفت مفتوح عندنا لمجرد إن الرد مافيهوش شفت.
+   لو الرد فاضي وعندنا شفت مفتوح، بنسأل جدول الشفتات نفسه قبل أي مسح. */
+var SHIFTVERIFYING=false;
+function applyShiftFromServer(ns){
+ try{
+  if(ns===undefined)return false;
+  var cur=S.shift||null,curOpen=!!(cur&&!num(cur.end_ts));
+  if(ns===null){
+   if(curOpen){
+    if(!SHIFTVERIFYING){
+     SHIFTVERIFYING=true;
+     shiftVerify(function(on){
+      SHIFTVERIFYING=false;
+      if(!on){try{S.shift=null;renderAll()}catch(e){}}
+     });
+    }
+    return false;
+   }
+   if(cur){S.shift=null;return true}
+   return false;
+  }
+  var k=String(ns.id)+'|'+num(ns.end_ts),c=cur?(String(cur.id)+'|'+num(cur.end_ts)):'';
+  if(k!==c){S.shift=ns;return true}
+  return false;
+ }catch(e){return false}
+}
 /* حالة الشفت للعرض بس: من غير شرط المود — العرض بيتقرر من الشفت نفسه */
 function shiftOpen(){try{return !!(S.uid&&S.shift&&!S.shift.end_ts)}catch(e){return false}}
 /* قبل أي تنبيه «افتح الشفت»: بنسأل السيرفر بدل ما نصدّق فلاج قديم */
@@ -1812,6 +1838,9 @@ function shiftAction(a,btn){
  ser(async function(){
   if(a==='start'){
    if(S.due>0&&MODE!=='indep'){toast('عليك مبلغ لسه ماتصفّتش، يصفّيه طيّار الأول','err',6000);return}
+   /* قبل ما نفتح شفت: نتأكد مفيش شفت مفتوح على السيرفر (ممكن يكون فتحه من جهاز تاني) */
+   var _on=await new Promise(function(res){try{shiftVerify(function(x){res(!!x)})}catch(e){res(false)}});
+   if(_on){try{renderShift()}catch(e){};try{renderAll()}catch(e){};toast('فيه شفت شغال بالفعل — الشاشة اتحدّثت','warn',4500);return}
    var r=null;
    try{r=await Promise.race([sb.rpc('tayar_cap_shift_start'),new Promise(function(res){setTimeout(function(){res({error:{message:'السيرفر اتأخر'}})},25000)})])}
    catch(e){r={error:{message:String((e&&e.message)||e)}}}
@@ -1949,7 +1978,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-31-s';
+var BUILD='TYBU-2026-12-31-t';
 var BUILT='2026-12-24-t';
 var PBK='tayar_page_build';
 function buildCheck(){
@@ -2804,8 +2833,7 @@ async function moneyRefresh(){
   var ch=false;
   if(num(d.due)!==num(S.due)||!!d.blocked!==!!S.blocked){S.due=num(d.due);S.blocked=!!d.blocked;ch=true}
   if(d.profile){S.prof=d.profile;try{S.cfg=Object.assign({type:'pct',base:'fee',val:0},(d.profile.cfg)||{})}catch(e){}}
-  var ns=d.shift||null,cur=S.shift||null;
-  if((ns?(String(ns.id)+'|'+num(ns.end_ts)):'')!==(cur?(String(cur.id)+'|'+num(cur.end_ts)):'')){S.shift=ns;ch=true}
+  if(d.shift!==undefined){if(applyShiftFromServer(d.shift))ch=true}
   if(ch){try{renderShift();renderAvail();renderAnn()}catch(e){}}
  }catch(e){}
 }
