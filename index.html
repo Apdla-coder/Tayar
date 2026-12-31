@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-31-n -->
+<!-- TYBU-2026-12-31-o -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
@@ -1105,7 +1105,7 @@ async function ordRest(){
  ORD_REST=true;
  try{
   var r=null;
-  try{r=await Promise.race([sb.from('orders').select('*').eq('user_id',S.uid).lt('ts',ots).order('ts',{ascending:false}).limit(need),
+  try{r=await Promise.race([sb.from('orders').select('id,user_id,ts,done_ts,price,fee,comm,addr,phone,phone2,notes,done,cancelled,shift_id,mode').eq('user_id',S.uid).lt('ts',ots).order('ts',{ascending:false}).limit(need),
    new Promise(function(res){setTimeout(function(){res({error:{message:'timeout'}})},20000)})])}catch(e){}
   if(r&&!r.error&&Array.isArray(r.data)){
    if(r.data.length)ordMerge(r.data);
@@ -1137,7 +1137,7 @@ async function boot(why){
  S.rest={};(Array.isArray(d.rest)?d.rest:[]).forEach(function(x){if(x&&x.order_id)S.rest[String(x.order_id)]={id:x.id,status:x.status,name:x.office_name||'',addr:x.office_addr||'',phone:x.office_phone||'',created_by:x.created_by||null,office_lat:x.office_lat||null,office_lng:x.office_lng||null,assigned_ts:+x.assigned_ts||0}});
  S.due=num(d.due);S.blocked=!!d.blocked;S.ok=true;
  try{
-  var q=await Promise.race([sb.from('orders').select('*').eq('user_id',S.uid).order('ts',{ascending:false}).limit(ORD_PAGE),
+  var q=await Promise.race([sb.from('orders').select('id,user_id,ts,done_ts,price,fee,comm,addr,phone,phone2,notes,done,cancelled,shift_id,mode').eq('user_id',S.uid).order('ts',{ascending:false}).limit(ORD_PAGE),
    new Promise(function(res){setTimeout(function(){res({error:{message:'timeout'}})},20000)})]);
   if(q&&!q.error&&Array.isArray(q.data))ordMerge(q.data);
  }catch(e){}
@@ -1942,7 +1942,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-31-n';
+var BUILD='TYBU-2026-12-31-o';
 var BUILT='2026-12-24-t';
 var PBK='tayar_page_build';
 function buildCheck(){
@@ -2455,7 +2455,7 @@ if($('stOut'))$('stOut').onclick=function(){
     try{if(sb&&sb.removeAllChannels)sb.removeAllChannels()}catch(e){}
     try{if(window.TayarNative&&window.TayarNative.setSignedIn)window.TayarNative.setSignedIn(0)}catch(e){}
     try{await sb.auth.signOut({scope:'local'})}catch(e){}
-    try{Object.keys(localStorage).forEach(function(k){if(/^tayar_sess_/.test(k)||k==='tayar_staff_s'){try{localStorage.removeItem(k)}catch(e){}}})}catch(e){}
+    try{Object.keys(localStorage).forEach(function(k){if(/^tayar_sess_/.test(k)||k==='tayar_staff_s'||/^tayar_role_/.test(k)){try{localStorage.removeItem(k)}catch(e){}}})}catch(e){}
     try{if(window.TayarPush)window.TayarPush.reset()}catch(e){}
     location.replace('login.html')}).catch(function(){})}})};
 
@@ -2724,7 +2724,7 @@ async function routeByRole(recheck){
  if(!recheck){
   var c=roleCacheGet();
   if(c&&c.r==='cap'){
-   if(Date.now()-(+c.t||0)>7200000){setTimeout(function(){try{routeByRole(true)}catch(e){}},3000)}
+   if(Date.now()-(+c.t||0)>3600000){setTimeout(function(){try{routeByRole(true)}catch(e){}},3000)}
    return false;
   }
  }
