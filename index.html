@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-31-l -->
+<!-- TYBU-2026-12-31-m -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
@@ -1942,7 +1942,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-31-l';
+var BUILD='TYBU-2026-12-31-m';
 var BUILT='2026-12-24-t';
 var PBK='tayar_page_build';
 function buildCheck(){
@@ -2763,14 +2763,30 @@ async function routeByRole(){
  await bt;try{setTimeout(function(){permGate(false)},1200)}catch(e){}await loadAvail();subscribe();try{promoCheck()}catch(e){}
  try{if(!localStorage.getItem('tayar_tour2'))openTour()}catch(e){}
  try{sb.auth.onAuthStateChange(function(ev,ss){try{if(ss&&ss.access_token&&sb.realtime&&sb.realtime.setAuth)sb.realtime.setAuth(ss.access_token);if(ev==='SIGNED_OUT'&&!KICKED){try{location.replace('login.html')}catch(e){}}if(ev==='TOKEN_REFRESHED'&&RT.state!=='متصل'){RT.tries=0;subscribe()}}catch(e){}})}catch(e){}
-setInterval(function(){if(!document.hidden&&!KICKED)sessCheck()},12000)
+setInterval(function(){if(!document.hidden&&!KICKED)sessCheck()},60000)
 /* التحديث الدوري: الريل تايم بيوصّل الأوردرات والشفت لحظيًا، فإعادة تحميل كل حاجة كل دقيقة مش لازمة.
    فضلناها كل ٥ دقايق كشبكة أمان (الحالة المالية والإيقاف والملف)، وكل دقيقة لو السوكيت مش متصل. */
+/* تحديث خفيف: المبلغ اللي عليه والإيقاف والشفت بس — طلب واحد بدل ما نعيد تحميل كل حاجة،
+   عشان الكابتن مايفضلش شايف مبلغ قديم بعد ما يصفّي مع المكتب. */
+async function moneyRefresh(){
+ try{
+  var r=null;
+  try{r=await Promise.race([sb.rpc('tayar_cap_boot'),new Promise(function(res){setTimeout(function(){res({error:{message:'timeout'}})},20000)})])}catch(e){return}
+  var d=r&&r.data;if(!d||!d.ok)return;
+  var ch=false;
+  if(num(d.due)!==num(S.due)||!!d.blocked!==!!S.blocked){S.due=num(d.due);S.blocked=!!d.blocked;ch=true}
+  if(d.profile){S.prof=d.profile;try{S.cfg=Object.assign({type:'pct',base:'fee',val:0},(d.profile.cfg)||{})}catch(e){}}
+  var ns=d.shift||null,cur=S.shift||null;
+  if((ns?(String(ns.id)+'|'+num(ns.end_ts)):'')!==(cur?(String(cur.id)+'|'+num(cur.end_ts)):'')){S.shift=ns;ch=true}
+  if(ch){try{renderShift();renderAvail();renderAnn()}catch(e){}}
+ }catch(e){}
+}
 function autoRefresh(force){
  if(document.hidden||KICKED)return;
  var live=false;try{live=(typeof rtLive==='function')?rtLive():false}catch(e){}
  var age=Date.now()-num(RT.lastBoot);
- if(live&&age<(force?60000:300000))return;
+ var full=(!live)||age>=300000||(!!force&&age>=120000);
+ if(!full){if(age>=50000)moneyRefresh();return}
  boot('timer');
  if(!POLLT)loadAvail();
  try{promoCheck()}catch(e){}
