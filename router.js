@@ -81,6 +81,11 @@
    session().then(function(s){
     if(!s||!s.user||!s.user.id)return;
     var c=SB();if(!c)return;
+    /* لو دور الحساب متخزن على الجهاز، مش محتاجين نسأل السيرفر عشان نعرف نعرض الزرار ولا لأ */
+    try{var cc=JSON.parse(localStorage.getItem('tayar_role_'+s.user.id)||'null');
+     if(cc&&cc.r&&cc.r!=='sa')return;
+     if(cc&&cc.r==='sa'){if(!document.getElementById('trSw'))document.body.appendChild(pill());return}
+    }catch(e){}
     try{c.from('platform_admins').select('user_id').eq('user_id',s.user.id).limit(1).then(function(r){
      if(!(r&&r.data&&r.data.length))return;
      if(document.getElementById('trSw'))return;
