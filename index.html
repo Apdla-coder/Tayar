@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-31-q -->
+<!-- TYBU-2026-12-31-s -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
@@ -1141,7 +1141,9 @@ async function boot(why){
    new Promise(function(res){setTimeout(function(){res({error:{message:'timeout'}})},20000)})]);
   if(q&&!q.error&&Array.isArray(q.data))ordMerge(q.data);
  }catch(e){}
+ window.__BOOTED=1;
  renderAll();RT.lastBoot=Date.now();try{locSync()}catch(e){};try{pickLoad()}catch(e){}
+ try{localStorage.setItem('tayar_cap_snap_'+S.uid,JSON.stringify({t:Date.now(),o:S.orders.slice(0,60)}))}catch(e){}
  try{if(POLLT||RT.state!=='متصل')ORD_FULL=false}catch(e){}
  try{ordRest()}catch(e){}
  if(AGAIN){AGAIN=false;setTimeout(function(){boot('again')},800)}
@@ -1406,7 +1408,7 @@ var WAP='M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.
 function ico(n){return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+(IC[n]||'')+'</svg>'}
 function wai(){return '<svg class="ic wa-i" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="'+WAP+'"/></svg>'}
 function empty(ic,t,sub){return '<div class="empty"><div class="ei">'+ic+'</div><b>'+t+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</div>'}
-function listEmpty(){return delivered().length?empty('✓','مفيش أوردرات مستنية','كل الأوردرات اتسلّمت. افتح «الأوردرات المسلّمة» تحت عشان تشوفها'):empty('📦','لا توجد أوردرات هنا بعد','أوردرات المطاعم اللي تستلمها هتظهر هنا')}
+function listEmpty(){if(!window.__BOOTED)return empty('⏳','بنجيب أوردراتك…','ثواني وتبان');return delivered().length?empty('✓','مفيش أوردرات مستنية','كل الأوردرات اتسلّمت. افتح «الأوردرات المسلّمة» تحت عشان تشوفها'):empty('📦','لا توجد أوردرات هنا بعد','أوردرات المطاعم اللي تستلمها هتظهر هنا')}
 function missTag(o){
  var m=[];if(!(num(o.price)>0))m.push('السعر');if(!String(o.addr||'').trim())m.push('العنوان');
  if(!m.length)return '';
@@ -1947,7 +1949,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-31-q';
+var BUILD='TYBU-2026-12-31-s';
 var BUILT='2026-12-24-t';
 var PBK='tayar_page_build';
 function buildCheck(){
@@ -2605,10 +2607,13 @@ function later(ev){
  clearTimeout(DEB);
  DEB=setTimeout(function(){
   var t0=(window.performance&&performance.now)?performance.now():Date.now();
+  var tbl=String((ev&&ev.table)||'');
   Promise.resolve(loadAvail()).then(function(){
    RT.paint=Math.round(((window.performance&&performance.now)?performance.now():Date.now())-t0);
    rtSet(RT.state)}).catch(function(){});
-  boot('rt');
+  /* تغيير في أوردرات المطاعم مش بيغيّر أوردرات الكابتن نفسه — تحديث «المتاح» كفاية،
+     والتحميل الكامل لسه بيحصل لتغييرات الأوردرات والشفت بتاعته. */
+  if(tbl!=='rest_orders')boot('rt');
  },500);
 }
 function subscribe(){
@@ -2774,6 +2779,11 @@ async function routeByRole(recheck){
   ROUTEPEND=false;
   if(rr===true)return;
  }
+ /* آخر أوردرات محفوظة على الجهاز: الشاشة تفتح فيها حاجة بدل ما تبقى فاضية لحد ما النت يرد */
+ try{
+  var _sn=JSON.parse(localStorage.getItem('tayar_cap_snap_'+S.uid)||'null');
+  if(_sn&&_sn.o&&_sn.o.length&&Date.now()-(+_sn.t||0)<604800000){S.orders=_sn.o;try{renderMine()}catch(e){}}
+ }catch(e){}
  var bt=boot('boot');
  var b=$('boot');if(b)b.classList.remove('on');
  sessCheck();sessWatch(S.uid);
@@ -2814,7 +2824,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)auto
 </script>
 <script>window.TAYAR_NN_CTX=function(){try{return {shift:(S&&S.shift&&!S.shift.end_ts)?S.shift:null,orders:(S&&S.orders)||[]}}catch(e){return null}};</script>
 <script src="native-notify.js?v=2026-12-29-h"></script>
-<script src="push-register.js?v=2026-12-25-q"></script>
+<script src="push-register.js?v=2026-12-31-s"></script>
 <script src="update-bar.js?v=2026-12-27-b"></script>
 <div class="sh" id="shNotes"><div class="pn"><h3>ملاحظات الكابتن</h3><div class="note" style="margin:0 0 10px">الكلام اللي الناس كتبته عنك بعد ما قيّموك — من غير أسماء.</div><div id="ntList"></div><button class="btn s" id="ntX" style="margin-top:12px">رجوع</button></div></div>
 <div class="ofv" id="ofv"></div>
@@ -3055,8 +3065,11 @@ function ofvCheck0(deep){
  })
 }
 var OFVBUSY=false,OFVBUSYAT=0,OFVLOG={};
+var OFV_QUIET={none:1,no_shift:1,no_uid:1,blocked:1,quick:1,reset:1,busy_timeout:1,stuck_open:1};
 function ofvLog(k,d){
  try{
+  /* الحالات العادية مش بتتبعت للسيرفر — بنبعت الأخطاء والمهم بس */
+  if(OFV_QUIET[k])return;
   var key=k+'|'+String(d||'').slice(0,30);
   if(Date.now()-(OFVLOG[key]||0)<20000)return;
   OFVLOG[key]=Date.now();
