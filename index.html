@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-31-k -->
+<!-- TYBU-2026-12-31-l -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
@@ -1942,7 +1942,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-31-j';
+var BUILD='TYBU-2026-12-31-l';
 var BUILT='2026-12-24-t';
 var PBK='tayar_page_build';
 function buildCheck(){
@@ -2764,7 +2764,19 @@ async function routeByRole(){
  try{if(!localStorage.getItem('tayar_tour2'))openTour()}catch(e){}
  try{sb.auth.onAuthStateChange(function(ev,ss){try{if(ss&&ss.access_token&&sb.realtime&&sb.realtime.setAuth)sb.realtime.setAuth(ss.access_token);if(ev==='SIGNED_OUT'&&!KICKED){try{location.replace('login.html')}catch(e){}}if(ev==='TOKEN_REFRESHED'&&RT.state!=='متصل'){RT.tries=0;subscribe()}}catch(e){}})}catch(e){}
 setInterval(function(){if(!document.hidden&&!KICKED)sessCheck()},12000)
-setInterval(function(){if(!document.hidden&&!KICKED){boot('timer');if(!POLLT)loadAvail();try{promoCheck()}catch(e){}}},60000)})();
+/* التحديث الدوري: الريل تايم بيوصّل الأوردرات والشفت لحظيًا، فإعادة تحميل كل حاجة كل دقيقة مش لازمة.
+   فضلناها كل ٥ دقايق كشبكة أمان (الحالة المالية والإيقاف والملف)، وكل دقيقة لو السوكيت مش متصل. */
+function autoRefresh(force){
+ if(document.hidden||KICKED)return;
+ var live=false;try{live=(typeof rtLive==='function')?rtLive():false}catch(e){}
+ var age=Date.now()-num(RT.lastBoot);
+ if(live&&age<(force?60000:300000))return;
+ boot('timer');
+ if(!POLLT)loadAvail();
+ try{promoCheck()}catch(e){}
+}
+setInterval(function(){autoRefresh(false)},60000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)autoRefresh(true)})})();
 </script>
 <script>window.TAYAR_NN_CTX=function(){try{return {shift:(S&&S.shift&&!S.shift.end_ts)?S.shift:null,orders:(S&&S.orders)||[]}}catch(e){return null}};</script>
 <script src="native-notify.js?v=2026-12-29-h"></script>
