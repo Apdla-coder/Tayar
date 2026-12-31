@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- TYBU-2026-12-31-o -->
+<!-- TYBU-2026-12-31-q -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>طيّار بنها</title>
@@ -1468,30 +1468,35 @@ function card(o,kind){
   (o.notes&&String(o.notes).indexOf('توصيل مطعم')!==0?'<div class="cNote">ملاحظة: '+esc(o.notes)+'</div>':'')+
   acts+sub+'</div>'}
 
+/* مش بنكتب في الصفحة لو نفس المحتوى — كل كتابة innerHTML بتعيد بناء الشجرة كلها وترسم من الأول */
+function setHTML(el,h){if(!el)return;if(el.__h===h)return;el.__h=h;el.innerHTML=h}
 function renderAvail(){
  if(MODE==='indep'){if($('avWrap'))$('avWrap').hidden=true;return}
  var L=shownAvail();
  if($('avN'))$('avN').textContent=L.length;
  if($('avWrap'))$('avWrap').hidden=!L.length;
- if(S.blocked){$('avail').innerHTML='<div class="empty">استقبال الطلبات موقوف عندك مؤقتاً من إدارة طيّار بنها</div>';return}
- $('avail').innerHTML=L.length?L.map(function(x){return card(x,'av')}).join(''):''
+ if(S.blocked){setHTML($('avail'),'<div class="empty">استقبال الطلبات موقوف عندك مؤقتاً من إدارة طيّار بنها</div>');return}
+ setHTML($('avail'),L.length?L.map(function(x){return card(x,'av')}).join(''):'')
 }
-var MINE_N=15;
+var MINE_N=15,DL_N=30;
 function mineMore(){MINE_N+=30;renderMine()}
+function dlMore(){DL_N+=30;renderMine()}
 function renderMine(){
  var L=working(),D=delivered(),C=cancelledL();
  if($('myN')){$('myN').textContent=L.length;$('myN').style.display=L.length?'':'none'}
  var cut=L.slice(0,MINE_N),more=L.length-cut.length;
- $('mine').innerHTML=L.length?(cut.map(function(o){return card(o,'work')}).join('')+(more?'<button type="button" class="btn s" style="width:100%;margin-top:8px" onclick="mineMore()">عرض '+n(more)+' أوردر كمان</button>':'')):listEmpty();
+ setHTML($('mine'),L.length?(cut.map(function(o){return card(o,'work')}).join('')+(more?'<button type="button" class="btn s" style="width:100%;margin-top:8px" onclick="mineMore()">عرض '+n(more)+' أوردر كمان</button>':'')):listEmpty());
  var h='';
  if(DLOPEN){
   if(!D.length&&!C.length)h+=empty('📦','لسه مفيش أوردر اتسلّم','الأوردرات اللي تسلّمها هتظهر هنا');
   else{
-   h+=D.map(function(o){return card(o,'done')}).join('');
-   if(C.length)h+='<h2 class="sg2">ملغية ('+C.length+')</h2>'+C.map(function(o){return card(o,'canc')}).join('');
+   var dcut=D.slice(0,DL_N),ccut=C.slice(0,DL_N),dmore=(D.length-dcut.length)+(C.length-ccut.length);
+   h+=dcut.map(function(o){return card(o,'done')}).join('');
+   if(C.length)h+='<h2 class="sg2">ملغية ('+C.length+')</h2>'+ccut.map(function(o){return card(o,'canc')}).join('');
+   if(dmore>0)h+='<button type="button" class="btn s" style="width:100%;margin-top:8px" onclick="dlMore()">عرض '+n(dmore)+' أوردر كمان</button>';
   }
  }
- if($('dl'))$('dl').innerHTML=h;
+ if($('dl'))setHTML($('dl'),h);
  if($('dlRow')){$('dlRow').className='dlRow'+(DLOPEN?' op':'');$('dlRow').innerHTML='<span>الأوردرات المسلّمة'+(D.length?' · '+D.length:'')+'</span><i class="cv"></i>'}
 }
 function setStatsRange(r){
@@ -1942,7 +1947,7 @@ if($('stName'))$('stName').onchange=function(){
 if($('thb'))$('thb').onclick=function(){TH=TH==='dark'?'light':(TH==='light'?'auto':'dark');try{localStorage.setItem('tayar_theme',TH)}catch(e){};applyTheme(TH);toast('المظهر: '+({auto:'تلقائي',light:'نهاري',dark:'ليلي'})[TH],'ok',1800)};
 
 /* ===== الإعدادات ===== */
-var BUILD='TYBU-2026-12-31-o';
+var BUILD='TYBU-2026-12-31-q';
 var BUILT='2026-12-24-t';
 var PBK='tayar_page_build';
 function buildCheck(){
@@ -2864,7 +2869,7 @@ function ofvPaint(d){
  if(d.caddr)rows+='<div class="ofvR"><i class="ofvD b"></i><div class="ofvTx"><span>التسليم للعميل</span><b>'+ofvEsc(d.caddr)+'</b></div></div>';
  if(!d.caddr&&d.zone)rows+='<div class="ofvR"><i class="ofvD b"></i><div class="ofvTx"><span>التسليم</span><b>'+ofvEsc(d.zone)+'</b></div></div>';
  if(rows)h+='<div class="ofvRt">'+rows+'</div>';
- h+='<div class="ofvPz"><img class="ofvP" data-src="pilot.png" alt=""></div>';
+ h+='<div class="ofvPz"><img class="ofvP" data-src="pilot.webp" alt=""></div>';
  h+='<div class="ofvFt"><button class="ofvOk" id="ofvOk">اقبل الأوردر</button><button class="ofvNo" id="ofvNo">رفض</button></div>';
  return h;
 }
